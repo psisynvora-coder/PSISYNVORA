@@ -1,0 +1,100 @@
+<?php
+
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\IecAuthController;
+use App\Http\Controllers\OwnerDashboardController;
+use App\Http\Controllers\PendaftaranController;
+use App\Http\Controllers\SiswaDashboardController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Halaman Publik
+|--------------------------------------------------------------------------
+*/
+Route::view('/', 'public.beranda')->name('beranda');
+Route::view('/informasi-kelas', 'public.informasi-kelas')->name('informasi-kelas');
+Route::view('/tentang-kami', 'public.tentang-kami')->name('tentang-kami');
+Route::view('/pendaftaran', 'public.pendaftaran')->name('pendaftaran');
+Route::post('/pendaftaran', [PendaftaranController::class, 'store'])->name('pendaftaran.submit');
+
+Route::view('/buat-akun', 'public.buat-akun')->name('buat-akun');
+Route::post('/buat-akun', [IecAuthController::class, 'registerSiswa'])->name('buat-akun.submit');
+
+/*
+|--------------------------------------------------------------------------
+| Autentikasi (Login & Logout)
+|--------------------------------------------------------------------------
+*/
+Route::get('/login', [IecAuthController::class, 'showLogin'])->name('iec.login');
+Route::post('/login', [IecAuthController::class, 'login'])->name('iec.login.submit');
+Route::post('/logout', [IecAuthController::class, 'logout'])->middleware('auth')->name('iec.logout');
+Route::get('/qris/gambar', [AdminDashboardController::class, 'tampilkanGambarQris'])->middleware('auth')->name('qris.gambar');
+
+/*
+|--------------------------------------------------------------------------
+| Halaman Siswa (RBAC: role Siswa)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:Siswa'])->prefix('siswa')->name('siswa.')->group(function () {
+    Route::get('/dashboard', [SiswaDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/informasi-kelas', [SiswaDashboardController::class, 'informasiKelas'])->name('informasi-kelas');
+    Route::get('/penawaran-jadwal', [SiswaDashboardController::class, 'penawaranJadwal'])->name('penawaran-jadwal');
+    Route::post('/penawaran-jadwal/{offer}/terima', [SiswaDashboardController::class, 'terimaPenawaranJadwal'])->name('penawaran-jadwal.terima');
+    Route::post('/penawaran-jadwal/{offer}/tolak', [SiswaDashboardController::class, 'tolakPenawaranJadwal'])->name('penawaran-jadwal.tolak');
+    Route::post('/penawaran-jadwal/daftar-ulang', [SiswaDashboardController::class, 'daftarUlang'])->name('penawaran-jadwal.daftar-ulang');
+    Route::get('/pembayaran', [SiswaDashboardController::class, 'pembayaran'])->name('pembayaran');
+    Route::post('/pembayaran/metode', [SiswaDashboardController::class, 'selectMetodePembayaran'])->name('pembayaran.metode');
+    Route::post('/pembayaran', [SiswaDashboardController::class, 'submitPembayaran'])->name('pembayaran.submit');
+    Route::get('/pembayaran/bukti', [SiswaDashboardController::class, 'lihatBuktiPembayaran'])->name('pembayaran.bukti');
+    Route::get('/status-waiting-list', [SiswaDashboardController::class, 'statusWaitingList'])->name('status-waiting-list');
+    Route::get('/posisi-antrean', [SiswaDashboardController::class, 'posisiAntrean'])->name('posisi-antrean');
+    Route::get('/konfirmasi', [SiswaDashboardController::class, 'konfirmasi'])->name('konfirmasi');
+    Route::post('/konfirmasi', [SiswaDashboardController::class, 'submitKonfirmasi'])->name('konfirmasi.submit');
+    Route::get('/notifikasi', [SiswaDashboardController::class, 'notifikasi'])->name('notifikasi');
+    Route::post('/notifikasi/{id}/baca', [SiswaDashboardController::class, 'markNotifikasiRead'])->name('notifikasi.baca');
+    Route::post('/notifikasi/whatsapp-consent', [SiswaDashboardController::class, 'updateWhatsappConsent'])->name('notifikasi.whatsapp-consent');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Halaman Admin (RBAC: role Admin)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/calon-siswa', [AdminDashboardController::class, 'calonSiswa'])->name('calon-siswa');
+    Route::get('/verifikasi-pembayaran', [AdminDashboardController::class, 'verifikasiPembayaran'])->name('verifikasi-pembayaran');
+    Route::get('/verifikasi-pembayaran/{pendaftaran}/bukti', [AdminDashboardController::class, 'lihatBuktiPembayaran'])->name('verifikasi-pembayaran.bukti');
+    Route::post('/verifikasi-pembayaran/{pendaftaran}', [AdminDashboardController::class, 'prosesVerifikasiPembayaran'])->name('verifikasi-pembayaran.proses');
+    Route::get('/pengaturan-qris', [AdminDashboardController::class, 'pengaturanQris'])->name('pengaturan-qris');
+    Route::post('/pengaturan-qris', [AdminDashboardController::class, 'uploadQris'])->name('pengaturan-qris.upload');
+    Route::post('/pengaturan-qris/toggle', [AdminDashboardController::class, 'toggleQris'])->name('pengaturan-qris.toggle');
+    Route::get('/waiting-list', [AdminDashboardController::class, 'waitingList'])->name('waiting-list');
+    Route::get('/data-kelas', [AdminDashboardController::class, 'dataKelas'])->name('data-kelas');
+    Route::post('/data-kelas', [AdminDashboardController::class, 'storeKelas'])->name('data-kelas.store');
+    Route::get('/proses-saw', [AdminDashboardController::class, 'prosesSaw'])->name('proses-saw');
+    Route::post('/proses-saw/hitung', [AdminDashboardController::class, 'hitungSaw'])->name('proses-saw.hitung');
+    Route::get('/penempatan-siswa', [AdminDashboardController::class, 'penempatanSiswa'])->name('penempatan-siswa');
+    Route::post('/penempatan-siswa/{waitingList}', [AdminDashboardController::class, 'prosesPenempatan'])->name('penempatan-siswa.proses');
+    Route::get('/riwayat-whatsapp', [AdminDashboardController::class, 'riwayatWhatsapp'])->name('riwayat-whatsapp');
+    Route::post('/riwayat-whatsapp/{notification}/retry', [AdminDashboardController::class, 'retryWhatsapp'])->name('riwayat-whatsapp.retry');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Halaman Owner (RBAC: role Owner)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->group(function () {
+    Route::get('/dashboard', [OwnerDashboardController::class, 'index'])->name('dashboard');
+    Route::post('/penempatan/{pendaftaran}', [OwnerDashboardController::class, 'tetapkanPenempatan'])->name('penempatan.tetapkan');
+    Route::post('/penawaran/{pendaftaran}', [OwnerDashboardController::class, 'kirimPenawaranPertama'])->name('penawaran.kirim');
+    Route::get('/pengajuan-jadwal/{offer}', [OwnerDashboardController::class, 'detailPengajuanJadwal'])->name('pengajuan-jadwal.detail');
+    Route::post('/pengajuan-jadwal/{offer}/tawarkan-ulang', [OwnerDashboardController::class, 'kirimPenawaranJadwalBaru'])->name('pengajuan-jadwal.kirim-baru');
+    Route::view('/monitoring', 'owner.monitoring')->name('monitoring');
+    Route::view('/aturan', 'owner.aturan')->name('aturan');
+    Route::view('/evaluasi', 'owner.evaluasi')->name('evaluasi');
+    Route::view('/laporan', 'owner.laporan')->name('laporan');
+});

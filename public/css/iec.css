@@ -1,0 +1,854 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --iec-green: #097A4A;
+    --iec-green-hover: #07633C;
+    --iec-green-soft: #EBF6F0;
+    --iec-green-border: #CBE7D8;
+    --iec-bg: #F7FAF8;
+    --iec-card-bg: #FFFFFF;
+    --iec-border: #D9E4DD;
+    --iec-divider: #EAEFED;
+    --iec-text: #162E24;
+    --iec-text-secondary: #475467;
+    --iec-muted: #667085;
+    --iec-amber: #A16207;
+    --iec-danger: #B42318;
+    --iec-radius: 14px;
+    --iec-radius-sm: 10px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--iec-bg);
+    color: var(--iec-text);
+    margin: 0;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ==================== TOP NAVBAR ==================== */
+.iec-navbar {
+    background-color: #FFFFFF;
+    border-bottom: 2.5px solid var(--iec-green);
+    min-height: 70px;
+    padding: 0.75rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+}
+
+.iec-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--iec-text);
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+}
+
+.iec-brand:hover {
+    color: var(--iec-green);
+}
+
+.iec-logo-img {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #E2ECE6;
+    background: #FFFFFF;
+    flex-shrink: 0;
+}
+
+.iec-nav-link {
+    color: var(--iec-text);
+    font-weight: 500;
+    font-size: 0.92rem;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: 8px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+    text-decoration: none;
+}
+
+.iec-nav-link:hover,
+.iec-nav-link.active {
+    color: var(--iec-green);
+    background-color: var(--iec-green-soft);
+}
+
+/* ==================== BUTTONS ==================== */
+.btn-iec {
+    background-color: var(--iec-green);
+    color: #FFFFFF;
+    border: 1px solid var(--iec-green);
+    border-radius: var(--iec-radius-sm);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.62rem 1.4rem;
+    transition: all 0.15s ease;
+}
+
+.btn-iec:hover,
+.btn-iec:focus {
+    background-color: var(--iec-green-hover);
+    border-color: var(--iec-green-hover);
+    color: #FFFFFF;
+}
+
+.btn-iec-outline {
+    background-color: #FFFFFF;
+    color: var(--iec-green);
+    border: 1px solid #C6D6CD;
+    border-radius: var(--iec-radius-sm);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.62rem 1.4rem;
+    transition: all 0.15s ease;
+}
+
+.btn-iec-outline:hover,
+.btn-iec-outline:focus {
+    background-color: var(--iec-green-soft);
+    border-color: var(--iec-green);
+    color: var(--iec-green);
+}
+
+/* ==================== DASHBOARD SHELL ==================== */
+.iec-app-shell {
+    display: flex;
+    min-height: calc(100vh - 70px);
+}
+
+.iec-sidebar {
+    width: 225px;
+    flex-shrink: 0;
+    background-color: #FFFFFF;
+    border-right: 1px solid #E4ECE7;
+    padding: 20px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.iec-sidebar-link {
+    display: flex;
+    align-items: center;
+    padding: 11px 16px;
+    border-radius: 10px;
+    color: var(--iec-text);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.35;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.iec-sidebar-link:hover {
+    background-color: var(--iec-green-soft);
+    color: var(--iec-green);
+}
+
+.iec-sidebar-link.active {
+    background-color: var(--iec-green);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.iec-main {
+    flex: 1;
+    padding: 24px 28px 40px;
+    max-width: 1200px;
+    width: 100%;
+}
+
+/* ==================== BANNER ==================== */
+.iec-banner {
+    background-color: var(--iec-green);
+    color: #FFFFFF;
+    border-radius: var(--iec-radius);
+    padding: 22px 26px;
+    margin-bottom: 20px;
+}
+
+.iec-banner h1,
+.iec-banner h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    letter-spacing: -0.015em;
+}
+
+.iec-banner p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+/* ==================== CARDS ==================== */
+.iec-card {
+    background-color: var(--iec-card-bg);
+    border: 1px solid var(--iec-border);
+    border-radius: var(--iec-radius);
+    padding: 20px 22px;
+}
+
+.iec-card-soft {
+    background-color: var(--iec-green-soft);
+    border: 1px solid transparent;
+    border-radius: var(--iec-radius);
+    padding: 20px 22px;
+}
+
+.iec-info-box {
+    background-color: var(--iec-green-soft);
+    color: var(--iec-green);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+.iec-card-title {
+    color: var(--iec-green);
+    font-size: 1.02rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+/* ==================== STAT CARDS ==================== */
+.iec-stat-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--iec-border);
+    border-radius: var(--iec-radius);
+    padding: 16px 18px;
+    height: 100%;
+}
+
+.iec-stat-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--iec-muted);
+    margin-bottom: 6px;
+}
+
+.iec-stat-label-normal {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--iec-muted);
+    margin-bottom: 8px;
+}
+
+.iec-stat-value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--iec-green);
+    line-height: 1.2;
+    margin-bottom: 4px;
+}
+
+.iec-stat-value.amber {
+    color: var(--iec-amber);
+}
+
+.iec-stat-sub {
+    font-size: 0.76rem;
+    color: var(--iec-muted);
+}
+
+/* ==================== TABLES ==================== */
+.iec-table-wrap {
+    overflow-x: auto;
+}
+
+.iec-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.iec-table thead th {
+    background-color: var(--iec-green-soft);
+    color: var(--iec-green);
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 11px 14px;
+    text-align: left;
+    border: none;
+}
+
+.iec-table thead th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.iec-table thead th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.iec-table tbody td {
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--iec-divider);
+    color: var(--iec-text);
+    vertical-align: middle;
+}
+
+.iec-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* ==================== FORMS ==================== */
+.iec-input,
+.iec-select {
+    border: 1px solid #CFDAD3;
+    border-radius: var(--iec-radius-sm);
+    padding: 0.62rem 0.9rem;
+    font-size: 0.9rem;
+    color: var(--iec-text);
+    background-color: #FFFFFF;
+}
+
+.iec-input:focus,
+.iec-select:focus {
+    border-color: var(--iec-green);
+    box-shadow: 0 0 0 3px rgba(9, 122, 74, 0.12);
+    outline: none;
+}
+
+.iec-label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--iec-text);
+    margin-bottom: 6px;
+}
+
+/* ==================== PROGRESS / BARS ==================== */
+.iec-bar-track {
+    background-color: #E7F3EC;
+    height: 14px;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.iec-bar-fill {
+    background-color: var(--iec-green);
+    height: 100%;
+    border-radius: 999px;
+}
+
+.iec-bar-track-sm {
+    background-color: #E7F3EC;
+    height: 8px;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+/* ==================== STEPPER ==================== */
+.iec-stepper {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.iec-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 150px;
+}
+
+.iec-step-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.iec-step-dot.done {
+    background-color: var(--iec-green);
+}
+
+.iec-step-dot.pending {
+    background-color: #D2DCE0;
+}
+
+.iec-step-line {
+    height: 2px;
+    background-color: #D8E4DD;
+    flex: 1;
+    margin-top: 2px;
+}
+
+/* ==================== MISC ==================== */
+.iec-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.iec-dot-green {
+    background-color: var(--iec-green);
+}
+
+.iec-dot-gray {
+    background-color: #CED7DB;
+}
+
+.iec-action-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--iec-green-soft);
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-decoration: none;
+    transition: background-color 0.15s ease;
+}
+
+.iec-action-row:hover {
+    background-color: #DCF0E5;
+}
+
+.iec-program-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--iec-border);
+    border-radius: var(--iec-radius);
+    overflow: hidden;
+    height: 100%;
+}
+
+.iec-program-card-header {
+    background-color: var(--iec-green);
+    color: #FFFFFF;
+    padding: 14px 20px;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.iec-program-card-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.iec-level-box {
+    background-color: var(--iec-green-soft);
+    border: 1px solid #D5E8DD;
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.iec-filter-tab {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--iec-muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.iec-filter-tab.active,
+.iec-filter-tab:hover {
+    background-color: var(--iec-green-soft);
+    color: var(--iec-green);
+}
+
+.iec-role-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--iec-text);
+    font-weight: 700;
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+.iec-role-pill:hover {
+    background-color: var(--iec-green-soft);
+}
+
+.text-iec {
+    color: var(--iec-green) !important;
+}
+
+.text-iec-amber {
+    color: var(--iec-amber) !important;
+}
+
+.text-iec-danger {
+    color: var(--iec-danger) !important;
+}
+
+.text-iec-muted {
+    color: var(--iec-muted) !important;
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 991.98px) {
+    .iec-sidebar {
+        display: none;
+    }
+    .iec-main {
+        padding: 18px 16px 32px;
+    }
+}
+
+/* ==================== PUBLIC REFERENCE THEME ==================== */
+.iec-topbar {
+    background-color: #FFFFFF;
+    padding: 8px 0 4px;
+}
+
+.iec-topbar-bar {
+    background-color: #06542E;
+    color: #FFFFFF;
+    border-radius: 10px;
+    padding: 10px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px 18px;
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.iec-topbar-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+}
+
+.iec-topbar-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #FFFFFF;
+    text-decoration: none;
+    line-height: 1.3;
+}
+
+.iec-topbar-item i {
+    color: #FFFFFF;
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.iec-topbar-divider {
+    width: 1px;
+    height: 16px;
+    background-color: rgba(255, 255, 255, 0.65);
+}
+
+.iec-topbar a {
+    color: #FFFFFF;
+    text-decoration: none;
+}
+
+.iec-topbar a:hover {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.iec-public-navbar {
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E5ECE8;
+    padding: 0.7rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.iec-brand-sub {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--iec-muted);
+    text-transform: uppercase;
+    margin-top: -2px;
+}
+
+.iec-pub-link {
+    color: #344054 !important;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 0.48rem 1.05rem !important;
+    border-radius: 999px;
+    transition: all 0.15s ease;
+    text-decoration: none;
+}
+
+.iec-pub-link:hover {
+    color: var(--iec-green) !important;
+    background-color: var(--iec-green-soft);
+}
+
+.iec-pub-link.active {
+    background-color: #0B663D !important;
+    color: #FFFFFF !important;
+}
+
+.btn-iec-amber {
+    background-color: #F59E0B;
+    color: #FFFFFF;
+    border: 1px solid #F59E0B;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    padding: 0.72rem 1.5rem;
+    transition: all 0.15s ease;
+}
+
+.btn-iec-amber:hover {
+    background-color: #D97706;
+    border-color: #D97706;
+    color: #FFFFFF;
+}
+
+.btn-iec-glass {
+    background-color: rgba(255, 255, 255, 0.12);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.72rem 1.5rem;
+    backdrop-filter: blur(4px);
+    transition: all 0.15s ease;
+}
+
+.btn-iec-glass:hover {
+    background-color: rgba(255, 255, 255, 0.24);
+    color: #FFFFFF;
+}
+
+.btn-iec-pill-outline {
+    background-color: #FFFFFF;
+    color: var(--iec-green);
+    border: 1px solid var(--iec-green);
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.84rem;
+    padding: 0.48rem 1.15rem;
+    text-decoration: none;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-iec-pill-outline:hover {
+    background-color: var(--iec-green);
+    color: #FFFFFF;
+}
+
+/* Hero Carousel */
+.iec-hero-slide {
+    position: relative;
+    min-height: 460px;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.iec-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10, 32, 22, 0.62) 0%, rgba(10, 32, 22, 0.76) 100%);
+}
+
+.iec-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 760px;
+    padding: 48px 20px;
+    text-align: center;
+    color: #FFFFFF;
+}
+
+.iec-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background-color: #DCFCE7;
+    color: #0B663D;
+    font-weight: 700;
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    padding: 7px 16px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+}
+
+.iec-carousel-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+}
+
+/* Section Helpers */
+.iec-section-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--iec-green);
+    margin-bottom: 6px;
+}
+
+.iec-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--iec-green-soft);
+    color: var(--iec-green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+}
+
+.iec-icon-circle-solid {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--iec-green);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.iec-price-box {
+    background-color: #F8FAF9;
+    border: 1px solid #E5ECE8;
+    border-radius: 10px;
+    padding: 12px 16px;
+}
+
+.iec-price-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    font-size: 0.86rem;
+}
+
+.iec-price-row + .iec-price-row {
+    border-top: 1px solid #E5ECE8;
+    margin-top: 4px;
+    padding-top: 10px;
+}
+
+.iec-session-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #F8FAF9;
+    border: 1px solid #E5ECE8;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.86rem;
+}
+
+.iec-session-badge {
+    background-color: #FFFFFF;
+    border: 1px solid #D5E2DA;
+    color: var(--iec-text);
+    font-weight: 700;
+    font-size: 0.72rem;
+    padding: 3px 9px;
+    border-radius: 6px;
+}
+
+.iec-cta-band {
+    background: linear-gradient(135deg, #0B6E41 0%, #075330 100%);
+    color: #FFFFFF;
+    padding: 54px 0;
+}
+
+.iec-footer {
+    background-color: #0F172A;
+    color: #94A3B8;
+    padding: 50px 0 24px;
+    font-size: 0.84rem;
+}
+
+.iec-footer h6 {
+    color: #FFFFFF;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+
+.iec-footer a {
+    color: #94A3B8;
+    text-decoration: none;
+    display: inline-block;
+    margin-bottom: 7px;
+    transition: color 0.15s ease;
+}
+
+.iec-footer a:hover {
+    color: #4ADE80;
+}
+
+.iec-fee-pill {
+    background-color: #FFFFFF;
+    color: var(--iec-text);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.iec-yellow-badge {
+    background-color: #FACC15;
+    color: #162E24;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    display: inline-block;
+}
