@@ -110,7 +110,7 @@ class AdminProsesSawTest extends TestCase
         ]);
 
         $this->service->assignPlacementByOwner($p, $this->kelasActive);
-        $this->service->submitPaymentProof($p->fresh(), 'bukti/' . $p->id . '.jpg', 'Transfer');
+        $this->service->submitPaymentProof($p->fresh(), 'bukti/' . $p->id . '.jpg', 'Tunai');
         $this->service->verifyPaymentByAdmin($p->fresh(), true, null, $this->admin->id);
 
         $wl = WaitingList::where('pendaftaran_id', $p->id)->firstOrFail();
@@ -162,7 +162,7 @@ class AdminProsesSawTest extends TestCase
             'status' => 'Pendaftaran Berhasil',
         ]);
         $this->service->assignPlacementByOwner($pUnverif, $this->kelasActive);
-        $this->service->submitPaymentProof($pUnverif->fresh(), 'bukti/unverif.jpg', 'Transfer');
+        $this->service->submitPaymentProof($pUnverif->fresh(), 'bukti/unverif.jpg', 'Tunai');
 
         // Official candidate with missing C3 (kesediaan empty)
         $wlIncomplete = $this->enrollOfficialCandidate('Kandidat C3 Kosong', 10, '');

@@ -13,11 +13,7 @@
         <p>Informasi pendaftaran, verifikasi pembayaran, antrean, dan penempatan kelas untuk akun Anda.</p>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
-            {{ session('success') }}
-        </div>
-    @endif
+    @include('partials.flash-alerts')
 
     @if($siswa)
         @php
@@ -62,7 +58,7 @@
             @php
                 $cat = mb_strtolower((string) $notif->jenis_notifikasi);
                 $waktu = $notif->tanggal_kirim
-                    ? \Carbon\Carbon::parse($notif->tanggal_kirim)->format('d M Y, H:i')
+                    ? \Carbon\Carbon::parse($notif->tanggal_kirim)->format('d M Y, H.i')
                     : '-';
                 $isRead = (bool) $notif->status_baca;
             @endphp
@@ -73,9 +69,11 @@
                         <div>
                             <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                                 <span class="text-iec fw-bold" style="font-size: 0.96rem;">{{ $notif->judul }}</span>
-                                <span class="badge {{ $isRead ? 'bg-light text-secondary border' : 'bg-success-subtle text-success' }}" style="font-size: 0.7rem;">
-                                    {{ $isRead ? 'Sudah dibaca' : 'Belum dibaca' }}
-                                </span>
+                                @include('partials.status-badge', [
+                                    'status' => $isRead ? 'Sudah dibaca' : 'Belum dibaca',
+                                    'tone' => $isRead ? 'gray' : 'blue',
+                                    'size' => 'sm',
+                                ])
                             </div>
                             <div class="text-iec-muted mb-2" style="font-size: 0.88rem; line-height: 1.55;">{{ $notif->pesan }}</div>
                             <div class="text-iec-muted" style="font-size: 0.76rem;">

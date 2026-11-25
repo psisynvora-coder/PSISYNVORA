@@ -13,7 +13,13 @@
         <p>Atur prasyarat pembukaan kelompok dan ketentuan penempatan siswa.</p>
     </div>
 
-    <form action="#" method="POST" onsubmit="event.preventDefault(); alert('Aturan pembukaan kelas berhasil disimpan!');">
+    <div id="aturanAlert" class="alert alert-success alert-dismissible fade show border-0 mb-3 d-none align-items-center gap-2" role="alert" style="border-radius: 12px; font-size: 14px;">
+        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+        <span>Aturan pembukaan kelas berhasil disimpan.</span>
+        <button type="button" class="btn-close" onclick="document.getElementById('aturanAlert').classList.add('d-none')" aria-label="Tutup"></button>
+    </div>
+
+    <form action="#" method="POST" onsubmit="event.preventDefault(); var el = document.getElementById('aturanAlert'); el.classList.remove('d-none'); el.classList.add('d-flex');">
         @csrf
         <div class="row g-3 mb-4">
             <div class="col-lg-6">

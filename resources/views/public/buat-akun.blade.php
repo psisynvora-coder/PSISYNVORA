@@ -16,33 +16,42 @@
                     </p>
                 </div>
 
-                @if(session('success'))
-                    <div class="alert alert-success border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
-                        {{ session('success') }}
-                    </div>
-                @endif
-
-                @if($errors->any())
-                    <div class="alert alert-danger border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
-                        {{ $errors->first() }}
-                    </div>
-                @endif
+                @include('partials.flash-alerts')
 
                 <form action="{{ route('buat-akun.submit') }}" method="POST">
                     @csrf
                     <div class="mb-3">
                         <label for="username" class="form-label iec-label">Username <span class="text-danger">*</span></label>
-                        <input type="text" id="username" name="username" value="{{ old('username') }}" class="form-control iec-input" placeholder="Masukkan username" required>
+                        <input type="text" id="username" name="username" value="{{ old('username') }}" class="form-control iec-input @error('username') is-invalid @enderror" placeholder="Masukkan username" required>
+                        <div class="form-text">Gunakan huruf dan angka tanpa spasi untuk masuk ke akun Anda.</div>
+                        @error('username')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="mb-3">
                         <label for="password" class="form-label iec-label">Password <span class="text-danger">*</span></label>
-                        <input type="password" id="password" name="password" class="form-control iec-input" placeholder="Masukkan password" required>
+                        <div class="input-group">
+                            <input type="password" id="password" name="password" class="form-control iec-input @error('password') is-invalid @enderror" placeholder="Masukkan password" required>
+                            <button type="button" class="btn iec-pw-toggle js-toggle-password" data-target="password" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">Minimal 6 karakter yang mudah Anda ingat.</div>
+                        @error('password')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="mb-4">
                         <label for="password_confirmation" class="form-label iec-label">Konfirmasi Password <span class="text-danger">*</span></label>
-                        <input type="password" id="password_confirmation" name="password_confirmation" class="form-control iec-input" placeholder="Ulangi password" required>
+                        <div class="input-group">
+                            <input type="password" id="password_confirmation" name="password_confirmation" class="form-control iec-input" placeholder="Ulangi password" required>
+                            <button type="button" class="btn iec-pw-toggle js-toggle-password" data-target="password_confirmation" aria-label="Tampilkan konfirmasi kata sandi" title="Tampilkan konfirmasi kata sandi">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="form-text">Ketik ulang kata sandi yang sama persis.</div>
                     </div>
 
                     <button type="submit" class="btn btn-iec w-100 py-2 mb-3">Buat Akun</button>

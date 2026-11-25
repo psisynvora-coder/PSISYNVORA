@@ -13,30 +13,35 @@
         <p>Daftar siswa yang telah resmi masuk waiting list (penempatan Owner ditetapkan dan pembayaran DP terverifikasi Admin).</p>
     </div>
 
-    <!-- Filter Row -->
-    <form method="GET" action="{{ route('admin.waiting-list') }}" class="row g-3 align-items-center mb-3">
-        <div class="col-md-5">
-            <select name="level_id" class="form-select iec-select">
-                <option value="">Semua kategori kelas (8 kategori)</option>
-                @foreach($levels as $lvl)
-                    <option value="{{ $lvl->id }}" {{ (string) $levelFilter === (string) $lvl->id ? 'selected' : '' }}>
-                        {{ $lvl->jenis_kelas }} {{ $lvl->nama_level }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <div class="col-md-4">
-            <select name="jadwal_id" class="form-select iec-select">
-                <option value="">Semua jadwal</option>
-                @foreach($jadwals as $jdw)
-                    <option value="{{ $jdw->id }}" {{ (string) $jadwalFilter === (string) $jdw->id ? 'selected' : '' }}>
-                        {{ $jdw->deskripsi }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <div class="col-md-3">
-            <button type="submit" class="btn btn-iec w-100">Terapkan Filter</button>
+    <!-- Filter Row (Satu Baris Rapi: Terapkan & Reset) -->
+    <form method="GET" action="{{ route('admin.waiting-list') }}" class="iec-filter-bar mb-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-4">
+                <select name="level_id" class="form-select iec-select">
+                    <option value="">Semua kategori kelas (8 kategori)</option>
+                    @foreach($levels as $lvl)
+                        <option value="{{ $lvl->id }}" {{ (string) $levelFilter === (string) $lvl->id ? 'selected' : '' }}>
+                            {{ $lvl->jenis_kelas }} {{ $lvl->nama_level }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select name="jadwal_id" class="form-select iec-select">
+                    <option value="">Semua jadwal</option>
+                    @foreach($jadwals as $jdw)
+                        <option value="{{ $jdw->id }}" {{ (string) $jadwalFilter === (string) $jdw->id ? 'selected' : '' }}>
+                            {{ $jdw->deskripsi }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-iec flex-grow-1">
+                    <i class="bi bi-funnel me-1" aria-hidden="true"></i>Terapkan
+                </button>
+                <a href="{{ route('admin.waiting-list') }}" class="btn btn-iec-outline">Reset</a>
+            </div>
         </div>
     </form>
 
@@ -46,16 +51,17 @@
 
     <div class="iec-card mb-4">
         <div class="iec-card-title">Antrean Resmi Waiting List</div>
-        <div class="iec-table-wrap">
+        <div class="table-responsive iec-table-wrap">
             <table class="iec-table">
                 <thead>
                     <tr>
-                        <th>Peringkat SAW</th>
+                        <th class="iec-num">Peringkat SAW</th>
                         <th>Nama Calon Siswa</th>
-                        <th>Kelompok Tujuan</th>
-                        <th>Jadwal</th>
-                        <th>Nilai SAW</th>
+                        <th class="d-none d-md-table-cell">Kelompok Tujuan</th>
+                        <th class="d-none d-md-table-cell">Jadwal</th>
+                        <th class="d-none d-md-table-cell iec-num">Nilai SAW</th>
                         <th>Status</th>
+                        <th class="d-md-none text-end">Detail</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -65,18 +71,49 @@
                             $lvl = $wl->kelas && $wl->kelas->level ? $wl->kelas->level : null;
                             $kelompok = $lvl ? trim($lvl->jenis_kelas . ' ' . $lvl->nama_level) : '-';
                             $jadwal = $wl->kelas && $wl->kelas->jadwal ? $wl->kelas->jadwal->deskripsi : '-';
+                            $wlDetailRows = [
+                                ['label' => 'Peringkat SAW', 'value' => $wl->ranking ?? 'Belum dihitung'],
+                                ['label' => 'Nama Calon Siswa', 'value' => $nama],
+                                ['label' => 'Kelompok Tujuan', 'value' => $kelompok],
+                                ['label' => 'Jadwal', 'value' => $jadwal],
+                                ['label' => 'Nilai SAW', 'value' => $wl->skor_saw !== null ? number_format((float) $wl->skor_saw, 2) : '—'],
+                                ['label' => 'Status', 'value' => $wl->status],
+                            ];
                         @endphp
                         <tr>
-                            <td class="fw-bold text-iec">{{ $wl->ranking ?? 'Belum dihitung' }}</td>
-                            <td class="fw-semibold">{{ $nama }}</td>
-                            <td>{{ $kelompok }}</td>
-                            <td>{{ $jadwal }}</td>
-                            <td>{{ $wl->skor_saw !== null ? number_format((float) $wl->skor_saw, 2) : '—' }}</td>
-                            <td class="text-iec fw-bold">{{ $wl->status }}</td>
+                            <td class="fw-bold text-iec iec-num">{{ $wl->ranking ?? 'Belum dihitung' }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ $nama }}</div>
+                                <div class="text-iec-muted d-md-none" style="font-size: 0.74rem;">{{ $kelompok }}</div>
+                            </td>
+                            <td class="d-none d-md-table-cell">{{ $kelompok }}</td>
+                            <td class="d-none d-md-table-cell">{{ $jadwal }}</td>
+                            <td class="d-none d-md-table-cell iec-num">{{ $wl->skor_saw !== null ? number_format((float) $wl->skor_saw, 2) : '—' }}</td>
+                            <td>@include('partials.status-badge', ['status' => $wl->status, 'size' => 'sm'])</td>
+                            <td class="d-md-none text-end">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-iec-outline iec-mobile-detail-btn js-iec-detail"
+                                    data-detail-title="Detail Waiting List"
+                                    data-detail-rows='@json($wlDetailRows)'
+                                >
+                                    <i class="bi bi-eye me-1" aria-hidden="true"></i>Lihat
+                                </button>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-iec-muted py-4">Belum ada siswa resmi dalam waiting list pada filter ini.</td>
+                            <td colspan="7">
+                                <div class="iec-empty-state">
+                                    <i class="bi bi-list-ul" aria-hidden="true"></i>
+                                    <p>Belum ada siswa resmi dalam Waiting List pada filter ini.</p>
+                                    @if($levelFilter || $jadwalFilter)
+                                        <a href="{{ route('admin.waiting-list') }}" class="btn btn-sm btn-iec-outline">Reset Filter</a>
+                                    @else
+                                        <a href="{{ route('admin.verifikasi-pembayaran') }}" class="btn btn-sm btn-iec-outline">Buka Verifikasi Pembayaran</a>
+                                    @endif
+                                </div>
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -85,7 +122,7 @@
     </div>
 
     <div class="d-flex flex-wrap gap-3">
-        <a href="{{ route('admin.proses-saw') }}" class="btn btn-iec px-4">Buka Proses SAW</a>
-        <a href="{{ route('admin.penempatan-siswa') }}" class="btn btn-iec-outline px-4">Penempatan Siswa</a>
+        <a href="{{ route('admin.proses-saw') }}" class="btn btn-iec px-4">Buka Pengurutan Prioritas</a>
+        <a href="{{ route('admin.penempatan-siswa') }}" class="btn btn-iec-outline px-4">Buka Penempatan Siswa</a>
     </div>
 @endsection

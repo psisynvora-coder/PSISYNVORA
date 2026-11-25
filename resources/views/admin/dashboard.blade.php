@@ -291,118 +291,100 @@
         </svg>
     </div>
 
-    <!-- 2. Empat Kartu Ringkasan (100% Dinamis dari Database) -->
+    <!-- 2. Empat Kartu Ringkasan (Klik langsung ke halaman terkait) -->
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-xl-3">
-            <div class="adm-stat-card tone-green">
-                <i class="bi bi-people-fill adm-stat-icon" aria-hidden="true"></i>
-                <div>
-                    <div class="adm-stat-title">Calon Siswa Baru</div>
-                    <div class="adm-stat-num">{{ $calonSiswaCount }}</div>
-                    <div class="adm-stat-sub">Data pendaftaran masuk</div>
+            <a href="{{ route('admin.calon-siswa') }}" class="iec-stat-link">
+                <div class="adm-stat-card tone-green">
+                    <i class="bi bi-people-fill adm-stat-icon" aria-hidden="true"></i>
+                    <div>
+                        <div class="adm-stat-title">Calon Siswa Baru</div>
+                        <div class="adm-stat-num">{{ $calonSiswaCount }}</div>
+                        <div class="adm-stat-sub">Data pendaftaran masuk</div>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
 
         <div class="col-sm-6 col-xl-3">
-            <div class="adm-stat-card tone-amber">
-                <i class="bi bi-credit-card-2-front-fill adm-stat-icon" aria-hidden="true"></i>
-                <div>
-                    <div class="adm-stat-title">Menunggu Verifikasi</div>
-                    <div class="adm-stat-num">{{ $menungguVerifikasiCount }}</div>
-                    <div class="adm-stat-sub">Pembayaran belum diperiksa</div>
+            <a href="{{ route('admin.verifikasi-pembayaran') }}" class="iec-stat-link">
+                <div class="adm-stat-card tone-amber">
+                    <i class="bi bi-credit-card-2-front-fill adm-stat-icon" aria-hidden="true"></i>
+                    <div>
+                        <div class="adm-stat-title">Menunggu Verifikasi</div>
+                        <div class="adm-stat-num">{{ $menungguVerifikasiCount }}</div>
+                        <div class="adm-stat-sub">Pembayaran belum diperiksa</div>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
 
         <div class="col-sm-6 col-xl-3">
-            <div class="adm-stat-card tone-mint">
-                <i class="bi bi-list-ul adm-stat-icon" aria-hidden="true"></i>
-                <div>
-                    <div class="adm-stat-title">Waiting List</div>
-                    <div class="adm-stat-num">{{ $waitingListCount }}</div>
-                    <div class="adm-stat-sub">Siswa resmi dalam antrean</div>
+            <a href="{{ route('admin.waiting-list') }}" class="iec-stat-link">
+                <div class="adm-stat-card tone-mint">
+                    <i class="bi bi-list-ul adm-stat-icon" aria-hidden="true"></i>
+                    <div>
+                        <div class="adm-stat-title">Waiting List</div>
+                        <div class="adm-stat-num">{{ $waitingListCount }}</div>
+                        <div class="adm-stat-sub">Siswa resmi dalam Waiting List</div>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
 
         <div class="col-sm-6 col-xl-3">
-            <div class="adm-stat-card tone-blue">
-                <i class="bi bi-collection adm-stat-icon" aria-hidden="true"></i>
-                <div>
-                    <div class="adm-stat-title">Kelompok Kelas Aktif</div>
-                    <div class="adm-stat-num">{{ $kelompokKelasAktifCount }}</div>
-                    <div class="adm-stat-sub">Maks. 13 siswa per kelompok</div>
+            <a href="{{ route('admin.data-kelas') }}" class="iec-stat-link">
+                <div class="adm-stat-card tone-blue">
+                    <i class="bi bi-collection adm-stat-icon" aria-hidden="true"></i>
+                    <div>
+                        <div class="adm-stat-title">Kelompok Kelas Aktif</div>
+                        <div class="adm-stat-num">{{ $kelompokKelasAktifCount }}</div>
+                        <div class="adm-stat-sub">Maks. 13 siswa per kelompok</div>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
     </div>
 
-    <!-- 3. Pekerjaan yang Perlu Diperhatikan & Aksi Cepat -->
-    <div class="row g-3 mb-4">
-        <div class="col-lg-6">
-            <div class="iec-card h-100">
-                <div class="adm-card-head">
-                    <i class="bi bi-clipboard-check" aria-hidden="true"></i>
-                    <span>Pekerjaan yang Perlu Diperhatikan</span>
-                </div>
-                <div class="adm-task-list">
-                    <a href="{{ route('admin.verifikasi-pembayaran') }}" class="adm-task-row">
-                        <span class="adm-task-left">
-                            <i class="bi bi-credit-card" aria-hidden="true"></i>
-                            <span>Pembayaran menunggu verifikasi</span>
-                        </span>
-                        <span class="d-inline-flex align-items-center gap-2">
-                            <span class="adm-count-pill amber">{{ $menungguVerifikasiCount }}</span>
-                            <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-                        </span>
-                    </a>
-
-                    <a href="{{ route('admin.calon-siswa', ['filter' => 'menunggu_owner']) }}" class="adm-task-row">
-                        <span class="adm-task-left">
-                            <i class="bi bi-people" aria-hidden="true"></i>
-                            <span>Calon siswa menunggu keputusan penempatan Owner</span>
-                        </span>
-                        <span class="d-inline-flex align-items-center gap-2">
-                            <span class="adm-count-pill blue">{{ $menungguProsesPenempatanCount }}</span>
-                            <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-                        </span>
-                    </a>
-                </div>
-            </div>
+    <!-- 3. Kartu Gabungan "Perlu Tindakan" -->
+    <div class="iec-card mb-4">
+        <div class="adm-card-head">
+            <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+            <span>Perlu Tindakan</span>
         </div>
+        <div class="adm-task-list">
+            <div class="adm-task-row flex-wrap">
+                <span class="adm-task-left">
+                    <i class="bi bi-credit-card" aria-hidden="true"></i>
+                    <span>Pembayaran menunggu verifikasi</span>
+                    <span class="adm-count-pill amber">{{ $menungguVerifikasiCount }}</span>
+                </span>
+                <a href="{{ route('admin.verifikasi-pembayaran') }}" class="btn btn-sm btn-iec">Verifikasi Pembayaran</a>
+            </div>
 
-        <div class="col-lg-6">
-            <div class="iec-card h-100">
-                <div class="adm-card-head">
-                    <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
-                    <span>Aksi Cepat</span>
-                </div>
-                <div class="d-flex flex-column gap-2">
-                    <a href="{{ route('admin.verifikasi-pembayaran') }}" class="adm-quick-link">
-                        <span class="adm-quick-link-left">
-                            <i class="bi bi-credit-card" aria-hidden="true"></i>
-                            <span>Verifikasi Pembayaran</span>
-                        </span>
-                        <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-                    </a>
+            <div class="adm-task-row flex-wrap">
+                <span class="adm-task-left">
+                    <i class="bi bi-people" aria-hidden="true"></i>
+                    <span>Calon siswa menunggu keputusan Penempatan Owner</span>
+                    <span class="adm-count-pill blue">{{ $menungguProsesPenempatanCount }}</span>
+                </span>
+                <a href="{{ route('admin.calon-siswa', ['filter' => 'menunggu_owner']) }}" class="btn btn-sm btn-iec-outline">Lihat Daftar</a>
+            </div>
 
-                    <a href="{{ route('admin.proses-saw') }}" class="adm-quick-link">
-                        <span class="adm-quick-link-left">
-                            <i class="bi bi-bar-chart" aria-hidden="true"></i>
-                            <span>Proses SAW</span>
-                        </span>
-                        <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-                    </a>
+            <div class="adm-task-row flex-wrap">
+                <span class="adm-task-left">
+                    <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                    <span>Perbarui peringkat prioritas Waiting List</span>
+                </span>
+                <a href="{{ route('admin.proses-saw') }}" class="btn btn-sm btn-iec-outline">Buka Pengurutan Prioritas</a>
+            </div>
 
-                    <a href="{{ route('admin.penempatan-siswa') }}" class="adm-quick-link">
-                        <span class="adm-quick-link-left">
-                            <i class="bi bi-mortarboard" aria-hidden="true"></i>
-                            <span>Penempatan Siswa</span>
-                        </span>
-                        <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
-                    </a>
-                </div>
+            <div class="adm-task-row flex-wrap">
+                <span class="adm-task-left">
+                    <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                    <span>Tempatkan siswa sesuai urutan prioritas</span>
+                </span>
+                <a href="{{ route('admin.penempatan-siswa') }}" class="btn btn-sm btn-iec-outline">Buka Penempatan Siswa</a>
             </div>
         </div>
     </div>
@@ -415,7 +397,7 @@
                     <i class="bi bi-list-ul" aria-hidden="true"></i>
                     <span>Waiting List Terbaru</span>
                 </div>
-                <div class="iec-table-wrap">
+                <div class="table-responsive iec-table-wrap">
                     <table class="iec-table">
                         <thead>
                             <tr>
@@ -451,12 +433,16 @@
                                             <span class="text-iec-muted" style="font-size: 0.78rem;">Belum dihitung</span>
                                         @endif
                                     </td>
-                                    <td><span class="adm-status-pill">{{ $wl->status }}</span></td>
+                                    <td>@include('partials.status-badge', ['status' => $wl->status, 'size' => 'sm'])</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center text-iec-muted py-4">
-                                        Belum ada siswa yang resmi masuk waiting list (memerlukan penempatan Owner &amp; verifikasi pembayaran Admin).
+                                    <td colspan="5">
+                                        <div class="iec-empty-state">
+                                            <i class="bi bi-people" aria-hidden="true"></i>
+                                            <p>Belum ada siswa yang resmi masuk Waiting List (memerlukan Penempatan Owner &amp; verifikasi pembayaran Admin).</p>
+                                            <a href="{{ route('admin.verifikasi-pembayaran') }}" class="btn btn-sm btn-iec-outline">Periksa Verifikasi Pembayaran</a>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforelse
@@ -472,7 +458,7 @@
                     <i class="bi bi-layers" aria-hidden="true"></i>
                     <span>Data Kelompok Kelas</span>
                 </div>
-                <div class="iec-table-wrap">
+                <div class="table-responsive iec-table-wrap">
                     <table class="iec-table">
                         <thead>
                             <tr>
@@ -495,11 +481,11 @@
                                     <td class="fw-bold {{ $k['sisa_slot'] > 0 ? 'text-iec' : 'text-iec-danger' }}">{{ $k['sisa_slot'] }}</td>
                                     <td>
                                         @if($k['status_kelompok'] === 'Aktif')
-                                            <span class="adm-status-pill" style="font-size: 0.72rem;">Aktif</span>
+                                            @include('partials.status-badge', ['status' => 'Aktif', 'tone' => 'green', 'size' => 'sm'])
                                         @elseif($k['status_kelompok'] === 'Belum memiliki jadwal')
-                                            <span class="text-iec-muted" style="font-size: 0.74rem;">Belum memiliki jadwal</span>
+                                            @include('partials.status-badge', ['status' => 'Belum memiliki jadwal', 'tone' => 'gray', 'size' => 'sm'])
                                         @else
-                                            <span class="adm-lock-badge">{{ $k['status_penerimaan'] }}</span>
+                                            @include('partials.status-badge', ['status' => $k['status_penerimaan'], 'tone' => 'red', 'size' => 'sm'])
                                         @endif
                                     </td>
                                 </tr>

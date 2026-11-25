@@ -367,8 +367,10 @@ class WaitingListService
             throw new InvalidArgumentException('Kelas yang sudah berjalan selama 2 bulan tidak menerima siswa baru.');
         }
 
-        $kelas->loadMissing('level');
+        $kelas->loadMissing(['level', 'jadwal']);
         $jenisKelas = $kelas->level ? $kelas->level->jenis_kelas : null;
+        $namaKelas = $kelas->level ? trim($kelas->level->jenis_kelas . ' ' . $kelas->level->nama_level) : 'Kelompok Kelas';
+        $namaJadwal = $kelas->jadwal ? $kelas->jadwal->deskripsi : '-';
 
         $pendaftaran->level_id = $kelas->level_id;
         $pendaftaran->jadwal_id = $kelas->jadwal_id;
@@ -377,6 +379,9 @@ class WaitingListService
         }
         if (Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {
             $pendaftaran->penempatan_oleh_owner = true;
+        }
+        if (Schema::hasColumn('pendaftarans', 'penempatan_at')) {
+            $pendaftaran->penempatan_at = now();
         }
 
         if (Schema::hasColumn('pendaftarans', 'nominal_dp')) {
@@ -398,7 +403,7 @@ class WaitingListService
             $pendaftaran->siswa_id,
             'Penempatan',
             'Penempatan kelas ditentukan',
-            'Penempatan kelas Anda telah ditentukan. Silakan periksa informasi kelas dan jadwal.'
+            'Penempatan kelas Anda telah ditentukan: ' . $namaKelas . ' (' . $namaJadwal . '). Silakan lakukan pembayaran DP.'
         );
 
         // Trigger WhatsApp Notification 1: Penempatan Kelas (only if student consented)
@@ -472,6 +477,9 @@ class WaitingListService
         }
         if (Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {
             $pendaftaran->penempatan_oleh_owner = true;
+        }
+        if (Schema::hasColumn('pendaftarans', 'penempatan_at')) {
+            $pendaftaran->penempatan_at = now();
         }
         if (Schema::hasColumn('pendaftarans', 'nominal_dp')) {
             $pendaftaran->nominal_dp = $this->resolveNominalDp($jenisKelas);
@@ -583,7 +591,7 @@ class WaitingListService
             'level_id' => null,
             'jadwal_id' => $newJadwalId ?: $closedPendaftaran->jadwal_id,
             'tgl_daftar' => now(),
-            'status' => 'Pendaftaran Berhasil',
+            'status' => 'Menunggu Penempatan Owner',
         ];
 
         if (Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {
@@ -596,12 +604,12 @@ class WaitingListService
     }
 
     /**
-     * Student chooses payment method (QRIS, Transfer, or Tunai) before uploading proof.
+     * Student chooses payment method (QRIS or Tunai) before uploading proof.
      */
     public function selectPaymentMethod(Pendaftaran $pendaftaran, string $metode): Pendaftaran
     {
-        if (!in_array($metode, ['QRIS', 'Transfer', 'Tunai'], true)) {
-            throw new InvalidArgumentException('Metode pembayaran hanya boleh QRIS, Transfer, atau Tunai.');
+        if (!in_array($metode, ['QRIS', 'Tunai'], true)) {
+            throw new InvalidArgumentException('Metode pembayaran yang tersedia hanya QRIS atau Tunai.');
         }
 
         $currentPayStatus = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
@@ -622,13 +630,13 @@ class WaitingListService
     }
 
     /**
-     * Student uploads manual DP payment proof (QRIS, Transfer, or Tunai).
+     * Student uploads manual DP payment proof (QRIS or Tunai).
      * Nominal DP is always computed server-side from official IEC tariffs.
      */
-    public function submitPaymentProof(Pendaftaran $pendaftaran, string $buktiPath, string $metode = 'Transfer'): Pendaftaran
+    public function submitPaymentProof(Pendaftaran $pendaftaran, string $buktiPath, string $metode = 'Tunai'): Pendaftaran
     {
-        if (!in_array($metode, ['QRIS', 'Transfer', 'Tunai'], true)) {
-            throw new InvalidArgumentException('Metode pembayaran hanya boleh QRIS, Transfer, atau Tunai.');
+        if (!in_array($metode, ['QRIS', 'Tunai'], true)) {
+            throw new InvalidArgumentException('Metode pembayaran yang tersedia hanya QRIS atau Tunai.');
         }
 
         $currentPayStatus = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
@@ -669,7 +677,7 @@ class WaitingListService
     ): Pendaftaran {
         if (!$isValid) {
             $pendaftaran->status_pembayaran = 'Perlu Perbaikan';
-            $pendaftaran->catatan_pembayaran = $catatan ?: 'Bukti pembayaran tidak sesuai. Mohon unggah ulang bukti yang jelas dan valid.';
+            $pendaftaran->catatan_pembayaran = ($catatan !== null && trim($catatan) !== '') ? trim($catatan) : null;
             $pendaftaran->verified_at = null;
             if (Schema::hasColumn('pendaftarans', 'verified_by')) {
                 $pendaftaran->verified_by = $adminUserId;

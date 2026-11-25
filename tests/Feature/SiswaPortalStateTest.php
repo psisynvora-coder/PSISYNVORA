@@ -153,7 +153,7 @@ class SiswaPortalStateTest extends TestCase
 
         $this->actingAs($user)->get('/siswa/notifikasi')
             ->assertOk()
-            ->assertSee('Penempatan kelas Anda telah ditentukan. Silakan periksa informasi kelas dan jadwal.')
+            ->assertSee('Penempatan kelas Anda telah ditentukan: Elementary Level 1')
             ->assertDontSee('resmi masuk waiting list');
     }
 

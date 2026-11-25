@@ -36,26 +36,13 @@
             <h1>Pengaturan QRIS Resmi IEC</h1>
             <p>Unggah, perbarui, dan atur status aktif foto QRIS resmi International English Course untuk pembayaran DP manual.</p>
         </div>
-        <span class="badge {{ $qrisActive ? 'bg-light text-success' : 'bg-warning text-dark' }} px-3 py-2" style="font-size: 0.82rem;">
-            Status: {{ $qrisActive ? 'QRIS Aktif' : 'Belum Tersedia' }}
-        </span>
+        @include('partials.status-badge', [
+            'status' => 'Status: ' . ($qrisActive ? 'QRIS Aktif' : 'Belum Tersedia'),
+            'tone' => $qrisActive ? 'green' : 'yellow',
+        ])
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success border-0 mb-4" style="border-radius: 10px; font-size: 0.88rem;">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-danger border-0 mb-4" style="border-radius: 10px; font-size: 0.86rem;">
-            <ul class="mb-0 ps-3">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.flash-alerts')
 
     <div class="row g-4">
         <!-- Kiri: Gambar QRIS Aktif Saat Ini -->
@@ -63,9 +50,11 @@
             <div class="iec-card h-100">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div class="iec-card-title mb-0">Foto QRIS Tersimpan</div>
-                    <span class="fw-bold {{ $qrisActive ? 'text-iec' : 'text-iec-amber' }}" style="font-size: 0.82rem;">
-                        {{ $qrisActive ? 'Aktif di Portal Siswa' : ($qrisHasImage ? 'Dinonaktifkan' : 'Belum Diunggah') }}
-                    </span>
+                    @include('partials.status-badge', [
+                        'status' => $qrisActive ? 'Aktif di Portal Siswa' : ($qrisHasImage ? 'Dinonaktifkan' : 'Belum Diunggah'),
+                        'tone' => $qrisActive ? 'green' : 'gray',
+                        'size' => 'sm',
+                    ])
                 </div>
 
                 @if($qrisHasImage)
@@ -113,14 +102,18 @@
                             accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                             required
                         >
-                        <div class="text-iec-muted mt-1" style="font-size: 0.78rem;">
-                            Format yang diterima: JPG, JPEG, atau PNG (maksimal 4 MB). Gunakan foto asli QRIS resmi IEC tanpa mengubah atau memotong pola QR code.
+                        <div class="text-iec-muted mt-1" style="font-size: 13px;">
+                            Format yang diterima: <strong>JPG, JPEG, atau PNG</strong> (maksimal <strong>4 MB</strong>). Gunakan foto asli QRIS resmi IEC tanpa mengubah atau memotong pola QR code.
                         </div>
+                        @error('qris_image')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <!-- Preview Sebelum Menyimpan -->
                     <div id="qrisPreviewWrap" class="qris-display-box mb-3 d-none">
-                        <div class="small fw-semibold text-iec-muted mb-2">Pratinjau Gambar QRIS Sebelum Disimpan</div>
+                        <div class="small fw-semibold text-iec mb-1">Pratinjau Gambar QRIS Sebelum Disimpan</div>
+                        <div id="qrisPreviewMeta" class="text-iec-muted mb-2" style="font-size: 13px;"></div>
                         <img id="qrisPreviewImg" src="" alt="Pratinjau gambar QRIS">
                     </div>
 
@@ -143,6 +136,7 @@
         const input = document.getElementById('qris_image');
         const wrap = document.getElementById('qrisPreviewWrap');
         const img = document.getElementById('qrisPreviewImg');
+        const meta = document.getElementById('qrisPreviewMeta');
 
         if (input && wrap && img) {
             input.addEventListener('change', function () {
@@ -150,7 +144,13 @@
                 if (!file) {
                     wrap.classList.add('d-none');
                     img.src = '';
+                    if (meta) meta.textContent = '';
                     return;
+                }
+                if (meta) {
+                    const kb = file.size / 1024;
+                    const sizeText = kb >= 1024 ? (kb / 1024).toFixed(2) + ' MB' : Math.round(kb) + ' KB';
+                    meta.textContent = 'File terpilih: ' + file.name + ' (' + sizeText + ')';
                 }
                 const reader = new FileReader();
                 reader.onload = function (e) {

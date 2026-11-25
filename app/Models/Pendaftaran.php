@@ -14,6 +14,7 @@ class Pendaftaran extends Model
         'jadwal_id',
         'kelas_id',
         'penempatan_oleh_owner',
+        'penempatan_at',
         'status_pembayaran',
         'metode_pembayaran',
         'nominal_dp',
@@ -27,6 +28,7 @@ class Pendaftaran extends Model
 
     protected $casts = [
         'penempatan_oleh_owner' => 'boolean',
+        'penempatan_at' => 'datetime',
         'nominal_dp' => 'integer',
         'verified_at' => 'datetime',
         'verified_by' => 'integer',

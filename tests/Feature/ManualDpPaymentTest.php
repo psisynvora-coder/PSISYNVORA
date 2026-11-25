@@ -106,22 +106,28 @@ class ManualDpPaymentTest extends TestCase
         return [$user, $pendaftaran];
     }
 
-    public function test_1_transfer_upload_prevents_duplicate_and_secures_proof(): void
+    public function test_1_qris_and_tunai_upload_prevents_duplicate_and_secures_proof(): void
     {
         [$student, $pendaftaran] = $this->makeStudentWithRegistration('pay_tf', 'Nadia Putri');
         [$otherStudent] = $this->makeStudentWithRegistration('pay_other', 'Siswa Lain');
 
-        $file = UploadedFile::fake()->create('bukti-transfer.jpg', 120, 'image/jpeg');
+        $file = UploadedFile::fake()->create('bukti-tunai.jpg', 120, 'image/jpeg');
+
+        // Transfer method is no longer accepted for new submissions
+        $this->actingAs($student)->post('/siswa/pembayaran', [
+            'metode_pembayaran' => 'Transfer',
+            'bukti_pembayaran' => $file,
+        ])->assertSessionHasErrors('metode_pembayaran');
 
         // Even if someone tampers with nominal_dp in request, server ignores it and uses Rp270.000
         $this->actingAs($student)->post('/siswa/pembayaran', [
-            'metode_pembayaran' => 'Transfer',
+            'metode_pembayaran' => 'Tunai',
             'nominal_dp' => 1000,
             'bukti_pembayaran' => $file,
         ])->assertRedirect('/siswa/pembayaran');
 
         $pendaftaran->refresh();
-        $this->assertSame('Transfer', $pendaftaran->metode_pembayaran);
+        $this->assertSame('Tunai', $pendaftaran->metode_pembayaran);
         $this->assertSame(270000, $pendaftaran->nominal_dp);
         $this->assertSame('Menunggu Verifikasi', $pendaftaran->status_pembayaran);
         Storage::disk('local')->assertExists($pendaftaran->bukti_pembayaran);
@@ -129,7 +135,7 @@ class ManualDpPaymentTest extends TestCase
         // Duplicate upload blocked while waiting verification
         $file2 = UploadedFile::fake()->create('bukti2.png', 100, 'image/png');
         $this->actingAs($student)->post('/siswa/pembayaran', [
-            'metode_pembayaran' => 'Transfer',
+            'metode_pembayaran' => 'Tunai',
             'bukti_pembayaran' => $file2,
         ])->assertSessionHasErrors('pembayaran');
 
@@ -175,9 +181,20 @@ class ManualDpPaymentTest extends TestCase
 
         $file1 = UploadedFile::fake()->create('blur.jpg', 100, 'image/jpeg');
         $this->actingAs($student)->post('/siswa/pembayaran', [
-            'metode_pembayaran' => 'Transfer',
+            'metode_pembayaran' => 'Tunai',
             'bukti_pembayaran' => $file1,
         ])->assertRedirect('/siswa/pembayaran');
+
+        // TC-031: Keputusan perbaikan tanpa catatan atau < 5 karakter wajib ditolak
+        $this->actingAs($this->admin)->post('/admin/verifikasi-pembayaran/' . $pendaftaran->id, [
+            'keputusan' => 'perbaikan',
+            'catatan_pembayaran' => '',
+        ])->assertSessionHasErrors('catatan_pembayaran');
+
+        $this->actingAs($this->admin)->post('/admin/verifikasi-pembayaran/' . $pendaftaran->id, [
+            'keputusan' => 'perbaikan',
+            'catatan_pembayaran' => 'abc',
+        ])->assertSessionHasErrors('catatan_pembayaran');
 
         $this->actingAs($this->admin)->post('/admin/verifikasi-pembayaran/' . $pendaftaran->id, [
             'keputusan' => 'perbaikan',
@@ -186,6 +203,7 @@ class ManualDpPaymentTest extends TestCase
 
         $pendaftaran->refresh();
         $this->assertSame('Perlu Perbaikan', $pendaftaran->status_pembayaran);
+        $this->assertSame('Foto buram, mohon unggah ulang.', $pendaftaran->catatan_pembayaran);
         $this->assertNull(WaitingList::where('pendaftaran_id', $pendaftaran->id)->first());
 
         // Student sees Admin's note and can re-upload without redoing registration
@@ -195,7 +213,7 @@ class ManualDpPaymentTest extends TestCase
 
         $file2 = UploadedFile::fake()->create('jelas.png', 110, 'image/png');
         $this->actingAs($student)->post('/siswa/pembayaran', [
-            'metode_pembayaran' => 'Transfer',
+            'metode_pembayaran' => 'Tunai',
             'bukti_pembayaran' => $file2,
         ])->assertRedirect('/siswa/pembayaran');
 
@@ -213,7 +231,7 @@ class ManualDpPaymentTest extends TestCase
 
         $file = UploadedFile::fake()->create('dp.jpg', 100, 'image/jpeg');
         $this->actingAs($student)->post('/siswa/pembayaran', [
-            'metode_pembayaran' => 'Transfer',
+            'metode_pembayaran' => 'Tunai',
             'bukti_pembayaran' => $file,
         ])->assertSessionHasErrors('pembayaran');
     }
@@ -223,11 +241,14 @@ class ManualDpPaymentTest extends TestCase
         // Condition 1: Placed by Owner, has NOT selected method
         [, $pNoMethod] = $this->makeStudentWithRegistration('sync_1', 'Siswa Belum Pilih Metode');
 
-        // Condition 2: Selected Transfer, has NOT uploaded proof
-        [$uTf, $pTfOnly] = $this->makeStudentWithRegistration('sync_2', 'Siswa Pilih Transfer');
-        $this->actingAs($uTf)->post('/siswa/pembayaran/metode', [
+        // Condition 2: Legacy Transfer record still renders and can be verified by Admin
+        [, $pLegacyTf] = $this->makeStudentWithRegistration('sync_2', 'Siswa Legacy Transfer');
+        $pLegacyTf->update([
             'metode_pembayaran' => 'Transfer',
-        ])->assertRedirect('/siswa/pembayaran');
+            'bukti_pembayaran' => 'private/bukti-pembayaran/legacy.jpg',
+            'status_pembayaran' => 'Menunggu Verifikasi',
+        ]);
+        Storage::disk('local')->put('private/bukti-pembayaran/legacy.jpg', 'fake-image');
 
         // Condition 3: Selected Tunai, has NOT uploaded receipt
         [$uCash, $pCashOnly] = $this->makeStudentWithRegistration('sync_3', 'Siswa Pilih Tunai');
@@ -240,7 +261,7 @@ class ManualDpPaymentTest extends TestCase
             'keputusan' => 'valid',
         ])->assertSessionHasErrors('verifikasi');
 
-        // Check Admin table renders exact states
+        // Check Admin table renders exact states including legacy Transfer
         $this->actingAs($this->admin)->get('/admin/verifikasi-pembayaran')
             ->assertOk()
             ->assertSee('Siswa Belum Pilih Metode')
@@ -248,13 +269,19 @@ class ManualDpPaymentTest extends TestCase
             ->assertSee('Belum Diunggah')
             ->assertSee('Menunggu Pembayaran')
             ->assertSee('Tidak tersedia')
-            ->assertSee('Siswa Pilih Transfer')
+            ->assertSee('Siswa Legacy Transfer')
+            ->assertSee('Transfer')
             ->assertSee('Siswa Pilih Tunai')
             ->assertSee('Menunggu Bukti Pembayaran');
 
-        // None of them entered waiting list
+        // Legacy Transfer record can still be verified by Admin
+        $this->actingAs($this->admin)->post('/admin/verifikasi-pembayaran/' . $pLegacyTf->id, [
+            'keputusan' => 'valid',
+        ])->assertRedirect('/admin/verifikasi-pembayaran');
+        $this->assertSame('Terverifikasi', $pLegacyTf->fresh()->status_pembayaran);
+
+        // Unverified ones did not enter waiting list
         $this->assertNull(WaitingList::where('pendaftaran_id', $pNoMethod->id)->first());
-        $this->assertNull(WaitingList::where('pendaftaran_id', $pTfOnly->id)->first());
         $this->assertNull(WaitingList::where('pendaftaran_id', $pCashOnly->id)->first());
     }
 }

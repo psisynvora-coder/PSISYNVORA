@@ -13,6 +13,12 @@
         <p>Tinjau antrean, kesiapan periode, dan hasil evaluasi setiap kelompok.</p>
     </div>
 
+    <div id="evaluasiAlert" class="alert alert-success alert-dismissible fade show border-0 mb-3 d-none align-items-center gap-2" role="alert" style="border-radius: 12px; font-size: 14px;">
+        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+        <span>Evaluasi pembukaan kelas berhasil diperbarui sesuai data terbaru.</span>
+        <button type="button" class="btn-close" onclick="document.getElementById('evaluasiAlert').classList.add('d-none')" aria-label="Tutup"></button>
+    </div>
+
     <!-- Filter & Action Bar -->
     <div class="row g-3 align-items-center mb-3">
         <div class="col-md-4">
@@ -31,7 +37,7 @@
             </select>
         </div>
         <div class="col-md-4">
-            <button type="button" class="btn btn-iec w-100" onclick="alert('Evaluasi Rule-Based diperbarui sesuai data terbaru.')">
+            <button type="button" class="btn btn-iec w-100" onclick="var el = document.getElementById('evaluasiAlert'); el.classList.remove('d-none'); el.classList.add('d-flex');">
                 Evaluasi ulang
             </button>
         </div>
@@ -56,22 +62,22 @@
                         <td>Elementary Level 1</td>
                         <td>7</td>
                         <td>Selesai / terlaksana</td>
-                        <td>Layak</td>
-                        <td class="text-iec fw-bold">Diproses</td>
+                        <td>@include('partials.status-badge', ['status' => 'Layak', 'size' => 'sm'])</td>
+                        <td>@include('partials.status-badge', ['status' => 'Diproses', 'size' => 'sm'])</td>
                     </tr>
                     <tr>
                         <td>Children Level 1</td>
                         <td>3</td>
                         <td>Belum lengkap</td>
-                        <td>Belum</td>
-                        <td class="text-iec fw-bold">Menunggu</td>
+                        <td>@include('partials.status-badge', ['status' => 'Belum', 'size' => 'sm'])</td>
+                        <td>@include('partials.status-badge', ['status' => 'Menunggu', 'size' => 'sm'])</td>
                     </tr>
                     <tr>
                         <td>Intermediate Level 2</td>
                         <td>—</td>
                         <td>Selesai / terlaksana</td>
-                        <td>Layak*</td>
-                        <td class="text-iec fw-bold">Diproses</td>
+                        <td>@include('partials.status-badge', ['status' => 'Layak*', 'size' => 'sm'])</td>
+                        <td>@include('partials.status-badge', ['status' => 'Diproses', 'size' => 'sm'])</td>
                     </tr>
                 </tbody>
             </table>

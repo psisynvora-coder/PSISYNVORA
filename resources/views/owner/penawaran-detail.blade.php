@@ -13,15 +13,7 @@
         <p>Tinjau alasan penolakan siswa dan kirim penawaran jadwal alternatif sesuai jenis kelas dan level yang ditetapkan.</p>
     </div>
 
-    @if($errors->any())
-        <div class="alert alert-danger border-0 mb-4" style="border-radius: 10px; font-size: 0.86rem;">
-            <ul class="mb-0 ps-3">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.flash-alerts')
 
     <div class="row g-3 mb-4">
         <div class="col-lg-6">
@@ -36,7 +28,7 @@
                         <span class="text-iec-muted">Preferensi Alternatif Siswa:</span>
                         <strong>{{ trim(($offer->alternatif_hari ?? '') . ' ' . ($offer->alternatif_waktu ?? '')) ?: 'Tidak disebutkan' }}</strong>
                     </div>
-                    <div><span class="text-iec-muted">Tanggal Pengajuan:</span> {{ $offer->responded_at ? $offer->responded_at->format('d M Y, H:i') . ' WITA' : '-' }}</div>
+                    <div><span class="text-iec-muted">Tanggal Pengajuan:</span> {{ $offer->responded_at ? $offer->responded_at->format('d M Y, H.i') . ' WITA' : '-' }}</div>
                 </div>
             </div>
         </div>
@@ -101,8 +93,8 @@
                         <tr>
                             <td class="fw-bold">#{{ $h->urutan_penawaran }}</td>
                             <td>{{ $h->kelas && $h->kelas->jadwal ? $h->kelas->jadwal->deskripsi : '-' }}</td>
-                            <td>{{ $h->offered_at ? $h->offered_at->format('d M Y, H:i') : '-' }}</td>
-                            <td class="fw-semibold">{{ $h->status_penawaran }}</td>
+                            <td>{{ $h->offered_at ? $h->offered_at->format('d M Y, H.i') . ' WITA' : '-' }}</td>
+                            <td>@include('partials.status-badge', ['status' => $h->status_penawaran, 'size' => 'sm'])</td>
                             <td>{{ $h->alasan_penolakan ?: '—' }}</td>
                         </tr>
                     @endforeach

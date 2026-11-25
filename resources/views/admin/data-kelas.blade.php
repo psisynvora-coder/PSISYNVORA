@@ -13,11 +13,7 @@
         <p>Kelola seluruh 8 kategori kelas (4 jenis kelas &times; 2 level), jadwal, kuota maksimal 13 siswa, dan status penerimaan siswa baru.</p>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success border-0 mb-3" style="border-radius: 10px; font-size: 0.88rem;">
-            {{ session('success') }}
-        </div>
-    @endif
+    @include('partials.flash-alerts')
 
     <!-- Filter & Add Bar -->
     <form method="GET" action="{{ route('admin.data-kelas') }}" class="row g-3 align-items-center mb-3">
@@ -50,39 +46,75 @@
 
     <div class="iec-card">
         <div class="iec-card-title">Daftar Kelompok Kelas IEC</div>
-        <div class="iec-table-wrap">
+        <div class="table-responsive iec-table-wrap">
             <table class="iec-table">
                 <thead>
                     <tr>
                         <th>Kategori Kelas</th>
-                        <th>Jadwal</th>
-                        <th>Tgl Mulai</th>
+                        <th class="d-none d-md-table-cell">Jadwal</th>
+                        <th class="d-none d-md-table-cell">Tgl Mulai</th>
                         <th>Siswa</th>
-                        <th>Sisa Slot</th>
-                        <th>Kapasitas</th>
-                        <th>Status Kelas</th>
-                        <th>Penerimaan Siswa Baru</th>
+                        <th class="d-none d-md-table-cell">Sisa Slot</th>
+                        <th class="d-none d-md-table-cell">Kapasitas</th>
+                        <th class="d-none d-md-table-cell">Status Kelas</th>
+                        <th>Penerimaan</th>
+                        <th class="d-md-none text-end">Detail</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($filteredRows as $row)
+                        @php
+                            $kelasDetailRows = [
+                                ['label' => 'Kategori Kelas', 'value' => $row['nama']],
+                                ['label' => 'Jadwal', 'value' => $row['jadwal']],
+                                ['label' => 'Tanggal Mulai', 'value' => $row['periode_mulai'] ?: '—'],
+                                ['label' => 'Siswa / Kapasitas', 'value' => $row['jumlah_siswa'] . ' / ' . $row['kapasitas'] . ' (Sisa slot: ' . $row['sisa_slot'] . ')'],
+                                ['label' => 'Status Kelas', 'value' => $row['status_kelas']],
+                                ['label' => 'Penerimaan Siswa Baru', 'value' => $row['status_penerimaan']],
+                            ];
+                        @endphp
                         <tr>
-                            <td class="fw-semibold">{{ $row['nama'] }}</td>
-                            <td>{{ $row['jadwal'] }}</td>
-                            <td>{{ $row['periode_mulai'] ?: '—' }}</td>
-                            <td>{{ $row['jumlah_siswa'] }}</td>
-                            <td class="fw-bold {{ $row['sisa_slot'] > 0 ? 'text-iec' : 'text-iec-danger' }}">{{ $row['sisa_slot'] }}</td>
-                            <td>{{ $row['kapasitas'] }}</td>
-                            <td>{{ $row['status_kelas'] }}</td>
                             <td>
-                                <span class="fw-semibold {{ $row['status_kelompok'] === 'Aktif' ? 'text-iec' : ($row['status_kelompok'] === 'Belum memiliki jadwal' ? 'text-iec-muted' : 'text-iec-danger') }}">
-                                    {{ $row['status_penerimaan'] }}
-                                </span>
+                                <div class="fw-semibold">{{ $row['nama'] }}</div>
+                                <div class="text-iec-muted d-md-none" style="font-size: 0.74rem;">{{ $row['jadwal'] }}</div>
+                            </td>
+                            <td class="d-none d-md-table-cell">{{ $row['jadwal'] }}</td>
+                            <td class="d-none d-md-table-cell">{{ $row['periode_mulai'] ?: '—' }}</td>
+                            <td>
+                                <div>{{ $row['jumlah_siswa'] }}<span class="d-md-none text-iec-muted">/{{ $row['kapasitas'] }}</span></div>
+                            </td>
+                            <td class="d-none d-md-table-cell fw-bold {{ $row['sisa_slot'] > 0 ? 'text-iec' : 'text-iec-danger' }}">{{ $row['sisa_slot'] }}</td>
+                            <td class="d-none d-md-table-cell">{{ $row['kapasitas'] }}</td>
+                            <td class="d-none d-md-table-cell">@include('partials.status-badge', ['status' => $row['status_kelas'], 'size' => 'sm'])</td>
+                            <td>
+                                @include('partials.status-badge', [
+                                    'status' => $row['status_penerimaan'],
+                                    'tone' => $row['status_kelompok'] === 'Aktif' ? 'green' : ($row['status_kelompok'] === 'Belum memiliki jadwal' ? 'gray' : 'red'),
+                                    'size' => 'sm',
+                                ])
+                            </td>
+                            <td class="d-md-none text-end">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-iec-outline iec-mobile-detail-btn js-iec-detail"
+                                    data-detail-title="Detail Kelompok Kelas"
+                                    data-detail-rows='@json($kelasDetailRows)'
+                                >
+                                    <i class="bi bi-eye me-1" aria-hidden="true"></i>Lihat
+                                </button>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="8" class="text-center text-iec-muted py-4">Belum ada data kategori kelas.</td>
+                            <td colspan="9">
+                                <div class="iec-empty-state">
+                                    <i class="bi bi-book" aria-hidden="true"></i>
+                                    <p>Belum ada data Kelompok Kelas pada filter ini.</p>
+                                    <button type="button" class="btn btn-sm btn-iec" data-bs-toggle="modal" data-bs-target="#modalTambahKelas">
+                                        + Tambah Kelompok Jadwal
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>

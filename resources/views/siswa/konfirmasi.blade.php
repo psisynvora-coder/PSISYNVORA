@@ -13,32 +13,23 @@
         <p>Konfirmasi kesediaan mengikuti kelas setelah penempatan tersedia.</p>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success border-0 mb-4" style="border-radius: 10px; font-size: 0.88rem;">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-danger border-0 mb-4" style="border-radius: 10px; font-size: 0.86rem;">
-            <ul class="mb-0 ps-3">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.flash-alerts')
 
     <!-- Status Konfirmasi Card -->
     <div class="iec-card mb-4">
         @if($isPlaced && $konfirmasi)
-            <h2 class="text-iec fw-bold mb-2" style="font-size: 1.6rem;">Sudah Dikonfirmasi</h2>
-            <div class="fw-bold mb-2" style="font-size: 1rem;">Pilihan Anda: {{ $konfirmasi->status_konfirmasi }}</div>
+            <div class="mb-2">@include('partials.status-badge', ['status' => 'Sudah Dikonfirmasi', 'tone' => 'green'])</div>
+            <h2 class="text-iec fw-bold mb-2" style="font-size: 1.5rem;">Sudah Dikonfirmasi</h2>
+            <div class="fw-bold mb-2 d-flex align-items-center flex-wrap gap-2" style="font-size: 0.96rem;">
+                <span>Pilihan Anda:</span>
+                @include('partials.status-badge', ['status' => $konfirmasi->status_konfirmasi, 'size' => 'sm'])
+            </div>
             <p class="text-iec-muted mb-0" style="font-size: 0.9rem; line-height: 1.6;">
                 Konfirmasi keikutsertaan Anda telah tercatat. Terima kasih telah memberikan konfirmasi kepada IEC.
             </p>
         @elseif($isPlaced && $penempatanRecord)
-            <h2 class="text-iec-amber fw-bold mb-2" style="font-size: 1.6rem;">Menunggu Konfirmasi</h2>
+            <div class="mb-2">@include('partials.status-badge', ['status' => 'Menunggu Konfirmasi', 'tone' => 'yellow'])</div>
+            <h2 class="text-iec-amber fw-bold mb-2" style="font-size: 1.5rem;">Menunggu Konfirmasi</h2>
             <div class="fw-bold mb-2" style="font-size: 1rem;">Penempatan kelas Anda sudah tersedia.</div>
             <p class="text-iec-muted mb-4" style="font-size: 0.9rem; line-height: 1.6;">
                 Silakan tinjau informasi penempatan kelas Anda di bawah ini, lalu pilih apakah Anda bersedia atau tidak bersedia mengikuti kelas yang ditetapkan.
@@ -49,12 +40,20 @@
                 <button type="submit" name="status_konfirmasi" value="Bersedia" class="btn btn-iec px-4">
                     <i class="bi bi-check-circle me-1"></i>Bersedia Mengikuti Kelas
                 </button>
-                <button type="submit" name="status_konfirmasi" value="Tidak Bersedia" class="btn btn-iec-outline px-4" onclick="return confirm('Apakah Anda yakin memilih Tidak Bersedia?')">
+                <button
+                    type="submit"
+                    name="status_konfirmasi"
+                    value="Tidak Bersedia"
+                    class="btn btn-iec-outline text-danger px-4"
+                    data-confirm-title="Konfirmasi Tidak Bersedia"
+                    data-confirm="Jika Anda memilih Tidak Bersedia, penempatan kelas Anda saat ini akan dibatalkan dan kursi dapat dialihkan ke siswa berikutnya. Lanjutkan?"
+                >
                     Tidak Bersedia
                 </button>
             </form>
         @else
-            <h2 class="text-iec-amber fw-bold mb-2" style="font-size: 1.6rem;">Belum tersedia</h2>
+            <div class="mb-2">@include('partials.status-badge', ['status' => $statusSaatIni])</div>
+            <h2 class="text-iec-amber fw-bold mb-2" style="font-size: 1.5rem;">Belum tersedia</h2>
             <div class="fw-bold mb-2" style="font-size: 1rem;">Status saat ini: {{ $statusSaatIni }}.</div>
             <p class="text-iec-muted mb-0" style="font-size: 0.9rem; line-height: 1.6;">
                 Konfirmasi keikutsertaan baru dapat dilakukan setelah Owner IEC menetapkan penempatan kelas dan jadwal pembelajaran Anda.

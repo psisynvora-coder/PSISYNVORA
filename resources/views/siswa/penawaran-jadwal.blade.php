@@ -13,21 +13,7 @@
         <p>Tinjau penawaran kelas dan jadwal yang ditentukan oleh Owner IEC, lalu berikan respons Anda.</p>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success border-0 mb-4" style="border-radius: 10px; font-size: 0.88rem;">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-danger border-0 mb-4" style="border-radius: 10px; font-size: 0.86rem;">
-            <ul class="mb-0 ps-3">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.flash-alerts')
 
     @if($latestOffer)
         @php
@@ -41,9 +27,7 @@
         <div class="iec-card mb-4">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div class="iec-card-title mb-0">Penawaran Jadwal #{{ $latestOffer->urutan_penawaran }} dari {{ \App\Models\PenawaranJadwal::MAX_OFFERS }}</div>
-                <span class="badge {{ $latestOffer->status_penawaran === 'Diterima Siswa' ? 'bg-success-subtle text-success' : ($latestOffer->status_penawaran === 'Menunggu Respons Siswa' ? 'bg-warning-subtle text-warning-emphasis' : 'bg-danger-subtle text-danger') }} px-3 py-2">
-                    {{ $latestOffer->status_penawaran }}
-                </span>
+                @include('partials.status-badge', ['status' => $latestOffer->status_penawaran])
             </div>
 
             <div class="row g-3 mb-3">
@@ -138,10 +122,30 @@
                         Apabila Anda ingin melanjutkan, silakan lakukan pendaftaran kembali sebagai pendaftaran baru.
                     </div>
                 </div>
-                <form action="{{ route('siswa.penawaran-jadwal.daftar-ulang') }}" method="POST">
+                <form action="{{ route('siswa.daftar-ulang') }}" method="POST" class="p-3 rounded-3 border" style="background-color: #F7FAF8; border-color: #CBE7D8 !important;">
                     @csrf
+                    <div class="fw-bold mb-2 text-iec" style="font-size: 0.94rem;">Formulir Daftar Ulang (Preferensi Jadwal Baru)</div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="daftar_ulang_hari" class="form-label iec-label">Preferensi Hari Baru</label>
+                            <select id="daftar_ulang_hari" name="pilihan_hari" class="form-select iec-select">
+                                <option value="">Gunakan preferensi hari sebelumnya</option>
+                                <option value="Senin / Rabu / Jumat">Senin / Rabu / Jumat</option>
+                                <option value="Selasa / Kamis / Sabtu">Selasa / Kamis / Sabtu</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="daftar_ulang_waktu" class="form-label iec-label">Preferensi Jam Baru</label>
+                            <select id="daftar_ulang_waktu" name="pilihan_waktu" class="form-select iec-select">
+                                <option value="">Gunakan preferensi jam sebelumnya</option>
+                                <option value="15.00–16.30">15.00–16.30 WITA</option>
+                                <option value="16.30–18.00">16.30–18.00 WITA</option>
+                                <option value="19.00–20.30">19.00–20.30 WITA</option>
+                            </select>
+                        </div>
+                    </div>
                     <button type="submit" class="btn btn-iec px-4">
-                        <i class="bi bi-arrow-repeat me-1"></i>Daftar Ulang (Pendaftaran Baru)
+                        <i class="bi bi-arrow-repeat me-1"></i>Daftar Ulang
                     </button>
                 </form>
             @endif
@@ -170,7 +174,7 @@
                                     <td style="font-size: 0.8rem;">{{ $h->offered_at ? $h->offered_at->format('d M Y, H:i') : '-' }}</td>
                                     <td>{{ $h->kelas && $h->kelas->level ? $h->kelas->level->jenis_kelas . ' ' . $h->kelas->level->nama_level : '-' }}</td>
                                     <td>{{ $h->kelas && $h->kelas->jadwal ? $h->kelas->jadwal->deskripsi : '-' }}</td>
-                                    <td class="fw-semibold">{{ $h->status_penawaran }}</td>
+                                    <td>@include('partials.status-badge', ['status' => $h->status_penawaran, 'size' => 'sm'])</td>
                                     <td style="font-size: 0.8rem;">
                                         <div>{{ $h->alasan_penolakan ?: '—' }}</div>
                                         @if($h->alternatif_hari || $h->alternatif_waktu)
@@ -217,7 +221,7 @@
                                     {{ $prev->kelas && $prev->kelas->level ? $prev->kelas->level->jenis_kelas . ' ' . $prev->kelas->level->nama_level : '-' }}
                                     &mdash; {{ $prev->kelas && $prev->kelas->jadwal ? $prev->kelas->jadwal->deskripsi : '-' }}
                                 </td>
-                                <td class="fw-semibold">{{ $prev->status_penawaran }}</td>
+                                <td>@include('partials.status-badge', ['status' => $prev->status_penawaran, 'size' => 'sm'])</td>
                                 <td style="font-size: 0.8rem;">{{ $prev->alasan_penolakan ?: '—' }}</td>
                             </tr>
                         @endforeach

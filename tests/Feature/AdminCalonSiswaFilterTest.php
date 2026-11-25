@@ -57,7 +57,7 @@ class AdminCalonSiswaFilterTest extends TestCase
         ]);
     }
 
-    private function makeCandidate(string $nama, string $wa, string $status = 'Pendaftaran Berhasil'): Pendaftaran
+    private function makeCandidate(string $nama, string $wa, string $status = 'Menunggu Penempatan Owner'): Pendaftaran
     {
         $siswa = Siswa::create([
             'nama' => $nama,
@@ -84,33 +84,33 @@ class AdminCalonSiswaFilterTest extends TestCase
 
     public function test_all_eight_status_dropdown_filters_and_search_work_accurately(): void
     {
-        // 1. Pendaftaran Berhasil (no owner placement, no payment)
-        $p1 = $this->makeCandidate('Alpha Baru', '081111111111', 'Pendaftaran Berhasil');
+        // 1. Menunggu Penempatan Owner (no owner placement, no payment)
+        $p1 = $this->makeCandidate('Alpha Baru', '081111111111', 'Menunggu Penempatan Owner');
 
         // 2. Menunggu Penempatan (payment verified, but Owner has NOT placed yet)
         $p2 = $this->makeCandidate('Beta Belum Owner', '082222222222', 'Menunggu Penempatan');
-        $this->service->submitPaymentProof($p2, 'bukti/beta.jpg', 'Transfer');
+        $this->service->submitPaymentProof($p2, 'bukti/beta.jpg', 'Tunai');
         $this->service->verifyPaymentByAdmin($p2->fresh(), true, null, $this->admin->id);
 
         // 3. Menunggu Pembayaran (Owner placed, no proof uploaded yet)
-        $p3 = $this->makeCandidate('Gamma Belum Bayar', '083333333333', 'Pendaftaran Berhasil');
+        $p3 = $this->makeCandidate('Gamma Belum Bayar', '083333333333', 'Menunggu Penempatan Owner');
         $this->service->assignPlacementByOwner($p3, $this->kelasEl1);
 
         // 4. Menunggu Verifikasi Pembayaran (proof uploaded, awaiting Admin)
-        $p4 = $this->makeCandidate('Delta Tunggu Verif', '084444444444', 'Pendaftaran Berhasil');
+        $p4 = $this->makeCandidate('Delta Tunggu Verif', '084444444444', 'Menunggu Penempatan Owner');
         $this->service->assignPlacementByOwner($p4, $this->kelasEl1);
-        $this->service->submitPaymentProof($p4->fresh(), 'bukti/delta.jpg', 'Transfer');
+        $this->service->submitPaymentProof($p4->fresh(), 'bukti/delta.jpg', 'Tunai');
 
         // 5. Perlu Perbaikan Pembayaran
-        $p5 = $this->makeCandidate('Epsilon Perbaikan', '085555555555', 'Pendaftaran Berhasil');
+        $p5 = $this->makeCandidate('Epsilon Perbaikan', '085555555555', 'Menunggu Penempatan Owner');
         $this->service->assignPlacementByOwner($p5, $this->kelasEl1);
         $this->service->submitPaymentProof($p5->fresh(), 'bukti/eps.jpg', 'Tunai');
         $this->service->verifyPaymentByAdmin($p5->fresh(), false, 'Kurang jelas', $this->admin->id);
 
         // 6. Menunggu dalam Waiting List (Owner placed + Admin verified)
-        $p6 = $this->makeCandidate('Zeta Resmi WL', '086666666666', 'Pendaftaran Berhasil');
+        $p6 = $this->makeCandidate('Zeta Resmi WL', '086666666666', 'Menunggu Penempatan Owner');
         $this->service->assignPlacementByOwner($p6, $this->kelasEl1);
-        $this->service->submitPaymentProof($p6->fresh(), 'bukti/zeta.jpg', 'Transfer');
+        $this->service->submitPaymentProof($p6->fresh(), 'bukti/zeta.jpg', 'Tunai');
         $this->service->verifyPaymentByAdmin($p6->fresh(), true, null, $this->admin->id);
 
         // 1. Semua Status -> all 6
@@ -118,8 +118,8 @@ class AdminCalonSiswaFilterTest extends TestCase
             ->assertOk()
             ->assertSee('Daftar Seluruh Calon Siswa (6)');
 
-        // 2. Pendaftaran Berhasil -> only Alpha
-        $this->actingAs($this->admin)->get('/admin/calon-siswa?status=Pendaftaran+Berhasil')
+        // 2. Menunggu Penempatan Owner -> only Alpha
+        $this->actingAs($this->admin)->get('/admin/calon-siswa?status=Menunggu+Penempatan+Owner')
             ->assertOk()
             ->assertSee('Alpha Baru')
             ->assertDontSee('Gamma Belum Bayar')
@@ -183,7 +183,7 @@ class AdminCalonSiswaFilterTest extends TestCase
             ->assertSee('Tidak ada data calon siswa yang sesuai dengan filter');
 
         // Verify read-only: p1 status was never mutated by filtering
-        $this->assertSame('Pendaftaran Berhasil', $p1->fresh()->status);
+        $this->assertSame('Menunggu Penempatan Owner', $p1->fresh()->status);
     }
 
     public function test_unpaid_student_with_status_menunggu_appears_in_menunggu_pembayaran_and_not_official_waiting_list(): void

@@ -13,61 +13,67 @@
         <p>Monitoring operasional IEC, pemeriksaan ketersediaan kelas, penawaran penempatan, dan tindak lanjut perubahan jadwal siswa.</p>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success border-0 mb-4" style="border-radius: 10px; font-size: 0.88rem;">
-            {{ session('success') }}
-        </div>
-    @endif
+    @include('partials.flash-alerts')
 
-    @if($errors->any())
-        <div class="alert alert-danger border-0 mb-4" style="border-radius: 10px; font-size: 0.86rem;">
-            <ul class="mb-0 ps-3">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
-    <!-- 4 Dynamic Stat Cards -->
+    <!-- 4 Dynamic Stat Cards (Bisa diklik dengan ikon & label singkat) -->
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-xl-3">
-            <div class="iec-stat-card">
-                <div class="iec-stat-label">CALON SISWA BARU</div>
-                <div class="iec-stat-value">{{ $totalPendaftar }}</div>
-                <div class="iec-stat-sub">Total pendaftaran masuk</div>
-            </div>
+            <a href="#section-penawaran-pertama" class="iec-stat-link">
+                <div class="iec-stat-card d-flex align-items-start gap-3">
+                    <i class="bi bi-people-fill text-iec fs-4 mt-1" aria-hidden="true"></i>
+                    <div>
+                        <div class="iec-stat-label">CALON SISWA</div>
+                        <div class="iec-stat-value">{{ $totalPendaftar }}</div>
+                        <div class="iec-stat-sub">Total pendaftaran masuk</div>
+                    </div>
+                </div>
+            </a>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="iec-stat-card">
-                <div class="iec-stat-label">MENUNGGU PENAWARAN</div>
-                <div class="iec-stat-value amber">{{ $menungguOwnerCount }}</div>
-                <div class="iec-stat-sub">Belum diberi penawaran Owner</div>
-            </div>
+            <a href="#section-penawaran-pertama" class="iec-stat-link">
+                <div class="iec-stat-card d-flex align-items-start gap-3">
+                    <i class="bi bi-hourglass-split text-iec-amber fs-4 mt-1" aria-hidden="true"></i>
+                    <div>
+                        <div class="iec-stat-label">MENUNGGU PENAWARAN</div>
+                        <div class="iec-stat-value amber">{{ $menungguOwnerCount }}</div>
+                        <div class="iec-stat-sub">Belum diberi penawaran</div>
+                    </div>
+                </div>
+            </a>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="iec-stat-card">
-                <div class="iec-stat-label">PENGAJUAN UBAH JADWAL</div>
-                <div class="iec-stat-value amber">{{ $scheduleChangeRequests->count() }}</div>
-                <div class="iec-stat-sub">Menunggu tindak lanjut Owner</div>
-            </div>
+            <a href="#section-ubah-jadwal" class="iec-stat-link">
+                <div class="iec-stat-card d-flex align-items-start gap-3">
+                    <i class="bi bi-calendar2-event text-iec-amber fs-4 mt-1" aria-hidden="true"></i>
+                    <div>
+                        <div class="iec-stat-label">UBAH JADWAL</div>
+                        <div class="iec-stat-value amber">{{ $scheduleChangeRequests->count() }}</div>
+                        <div class="iec-stat-sub">Menunggu tindak lanjut</div>
+                    </div>
+                </div>
+            </a>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <div class="iec-stat-card">
-                <div class="iec-stat-label">KELOMPOK AKTIF</div>
-                <div class="iec-stat-value">{{ $kelompokAktifCount }}</div>
-                <div class="iec-stat-sub">Menerima siswa (maks. 13)</div>
-            </div>
+            <a href="{{ route('owner.monitoring') }}" class="iec-stat-link">
+                <div class="iec-stat-card d-flex align-items-start gap-3">
+                    <i class="bi bi-collection text-iec fs-4 mt-1" aria-hidden="true"></i>
+                    <div>
+                        <div class="iec-stat-label">KELOMPOK AKTIF</div>
+                        <div class="iec-stat-value">{{ $kelompokAktifCount }}</div>
+                        <div class="iec-stat-sub">Menerima siswa (maks. 13)</div>
+                    </div>
+                </div>
+            </a>
         </div>
     </div>
 
     <!-- Pengajuan Perubahan Jadwal dari Siswa -->
-    <div class="iec-card mb-4">
+    <div id="section-ubah-jadwal" class="iec-card mb-4">
         <div class="iec-card-title mb-2">Pengajuan Perubahan Jadwal dari Siswa ({{ $scheduleChangeRequests->count() }})</div>
         <p class="text-iec-muted mb-3" style="font-size: 0.84rem;">
             Siswa yang menolak penawaran jadwal sebelumnya dan menunggu penawaran jadwal alternatif dari Owner IEC.
         </p>
-        <div class="iec-table-wrap">
+        <div class="table-responsive iec-table-wrap">
             <table class="iec-table">
                 <thead>
                     <tr>
@@ -99,10 +105,10 @@
                                     </div>
                                 @endif
                             </td>
-                            <td style="font-size: 0.8rem; white-space: nowrap;">
-                                {{ $req->responded_at ? $req->responded_at->format('d M Y, H:i') : '-' }}
+                            <td style="font-size: 13px; white-space: nowrap;">
+                                {{ $req->responded_at ? $req->responded_at->format('d M Y, H.i') . ' WITA' : '-' }}
                             </td>
-                            <td class="text-iec-amber fw-semibold" style="font-size: 0.82rem;">{{ $req->status_pengajuan }}</td>
+                            <td>@include('partials.status-badge', ['status' => $req->status_pengajuan, 'size' => 'sm'])</td>
                             <td>
                                 <a href="{{ route('owner.pengajuan-jadwal.detail', $req->id) }}" class="btn btn-sm btn-iec">
                                     Tawarkan Jadwal Baru
@@ -111,8 +117,11 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-iec-muted py-3">
-                                Tidak ada pengajuan perubahan jadwal yang menunggu tindak lanjut.
+                            <td colspan="7">
+                                <div class="iec-empty-state">
+                                    <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+                                    <p>Tidak ada pengajuan perubahan jadwal yang menunggu tindak lanjut.</p>
+                                </div>
                             </td>
                         </tr>
                     @endforelse
@@ -122,12 +131,12 @@
     </div>
 
     <!-- Penawaran Penempatan Pertama oleh Owner -->
-    <div class="iec-card mb-4">
+    <div id="section-penawaran-pertama" class="iec-card mb-4">
         <div class="iec-card-title mb-2">Evaluasi &amp; Penawaran Penempatan Pertama ({{ $menungguOwnerCount }})</div>
         <p class="text-iec-muted mb-3" style="font-size: 0.84rem;">
             Bandingkan preferensi jadwal siswa dengan kelompok kelas aktif yang tersedia. Hanya kelompok aktif (&lt; 13 siswa, belum berjalan 2 bulan) yang dapat ditawarkan.
         </p>
-        <div class="iec-table-wrap">
+        <div class="table-responsive iec-table-wrap">
             <table class="iec-table">
                 <thead>
                     <tr>
@@ -157,11 +166,11 @@
                                 <div>{{ $p->jadwal ? $p->jadwal->deskripsi : '-' }}</div>
                                 <div class="text-iec-muted" style="font-size: 0.72rem;">Preferensi ketersediaan</div>
                             </td>
-                            <td style="min-width: 290px;">
+                            <td>
                                 @if($eligibleKelasList->isNotEmpty())
                                     <form action="{{ route('owner.penawaran.kirim', $p->id) }}" method="POST" class="d-flex flex-wrap gap-2">
                                         @csrf
-                                        <select name="kelas_id" class="form-select form-select-sm flex-grow-1" style="min-width: 190px;" required>
+                                        <select name="kelas_id" class="form-select form-select-sm flex-grow-1" style="min-width: 150px;" required>
                                             <option value="" disabled selected>Pilih kelompok kelas aktif</option>
                                             @foreach($eligibleKelasList as $k)
                                                 <option value="{{ $k->id }}">
@@ -180,8 +189,12 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center text-iec-muted py-4">
-                                Seluruh calon siswa yang terdaftar sudah mendapatkan penawaran penempatan Owner.
+                            <td colspan="4">
+                                <div class="iec-empty-state">
+                                    <i class="bi bi-check-circle" aria-hidden="true"></i>
+                                    <p>Seluruh calon siswa yang terdaftar sudah mendapatkan penawaran penempatan Owner.</p>
+                                    <a href="{{ route('owner.laporan') }}" class="btn btn-sm btn-iec-outline">Lihat Laporan Operasional</a>
+                                </div>
                             </td>
                         </tr>
                     @endforelse
@@ -193,7 +206,7 @@
     <!-- Ketersediaan Kelompok Kelas Aktif -->
     <div class="iec-card mb-4">
         <div class="iec-card-title mb-3">Ketersediaan Kelompok Kelas yang Dapat Ditawarkan ({{ $eligibleKelasList->count() }})</div>
-        <div class="iec-table-wrap">
+        <div class="table-responsive iec-table-wrap">
             <table class="iec-table">
                 <thead>
                     <tr>
@@ -219,7 +232,7 @@
                             <td>{{ $k->jadwal ? substr((string) $k->jadwal->jam_mulai, 0, 5) . '–' . substr((string) $k->jadwal->jam_selesai, 0, 5) : '-' }}</td>
                             <td>{{ (int) $k->jumlah_siswa }} / {{ $kap }}</td>
                             <td class="fw-bold text-iec">{{ $sisa }}</td>
-                            <td class="text-iec fw-semibold">Aktif</td>
+                            <td>@include('partials.status-badge', ['status' => 'Aktif', 'tone' => 'green', 'size' => 'sm'])</td>
                         </tr>
                     @empty
                         <tr>

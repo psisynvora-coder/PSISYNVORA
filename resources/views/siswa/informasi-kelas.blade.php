@@ -345,9 +345,8 @@
             <div class="ik-target-kicker">Kelompok Tujuan Anda</div>
 
             @if($isPlaced && $penempatanDetail)
-                <div class="ik-status-badge placed">
-                    <i class="bi bi-check-circle-fill"></i>
-                    <span>Sudah ditentukan</span>
+                <div class="mb-2">
+                    @include('partials.status-badge', ['status' => 'Sudah ditentukan', 'tone' => 'green', 'size' => 'sm'])
                 </div>
                 <div class="ik-target-heading">{{ $penempatanDetail['jenis_kelas'] }} {{ $penempatanDetail['level_kelas'] }}</div>
 
@@ -370,9 +369,8 @@
                     </div>
                 </div>
             @else
-                <div class="ik-status-badge waiting">
-                    <i class="bi bi-clock"></i>
-                    <span>Belum ditentukan</span>
+                <div class="mb-2">
+                    @include('partials.status-badge', ['status' => 'Belum ditentukan', 'tone' => 'gray', 'size' => 'sm'])
                 </div>
                 <div class="ik-target-heading">Menunggu Penempatan</div>
                 <p class="ik-target-desc">

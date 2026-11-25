@@ -1,6 +1,28 @@
-<a href="{{ route('owner.dashboard') }}" class="iec-sidebar-link {{ request()->routeIs('owner.dashboard') ? 'active' : '' }}">Dashboard</a>
-<a href="{{ route('owner.monitoring') }}" class="iec-sidebar-link {{ request()->routeIs('owner.monitoring') ? 'active' : '' }}">Monitoring Periode &amp; Ujian</a>
-<a href="{{ route('owner.aturan') }}" class="iec-sidebar-link {{ request()->routeIs('owner.aturan') ? 'active' : '' }}">Aturan Pembukaan Kelas</a>
-<a href="{{ route('owner.evaluasi') }}" class="iec-sidebar-link {{ request()->routeIs('owner.evaluasi') ? 'active' : '' }}">Evaluasi Pembukaan Kelas</a>
-<a href="{{ route('owner.laporan') }}" class="iec-sidebar-link {{ request()->routeIs('owner.laporan') ? 'active' : '' }}">Laporan</a>
-<a href="#" class="iec-sidebar-link" onclick="event.preventDefault(); if (confirm('Apakah Anda yakin ingin keluar dari sistem?')) { document.getElementById('iec-logout-form').submit(); }">Logout</a>
+<div class="iec-sidebar-group">Pendaftaran</div>
+<a href="{{ route('owner.dashboard') }}" class="iec-sidebar-link {{ request()->routeIs('owner.dashboard') ? 'active' : '' }}" @if(request()->routeIs('owner.dashboard')) aria-current="page" @endif>
+    <span class="iec-sidebar-link-main"><i class="bi bi-house-door"></i><span>Dashboard</span></span>
+    @if(!empty($sidebarBadges['owner_pending']))
+        <span class="iec-sidebar-badge">{{ $sidebarBadges['owner_pending'] }}</span>
+    @endif
+</a>
+
+<div class="iec-sidebar-group">Kelas &amp; Antrean</div>
+<a href="{{ route('owner.monitoring') }}" class="iec-sidebar-link {{ request()->routeIs('owner.monitoring') ? 'active' : '' }}" @if(request()->routeIs('owner.monitoring')) aria-current="page" @endif>
+    <span class="iec-sidebar-link-main"><i class="bi bi-calendar-check"></i><span>Monitoring Periode &amp; Ujian</span></span>
+</a>
+<a href="{{ route('owner.aturan') }}" class="iec-sidebar-link {{ request()->routeIs('owner.aturan') ? 'active' : '' }}" @if(request()->routeIs('owner.aturan')) aria-current="page" @endif>
+    <span class="iec-sidebar-link-main"><i class="bi bi-sliders"></i><span>Aturan Pembukaan Kelas</span></span>
+</a>
+<a href="{{ route('owner.evaluasi') }}" class="iec-sidebar-link {{ request()->routeIs('owner.evaluasi') ? 'active' : '' }}" @if(request()->routeIs('owner.evaluasi')) aria-current="page" @endif>
+    <span class="iec-sidebar-link-main"><i class="bi bi-clipboard2-check"></i><span>Evaluasi Pembukaan Kelas</span></span>
+</a>
+
+<div class="iec-sidebar-group">Notifikasi</div>
+<a href="{{ route('owner.laporan') }}" class="iec-sidebar-link {{ request()->routeIs('owner.laporan') ? 'active' : '' }}" @if(request()->routeIs('owner.laporan')) aria-current="page" @endif>
+    <span class="iec-sidebar-link-main"><i class="bi bi-file-earmark-bar-graph"></i><span>Laporan Operasional</span></span>
+</a>
+
+<hr class="my-2" style="border-color: #E4ECE7;">
+<a href="#" class="iec-sidebar-link text-danger js-iec-logout-trigger">
+    <span class="iec-sidebar-link-main"><i class="bi bi-box-arrow-right"></i><span>Keluar</span></span>
+</a>

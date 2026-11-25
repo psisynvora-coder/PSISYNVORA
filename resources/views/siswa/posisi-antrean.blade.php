@@ -55,7 +55,7 @@
             <div class="col-md-4">
                 <div class="iec-stat-card">
                     <div class="iec-stat-label-normal">Status Waiting List</div>
-                    <div class="iec-stat-value" style="font-size: 1.12rem;">{{ $statusSaatIni }}</div>
+                    <div class="mt-1">@include('partials.status-badge', ['status' => $statusSaatIni])</div>
                 </div>
             </div>
         </div>

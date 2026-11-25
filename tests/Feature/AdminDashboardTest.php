@@ -179,8 +179,7 @@ class AdminDashboardTest extends TestCase
             ->assertViewHas('kelompokKelasAktifCount', 1)
             ->assertViewHas('menungguProsesPenempatanCount', 2)
             ->assertSee('Verifikasi Pembayaran')
-            ->assertSee('Pekerjaan yang Perlu Diperhatikan')
-            ->assertSee('Aksi Cepat')
+            ->assertSee('Perlu Tindakan')
             ->assertSee('Waiting List Terbaru')
             ->assertSee('Data Kelompok Kelas')
             // Only official waiting list students appear in Waiting List Terbaru

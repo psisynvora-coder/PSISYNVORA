@@ -344,6 +344,9 @@
         <div>
             <div class="swl-summary-label">STATUS SAAT INI</div>
             <div class="swl-summary-status">{{ $statusSaatIni }}</div>
+            <div class="mb-2">
+                @include('partials.status-badge', ['status' => $statusSaatIni, 'size' => 'sm'])
+            </div>
             <p class="swl-summary-desc">{{ $statusDeskripsi }}</p>
         </div>
 

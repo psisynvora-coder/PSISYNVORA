@@ -73,7 +73,7 @@ class PendaftaranController extends Controller
             'level_id' => null,
             'jadwal_id' => $jadwal->id,
             'tgl_daftar' => now(),
-            'status' => 'Pendaftaran Berhasil',
+            'status' => 'Menunggu Penempatan Owner',
         ];
 
         if (Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {

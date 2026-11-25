@@ -13,21 +13,7 @@
         <p>Tinjau kapasitas kelompok dan tempatkan siswa resmi waiting list sesuai urutan peringkat SAW.</p>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success border-0 mb-3" style="border-radius: 10px; font-size: 0.88rem;">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-danger border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
-            <ul class="mb-0 ps-3">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.flash-alerts')
 
     <!-- Filter Kelompok (Seluruh 8 Kategori) -->
     <form method="GET" action="{{ route('admin.penempatan-siswa') }}" class="row g-3 mb-3">
@@ -78,7 +64,7 @@
     <!-- Candidates Table -->
     <div class="iec-card mb-4">
         <div class="iec-card-title">Kandidat Resmi Waiting List (Urutan Peringkat SAW)</div>
-        <div class="iec-table-wrap">
+        <div class="table-responsive iec-table-wrap">
             <table class="iec-table">
                 <thead>
                     <tr>
@@ -95,12 +81,18 @@
                             <td class="fw-bold text-iec">{{ $c->ranking ?? 'Belum dihitung' }}</td>
                             <td class="fw-semibold">{{ $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-' }}</td>
                             <td>{{ $c->skor_saw !== null ? number_format((float) $c->skor_saw, 2) : '—' }}</td>
-                            <td class="text-iec fw-semibold">{{ $c->status }}</td>
+                            <td>@include('partials.status-badge', ['status' => $c->status, 'size' => 'sm'])</td>
                             <td>
                                 @if($slotTersedia > 0 && $c->ranking !== null && $c->id === $topCandidateId)
                                     <form action="{{ route('admin.penempatan-siswa.proses', $c->id) }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-iec" style="font-size: 0.78rem; padding: 0.32rem 0.8rem;">
+                                        <button
+                                            type="submit"
+                                            class="btn btn-sm btn-iec"
+                                            style="font-size: 0.78rem; padding: 0.32rem 0.8rem;"
+                                            data-confirm-title="Konfirmasi Penempatan Siswa"
+                                            data-confirm="Siswa ini akan ditempatkan ke Kelompok Kelas terpilih, mengurangi 1 slot kuota kelas, dan diminta melakukan konfirmasi keikutsertaan. Lanjutkan?"
+                                        >
                                             Tempatkan Siswa
                                         </button>
                                     </form>
@@ -115,7 +107,13 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-iec-muted py-4">Belum ada kandidat resmi waiting list pada kelompok ini.</td>
+                            <td colspan="5">
+                                <div class="iec-empty-state">
+                                    <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                                    <p>Belum ada kandidat resmi waiting list pada kelompok ini.</p>
+                                    <a href="{{ route('admin.proses-saw') }}" class="btn btn-sm btn-iec-outline">Buka Pengurutan Prioritas</a>
+                                </div>
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -124,7 +122,7 @@
     </div>
 
     <div class="d-flex flex-wrap gap-3">
-        <a href="{{ route('admin.proses-saw', $selectedKelas ? ['kelas_id' => $selectedKelas->id] : []) }}" class="btn btn-iec px-4">Buka Proses SAW</a>
+        <a href="{{ route('admin.proses-saw', $selectedKelas ? ['kelas_id' => $selectedKelas->id] : []) }}" class="btn btn-iec px-4">Buka Pengurutan Prioritas</a>
         <a href="{{ route('admin.data-kelas') }}" class="btn btn-iec-outline px-4">Lihat Data Kelas</a>
     </div>
 @endsection

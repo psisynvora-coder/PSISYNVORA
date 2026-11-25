@@ -91,7 +91,7 @@ class FullIecLifecycleTest extends TestCase
         $this->actingAs($studentUser)->get('/siswa/dashboard')
             ->assertOk()
             ->assertSee('Selamat datang, Salsabila Rahman!')
-            ->assertSee('Pendaftaran Berhasil')
+            ->assertSee('Menunggu Penempatan Owner')
             ->assertSee('Belum tersedia');
 
         $this->actingAs($admin)->get('/admin/dashboard')
@@ -118,7 +118,15 @@ class FullIecLifecycleTest extends TestCase
         $this->actingAs($admin)->get('/admin/dashboard')
             ->assertOk()
             ->assertViewHas('menungguProsesPenempatanCount', 0)
-            ->assertViewHas('waitingListCount', 0);
+            ->assertViewHas('waitingListCount', 0)
+            ->assertSee('1 siswa baru ditetapkan Owner dan menunggu pembayaran DP.');
+
+        // Student sees Bootstrap placement toast with Bayar DP and Tandai dibaca buttons
+        $this->actingAs($studentUser)->get('/siswa/dashboard')
+            ->assertOk()
+            ->assertSee('Penempatan kelas ditentukan')
+            ->assertSee('Bayar DP')
+            ->assertSee('Tandai dibaca');
 
         $this->actingAs($studentUser)->get('/siswa/pembayaran')
             ->assertOk()
@@ -127,7 +135,7 @@ class FullIecLifecycleTest extends TestCase
         // 5. Student uploads DP proof
         $proof = UploadedFile::fake()->create('dp-salsa.jpg', 120, 'image/jpeg');
         $this->actingAs($studentUser)->post('/siswa/pembayaran', [
-            'metode_pembayaran' => 'Transfer',
+            'metode_pembayaran' => 'Tunai',
             'bukti_pembayaran' => $proof,
         ])->assertRedirect('/siswa/pembayaran');
 

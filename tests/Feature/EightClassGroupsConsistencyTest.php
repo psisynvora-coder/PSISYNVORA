@@ -81,7 +81,7 @@ class EightClassGroupsConsistencyTest extends TestCase
             'status' => 'Pendaftaran Berhasil',
         ]);
         $this->service->assignPlacementByOwner($p, $kelas);
-        $this->service->submitPaymentProof($p->fresh(), 'bukti/' . $p->id . '.jpg', 'Transfer');
+        $this->service->submitPaymentProof($p->fresh(), 'bukti/' . $p->id . '.jpg', 'Tunai');
         $this->service->verifyPaymentByAdmin($p->fresh(), true, null, $this->admin->id);
 
         $wl = WaitingList::where('pendaftaran_id', $p->id)->firstOrFail();

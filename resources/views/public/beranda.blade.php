@@ -99,11 +99,11 @@
         @endforeach
     </div>
 
-    <button class="carousel-control-prev" type="button" data-bs-target="#iecHeroCarousel" data-bs-slide="prev" style="width: 64px;">
-        <span class="iec-carousel-btn"><i class="bi bi-chevron-left"></i></span>
+    <button class="carousel-control-prev" type="button" data-bs-target="#iecHeroCarousel" data-bs-slide="prev" style="width: 64px;" aria-label="Slide sebelumnya">
+        <span class="iec-carousel-btn"><i class="bi bi-chevron-left" aria-hidden="true"></i></span>
     </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#iecHeroCarousel" data-bs-slide="next" style="width: 64px;">
-        <span class="iec-carousel-btn"><i class="bi bi-chevron-right"></i></span>
+    <button class="carousel-control-next" type="button" data-bs-target="#iecHeroCarousel" data-bs-slide="next" style="width: 64px;" aria-label="Slide berikutnya">
+        <span class="iec-carousel-btn"><i class="bi bi-chevron-right" aria-hidden="true"></i></span>
     </button>
 </section>
 

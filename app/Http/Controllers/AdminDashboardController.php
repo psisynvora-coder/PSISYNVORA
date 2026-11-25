@@ -220,8 +220,9 @@ class AdminDashboardController extends Controller
 
         if (!$hasEligibilityCols) {
             switch ($statusFilter) {
+                case 'Menunggu Penempatan Owner':
                 case 'Pendaftaran Berhasil':
-                    $query->where('status', 'Pendaftaran Berhasil')->whereNull('level_id');
+                    $query->whereIn('status', ['Menunggu Penempatan Owner', 'Pendaftaran Berhasil'])->whereNull('level_id');
                     break;
                 case 'Menunggu Penempatan':
                     $query->whereNull('level_id')->where('status', '!=', 'Ditempatkan');
@@ -254,8 +255,9 @@ class AdminDashboardController extends Controller
         }
 
         switch ($statusFilter) {
+            case 'Menunggu Penempatan Owner':
             case 'Pendaftaran Berhasil':
-                $query->where('status', 'Pendaftaran Berhasil')
+                $query->whereIn('status', ['Menunggu Penempatan Owner', 'Pendaftaran Berhasil'])
                     ->where('penempatan_oleh_owner', false)
                     ->whereNull('bukti_pembayaran');
                 break;
@@ -744,17 +746,31 @@ class AdminDashboardController extends Controller
 
     public function prosesVerifikasiPembayaran(Request $request, Pendaftaran $pendaftaran, WaitingListService $service)
     {
-        $request->validate([
+        $isPerbaikan = $request->input('keputusan') === 'perbaikan';
+
+        $rules = [
             'keputusan' => ['required', 'in:valid,perbaikan'],
-            'catatan_pembayaran' => ['nullable', 'string', 'max:500'],
-        ]);
+            'catatan_pembayaran' => $isPerbaikan
+                ? ['required', 'string', 'min:5', 'max:500']
+                : ['nullable', 'string', 'max:500'],
+        ];
+
+        $messages = [
+            'keputusan.required' => 'Silakan pilih keputusan verifikasi.',
+            'keputusan.in' => 'Keputusan verifikasi tidak valid.',
+            'catatan_pembayaran.required' => 'Catatan perbaikan wajib diisi jika status diubah menjadi Perlu Perbaikan.',
+            'catatan_pembayaran.min' => 'Catatan perbaikan minimal berisi 5 karakter.',
+            'catatan_pembayaran.max' => 'Catatan perbaikan maksimal berisi 500 karakter.',
+        ];
+
+        $request->validate($rules, $messages);
 
         if (empty($pendaftaran->bukti_pembayaran)) {
             return redirect()->route('admin.verifikasi-pembayaran')
                 ->withErrors(['verifikasi' => 'Aksi verifikasi tidak tersedia karena siswa belum mengunggah bukti pembayaran.']);
         }
 
-        $isValid = $request->input('keputusan') === 'valid';
+        $isValid = !$isPerbaikan;
         $service->verifyPaymentByAdmin(
             $pendaftaran,
             $isValid,
@@ -764,7 +780,7 @@ class AdminDashboardController extends Controller
 
         $msg = $isValid
             ? 'Pembayaran DP berhasil diverifikasi valid.'
-            : 'Status pembayaran diperbarui menjadi Perlu Perbaikan.';
+            : 'Status pembayaran berhasil diperbarui menjadi Perlu Perbaikan.';
 
         return redirect()->route('admin.verifikasi-pembayaran')->with('success', $msg);
     }

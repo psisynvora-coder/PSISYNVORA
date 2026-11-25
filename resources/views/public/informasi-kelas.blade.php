@@ -382,6 +382,41 @@
         })->values()->all();
     @endphp
 
+    <!-- Ringkasan Tabel Biaya (Mudah Dibandingkan di HP & Desktop) -->
+    <div class="iec-card mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <div class="iec-card-title mb-0">Ringkasan Biaya Program IEC</div>
+                <div class="text-iec-muted" style="font-size: 13.5px;">Tarif resmi biaya pendaftaran (DP) dan biaya kursus bulanan.</div>
+            </div>
+            <a href="{{ route('pendaftaran') }}" class="btn btn-iec-amber">
+                <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Daftar Sekarang
+            </a>
+        </div>
+        <div class="table-responsive iec-table-wrap">
+            <table class="iec-table">
+                <thead>
+                    <tr>
+                        <th>Program</th>
+                        <th>Level</th>
+                        <th class="iec-num">Biaya Pendaftaran (DP)</th>
+                        <th class="iec-num">Biaya Kursus / Bulan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($kelasList as $k)
+                        <tr>
+                            <td class="fw-bold">{{ $k['nama'] }}</td>
+                            <td>Level 1 &amp; 2</td>
+                            <td class="iec-num fw-bold text-iec">{{ $k['daftar'] }}</td>
+                            <td class="iec-num fw-semibold">{{ $k['kursus'] }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     <!-- 2-Column Program Grid -->
     <div class="row g-4 mb-4">
         @foreach($kelasList as $k)
@@ -488,10 +523,20 @@
         </div>
 
         <a href="{{ route('pendaftaran') }}" class="kelas-cta-btn">
-            <i class="bi bi-person-plus"></i>
+            <i class="bi bi-person-plus" aria-hidden="true"></i>
             <span>Daftar Sekarang</span>
-            <i class="bi bi-chevron-right" style="font-size: 0.8rem;"></i>
+            <i class="bi bi-chevron-right" style="font-size: 0.8rem;" aria-hidden="true"></i>
         </a>
+    </div>
+
+    <div class="mt-4">
+        @include('partials.whatsapp-help-button', [
+            'mode' => 'card',
+            'title' => 'Masih Bingung Memilih Program atau Jadwal?',
+            'description' => 'Tanyakan langsung ke Admin IEC melalui WhatsApp sebelum mendaftar.',
+            'buttonLabel' => 'Konsultasi via WhatsApp',
+            'message' => 'Halo Admin IEC, saya ingin berkonsultasi mengenai pilihan kelas dan biaya kursus.',
+        ])
     </div>
 </div>
 @endsection

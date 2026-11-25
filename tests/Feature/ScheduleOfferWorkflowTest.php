@@ -250,14 +250,17 @@ class ScheduleOfferWorkflowTest extends TestCase
             ->assertSee('Proses Penawaran Ditutup')
             ->assertSee('Daftar Ulang');
 
-        $this->actingAs($this->studentUser)->post('/siswa/penawaran-jadwal/daftar-ulang')
-            ->assertRedirect('/siswa/penawaran-jadwal');
+        $this->actingAs($this->studentUser)->post('/siswa/daftar-ulang', [
+            'pilihan_hari' => 'Selasa / Kamis / Sabtu',
+            'pilihan_waktu' => '16.30–18.00',
+        ])->assertRedirect('/siswa/penawaran-jadwal');
 
         $newPendaftaran = Pendaftaran::where('siswa_id', $this->pendaftaran->siswa_id)
             ->where('id', '!=', $this->pendaftaran->id)
             ->firstOrFail();
 
-        $this->assertSame('Pendaftaran Berhasil', $newPendaftaran->status);
+        $this->assertSame('Menunggu Penempatan Owner', $newPendaftaran->status);
+        $this->assertNotNull($this->pendaftaran->fresh()->penempatan_at);
 
         // Old 3-offer history is preserved and NOT mixed with new registration
         $this->assertSame(3, PenawaranJadwal::where('pendaftaran_id', $this->pendaftaran->id)->count());

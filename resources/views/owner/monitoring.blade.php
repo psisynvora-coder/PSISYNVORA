@@ -64,20 +64,20 @@
                 <tbody>
                     <tr>
                         <td>Children Level 1</td>
-                        <td>Menunggu konfirmasi</td>
-                        <td>Menunggu</td>
+                        <td>@include('partials.status-badge', ['status' => 'Menunggu konfirmasi', 'size' => 'sm'])</td>
+                        <td>@include('partials.status-badge', ['status' => 'Menunggu', 'size' => 'sm'])</td>
                         <td><a href="{{ route('owner.evaluasi') }}" class="text-iec fw-bold text-decoration-none">Pantau periode</a></td>
                     </tr>
                     <tr>
                         <td>Elementary Level 1</td>
-                        <td>Selesai</td>
-                        <td>Terlaksana</td>
+                        <td>@include('partials.status-badge', ['status' => 'Selesai', 'size' => 'sm'])</td>
+                        <td>@include('partials.status-badge', ['status' => 'Terlaksana', 'size' => 'sm'])</td>
                         <td><a href="{{ route('owner.evaluasi') }}" class="text-iec fw-bold text-decoration-none">Evaluasi kelas</a></td>
                     </tr>
                     <tr>
                         <td>Intermediate Level 2</td>
-                        <td>Selesai</td>
-                        <td>Terlaksana</td>
+                        <td>@include('partials.status-badge', ['status' => 'Selesai', 'size' => 'sm'])</td>
+                        <td>@include('partials.status-badge', ['status' => 'Terlaksana', 'size' => 'sm'])</td>
                         <td><a href="{{ route('owner.evaluasi') }}" class="text-iec fw-bold text-decoration-none">Evaluasi kelas</a></td>
                     </tr>
                 </tbody>

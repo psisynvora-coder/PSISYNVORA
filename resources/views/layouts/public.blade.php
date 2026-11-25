@@ -12,6 +12,7 @@
     @stack('styles')
 </head>
 <body>
+    <a href="#iec-main-content" class="iec-skip-link">Lewati ke konten utama</a>
     <!-- Top Info Bar -->
     <div class="iec-topbar">
         <div class="container">
@@ -53,7 +54,7 @@
                 </div>
             </a>
 
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav" aria-controls="publicNav" aria-expanded="false" aria-label="Buka menu navigasi">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
@@ -73,9 +74,13 @@
                     </li>
                 </ul>
 
-                <div class="mt-3 mt-lg-0">
-                    <a class="btn btn-iec px-3 py-2 d-inline-flex align-items-center gap-2" href="{{ route('iec.login') }}">
-                        <i class="bi bi-box-arrow-in-right"></i>
+                <div class="mt-3 mt-lg-0 d-flex flex-wrap gap-2">
+                    <a class="btn btn-iec-amber px-3 py-2 d-inline-flex align-items-center justify-content-center gap-2" href="{{ route('pendaftaran') }}">
+                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                        <span>Daftar Sekarang</span>
+                    </a>
+                    <a class="btn btn-iec px-3 py-2 d-inline-flex align-items-center justify-content-center gap-2" href="{{ route('iec.login') }}">
+                        <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
                         <span>Login / Portal</span>
                     </a>
                 </div>
@@ -83,7 +88,7 @@
         </div>
     </nav>
 
-    <main class="@yield('main_class', 'py-4 py-lg-5')">
+    <main id="iec-main-content" class="@yield('main_class', 'py-4 py-lg-5')" tabindex="-1">
         @yield('content')
     </main>
 
@@ -150,7 +155,54 @@
         </div>
     </footer>
 
+    @if(!request()->routeIs('beranda'))
+        @include('partials.whatsapp-help-button', ['mode' => 'floating'])
+    @endif
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            const publicNav = document.getElementById('publicNav');
+            if (publicNav) {
+                publicNav.querySelectorAll('a.nav-link, a.btn').forEach(function (link) {
+                    link.addEventListener('click', function () {
+                        if (publicNav.classList.contains('show')) {
+                            const instance = bootstrap.Collapse.getInstance(publicNav);
+                            if (instance) instance.hide();
+                        }
+                    });
+                });
+            }
+
+            // Toggle tampilkan/sembunyikan kata sandi (Login & Buat Akun)
+            document.addEventListener('click', function (e) {
+                const toggleBtn = e.target.closest('.js-toggle-password');
+                if (!toggleBtn) return;
+                const targetId = toggleBtn.getAttribute('data-target');
+                const input = targetId ? document.getElementById(targetId) : null;
+                if (!input) return;
+
+                const isHidden = input.type === 'password';
+                input.type = isHidden ? 'text' : 'password';
+                toggleBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                toggleBtn.setAttribute('title', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                const icon = toggleBtn.querySelector('i');
+                if (icon) {
+                    icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+                }
+            });
+
+            // Spinner & nonaktifkan tombol submit saat form POST dikirim di halaman publik
+            document.addEventListener('submit', function (e) {
+                const form = e.target;
+                if (!form || form.method.toUpperCase() !== 'POST') return;
+                const submitter = e.submitter || form.querySelector('button[type="submit"]');
+                if (!submitter || submitter.disabled) return;
+                submitter.disabled = true;
+                submitter.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Memproses...';
+            });
+        })();
+    </script>
     @stack('scripts')
 </body>
 </html>

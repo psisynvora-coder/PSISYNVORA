@@ -104,7 +104,7 @@ class AdminPendingOwnerPlacementTest extends TestCase
         // 6. Sudah membayar dan masuk waiting list -> NOT PENDING
         $p6 = $this->makeCandidate('Calon Enam', 'Belum pernah', 'Pendaftaran Berhasil');
         $this->service->assignPlacementByOwner($p6, $this->kelasEl1);
-        $this->service->submitPaymentProof($p6->fresh(), 'bukti/c6.jpg', 'Transfer');
+        $this->service->submitPaymentProof($p6->fresh(), 'bukti/c6.jpg', 'Tunai');
         $this->service->verifyPaymentByAdmin($p6->fresh(), true, null, $this->admin->id);
 
         // Dashboard Admin count MUST equal exactly 4

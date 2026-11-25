@@ -187,7 +187,7 @@ class SiswaDashboardController extends Controller
         return redirect()->route('siswa.penawaran-jadwal')->with('success', $msg);
     }
 
-    public function daftarUlang(WaitingListService $service)
+    public function daftarUlang(Request $request, WaitingListService $service)
     {
         $state = $this->resolveStudentState(Auth::user());
         $pendaftaran = $state['pendaftaran'];
@@ -196,23 +196,51 @@ class SiswaDashboardController extends Controller
             return redirect()->route('pendaftaran');
         }
 
+        $validated = $request->validate([
+            'jadwal_id' => ['nullable', 'exists:jadwals,id'],
+            'pilihan_hari' => ['nullable', 'string', 'max:50'],
+            'pilihan_waktu' => ['nullable', 'string', 'max:50'],
+        ]);
+
+        $newJadwalId = !empty($validated['jadwal_id']) ? (int) $validated['jadwal_id'] : null;
+
+        if (!$newJadwalId && !empty($validated['pilihan_hari']) && !empty($validated['pilihan_waktu'])) {
+            $hariCompact = str_replace(' ', '', $validated['pilihan_hari']);
+            $waktuStart = substr(str_replace('.', ':', $validated['pilihan_waktu']), 0, 5) . ':00';
+
+            $jadwal = \App\Models\Jadwal::where('hari', $hariCompact)
+                ->where('jam_mulai', $waktuStart)
+                ->first();
+
+            if (!$jadwal) {
+                $jadwal = \App\Models\Jadwal::create([
+                    'hari' => $hariCompact,
+                    'jam_mulai' => $waktuStart,
+                    'jam_selesai' => substr(str_replace('.', ':', substr($validated['pilihan_waktu'], -5)), 0, 5) . ':00',
+                    'deskripsi' => $validated['pilihan_hari'] . ' ' . $validated['pilihan_waktu'],
+                ]);
+            }
+
+            $newJadwalId = $jadwal->id;
+        }
+
         try {
-            $service->createReRegistrationAfterClosedOffers($pendaftaran);
+            $service->createReRegistrationAfterClosedOffers($pendaftaran, $newJadwalId);
         } catch (InvalidArgumentException $e) {
             return redirect()->route('siswa.penawaran-jadwal')->withErrors(['penawaran' => $e->getMessage()]);
         }
 
         return redirect()->route('siswa.penawaran-jadwal')
-            ->with('success', 'Pendaftaran baru berhasil dibuat. Riwayat penawaran sebelumnya tetap tersimpan dan proses penawaran baru dimulai dari awal.');
+            ->with('success', 'Pendaftaran ulang berhasil dibuat. Riwayat penawaran sebelumnya tetap tersimpan.');
     }
 
     public function selectMetodePembayaran(Request $request, WaitingListService $service)
     {
         $request->validate([
-            'metode_pembayaran' => ['required', 'in:QRIS,Transfer,Tunai'],
+            'metode_pembayaran' => ['required', 'in:QRIS,Tunai'],
         ], [
             'metode_pembayaran.required' => 'Silakan pilih metode pembayaran.',
-            'metode_pembayaran.in' => 'Metode pembayaran hanya QRIS, Transfer, atau Tunai.',
+            'metode_pembayaran.in' => 'Metode pembayaran yang tersedia hanya QRIS atau Tunai.',
         ]);
 
         $state = $this->resolveStudentState(Auth::user());
@@ -242,11 +270,11 @@ class SiswaDashboardController extends Controller
     public function submitPembayaran(Request $request, WaitingListService $service)
     {
         $request->validate([
-            'metode_pembayaran' => ['required', 'in:QRIS,Transfer,Tunai'],
+            'metode_pembayaran' => ['required', 'in:QRIS,Tunai'],
             'bukti_pembayaran' => ['required', 'file', 'mimes:jpg,jpeg,png', 'max:2048'],
         ], [
             'metode_pembayaran.required' => 'Silakan pilih metode pembayaran.',
-            'metode_pembayaran.in' => 'Metode pembayaran hanya QRIS, Transfer, atau Tunai.',
+            'metode_pembayaran.in' => 'Metode pembayaran yang tersedia hanya QRIS atau Tunai.',
             'bukti_pembayaran.required' => 'Bukti pembayaran wajib diunggah.',
             'bukti_pembayaran.mimes' => 'Format bukti pembayaran harus JPG, JPEG, atau PNG.',
             'bukti_pembayaran.max' => 'Ukuran file bukti pembayaran maksimal 2 MB.',
@@ -398,8 +426,8 @@ class SiswaDashboardController extends Controller
             $stateKey = 'menunggu_pembayaran';
         } elseif (!$hasOwnerPlacement && $isPaymentVerified) {
             $stateKey = 'menunggu_penempatan';
-        } elseif (!$hasOwnerPlacement && $lowerStatus === 'pendaftaran berhasil') {
-            $stateKey = 'pendaftaran_berhasil';
+        } elseif (!$hasOwnerPlacement && in_array($lowerStatus, ['menunggu penempatan owner', 'pendaftaran berhasil'], true)) {
+            $stateKey = 'menunggu_penempatan_owner';
         } else {
             $stateKey = 'menunggu_penempatan';
         }
@@ -412,12 +440,12 @@ class SiswaDashboardController extends Controller
                 'wl_status' => 'Belum Terdaftar',
                 'wl_desc' => 'Data pendaftaran Anda belum tercatat. Silakan lengkapi formulir pendaftaran waiting list terlebih dahulu.',
             ],
-            'pendaftaran_berhasil' => [
-                'card' => 'Pendaftaran Berhasil',
-                'sub' => 'Data pendaftaran telah diterima',
+            'menunggu_penempatan_owner' => [
+                'card' => 'Menunggu Penempatan Owner',
+                'sub' => 'Menunggu keputusan Owner IEC',
                 'tone' => 'amber',
-                'wl_status' => 'Pendaftaran Berhasil',
-                'wl_desc' => 'Data pendaftaran Anda telah diterima. Silakan menunggu proses penentuan kelas oleh Owner IEC.',
+                'wl_status' => 'Menunggu Penempatan Owner',
+                'wl_desc' => 'Data pendaftaran Anda telah diterima. Silakan menunggu proses penentuan kelompok kelas oleh Owner IEC.',
             ],
             'menunggu_penempatan' => [
                 'card' => 'Menunggu Penempatan',
@@ -785,11 +813,12 @@ class SiswaDashboardController extends Controller
                     'judul' => 'Belum terdaftar pada waiting list',
                     'pesan' => 'Akun Anda sudah aktif, namun data pendaftaran belum ditemukan. Silakan lengkapi formulir pendaftaran terlebih dahulu.',
                 ]];
+            case 'menunggu_penempatan_owner':
             case 'pendaftaran_berhasil':
                 return [[
                     'tone' => 'green',
-                    'judul' => 'Pendaftaran Berhasil',
-                    'pesan' => 'Data pendaftaran Anda telah diterima. Silakan menunggu proses penentuan kelas oleh Owner IEC.',
+                    'judul' => 'Menunggu Penempatan Owner',
+                    'pesan' => 'Data pendaftaran Anda telah diterima. Silakan menunggu proses penentuan kelompok kelas oleh Owner IEC.',
                 ]];
             case 'menunggu_penempatan':
                 return [
@@ -911,6 +940,7 @@ class SiswaDashboardController extends Controller
         switch ($stateKey) {
             case 'belum_mendaftar':
                 return ['current', 'pending', 'pending', 'pending'];
+            case 'menunggu_penempatan_owner':
             case 'pendaftaran_berhasil':
             case 'menunggu_penempatan':
                 return ['done', 'current', 'pending', 'pending'];

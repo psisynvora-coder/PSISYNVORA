@@ -44,6 +44,7 @@ Route::middleware(['auth', 'role:Siswa'])->prefix('siswa')->name('siswa.')->grou
     Route::post('/penawaran-jadwal/{offer}/terima', [SiswaDashboardController::class, 'terimaPenawaranJadwal'])->name('penawaran-jadwal.terima');
     Route::post('/penawaran-jadwal/{offer}/tolak', [SiswaDashboardController::class, 'tolakPenawaranJadwal'])->name('penawaran-jadwal.tolak');
     Route::post('/penawaran-jadwal/daftar-ulang', [SiswaDashboardController::class, 'daftarUlang'])->name('penawaran-jadwal.daftar-ulang');
+    Route::post('/daftar-ulang', [SiswaDashboardController::class, 'daftarUlang'])->name('daftar-ulang');
     Route::get('/pembayaran', [SiswaDashboardController::class, 'pembayaran'])->name('pembayaran');
     Route::post('/pembayaran/metode', [SiswaDashboardController::class, 'selectMetodePembayaran'])->name('pembayaran.metode');
     Route::post('/pembayaran', [SiswaDashboardController::class, 'submitPembayaran'])->name('pembayaran.submit');

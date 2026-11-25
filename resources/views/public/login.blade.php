@@ -30,37 +30,43 @@
                 <h2 class="fw-bold mb-1" style="font-size: 1.55rem;">Login</h2>
                 <p class="text-iec-muted mb-4" style="font-size: 0.88rem;">Masuk ke akun IEC Anda.</p>
 
-                @if(session('status'))
-                    <div class="alert alert-success border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
-                        {{ session('status') }}
-                    </div>
-                @endif
-
-                @if($errors->any())
-                    <div class="alert alert-danger border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
-                        {{ $errors->first() }}
-                    </div>
-                @endif
+                @include('partials.flash-alerts')
 
                 <form action="{{ route('iec.login.submit') }}" method="POST">
                     @csrf
                     <div class="mb-3">
-                        <label for="role" class="form-label iec-label">Peran pengguna</label>
-                        <select id="role" name="role" class="form-select iec-select">
+                        <label for="role" class="form-label iec-label">Peran pengguna <span class="text-danger">*</span></label>
+                        <select id="role" name="role" class="form-select iec-select @error('role') is-invalid @enderror">
                             <option value="siswa" {{ old('role') === 'siswa' ? 'selected' : '' }}>Siswa</option>
                             <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
                             <option value="owner" {{ old('role') === 'owner' ? 'selected' : '' }}>Owner</option>
                         </select>
+                        <div class="form-text">Pilih peran sesuai akun IEC Anda.</div>
+                        @error('role')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="mb-3">
-                        <label for="username" class="form-label iec-label">Nama pengguna</label>
+                        <label for="username" class="form-label iec-label">Nama pengguna <span class="text-danger">*</span></label>
                         <input type="text" id="username" name="username" value="{{ old('username') }}" class="form-control iec-input @error('username') is-invalid @enderror" placeholder="Masukkan nama pengguna" required>
+                        <div class="form-text">Masukkan username yang digunakan saat mendaftar.</div>
+                        @error('username')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="mb-3">
-                        <label for="password" class="form-label iec-label">Kata sandi</label>
-                        <input type="password" id="password" name="password" class="form-control iec-input @error('password') is-invalid @enderror" placeholder="Masukkan kata sandi" required>
+                        <label for="password" class="form-label iec-label">Kata sandi <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="password" id="password" name="password" class="form-control iec-input @error('password') is-invalid @enderror" placeholder="Masukkan kata sandi" required>
+                            <button type="button" class="btn iec-pw-toggle js-toggle-password" data-target="password" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        @error('password')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <div class="form-check mb-4">

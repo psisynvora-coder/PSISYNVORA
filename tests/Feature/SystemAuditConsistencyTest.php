@@ -147,7 +147,7 @@ class SystemAuditConsistencyTest extends TestCase
             'status' => 'Menunggu Penempatan',
         ]);
         $this->service->assignPlacementByOwner($p1, $kelasOpen);
-        $this->service->submitPaymentProof($p1->fresh(), 'bukti/s1.jpg', 'Transfer');
+        $this->service->submitPaymentProof($p1->fresh(), 'bukti/s1.jpg', 'Tunai');
         $this->service->verifyPaymentByAdmin($p1->fresh(), true, null, $this->admin->id);
         $wl1 = WaitingList::where('pendaftaran_id', $p1->id)->firstOrFail();
         $wl1->update(['lama_menunggu' => 14, 'kesediaan_kelas_berjalan' => 'Bersedia']);

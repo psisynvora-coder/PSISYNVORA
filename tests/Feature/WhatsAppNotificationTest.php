@@ -155,7 +155,7 @@ class WhatsAppNotificationTest extends TestCase
         $this->assertSame(1, WhatsappNotification::count());
 
         // 2. Payment upload, verification, waiting list, and SAW MUST NOT send any WhatsApp notification
-        $this->wlService->submitPaymentProof($pendaftaran->fresh(), 'bukti/wa.jpg', 'Transfer');
+        $this->wlService->submitPaymentProof($pendaftaran->fresh(), 'bukti/wa.jpg', 'Tunai');
         $this->wlService->verifyPaymentByAdmin($pendaftaran->fresh(), true, null, $this->admin->id);
         $this->wlService->computeSawForKelas($this->kelasEl1->id);
         $this->assertSame(1, WhatsappNotification::count());

@@ -354,24 +354,20 @@
                     <p class="wl-subtitle">Isi semua data yang diperlukan dengan benar.</p>
                 </div>
 
-                @if(session('success'))
-                    <div class="alert alert-success border-0 mb-4" style="border-radius: 10px; font-size: 0.88rem;">
-                        {{ session('success') }}
-                    </div>
-                @endif
-
-                @if($errors->any())
-                    <div class="alert alert-danger border-0 mb-4" style="border-radius: 10px; font-size: 0.86rem;">
-                        <ul class="mb-0 ps-3">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+                @include('partials.flash-alerts')
 
                 <form action="{{ route('pendaftaran.submit') }}" method="POST" id="waitingListForm">
                     @csrf
+
+                    <!-- BAGIAN 1: DATA DIRI CALON SISWA -->
+                    <div class="iec-form-section">
+                        <div class="iec-form-section-head">
+                            <span class="iec-form-section-num">1</span>
+                            <div>
+                                <div class="fw-bold" style="font-size: 15px; color: #162E24;">Data Diri Calon Siswa</div>
+                                <div class="text-iec-muted" style="font-size: 13px;">Lengkapi identitas dasar dan nomor WhatsApp aktif yang dapat dihubungi.</div>
+                            </div>
+                        </div>
 
                     <!-- A. Nama Lengkap -->
                     <div class="wl-field">
@@ -382,12 +378,16 @@
                                 type="text"
                                 id="nama_lengkap"
                                 name="nama_lengkap"
-                                class="form-control wl-input"
+                                class="form-control wl-input @error('nama_lengkap') is-invalid @enderror"
                                 placeholder="Masukkan nama lengkap"
                                 value="{{ old('nama_lengkap') }}"
                                 required
                             >
                         </div>
+                        <div class="wl-helper">Tuliskan nama lengkap sesuai identitas calon siswa.</div>
+                        @error('nama_lengkap')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <!-- B. Nomor WhatsApp -->
@@ -399,7 +399,7 @@
                                 type="tel"
                                 id="no_whatsapp"
                                 name="no_whatsapp"
-                                class="form-control wl-input"
+                                class="form-control wl-input @error('no_whatsapp') is-invalid @enderror"
                                 placeholder="08xxxxxxxxxx"
                                 inputmode="numeric"
                                 pattern="^08[0-9]{8,13}$"
@@ -409,6 +409,9 @@
                             >
                         </div>
                         <div class="wl-helper">Gunakan format nomor Indonesia yang diawali angka 08 (contoh: 081234567890).</div>
+                        @error('no_whatsapp')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
 
                     <!-- C. Jenjang Pendidikan -->
@@ -416,14 +419,29 @@
                         <label for="jenjang_pendidikan" class="wl-label">Jenjang Pendidikan <span class="text-danger">*</span></label>
                         <div class="wl-input-wrap">
                             <i class="bi bi-mortarboard wl-input-icon" aria-hidden="true"></i>
-                            <select id="jenjang_pendidikan" name="jenjang_pendidikan" class="form-select wl-select" required>
+                            <select id="jenjang_pendidikan" name="jenjang_pendidikan" class="form-select wl-select @error('jenjang_pendidikan') is-invalid @enderror" required>
                                 <option value="" disabled {{ old('jenjang_pendidikan') ? '' : 'selected' }}>Pilih jenjang pendidikan</option>
                                 @foreach(['SD', 'SMP', 'SMA', 'SMK', 'Umum'] as $jenjang)
                                     <option value="{{ $jenjang }}" {{ old('jenjang_pendidikan') === $jenjang ? 'selected' : '' }}>{{ $jenjang }}</option>
                                 @endforeach
                             </select>
                         </div>
+                        <div class="wl-helper">Pilih jenjang pendidikan calon siswa saat ini.</div>
+                        @error('jenjang_pendidikan')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
+                    </div>
+
+                    <!-- BAGIAN 2: RIWAYAT KURSUS -->
+                    <div class="iec-form-section">
+                        <div class="iec-form-section-head">
+                            <span class="iec-form-section-num">2</span>
+                            <div>
+                                <div class="fw-bold" style="font-size: 15px; color: #162E24;">Riwayat Kursus Bahasa Inggris</div>
+                                <div class="text-iec-muted" style="font-size: 13px;">Informasi ini membantu Owner menentukan apakah perlu tes penempatan.</div>
+                            </div>
+                        </div>
 
                     <!-- D. Riwayat Kursus Bahasa Inggris -->
                     <div class="wl-field">
@@ -460,12 +478,29 @@
                                 type="text"
                                 id="tempat_kursus_sebelumnya"
                                 name="tempat_kursus_sebelumnya"
-                                class="form-control wl-input no-icon"
+                                class="form-control wl-input no-icon @error('tempat_kursus_sebelumnya') is-invalid @enderror"
                                 placeholder="Masukkan nama tempat kursus sebelumnya"
                                 value="{{ old('tempat_kursus_sebelumnya') }}"
                             >
+                            @error('tempat_kursus_sebelumnya')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
                         </div>
+                        @error('riwayat_kursus')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
+                    </div>
+
+                    <!-- BAGIAN 3: PREFERENSI JADWAL -->
+                    <div class="iec-form-section">
+                        <div class="iec-form-section-head">
+                            <span class="iec-form-section-num">3</span>
+                            <div>
+                                <div class="fw-bold" style="font-size: 15px; color: #162E24;">Preferensi Hari &amp; Waktu Belajar</div>
+                                <div class="text-iec-muted" style="font-size: 13px;">Pilih hari dan jam yang biasanya bisa Anda ikuti sebagai bahan pertimbangan Owner.</div>
+                            </div>
+                        </div>
 
                     <!-- E. Pilihan Jadwal -->
                     <div class="wl-field">
@@ -546,6 +581,7 @@
 
                         <input type="hidden" name="jadwal" id="jadwal_combined" value="{{ old('jadwal') }}">
                     </div>
+                    </div>
 
                     <!-- Catatan -->
                     <div class="wl-note-box">
@@ -580,9 +616,19 @@
                     <!-- Tombol Pendaftaran -->
                     <button type="submit" class="wl-submit-btn">
                         <i class="bi bi-send-fill" aria-hidden="true"></i>
-                        <span>Daftar Antrean</span>
+                        <span>Daftar Sekarang</span>
                     </button>
                 </form>
+
+                <div class="mt-4">
+                    @include('partials.whatsapp-help-button', [
+                        'mode' => 'card',
+                        'title' => 'Kesulitan Mengisi Formulir?',
+                        'description' => 'Hubungi Admin IEC lewat WhatsApp, kami siap membantu proses pendaftaran Anda.',
+                        'buttonLabel' => 'Bantuan via WhatsApp',
+                        'message' => 'Halo Admin IEC, saya butuh bantuan untuk mengisi formulir pendaftaran kursus.',
+                    ])
+                </div>
             </div>
         </div>
     </div>

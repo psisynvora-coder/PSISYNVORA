@@ -13,26 +13,13 @@
             <h1>Riwayat Notifikasi WhatsApp</h1>
             <p>Pantau pengiriman notifikasi resmi WhatsApp IEC (hanya Penempatan Kelas dan Konfirmasi Keikutsertaan).</p>
         </div>
-        <span class="badge {{ $integrationConfigured ? 'bg-light text-success' : 'bg-warning text-dark' }} px-3 py-2" style="font-size: 0.8rem;">
-            Meta Cloud API: {{ $integrationStatus }}
-        </span>
+        @include('partials.status-badge', [
+            'status' => 'Meta Cloud API: ' . $integrationStatus,
+            'tone' => $integrationConfigured ? 'green' : 'yellow',
+        ])
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    @if($errors->any())
-        <div class="alert alert-danger border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
-            <ul class="mb-0 ps-3">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
+    @include('partials.flash-alerts')
 
     @if(!$integrationConfigured)
         <div class="alert alert-warning border-0 mb-3" style="border-radius: 10px; font-size: 0.85rem;">
@@ -40,96 +27,124 @@
         </div>
     @endif
 
-    <!-- Search & Filter Bar -->
-    <form method="GET" action="{{ route('admin.riwayat-whatsapp') }}" class="row g-2 align-items-center mb-3">
-        <div class="col-md-3">
-            <input type="text" name="q" value="{{ $search }}" class="form-control iec-input" placeholder="Cari nama atau nomor WA">
-        </div>
-        <div class="col-md-3">
-            <select name="jenis" class="form-select iec-select">
-                <option value="">Semua jenis (2 jenis)</option>
-                <option value="penempatan_kelas" {{ $jenisFilter === 'penempatan_kelas' ? 'selected' : '' }}>Penempatan Kelas</option>
-                <option value="konfirmasi_keikutsertaan" {{ $jenisFilter === 'konfirmasi_keikutsertaan' ? 'selected' : '' }}>Konfirmasi Keikutsertaan</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <select name="status" class="form-select iec-select">
-                <option value="">Semua status</option>
-                @foreach(['Antrean', 'Sedang diproses', 'Terkirim', 'Diterima', 'Dibaca', 'Gagal'] as $st)
-                    <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div class="col-md-2">
-            <input type="date" name="tanggal" value="{{ $tanggalFilter }}" class="form-control iec-input">
-        </div>
-        <div class="col-md-2">
-            <button type="submit" class="btn btn-iec w-100">Filter</button>
+    <!-- Search & Filter Bar (Satu Baris Rapi: Terapkan & Reset) -->
+    <form method="GET" action="{{ route('admin.riwayat-whatsapp') }}" class="iec-filter-bar mb-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <input type="text" name="q" value="{{ $search }}" class="form-control iec-input" placeholder="Cari nama atau nomor WA">
+            </div>
+            <div class="col-md-2">
+                <select name="jenis" class="form-select iec-select">
+                    <option value="">Semua jenis</option>
+                    <option value="penempatan_kelas" {{ $jenisFilter === 'penempatan_kelas' ? 'selected' : '' }}>Penempatan Kelas</option>
+                    <option value="konfirmasi_keikutsertaan" {{ $jenisFilter === 'konfirmasi_keikutsertaan' ? 'selected' : '' }}>Konfirmasi Keikutsertaan</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="status" class="form-select iec-select">
+                    <option value="">Semua status</option>
+                    @foreach(['Antrean', 'Sedang diproses', 'Terkirim', 'Diterima', 'Dibaca', 'Gagal'] as $st)
+                        <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" name="tanggal" value="{{ $tanggalFilter }}" class="form-control iec-input">
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-iec flex-grow-1">
+                    <i class="bi bi-funnel me-1" aria-hidden="true"></i>Terapkan
+                </button>
+                <a href="{{ route('admin.riwayat-whatsapp') }}" class="btn btn-iec-outline">Reset</a>
+            </div>
         </div>
     </form>
 
     <!-- Table -->
     <div class="iec-card">
         <div class="iec-card-title">Daftar Pengiriman Notifikasi WhatsApp ({{ $notifications->count() }})</div>
-        <div class="iec-table-wrap">
+        <div class="table-responsive iec-table-wrap">
             <table class="iec-table">
                 <thead>
                     <tr>
                         <th>Nama Siswa</th>
-                        <th>Nomor WhatsApp</th>
-                        <th>Jenis Notifikasi</th>
-                        <th>Ringkasan Pesan</th>
-                        <th>Tanggal &amp; Waktu</th>
+                        <th class="d-none d-md-table-cell">Nomor WhatsApp</th>
+                        <th class="d-none d-md-table-cell">Jenis Notifikasi</th>
+                        <th class="d-none d-md-table-cell">Ringkasan Pesan</th>
+                        <th class="d-none d-md-table-cell">Tanggal &amp; Waktu</th>
                         <th>Status Pengiriman</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($notifications as $n)
+                        @php
+                            $waDetailRows = [
+                                ['label' => 'Nama Siswa', 'value' => $n->siswa ? $n->siswa->nama : '-'],
+                                ['label' => 'Nomor WhatsApp', 'value' => $n->nomor_tujuan],
+                                ['label' => 'Jenis Notifikasi', 'value' => $n->jenis_label],
+                                ['label' => 'Ringkasan Pesan', 'value' => preg_replace('/\s+/', ' ', (string) $n->isi_pesan)],
+                                ['label' => 'Tanggal & Waktu', 'value' => $n->created_at ? $n->created_at->format('d M Y, H.i') . ' WITA' : '-'],
+                                ['label' => 'Status Pengiriman', 'value' => $n->status_pengiriman],
+                                ['label' => 'Keterangan Kesalahan', 'value' => $n->keterangan_kesalahan ?: '—'],
+                            ];
+                        @endphp
                         <tr>
-                            <td class="fw-semibold">{{ $n->siswa ? $n->siswa->nama : '-' }}</td>
-                            <td>{{ $n->nomor_tujuan }}</td>
                             <td>
+                                <div class="fw-semibold">{{ $n->siswa ? $n->siswa->nama : '-' }}</div>
+                                <div class="text-iec-muted d-md-none" style="font-size: 0.74rem;">{{ $n->jenis_label }}</div>
+                            </td>
+                            <td class="d-none d-md-table-cell">{{ $n->nomor_tujuan }}</td>
+                            <td class="d-none d-md-table-cell">
                                 <span class="fw-semibold text-iec">{{ $n->jenis_label }}</span>
                             </td>
-                            <td style="max-width: 260px; font-size: 0.8rem;">
+                            <td class="d-none d-md-table-cell" style="max-width: 260px; font-size: 0.8rem;">
                                 {{ \Illuminate\Support\Str::limit(preg_replace('/\s+/', ' ', (string) $n->isi_pesan), 95) }}
                             </td>
-                            <td style="font-size: 0.8rem; white-space: nowrap;">
-                                {{ $n->created_at ? $n->created_at->format('d M Y, H:i') : '-' }}
+                            <td class="d-none d-md-table-cell" style="font-size: 13px; white-space: nowrap;">
+                                {{ $n->created_at ? $n->created_at->format('d M Y, H.i') . ' WITA' : '-' }}
                             </td>
                             <td>
-                                @php
-                                    $toneClass = match($n->status_pengiriman) {
-                                        'Terkirim', 'Diterima', 'Dibaca' => 'text-iec',
-                                        'Gagal' => 'text-iec-danger',
-                                        default => 'text-iec-amber',
-                                    };
-                                @endphp
-                                <div class="fw-bold {{ $toneClass }}">{{ $n->status_pengiriman }}</div>
+                                @include('partials.status-badge', ['status' => $n->status_pengiriman, 'size' => 'sm'])
                                 @if($n->keterangan_kesalahan)
-                                    <div class="text-iec-danger mt-1" style="font-size: 0.74rem; max-width: 210px;">
+                                    <div class="text-iec-danger mt-1 d-none d-md-block" style="font-size: 0.74rem; max-width: 210px;">
                                         {{ $n->keterangan_kesalahan }}
                                     </div>
                                 @endif
                             </td>
                             <td>
-                                @if($n->status_pengiriman === 'Gagal')
-                                    <form action="{{ route('admin.riwayat-whatsapp.retry', $n->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn btn-sm btn-iec-outline" style="font-size: 0.76rem; padding: 0.3rem 0.7rem;">
-                                            Kirim Ulang
-                                        </button>
-                                    </form>
-                                @else
-                                    <span class="text-iec-muted" style="font-size: 0.78rem;">—</span>
-                                @endif
+                                <div class="d-flex flex-wrap gap-1 align-items-center">
+                                    <button
+                                        type="button"
+                                        class="btn btn-sm btn-iec-outline iec-mobile-detail-btn d-md-none js-iec-detail"
+                                        data-detail-title="Detail Notifikasi WhatsApp"
+                                        data-detail-rows='@json($waDetailRows)'
+                                    >
+                                        <i class="bi bi-eye me-1" aria-hidden="true"></i>Lihat
+                                    </button>
+                                    @if($n->status_pengiriman === 'Gagal')
+                                        <form action="{{ route('admin.riwayat-whatsapp.retry', $n->id) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-iec-outline" style="font-size: 0.76rem; padding: 0.3rem 0.7rem;">
+                                                Kirim Ulang
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-iec-muted d-none d-md-inline" style="font-size: 0.78rem;">—</span>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-iec-muted py-4">
-                                Belum ada riwayat pengiriman notifikasi WhatsApp yang sesuai filter.
+                            <td colspan="7">
+                                <div class="iec-empty-state">
+                                    <i class="bi bi-bell" aria-hidden="true"></i>
+                                    <p>Belum ada riwayat pengiriman notifikasi WhatsApp yang sesuai filter.</p>
+                                    @if($search !== '' || $jenisFilter !== '' || $statusFilter !== '' || $tanggalFilter !== '')
+                                        <a href="{{ route('admin.riwayat-whatsapp') }}" class="btn btn-sm btn-iec-outline">Reset Filter</a>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @endforelse
