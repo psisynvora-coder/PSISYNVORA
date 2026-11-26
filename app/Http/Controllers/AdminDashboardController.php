@@ -734,7 +734,7 @@ class AdminDashboardController extends Controller
             abort(404, 'Bukti pembayaran tidak ditemukan.');
         }
 
-        return Storage::disk('local')->response($pendaftaran->bukti_pembayaran);
+        return response()->file(storage_path('app/' . ltrim($pendaftaran->bukti_pembayaran, '/')));
     }
 
     public function prosesVerifikasiPembayaran(Request $request, Pendaftaran $pendaftaran, WaitingListService $service)
@@ -915,11 +915,12 @@ class AdminDashboardController extends Controller
             abort(404, 'Gambar QRIS tidak ditemukan.');
         }
 
+        /** @var \App\Models\User|null $user */
         $user = Auth::user();
         if (!$setting->is_active && (!$user || !$user->hasRole('Admin'))) {
             abort(404, 'QRIS sedang tidak aktif.');
         }
 
-        return Storage::disk('public')->response($setting->image_path);
+        return response()->file(storage_path('app/public/' . ltrim($setting->image_path, '/')));
     }
 }

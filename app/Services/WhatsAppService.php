@@ -15,8 +15,7 @@ class WhatsAppService
 {
     public function isConfigured(): bool
     {
-        return !empty(config('whatsapp.access_token'))
-            && !empty(config('whatsapp.phone_number_id'));
+        return !empty(env('FONNTE_TOKEN'));
     }
 
     public function integrationStatusLabel(): string
@@ -54,7 +53,10 @@ class WhatsAppService
             . "Jenis Kelas: {$jenisKelas}\n"
             . "Level: {$level}\n"
             . "Jadwal: {$jadwal}\n\n"
-            . "Silakan login ke akun IEC untuk menerima atau mengajukan ketidaksesuaian jadwal.\n\n"
+            . "Balas langsung pesan ini:\n"
+            . "• Ketik *TERIMA* untuk menyetujui penawaran jadwal\n"
+            . "• Ketik *TOLAK [alasan]* jika jadwal tidak sesuai (contoh: TOLAK Bentrok jam kuliah)\n\n"
+            . "Atau Anda juga dapat merespons melalui akun IEC.\n\n"
             . "Terima kasih.";
     }
 
@@ -221,7 +223,7 @@ class WhatsAppService
     }
 
     /**
-     * Executes delivery strictly via official Meta WhatsApp Business Platform Cloud API.
+     * Executes delivery via Fonnte WhatsApp API.
      * Never logs secrets/tokens and never fakes delivery when unconfigured.
      */
     public function sendNotification(WhatsappNotification $record): WhatsappNotification
@@ -265,47 +267,54 @@ class WhatsAppService
             'keterangan_kesalahan' => null,
         ]);
 
-        if (!$this->isConfigured()) {
+        $fonnteToken = (string) env('FONNTE_TOKEN', '');
+        if ($fonnteToken === '') {
             $record->update([
                 'status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
-                'keterangan_kesalahan' => 'Integrasi Meta WhatsApp Cloud API belum dikonfigurasi.',
+                'keterangan_kesalahan' => 'Integrasi Fonnte belum dikonfigurasi (FONNTE_TOKEN kosong).',
             ]);
             return $record->fresh();
         }
 
-        $version = config('whatsapp.api_version', 'v21.0');
-        $phoneNumberId = config('whatsapp.phone_number_id');
-        $endpoint = "https://graph.facebook.com/{$version}/{$phoneNumberId}/messages";
-
-        $payload = $this->buildMetaPayload($record, $normalizedPhone);
-
         try {
-            $response = Http::withToken((string) config('whatsapp.access_token'))
-                ->acceptJson()
-                ->asJson()
+            $response = Http::withHeaders([
+                'Authorization' => $fonnteToken,
+            ])
+                ->asForm()
                 ->timeout((int) config('whatsapp.timeout', 15))
-                ->post($endpoint, $payload);
+                ->post('https://api.fonnte.com/send', [
+                    'target' => $normalizedPhone,
+                    'message' => $record->isi_pesan,
+                ]);
 
-            if ($response->successful()) {
-                $metaMessageId = data_get($response->json(), 'messages.0.id');
+            $responseData = $response->json() ?? [];
+            $isSent = $response->successful() && (data_get($responseData, 'status') !== false);
+
+            if ($isSent) {
+                $fonnteMessageId = data_get($responseData, 'id.0')
+                    ?? data_get($responseData, 'data.id.0')
+                    ?? null;
+
                 $record->update([
-                    'meta_message_id' => $metaMessageId,
+                    'meta_message_id' => $fonnteMessageId ? (string) $fonnteMessageId : $record->meta_message_id,
                     'status_pengiriman' => WhatsappNotification::STATUS_TERKIRIM,
                     'keterangan_kesalahan' => null,
                     'sent_at' => now(),
                 ]);
+
                 return $record->fresh();
             }
 
-            $apiError = data_get($response->json(), 'error.message')
-                ?: ('Meta API HTTP ' . $response->status());
+            $apiError = data_get($responseData, 'reason')
+                ?: data_get($responseData, 'message')
+                ?: ('Fonnte API HTTP ' . $response->status());
 
             $record->update([
                 'status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
                 'keterangan_kesalahan' => mb_substr((string) $apiError, 0, 500),
             ]);
 
-            Log::warning('Meta WhatsApp Cloud API delivery failed', [
+            Log::warning('Fonnte WhatsApp delivery failed', [
                 'whatsapp_notification_id' => $record->id,
                 'jenis_notifikasi' => $record->jenis_notifikasi,
                 'http_status' => $response->status(),
@@ -313,10 +322,10 @@ class WhatsAppService
         } catch (Throwable $e) {
             $record->update([
                 'status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
-                'keterangan_kesalahan' => mb_substr('Gagal terhubung ke Meta API: ' . $e->getMessage(), 0, 500),
+                'keterangan_kesalahan' => mb_substr('Gagal terhubung ke Fonnte API: ' . $e->getMessage(), 0, 500),
             ]);
 
-            Log::error('Meta WhatsApp Cloud API exception', [
+            Log::error('Fonnte WhatsApp exception', [
                 'whatsapp_notification_id' => $record->id,
                 'jenis_notifikasi' => $record->jenis_notifikasi,
             ]);
