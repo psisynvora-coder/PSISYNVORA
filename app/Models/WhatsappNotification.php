@@ -19,6 +19,7 @@ class WhatsappNotification extends Model
     public const STATUS_TERKIRIM = 'Terkirim';
     public const STATUS_DITERIMA = 'Diterima';
     public const STATUS_DIBACA = 'Dibaca';
+    public const STATUS_DILEWATI = 'Dilewati';
     public const STATUS_GAGAL = 'Gagal';
 
     protected $fillable = [

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-010: Login berhasil untuk peran Siswa, Admin, dan Owner mengarah ke dashboard masing-masing</description>
+   <name>TC-010_Login_Tiga_Peran</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>32dbd375-0253-4fa3-a4d8-09da957044a6</testCaseGuid>
+</TestCaseEntity>

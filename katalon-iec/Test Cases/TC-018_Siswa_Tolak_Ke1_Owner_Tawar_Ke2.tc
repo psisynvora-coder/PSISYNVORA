@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-018: Siswa menolak Penawaran ke-1 dengan feedback dan Owner mengirim Penawaran ke-2</description>
+   <name>TC-018_Siswa_Tolak_Ke1_Owner_Tawar_Ke2</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>15e4edc2-8fdb-499b-8cc1-6f03c0c2bba6</testCaseGuid>
+</TestCaseEntity>

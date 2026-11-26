@@ -221,10 +221,8 @@ class AdminDashboardController extends Controller
         if (!$hasEligibilityCols) {
             switch ($statusFilter) {
                 case 'Menunggu Penempatan Owner':
-                case 'Pendaftaran Berhasil':
-                    $query->whereIn('status', ['Menunggu Penempatan Owner', 'Pendaftaran Berhasil'])->whereNull('level_id');
-                    break;
                 case 'Menunggu Penempatan':
+                case 'Pendaftaran Berhasil':
                     $query->whereNull('level_id')->where('status', '!=', 'Ditempatkan');
                     break;
                 case 'Menunggu Pembayaran':
@@ -256,13 +254,8 @@ class AdminDashboardController extends Controller
 
         switch ($statusFilter) {
             case 'Menunggu Penempatan Owner':
-            case 'Pendaftaran Berhasil':
-                $query->whereIn('status', ['Menunggu Penempatan Owner', 'Pendaftaran Berhasil'])
-                    ->where('penempatan_oleh_owner', false)
-                    ->whereNull('bukti_pembayaran');
-                break;
-
             case 'Menunggu Penempatan':
+            case 'Pendaftaran Berhasil':
                 $query->where('status', '!=', 'Ditempatkan')
                     ->where(function ($q) {
                         $q->where('penempatan_oleh_owner', false)

@@ -118,20 +118,27 @@ class AdminCalonSiswaFilterTest extends TestCase
             ->assertOk()
             ->assertSee('Daftar Seluruh Calon Siswa (6)');
 
-        // 2. Menunggu Penempatan Owner -> only Alpha
+        // 2. Menunggu Penempatan Owner -> Alpha & Beta (neither has Owner placement)
         $this->actingAs($this->admin)->get('/admin/calon-siswa?status=Menunggu+Penempatan+Owner')
             ->assertOk()
             ->assertSee('Alpha Baru')
+            ->assertSee('Beta Belum Owner')
             ->assertDontSee('Gamma Belum Bayar')
             ->assertDontSee('Zeta Resmi WL');
 
-        // 3. Menunggu Penempatan -> Alpha & Beta (neither has Owner placement)
+        // 3. Alias lama: Menunggu Penempatan & Pendaftaran Berhasil tetap mengembalikan hasil yang sama
         $this->actingAs($this->admin)->get('/admin/calon-siswa?status=Menunggu+Penempatan')
             ->assertOk()
             ->assertSee('Alpha Baru')
             ->assertSee('Beta Belum Owner')
             ->assertDontSee('Gamma Belum Bayar')
             ->assertDontSee('Zeta Resmi WL');
+
+        $this->actingAs($this->admin)->get('/admin/calon-siswa?status=Pendaftaran+Berhasil')
+            ->assertOk()
+            ->assertSee('Alpha Baru')
+            ->assertSee('Beta Belum Owner')
+            ->assertDontSee('Gamma Belum Bayar');
 
         // 4. Menunggu Pembayaran -> only Gamma
         $this->actingAs($this->admin)->get('/admin/calon-siswa?status=Menunggu+Pembayaran')

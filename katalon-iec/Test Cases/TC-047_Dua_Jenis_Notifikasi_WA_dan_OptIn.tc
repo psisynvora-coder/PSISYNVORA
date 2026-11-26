@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-047: Hanya 2 jenis notifikasi WhatsApp otomatis yang dibuat dan menghormati opt-in/pencabutan persetujuan</description>
+   <name>TC-047_Dua_Jenis_Notifikasi_WA_dan_OptIn</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>ca5f11fd-2adc-45b9-a13a-af2753ee85d3</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,13 @@
+{
+  "brokenTestObjects": [
+    {
+      "approved": true,
+      "testObjectId": "#role",
+      "brokenLocatorMethod": "BASIC",
+      "proposedLocator": "xpath\u003d(//a[contains(@href, \u0027#\u0027)])[2]",
+      "proposedLocatorMethod": "XPATH",
+      "recoveryMethod": "XPATH",
+      "pathToScreenshot": "Reports/20261126_110009/TS_IEC_Full_Suite/20261126_110009/#role_XPATH.png"
+    }
+  ]
+}

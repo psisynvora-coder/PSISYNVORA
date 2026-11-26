@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-028 (Belum Diuji): Saat QRIS dinonaktifkan Admin, siswa melihat pesan QRIS belum tersedia</description>
+   <name>TC-028_QRIS_Dinonaktifkan_Admin</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>aa0e2e6a-e3df-43df-89f8-ad486a727fb4</testCaseGuid>
+</TestCaseEntity>

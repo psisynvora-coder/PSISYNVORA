@@ -44,7 +44,8 @@
         ) {
             $resolvedTone = 'yellow';
         } elseif (
-            str_contains($lower, 'belum')
+            str_contains($lower, 'dilewati')
+            || str_contains($lower, 'belum')
             || str_contains($lower, 'nonaktif')
             || str_contains($lower, 'dinonaktifkan')
             || str_contains($lower, 'tidak aktif')

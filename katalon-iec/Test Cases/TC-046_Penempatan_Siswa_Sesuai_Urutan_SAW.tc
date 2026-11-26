@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-046: Penempatan siswa oleh Admin harus mengikuti urutan prioritas yang telah ditampilkan sistem</description>
+   <name>TC-046_Penempatan_Siswa_Sesuai_Urutan_SAW</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>bb2b6127-dc53-4a71-9f1d-782c2854ea68</testCaseGuid>
+</TestCaseEntity>

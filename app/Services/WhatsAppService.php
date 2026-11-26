@@ -79,16 +79,11 @@ class WhatsAppService
         $pendaftaran->loadMissing(['siswa', 'kelas.level', 'kelas.jadwal', 'level', 'jadwal']);
         $siswa = $pendaftaran->siswa;
 
-        if (!$siswa || !$siswa->hasActiveWhatsappConsent()) {
+        if (!$siswa) {
             return null;
         }
 
         if (!$pendaftaran->penempatan_oleh_owner || !$pendaftaran->kelas_id || !$pendaftaran->level_id) {
-            return null;
-        }
-
-        $nomorTujuan = $this->normalizeIndonesianPhone($siswa->no_whatsapp);
-        if (!$nomorTujuan) {
             return null;
         }
 
@@ -116,6 +111,31 @@ class WhatsAppService
 
         $pesan = $this->buildPlacementMessage($siswa->nama, $jenisKelas, $namaLevel, $jadwalText);
         $templateName = config('whatsapp.templates.penempatan_kelas') ?: null;
+        $nomorTujuan = $this->normalizeIndonesianPhone($siswa->no_whatsapp);
+
+        // TC-047: Jika siswa belum memberi izin atau sudah mencabut izin, jangan kirim ke Meta;
+        // catat satu baris berstatus 'Dilewati' dengan idempotency key yang sama.
+        if (!$siswa->hasActiveWhatsappConsent()) {
+            $alasan = $siswa->whatsapp_consent_revoked_at
+                ? 'Dilewati karena siswa telah mencabut persetujuan notifikasi WhatsApp.'
+                : 'Dilewati karena siswa belum memberikan persetujuan notifikasi WhatsApp.';
+
+            return WhatsappNotification::create([
+                'siswa_id' => $siswa->id,
+                'pendaftaran_id' => $pendaftaran->id,
+                'idempotency_key' => $idempotencyKey,
+                'nomor_tujuan' => $nomorTujuan ?: (string) ($siswa->no_whatsapp ?? '-'),
+                'jenis_notifikasi' => WhatsappNotification::TYPE_PENEMPATAN,
+                'template_name' => $templateName,
+                'isi_pesan' => $pesan,
+                'status_pengiriman' => WhatsappNotification::STATUS_DILEWATI,
+                'keterangan_kesalahan' => $alasan,
+            ])->fresh();
+        }
+
+        if (!$nomorTujuan) {
+            return null;
+        }
 
         $record = WhatsappNotification::create([
             'siswa_id' => $siswa->id,
@@ -146,12 +166,7 @@ class WhatsAppService
         $pendaftaran->loadMissing('siswa');
         $siswa = $pendaftaran->siswa;
 
-        if (!$siswa || !$siswa->hasActiveWhatsappConsent()) {
-            return null;
-        }
-
-        $nomorTujuan = $this->normalizeIndonesianPhone($siswa->no_whatsapp);
-        if (!$nomorTujuan) {
+        if (!$siswa) {
             return null;
         }
 
@@ -163,6 +178,31 @@ class WhatsAppService
 
         $pesan = $this->buildConfirmationMessage($siswa->nama);
         $templateName = config('whatsapp.templates.konfirmasi_keikutsertaan') ?: null;
+        $nomorTujuan = $this->normalizeIndonesianPhone($siswa->no_whatsapp);
+
+        // TC-047: Jika siswa belum memberi izin atau sudah mencabut izin, jangan kirim ke Meta;
+        // catat satu baris berstatus 'Dilewati' dengan idempotency key yang sama.
+        if (!$siswa->hasActiveWhatsappConsent()) {
+            $alasan = $siswa->whatsapp_consent_revoked_at
+                ? 'Dilewati karena siswa telah mencabut persetujuan notifikasi WhatsApp.'
+                : 'Dilewati karena siswa belum memberikan persetujuan notifikasi WhatsApp.';
+
+            return WhatsappNotification::create([
+                'siswa_id' => $siswa->id,
+                'pendaftaran_id' => $pendaftaran->id,
+                'idempotency_key' => $idempotencyKey,
+                'nomor_tujuan' => $nomorTujuan ?: (string) ($siswa->no_whatsapp ?? '-'),
+                'jenis_notifikasi' => WhatsappNotification::TYPE_KONFIRMASI,
+                'template_name' => $templateName,
+                'isi_pesan' => $pesan,
+                'status_pengiriman' => WhatsappNotification::STATUS_DILEWATI,
+                'keterangan_kesalahan' => $alasan,
+            ])->fresh();
+        }
+
+        if (!$nomorTujuan) {
+            return null;
+        }
 
         $record = WhatsappNotification::create([
             'siswa_id' => $siswa->id,
@@ -190,11 +230,12 @@ class WhatsAppService
             throw new InvalidArgumentException('Jenis notifikasi WhatsApp tidak diizinkan.');
         }
 
-        // Prevent duplicate sends for already-delivered notifications
+        // Prevent duplicate sends for already-delivered or skipped notifications
         if (in_array($record->status_pengiriman, [
             WhatsappNotification::STATUS_TERKIRIM,
             WhatsappNotification::STATUS_DITERIMA,
             WhatsappNotification::STATUS_DIBACA,
+            WhatsappNotification::STATUS_DILEWATI,
         ], true)) {
             return $record;
         }
@@ -202,8 +243,8 @@ class WhatsAppService
         $record->loadMissing('siswa');
         if (!$record->siswa || !$record->siswa->hasActiveWhatsappConsent()) {
             $record->update([
-                'status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
-                'keterangan_kesalahan' => 'Pengiriman dibatalkan karena siswa tidak menyetujui atau telah mencabut persetujuan notifikasi WhatsApp.',
+                'status_pengiriman' => WhatsappNotification::STATUS_DILEWATI,
+                'keterangan_kesalahan' => 'Dilewati karena siswa tidak menyetujui atau telah mencabut persetujuan notifikasi WhatsApp.',
             ]);
             return $record->fresh();
         }

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-035: Notifikasi siswa terisolasi per akun, mendukung tandai dibaca, dan kontrol izin WhatsApp</description>
+   <name>TC-035_Notifikasi_Siswa_dan_Kontrol_Izin_WA</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>e20a1eec-8689-4238-b41e-2f2f944c27a8</testCaseGuid>
+</TestCaseEntity>

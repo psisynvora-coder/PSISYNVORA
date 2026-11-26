@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-012: Pembatasan akses halaman berdasarkan peran pengguna (Siswa, Admin, dan Owner)</description>
+   <name>TC-012_RBAC_Lintas_Peran</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>c9eeb8e4-f7ae-4a6a-8307-9a9b1960d825</testCaseGuid>
+</TestCaseEntity>

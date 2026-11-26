@@ -182,7 +182,7 @@ class WhatsAppNotificationTest extends TestCase
         $this->actingAs($this->owner)->get('/admin/riwayat-whatsapp')->assertForbidden();
     }
 
-    public function test_non_consented_and_revoked_students_receive_no_whatsapp_messages(): void
+    public function test_non_consented_and_revoked_students_record_dilewati_without_calling_meta(): void
     {
         $this->enableMockMetaConfig();
         Http::fake([
@@ -191,15 +191,31 @@ class WhatsAppNotificationTest extends TestCase
             ], 200),
         ]);
 
-        // Student without consent -> 0 WhatsApp messages
+        // TC-047 & TC-048: Student without consent -> 1 row 'Dilewati', 0 HTTP calls to Meta, idempotent
         [, , $pNoConsent] = $this->createStudent('wa_no', 'Tanpa Persetujuan', false);
         $this->wlService->assignPlacementByOwner($pNoConsent, $this->kelasEl1);
-        $this->assertSame(0, WhatsappNotification::where('pendaftaran_id', $pNoConsent->id)->count());
+        $this->wlService->assignPlacementByOwner($pNoConsent->fresh(), $this->kelasEl1);
 
-        // Student with consent who later revokes -> receives Notification 1, then revokes, then does NOT receive Notification 2
+        Http::assertNothingSent();
+        $this->assertSame(1, WhatsappNotification::where('pendaftaran_id', $pNoConsent->id)->count());
+        $skippedLog = WhatsappNotification::where('pendaftaran_id', $pNoConsent->id)->firstOrFail();
+        $this->assertSame(WhatsappNotification::STATUS_DILEWATI, $skippedLog->status_pengiriman);
+        $this->assertNotEmpty($skippedLog->keterangan_kesalahan);
+
+        // Riwayat page shows 'Dilewati' as gray badge without Kirim Ulang button, and retry is rejected
+        $this->actingAs($this->admin)->get('/admin/riwayat-whatsapp?status=Dilewati')
+            ->assertOk()
+            ->assertSee('Tanpa Persetujuan')
+            ->assertSee('Dilewati')
+            ->assertDontSee('Kirim Ulang');
+
+        $this->actingAs($this->admin)->post('/admin/riwayat-whatsapp/' . $skippedLog->id . '/retry')
+            ->assertSessionHasErrors('whatsapp');
+
+        // Student with consent who later revokes -> receives Notification 1 (Terkirim), then revokes, then Notification 2 is 'Dilewati' (no 2nd Meta call)
         [$userRev, , $pRev] = $this->createStudent('wa_rev', 'Cabut Persetujuan', true);
         $this->wlService->assignPlacementByOwner($pRev, $this->kelasEl1);
-        $this->assertSame(1, WhatsappNotification::where('pendaftaran_id', $pRev->id)->count());
+        Http::assertSentCount(1);
 
         $this->actingAs($userRev)->post('/siswa/notifikasi/whatsapp-consent', ['action' => 'revoke'])
             ->assertRedirect('/siswa/notifikasi');
@@ -210,8 +226,12 @@ class WhatsAppNotificationTest extends TestCase
         $wlRev = WaitingList::where('pendaftaran_id', $pRev->id)->firstOrFail();
         $this->wlService->placeStudentFromWaitingList($wlRev);
 
-        // Still only 1 (Notification 2 was NOT sent after revocation)
-        $this->assertSame(1, WhatsappNotification::where('pendaftaran_id', $pRev->id)->count());
+        // Meta still only called once (Notification 2 recorded as Dilewati, NOT sent to Meta)
+        Http::assertSentCount(1);
+        $revLogs = WhatsappNotification::where('pendaftaran_id', $pRev->id)->orderBy('id')->get();
+        $this->assertCount(2, $revLogs);
+        $this->assertSame(WhatsappNotification::STATUS_TERKIRIM, $revLogs[0]->status_pengiriman);
+        $this->assertSame(WhatsappNotification::STATUS_DILEWATI, $revLogs[1]->status_pengiriman);
     }
 
     public function test_unconfigured_api_records_honest_failure_and_admin_can_retry_when_configured(): void

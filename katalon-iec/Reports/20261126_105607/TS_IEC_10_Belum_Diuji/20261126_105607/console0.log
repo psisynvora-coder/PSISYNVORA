@@ -1,0 +1,346 @@
+[0.016s][warning][cds] Archived non-system classes are disabled because the java.system.class.loader property is specified (value = "groovy.lang.GroovyClassLoader"). To use archived non-system classes, this property must not be set
+2026-11-26 10:56:11.984 INFO  c.k.k.c.l.logback.LogbackConfigurator    - Logback default configuration initialized from: C:\Users\ANDI NURUL SAIRAH\.katalon\packages\KS-11.6.0\configuration\org.eclipse.osgi\164\0\.cp\resources\logback\logback-execution.xml
+2026-11-26 10:56:11.987 INFO  c.k.k.c.l.logback.LogbackConfigurator    - Logback custom configuration initialized
+2026-11-26 10:56:12.811 INFO  c.k.katalon.core.main.TestSuiteExecutor  - START Test Suites/TS_IEC_10_Belum_Diuji
+2026-11-26 10:56:12.922 INFO  c.k.katalon.core.main.TestSuiteExecutor  - userFullName = Annur sairah
+2026-11-26 10:56:12.923 INFO  c.k.katalon.core.main.TestSuiteExecutor  - projectName = iec-katalon
+2026-11-26 10:56:12.923 INFO  c.k.katalon.core.main.TestSuiteExecutor  - hostName = ANDI NURUL SAIRAH - 192.168.1.38
+2026-11-26 10:56:12.924 INFO  c.k.katalon.core.main.TestSuiteExecutor  - os = Windows 11 64bit
+2026-11-26 10:56:12.924 INFO  c.k.katalon.core.main.TestSuiteExecutor  - hostAddress = 192.168.1.38
+2026-11-26 10:56:12.925 INFO  c.k.katalon.core.main.TestSuiteExecutor  - katalonVersion = 11.6.0
+2026-11-26 10:56:13.036 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 10:56:13.036 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-007_Kondisional_Tempat_Kursus
+2026-11-26 10:56:13.503 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 1: openBrowser("")
+2026-11-26 10:56:13.890 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 10:56:13.942 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 10:56:16.128 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 47402ae1d1f139a9f0b39106d245f217
+2026-11-26 10:56:16.129 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 10:56:16.130 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 10:56:16.131 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 10:56:16.136 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 10:56:16.184 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 2: navigateToUrl(BASE_URL + "/pendaftaran")
+2026-11-26 10:56:17.086 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 3: click(Helper.css("#belum_pernah"))
+2026-11-26 10:56:17.570 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 4: verifyElementNotVisible(Helper.css("#tempatKursusWrapper"))
+2026-11-26 10:56:17.874 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 5: click(Helper.css("#pernah"))
+2026-11-26 10:56:18.259 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 6: verifyElementVisible(Helper.css("#tempatKursusWrapper"))
+2026-11-26 10:56:18.544 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 7: setText(Helper.css("#nama_lengkap"), "Budi Kursus")
+2026-11-26 10:56:19.310 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 8: setText(Helper.css("#no_whatsapp"), "081234567899")
+2026-11-26 10:56:20.009 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 9: selectOptionByValue(Helper.css("#jenjang_pendidikan"), "SMA", false)
+2026-11-26 10:56:20.679 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 10: setText(Helper.css("#tempat_kursus_sebelumnya"), "English First Parepare")
+2026-11-26 10:56:21.377 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 11: click(Helper.css("#hari_sen_rab_jum"))
+2026-11-26 10:56:21.731 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 12: click(Helper.css("#waktu_1"))
+2026-11-26 10:56:22.086 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 13: click(Helper.css("button.wl-submit-btn"))
+2026-11-26 10:56:22.455 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 14: waitForPageLoad(10)
+2026-11-26 10:56:23.241 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 15: verifyMatch(getUrl(), ".*/buat-akun.*", true)
+2026-11-26 10:56:23.318 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 16: closeBrowser()
+2026-11-26 10:56:23.665 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-007_Kondisional_Tempat_Kursus
+2026-11-26 10:56:23.672 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 10:56:23.672 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-013_Logout_dan_Proteksi_Sesi
+2026-11-26 10:56:23.774 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 1: openBrowser("")
+2026-11-26 10:56:23.778 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 10:56:23.780 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 10:56:24.811 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 51a01fe6d6f84a4df9e00169dc4e10de
+2026-11-26 10:56:24.812 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 10:56:24.813 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 10:56:24.813 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 10:56:24.814 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 10:56:24.843 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 2: Helper.login("siswa", "siswa01", "Siswa@123")
+2026-11-26 10:56:29.219 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 3: verifyMatch(getUrl(), ".*/siswa/dashboard.*", true)
+2026-11-26 10:56:29.232 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 4: Helper.logout()
+2026-11-26 10:56:31.991 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 5: verifyMatch(getUrl(), ".*/login.*", true)
+2026-11-26 10:56:32.005 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 6: verifyTextPresent("Anda telah berhasil keluar dari sistem.", false)
+2026-11-26 10:56:32.555 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 7: navigateToUrl(BASE_URL + "/siswa/dashboard")
+2026-11-26 10:56:33.192 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 8: verifyMatch(getUrl(), ".*/login.*", true)
+2026-11-26 10:56:33.207 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 9: navigateToUrl(BASE_URL + "/admin/dashboard")
+2026-11-26 10:56:33.800 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 10: verifyMatch(getUrl(), ".*/login.*", true)
+2026-11-26 10:56:33.815 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 11: closeBrowser()
+2026-11-26 10:56:34.090 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-013_Logout_dan_Proteksi_Sesi
+2026-11-26 10:56:34.095 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 10:56:34.095 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1
+2026-11-26 10:56:34.199 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 1: openBrowser("")
+2026-11-26 10:56:34.201 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 10:56:34.203 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 10:56:35.242 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 767f09730f3a750a6909ce0dabca8e03
+2026-11-26 10:56:35.243 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 10:56:35.243 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 10:56:35.244 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 10:56:35.244 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 10:56:35.242 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 767f09730f3a750a6909ce0dabca8e03
+2026-11-26 10:56:35.243 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 10:56:35.243 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 10:56:35.244 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 10:56:35.244 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 10:56:35.270 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 2: navigateToUrl(BASE_URL + "/pendaftaran")
+2026-11-26 10:56:36.975 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 3: setText(Helper.css("#nama_lengkap"), "Siswa Uji Penawaran")
+2026-11-26 10:56:37.641 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 4: setText(Helper.css("#no_whatsapp"), "081255551111")
+2026-11-26 10:56:38.309 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 5: selectOptionByValue(Helper.css("#jenjang_pendidikan"), "SMA", false)
+2026-11-26 10:56:38.907 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 6: click(Helper.css("#belum_pernah"))
+2026-11-26 10:56:39.269 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 7: click(Helper.css("#hari_sen_rab_jum"))
+2026-11-26 10:56:39.601 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 8: click(Helper.css("#waktu_1"))
+2026-11-26 10:56:39.929 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 9: click(Helper.css("button.wl-submit-btn"))
+2026-11-26 10:56:40.991 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 10: waitForPageLoad(10)
+2026-11-26 10:56:41.026 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 11: Helper.login("owner", "owner01", "Owner@123")
+2026-11-26 10:56:45.095 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 12: verifyTextPresent("Siswa Uji Penawaran", false)
+2026-11-26 10:56:45.626 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 13: selectOptionByIndex(Helper.css("#section-penawaran-pertama select[name=\"kelas_id\"]"), 1)
+2026-11-26 10:56:46.547 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 14: click(Helper.css("#section-penawaran-pertama button[type=\"submit\"]"))
+2026-11-26 10:56:47.828 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 15: waitForPageLoad(10)
+2026-11-26 10:56:47.838 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 16: verifyTextPresent("Penawaran jadwal pertama berhasil dikirim ke siswa", false)
+2026-11-26 10:56:48.354 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 17: closeBrowser()
+2026-11-26 10:56:48.648 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1
+2026-11-26 10:56:48.652 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 10:56:48.652 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-021_Anti_Manipulasi_Nominal_DP
+2026-11-26 10:56:48.742 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 1: openBrowser("")
+2026-11-26 10:56:48.744 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 10:56:48.747 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 10:56:49.784 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 4ade1b2ae340809c23df17c35c3f69c4
+2026-11-26 10:56:49.784 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 10:56:49.785 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 10:56:49.785 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 10:56:49.785 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 10:56:49.801 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 2: Helper.login("siswa", "siswa01", "Siswa@123")
+2026-11-26 10:56:52.820 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 3: navigateToUrl(BASE_URL + "/siswa/pembayaran")
+2026-11-26 10:56:54.523 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 4: verifyTextPresent("Informasi Pembayaran DP", false)
+2026-11-26 10:56:55.025 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 5: verifyTextPresent("TOTAL NOMINAL DP (TARIF RESMI IEC)", false)
+2026-11-26 10:56:55.284 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 6: verifyElementNotPresent(Helper.css("input[name=\"nominal_dp\"]"), 3)
+2026-11-26 10:56:55.613 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 7: closeBrowser()
+2026-11-26 10:56:55.918 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-021_Anti_Manipulasi_Nominal_DP
+2026-11-26 10:56:55.923 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 10:56:55.923 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-023_Metode_QRIS_dan_Tunai
+2026-11-26 10:56:56.080 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 1: openBrowser("")
+2026-11-26 10:56:56.083 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 10:56:56.086 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 10:56:57.053 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 2f7a6316d1f2322751456b2600825f61
+2026-11-26 10:56:57.053 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 10:56:57.054 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 10:56:57.054 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 10:56:57.054 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 10:56:57.072 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 2: Helper.login("siswa", "siswa01", "Siswa@123")
+2026-11-26 10:57:01.290 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 3: navigateToUrl(BASE_URL + "/siswa/pembayaran")
+2026-11-26 10:57:01.782 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 4: verifyTextNotPresent("Transfer Bank", false)
+2026-11-26 10:57:02.293 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 5: if (verifyElementPresent(Helper.css("#metode_qris"), 3, OPTIONAL))
+2026-11-26 10:57:05.460 WARN  c.k.k.core.keyword.internal.KeywordMain  - com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '#metode_qris' located by 'By.cssSelector: #metode_qris' not found (Root cause: com.kms.katalon.core.exception.StepFailedException: com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '#metode_qris' located by 'By.cssSelector: #metode_qris' not found
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword$_verifyElementPresent_closure1.doCall(VerifyElementPresentKeyword.groovy:88)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword$_verifyElementPresent_closure1.call(VerifyElementPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword.verifyElementPresent(VerifyElementPresentKeyword.groovy:95)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword.execute(VerifyElementPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyElementPresent(WebUiBuiltInKeywords.groovy:1550)
+	at TC-023_Metode_QRIS_dan_Tunai.run(TC-023_Metode_QRIS_dan_Tunai:11)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_7.run(S1126_7.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+2026-11-26 10:57:05.477 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 6: closeBrowser()
+2026-11-26 10:57:05.757 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-023_Metode_QRIS_dan_Tunai
+2026-11-26 10:57:05.762 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 10:57:05.762 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-028_QRIS_Dinonaktifkan_Admin
+2026-11-26 10:57:05.950 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 1: openBrowser("")
+2026-11-26 10:57:05.952 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 10:57:05.955 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 10:57:07.030 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = e69eeb9a0348bbf9dad336dbf3b39015
+2026-11-26 10:57:07.030 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 10:57:07.031 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 10:57:07.031 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 10:57:07.031 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 10:57:07.049 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 2: Helper.login("admin", "admin01", "Admin@123")
+2026-11-26 10:57:10.093 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 3: navigateToUrl(BASE_URL + "/admin/pengaturan-qris")
+2026-11-26 10:57:12.039 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 4: if (verifyTextPresent("Nonaktifkan QRIS", false, OPTIONAL))
+2026-11-26 10:57:12.528 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 1: btnNonaktif = Helper.xpath("//button[contains(.,'Nonaktifkan QRIS')]")
+2026-11-26 10:57:12.530 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 2: scrollToElement(btnNonaktif, 5)
+2026-11-26 10:57:12.801 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 3: click(btnNonaktif)
+2026-11-26 10:57:13.135 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 4: delay(2)
+2026-11-26 10:57:15.159 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 5: waitForPageLoad(10)
+2026-11-26 10:57:15.171 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 6: verifyTextPresent("QRIS resmi IEC berhasil dinonaktifkan.", false)
+2026-11-26 10:57:15.433 ERROR c.k.k.core.keyword.internal.KeywordMain  - ❌ Text 'QRIS resmi IEC berhasil dinonaktifkan.' is not present on page  (Root cause: com.kms.katalon.core.exception.StepFailedException: Text 'QRIS resmi IEC berhasil dinonaktifkan.' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:15)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_7.run(S1126_7.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+2026-11-26 10:57:16.071 ERROR c.k.k.core.keyword.internal.KeywordMain  - ❌ Unable to verify text 'QRIS resmi IEC berhasil dinonaktifkan.' is present  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'QRIS resmi IEC berhasil dinonaktifkan.' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:15)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_7.run(S1126_7.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'QRIS resmi IEC berhasil dinonaktifkan.' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+)
+2026-11-26 10:57:16.075 ERROR c.k.katalon.core.main.TestCaseExecutor   - ❌ Test Cases/TC-028_QRIS_Dinonaktifkan_Admin FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'QRIS resmi IEC berhasil dinonaktifkan.' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:15)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_7.run(S1126_7.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'QRIS resmi IEC berhasil dinonaktifkan.' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+
+2026-11-26 10:57:16.077 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-028_QRIS_Dinonaktifkan_Admin
+2026-11-26 10:57:16.083 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 10:57:16.083 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-029_Keamanan_Akses_Bukti_Pembayaran
+2026-11-26 10:57:16.203 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 1: openBrowser("")
+2026-11-26 10:57:16.207 WARN  c.k.k.core.webui.driver.DriverFactory    - A browser is already opened. Closing browser and opening a new one
+2026-11-26 10:57:16.548 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 10:57:16.551 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 10:57:17.574 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 7b3b90a03a41f64285a75b60ec007d13
+2026-11-26 10:57:17.574 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 10:57:17.575 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 10:57:17.575 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 10:57:17.575 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 10:57:17.592 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 2: navigateToUrl(BASE_URL + "/siswa/pembayaran/bukti")
+2026-11-26 10:57:18.677 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 3: verifyMatch(getUrl(), ".*/login.*", true)
+2026-11-26 10:57:18.685 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 4: navigateToUrl(BASE_URL + "/admin/verifikasi-pembayaran/1/bukti")
+2026-11-26 10:57:19.188 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 5: verifyMatch(getUrl(), ".*/login.*", true)
+2026-11-26 10:57:19.196 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 6: Helper.login("siswa", "siswa01", "Siswa@123")
+2026-11-26 10:57:23.165 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 7: navigateToUrl(BASE_URL + "/admin/verifikasi-pembayaran/1/bukti")
+2026-11-26 10:57:23.558 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 8: verifyTextPresent("Anda tidak memiliki hak akses", false)
+2026-11-26 10:57:24.055 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 9: closeBrowser()
+2026-11-26 10:57:24.306 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-029_Keamanan_Akses_Bukti_Pembayaran
+2026-11-26 10:57:24.310 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 10:57:24.310 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin
+2026-11-26 10:57:24.423 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 1: openBrowser("")
+2026-11-26 10:57:24.424 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 10:57:24.426 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 10:57:25.421 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = b370d5c0320c14f0c2d0c7280495013d
+2026-11-26 10:57:25.422 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 10:57:25.422 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 10:57:25.422 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 10:57:25.423 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 10:57:25.438 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 2: Helper.login("admin", "admin01", "Admin@123")
+2026-11-26 10:57:28.371 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 3: navigateToUrl(BASE_URL + "/admin/verifikasi-pembayaran")
+2026-11-26 10:57:30.134 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 4: verifyTextPresent("Daftar Pembayaran DP Calon Siswa", false)
+2026-11-26 10:57:30.649 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 5: if (verifyElementPresent(Helper.xpath("//button[contains(.,'Minta Perbaikan')]"), 3, OPTIONAL))
+2026-11-26 10:57:33.826 WARN  c.k.k.core.keyword.internal.KeywordMain  - com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '//button[contains(.,'Minta Perbaikan')]' located by 'By.xpath: //button[contains(.,'Minta Perbaikan')]' not found (Root cause: com.kms.katalon.core.exception.StepFailedException: com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '//button[contains(.,'Minta Perbaikan')]' located by 'By.xpath: //button[contains(.,'Minta Perbaikan')]' not found
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword$_verifyElementPresent_closure1.doCall(VerifyElementPresentKeyword.groovy:88)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword$_verifyElementPresent_closure1.call(VerifyElementPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword.verifyElementPresent(VerifyElementPresentKeyword.groovy:95)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword.execute(VerifyElementPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyElementPresent(WebUiBuiltInKeywords.groovy:1550)
+	at TC-031_Wajib_Catatan_Perbaikan_Admin.run(TC-031_Wajib_Catatan_Perbaikan_Admin:10)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_7.run(S1126_7.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+2026-11-26 10:57:33.831 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 6: closeBrowser()
+2026-11-26 10:57:34.192 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin
+2026-11-26 10:57:34.197 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 10:57:34.198 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-040_Syarat_Kenaikan_Level1_ke_Level2
+2026-11-26 10:57:34.268 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 1: openBrowser("")
+2026-11-26 10:57:34.270 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 10:57:34.271 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 10:57:35.278 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = a1d4eae4cf93b57a0fb016964ea19f33
+2026-11-26 10:57:35.288 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 10:57:35.288 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 10:57:35.288 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 10:57:35.289 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 10:57:35.310 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 2: navigateToUrl(BASE_URL + "/informasi-kelas")
+2026-11-26 10:57:36.270 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 3: verifyTextPresent("Lulus ujian Level 1 sebelum ke Level 2", false)
+2026-11-26 10:57:36.552 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 4: verifyTextPresent("Level 1", false)
+2026-11-26 10:57:36.827 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 5: verifyTextPresent("Level 2", false)
+2026-11-26 10:57:37.129 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 6: closeBrowser()
+2026-11-26 10:57:37.331 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-040_Syarat_Kenaikan_Level1_ke_Level2
+2026-11-26 10:57:37.336 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 10:57:37.336 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-044_Pengurutan_Prioritas_SAW
+2026-11-26 10:57:37.410 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 1: openBrowser("")
+2026-11-26 10:57:37.411 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 10:57:37.412 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 10:57:38.282 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 9a44b1d3da711c2a0d0dc41289e0cf65
+2026-11-26 10:57:38.283 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 10:57:38.283 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 10:57:38.283 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 10:57:38.284 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 10:57:38.296 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 2: Helper.login("admin", "admin01", "Admin@123")
+2026-11-26 10:57:41.372 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 3: navigateToUrl(BASE_URL + "/admin/proses-saw")
+2026-11-26 10:57:43.220 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 4: verifyTextPresent("Pengurutan Prioritas", false)
+2026-11-26 10:57:43.729 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 5: verifyTextPresent("Lama Menunggu", false)
+2026-11-26 10:57:43.998 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 6: verifyTextPresent("Kecocokan Jadwal", false)
+2026-11-26 10:57:44.274 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 7: verifyTextPresent("Kesediaan Mengikuti Kelas Berjalan", false)
+2026-11-26 10:57:44.548 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 8: verifyTextPresent("Total Bobot: 1,00", false)
+2026-11-26 10:57:44.814 DEBUG t.TC-007_Kondisional_Tempat_Kursus       - 9: closeBrowser()
+2026-11-26 10:57:45.156 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-044_Pengurutan_Prioritas_SAW
+2026-11-26 10:57:45.219 INFO  c.k.katalon.core.main.TestSuiteExecutor  - --------------------
+2026-11-26 10:57:45.219 INFO  c.k.katalon.core.main.TestSuiteExecutor  - END Test Suites/TS_IEC_10_Belum_Diuji
+2026-11-26 10:57:45.219 INFO  c.k.katalon.core.main.TestSuiteExecutor  - ====================

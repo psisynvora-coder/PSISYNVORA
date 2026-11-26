@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-032: Dashboard Siswa menampilkan sapaan nama, 4 kartu ringkasan, dan alur 4 tahap pendaftaran</description>
+   <name>TC-032_Dashboard_Siswa_4_Kartu_dan_Alur</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>a078c1ec-d40d-4735-a060-3dc82eefc121</testCaseGuid>
+</TestCaseEntity>

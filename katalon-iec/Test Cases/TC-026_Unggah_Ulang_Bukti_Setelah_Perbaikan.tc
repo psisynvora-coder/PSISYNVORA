@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-026: Siswa dapat mengunggah ulang bukti pembayaran jika Admin meminta perbaikan</description>
+   <name>TC-026_Unggah_Ulang_Bukti_Setelah_Perbaikan</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>75cdcd5e-fe28-4f09-8852-3317bd24635d</testCaseGuid>
+</TestCaseEntity>

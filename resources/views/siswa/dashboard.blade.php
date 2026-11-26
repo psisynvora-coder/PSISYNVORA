@@ -202,7 +202,7 @@
                 'tone' => 'yellow',
                 'badge' => 'Menunggu Pembayaran',
                 'judul' => 'Selesaikan pembayaran DP sebesar ' . $nominalDpFormatted,
-                'deskripsi' => 'Penempatan awal Anda sudah ditetapkan. Lakukan pembayaran DP via QRIS, Transfer Bank, atau Tunai lalu unggah buktinya agar masuk waiting list.',
+                'deskripsi' => 'Penempatan awal Anda sudah ditetapkan. Lakukan pembayaran DP via QRIS atau Tunai lalu unggah buktinya agar masuk waiting list.',
                 'cta_label' => 'Bayar DP Sekarang',
                 'cta_url' => route('siswa.pembayaran'),
                 'cta_icon' => 'bi-wallet2',

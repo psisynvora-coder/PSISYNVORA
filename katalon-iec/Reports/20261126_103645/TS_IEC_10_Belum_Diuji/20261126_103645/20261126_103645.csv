@@ -1,0 +1,99 @@
+Suite/Test/Step Name,Browser,Description,Tag,Start time,End time,Duration,Status
+TS_IEC_10_Belum_Diuji,Chrome 158.0.8127.38,10 Test Case Prioritas yang Belum Diuji pada IEC,,26-11-2026 10:36:51,26-11-2026 10:39:29,2m - 37.134s,FAILED
+,,,,,,,
+Test Cases/TC-007_Kondisional_Tempat_Kursus,Chrome 158.0.8127.38,TC-007 (Belum Diuji): Kolom kondisional nama tempat kursus sebelumnya saat memilih Pernah,,26-11-2026 10:36:52,26-11-2026 10:37:08,15.913s,PASSED
+"openBrowser("""")",Chrome 158.0.8127.38,,,26-11-2026 10:36:52,26-11-2026 10:36:58,5.814s,PASSED
+"navigateToUrl(BASE_URL + ""/pendaftaran"")",Chrome 158.0.8127.38,,,26-11-2026 10:36:58,26-11-2026 10:37:00,2.057s,PASSED
+"click(Helper.css(""#belum_pernah""))",Chrome 158.0.8127.38,,,26-11-2026 10:37:00,26-11-2026 10:37:01,0.634s,PASSED
+"verifyElementNotVisible(Helper.css(""#tempatKursusWrapper""))",Chrome 158.0.8127.38,,,26-11-2026 10:37:01,26-11-2026 10:37:01,0.309s,PASSED
+"click(Helper.css(""#pernah""))",Chrome 158.0.8127.38,,,26-11-2026 10:37:01,26-11-2026 10:37:01,0.393s,PASSED
+"verifyElementVisible(Helper.css(""#tempatKursusWrapper""))",Chrome 158.0.8127.38,,,26-11-2026 10:37:01,26-11-2026 10:37:02,0.287s,PASSED
+"setText(Helper.css(""#nama_lengkap""), ""Budi Kursus"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:02,26-11-2026 10:37:03,0.823s,PASSED
+"setText(Helper.css(""#no_whatsapp""), ""081234567899"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:03,26-11-2026 10:37:03,0.722s,PASSED
+"selectOptionByValue(Helper.css(""#jenjang_pendidikan""), ""SMA"", false)",Chrome 158.0.8127.38,,,26-11-2026 10:37:03,26-11-2026 10:37:04,0.712s,PASSED
+"setText(Helper.css(""#tempat_kursus_sebelumnya""), ""English First Parepare"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:04,26-11-2026 10:37:05,0.726s,PASSED
+"click(Helper.css(""#hari_sen_rab_jum""))",Chrome 158.0.8127.38,,,26-11-2026 10:37:05,26-11-2026 10:37:05,0.366s,PASSED
+"click(Helper.css(""#waktu_1""))",Chrome 158.0.8127.38,,,26-11-2026 10:37:05,26-11-2026 10:37:05,0.369s,PASSED
+"click(Helper.css(""button.wl-submit-btn""))",Chrome 158.0.8127.38,,,26-11-2026 10:37:05,26-11-2026 10:37:06,0.368s,PASSED
+waitForPageLoad(10),Chrome 158.0.8127.38,,,26-11-2026 10:37:06,26-11-2026 10:37:07,1.383s,PASSED
+"verifyMatch(getUrl(), "".*/buat-akun.*"", true)",Chrome 158.0.8127.38,,,26-11-2026 10:37:07,26-11-2026 10:37:07,0.085s,PASSED
+closeBrowser(),Chrome 158.0.8127.38,,,26-11-2026 10:37:07,26-11-2026 10:37:08,0.351s,PASSED
+,,,,,,,
+Test Cases/TC-013_Logout_dan_Proteksi_Sesi,Chrome 158.0.8127.38,TC-013 (Belum Diuji): Logout mengakhiri sesi dan halaman terproteksi dialihkan ke /login,,26-11-2026 10:37:08,26-11-2026 10:37:22,14.249s,PASSED
+"openBrowser("""")",Chrome 158.0.8127.38,,,26-11-2026 10:37:08,26-11-2026 10:37:09,1.701s,PASSED
+"Helper.login(""siswa"", ""siswa01"", ""Siswa@123"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:09,26-11-2026 10:37:15,5.937s,PASSED
+"verifyMatch(getUrl(), "".*/siswa/dashboard.*"", true)",Chrome 158.0.8127.38,,,26-11-2026 10:37:15,26-11-2026 10:37:15,0.013s,PASSED
+Helper.logout(),Chrome 158.0.8127.38,,,26-11-2026 10:37:15,26-11-2026 10:37:19,3.361s,PASSED
+"verifyMatch(getUrl(), "".*/login.*"", true)",Chrome 158.0.8127.38,,,26-11-2026 10:37:19,26-11-2026 10:37:19,0.015s,PASSED
+"verifyTextPresent(""Anda telah berhasil keluar dari sistem."", false)",Chrome 158.0.8127.38,,,26-11-2026 10:37:19,26-11-2026 10:37:19,0.447s,PASSED
+"navigateToUrl(BASE_URL + ""/siswa/dashboard"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:19,26-11-2026 10:37:20,1.117s,PASSED
+"verifyMatch(getUrl(), "".*/login.*"", true)",Chrome 158.0.8127.38,,,26-11-2026 10:37:20,26-11-2026 10:37:20,0.017s,PASSED
+"navigateToUrl(BASE_URL + ""/admin/dashboard"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:20,26-11-2026 10:37:21,1.127s,PASSED
+"verifyMatch(getUrl(), "".*/login.*"", true)",Chrome 158.0.8127.38,,,26-11-2026 10:37:21,26-11-2026 10:37:22,0.062s,PASSED
+closeBrowser(),Chrome 158.0.8127.38,,,26-11-2026 10:37:22,26-11-2026 10:37:22,0.322s,PASSED
+,,,,,,,
+Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1,Chrome 158.0.8127.38,TC-015 (Belum Diuji): Owner mengirim Penawaran Jadwal ke-1 kepada calon siswa tanpa error database,,26-11-2026 10:37:22,26-11-2026 10:37:35,13.296s,FAILED
+"openBrowser("""")",Chrome 158.0.8127.38,,,26-11-2026 10:37:22,26-11-2026 10:37:23,1.429s,PASSED
+"navigateToUrl(BASE_URL + ""/pendaftaran"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:23,26-11-2026 10:37:25,1.281s,PASSED
+"setText(Helper.css(""#nama_lengkap""), ""Siswa Uji Penawaran"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:25,26-11-2026 10:37:25,0.673s,PASSED
+"setText(Helper.css(""#no_whatsapp""), ""081255551111"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:25,26-11-2026 10:37:26,0.656s,PASSED
+"selectOptionByValue(Helper.css(""#jenjang_pendidikan""), ""SMA"", false)",Chrome 158.0.8127.38,,,26-11-2026 10:37:26,26-11-2026 10:37:27,0.586s,PASSED
+"click(Helper.css(""#belum_pernah""))",Chrome 158.0.8127.38,,,26-11-2026 10:37:27,26-11-2026 10:37:27,0.362s,PASSED
+"click(Helper.css(""#hari_sen_rab_jum""))",Chrome 158.0.8127.38,,,26-11-2026 10:37:27,26-11-2026 10:37:27,0.373s,PASSED
+"click(Helper.css(""#waktu_1""))",Chrome 158.0.8127.38,,,26-11-2026 10:37:27,26-11-2026 10:37:28,0.343s,PASSED
+"click(Helper.css(""button.wl-submit-btn""))",Chrome 158.0.8127.38,,,26-11-2026 10:37:28,26-11-2026 10:37:28,0.359s,PASSED
+waitForPageLoad(10),Chrome 158.0.8127.38,,,26-11-2026 10:37:28,26-11-2026 10:37:29,1.374s,PASSED
+"Helper.login(""owner"", ""owner01"", ""Owner@123"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:29,26-11-2026 10:37:34,4.947s,PASSED
+"verifyTextPresent(""Siswa Uji Penawaran"", false)",Chrome 158.0.8127.38,,,26-11-2026 10:37:34,26-11-2026 10:37:35,0.798s,FAILED
+,,,,,,,
+Test Cases/TC-021_Anti_Manipulasi_Nominal_DP,Chrome 158.0.8127.38,TC-021 (Belum Diuji): Siswa tidak dapat mengubah nominal DP yang ditetapkan server,,26-11-2026 10:37:35,26-11-2026 10:37:46,10.794s,FAILED
+"openBrowser("""")",Chrome 158.0.8127.38,,,26-11-2026 10:37:35,26-11-2026 10:37:37,1.816s,PASSED
+"Helper.login(""siswa"", ""siswa01"", ""Siswa@123"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:37,26-11-2026 10:37:43,5.878s,PASSED
+"navigateToUrl(BASE_URL + ""/siswa/pembayaran"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:43,26-11-2026 10:37:44,1.384s,PASSED
+"verifyTextPresent(""Total Nominal DP (Tarif Resmi IEC)"", false)",Chrome 158.0.8127.38,,,26-11-2026 10:37:44,26-11-2026 10:37:46,1.608s,FAILED
+,,,,,,,
+Test Cases/TC-023_Metode_QRIS_dan_Tunai,Chrome 158.0.8127.38,TC-023 (Belum Diuji): Metode pembayaran hanya QRIS dan Tunai dengan informasi resmi IEC,,26-11-2026 10:37:46,26-11-2026 10:37:57,10.729s,PASSED
+"openBrowser("""")",Chrome 158.0.8127.38,,,26-11-2026 10:37:46,26-11-2026 10:37:48,1.566s,PASSED
+"Helper.login(""siswa"", ""siswa01"", ""Siswa@123"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:48,26-11-2026 10:37:53,5.128s,PASSED
+"navigateToUrl(BASE_URL + ""/siswa/pembayaran"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:53,26-11-2026 10:37:54,1.510s,PASSED
+"verifyTextNotPresent(""Transfer Bank"", false)",Chrome 158.0.8127.38,,,26-11-2026 10:37:54,26-11-2026 10:37:55,0.306s,PASSED
+"if (verifyElementPresent(Helper.css(""#metode_qris""), 3, OPTIONAL))",Chrome 158.0.8127.38,,,26-11-2026 10:37:55,26-11-2026 10:37:56,1.761s,PASSED
+closeBrowser(),Chrome 158.0.8127.38,,,26-11-2026 10:37:56,26-11-2026 10:37:57,0.288s,PASSED
+,,,,,,,
+Test Cases/TC-028_QRIS_Dinonaktifkan_Admin,Chrome 158.0.8127.38,"TC-028 (Belum Diuji): Saat QRIS dinonaktifkan Admin, siswa melihat pesan QRIS belum tersedia",,26-11-2026 10:37:57,26-11-2026 10:38:55,57.830s,FAILED
+"openBrowser("""")",Chrome 158.0.8127.38,,,26-11-2026 10:37:57,26-11-2026 10:37:58,1.276s,PASSED
+"Helper.login(""admin"", ""admin01"", ""Admin@123"")",Chrome 158.0.8127.38,,,26-11-2026 10:37:58,26-11-2026 10:38:02,3.693s,PASSED
+"navigateToUrl(BASE_URL + ""/admin/pengaturan-qris"")",Chrome 158.0.8127.38,,,26-11-2026 10:38:02,26-11-2026 10:38:05,2.756s,PASSED
+"if (verifyTextPresent(""Nonaktifkan QRIS"", false, OPTIONAL))",Chrome 158.0.8127.38,,,26-11-2026 10:38:05,26-11-2026 10:38:05,0.531s,WARNING
+Helper.logout(),Chrome 158.0.8127.38,,,26-11-2026 10:38:05,26-11-2026 10:38:55,49.416s,FAILED
+,,,,,,,
+Test Cases/TC-029_Keamanan_Akses_Bukti_Pembayaran,Chrome 158.0.8127.38,TC-029 (Belum Diuji): Tamu dialihkan ke /login dan siswa lain mendapat 403 saat akses bukti Admin,,26-11-2026 10:38:55,26-11-2026 10:39:05,10.274s,PASSED
+"openBrowser("""")",Chrome 158.0.8127.38,,,26-11-2026 10:38:55,26-11-2026 10:38:56,1.636s,PASSED
+"navigateToUrl(BASE_URL + ""/siswa/pembayaran/bukti"")",Chrome 158.0.8127.38,,,26-11-2026 10:38:56,26-11-2026 10:38:58,1.728s,PASSED
+"verifyMatch(getUrl(), "".*/login.*"", true)",Chrome 158.0.8127.38,,,26-11-2026 10:38:58,26-11-2026 10:38:58,0.020s,PASSED
+"navigateToUrl(BASE_URL + ""/admin/verifikasi-pembayaran/1/bukti"")",Chrome 158.0.8127.38,,,26-11-2026 10:38:58,26-11-2026 10:38:59,0.870s,PASSED
+"verifyMatch(getUrl(), "".*/login.*"", true)",Chrome 158.0.8127.38,,,26-11-2026 10:38:59,26-11-2026 10:38:59,0.011s,PASSED
+"Helper.login(""siswa"", ""siswa01"", ""Siswa@123"")",Chrome 158.0.8127.38,,,26-11-2026 10:38:59,26-11-2026 10:39:03,3.947s,PASSED
+"navigateToUrl(BASE_URL + ""/admin/verifikasi-pembayaran/1/bukti"")",Chrome 158.0.8127.38,,,26-11-2026 10:39:03,26-11-2026 10:39:04,1.183s,PASSED
+"verifyTextPresent(""Anda tidak memiliki hak akses"", false)",Chrome 158.0.8127.38,,,26-11-2026 10:39:04,26-11-2026 10:39:05,0.502s,PASSED
+closeBrowser(),Chrome 158.0.8127.38,,,26-11-2026 10:39:05,26-11-2026 10:39:05,0.245s,PASSED
+,,,,,,,
+Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin,Chrome 158.0.8127.38,TC-031 (Belum Diuji): Admin meminta perbaikan bukti pembayaran mewajibkan catatan minimal 5 karakter,,26-11-2026 10:39:05,26-11-2026 10:39:14,9.029s,FAILED
+"openBrowser("""")",Chrome 158.0.8127.38,,,26-11-2026 10:39:05,26-11-2026 10:39:06,1.399s,PASSED
+"Helper.login(""admin"", ""admin01"", ""Admin@123"")",Chrome 158.0.8127.38,,,26-11-2026 10:39:06,26-11-2026 10:39:12,5.413s,PASSED
+"navigateToUrl(BASE_URL + ""/admin/verifikasi-pembayaran"")",Chrome 158.0.8127.38,,,26-11-2026 10:39:12,26-11-2026 10:39:13,1.100s,PASSED
+"verifyTextPresent(""Daftar Pembayaran DP Calon Siswa"", false)",Chrome 158.0.8127.38,,,26-11-2026 10:39:13,26-11-2026 10:39:14,0.988s,FAILED
+,,,,,,,
+Test Cases/TC-040_Syarat_Kenaikan_Level1_ke_Level2,Chrome 158.0.8127.38,TC-040 (Belum Diuji): Informasi syarat lulus ujian Level 1 sebelum Level 2 pada Informasi Kelas,,26-11-2026 10:39:14,26-11-2026 10:39:19,4.793s,PASSED
+"openBrowser("""")",Chrome 158.0.8127.38,,,26-11-2026 10:39:14,26-11-2026 10:39:16,2.197s,PASSED
+"navigateToUrl(BASE_URL + ""/informasi-kelas"")",Chrome 158.0.8127.38,,,26-11-2026 10:39:16,26-11-2026 10:39:17,1.158s,PASSED
+"verifyTextPresent(""Lulus ujian Level 1 sebelum ke Level 2"", false)",Chrome 158.0.8127.38,,,26-11-2026 10:39:17,26-11-2026 10:39:18,0.354s,PASSED
+"verifyTextPresent(""Level 1"", false)",Chrome 158.0.8127.38,,,26-11-2026 10:39:18,26-11-2026 10:39:18,0.326s,PASSED
+"verifyTextPresent(""Level 2"", false)",Chrome 158.0.8127.38,,,26-11-2026 10:39:18,26-11-2026 10:39:18,0.300s,PASSED
+closeBrowser(),Chrome 158.0.8127.38,,,26-11-2026 10:39:18,26-11-2026 10:39:19,0.366s,PASSED
+,,,,,,,
+Test Cases/TC-044_Pengurutan_Prioritas_SAW,Chrome 158.0.8127.38,"TC-044 (Belum Diuji): Halaman Pengurutan Prioritas (SAW) menampilkan C1/C2/C3 bobot 1,00 dan menghitung ranking",,26-11-2026 10:39:19,26-11-2026 10:39:28,9.665s,FAILED
+"openBrowser("""")",Chrome 158.0.8127.38,,,26-11-2026 10:39:19,26-11-2026 10:39:21,1.857s,PASSED
+"Helper.login(""admin"", ""admin01"", ""Admin@123"")",Chrome 158.0.8127.38,,,26-11-2026 10:39:21,26-11-2026 10:39:26,5.327s,PASSED
+"navigateToUrl(BASE_URL + ""/admin/proses-saw"")",Chrome 158.0.8127.38,,,26-11-2026 10:39:26,26-11-2026 10:39:27,1.123s,PASSED
+"verifyTextPresent(""Pengurutan Prioritas"", false)",Chrome 158.0.8127.38,,,26-11-2026 10:39:27,26-11-2026 10:39:28,1.231s,FAILED

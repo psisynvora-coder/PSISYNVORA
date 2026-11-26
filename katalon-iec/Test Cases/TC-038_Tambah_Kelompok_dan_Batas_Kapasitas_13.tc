@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-038: Penambahan kelompok jadwal baru dan batas kapasitas maksimal 13 siswa per kelas</description>
+   <name>TC-038_Tambah_Kelompok_dan_Batas_Kapasitas_13</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>41732373-b9ea-4fa7-ba31-03a11f57d710</testCaseGuid>
+</TestCaseEntity>

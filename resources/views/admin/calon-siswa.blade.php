@@ -44,7 +44,6 @@
                         <option value="">Semua Status</option>
                         @foreach([
                             'Menunggu Penempatan Owner',
-                            'Menunggu Penempatan',
                             'Menunggu Pembayaran',
                             'Menunggu Verifikasi Pembayaran',
                             'Perlu Perbaikan Pembayaran',

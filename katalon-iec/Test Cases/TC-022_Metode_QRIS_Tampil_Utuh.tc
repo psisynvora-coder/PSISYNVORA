@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-022: Metode pembayaran QRIS menampilkan foto QRIS resmi IEC secara utuh</description>
+   <name>TC-022_Metode_QRIS_Tampil_Utuh</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>0b5b3517-4c9c-42f8-9f17-f83c5f5a8ad6</testCaseGuid>
+</TestCaseEntity>

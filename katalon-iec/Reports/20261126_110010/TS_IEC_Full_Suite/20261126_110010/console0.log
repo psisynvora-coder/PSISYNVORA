@@ -1,0 +1,759 @@
+[0.025s][warning][cds] Archived non-system classes are disabled because the java.system.class.loader property is specified (value = "groovy.lang.GroovyClassLoader"). To use archived non-system classes, this property must not be set
+2026-11-26 11:00:17.931 INFO  c.k.k.c.l.logback.LogbackConfigurator    - Logback default configuration initialized from: C:\Users\ANDI NURUL SAIRAH\.katalon\packages\KS-11.6.0\configuration\org.eclipse.osgi\164\0\.cp\resources\logback\logback-execution.xml
+2026-11-26 11:00:17.942 INFO  c.k.k.c.l.logback.LogbackConfigurator    - Logback custom configuration initialized
+2026-11-26 11:00:20.338 INFO  c.k.katalon.core.main.TestSuiteExecutor  - START Test Suites/TS_IEC_Full_Suite
+2026-11-26 11:00:20.715 INFO  c.k.katalon.core.main.TestSuiteExecutor  - userFullName = Annur sairah
+2026-11-26 11:00:20.717 INFO  c.k.katalon.core.main.TestSuiteExecutor  - projectName = iec-katalon
+2026-11-26 11:00:20.719 INFO  c.k.katalon.core.main.TestSuiteExecutor  - hostName = ANDI NURUL SAIRAH - 192.168.1.38
+2026-11-26 11:00:20.721 INFO  c.k.katalon.core.main.TestSuiteExecutor  - os = Windows 11 64bit
+2026-11-26 11:00:20.725 INFO  c.k.katalon.core.main.TestSuiteExecutor  - hostAddress = 192.168.1.38
+2026-11-26 11:00:20.726 INFO  c.k.katalon.core.main.TestSuiteExecutor  - katalonVersion = 11.6.0
+2026-11-26 11:00:21.077 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:00:21.079 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-001_Beranda_dan_WhatsApp
+2026-11-26 11:00:22.410 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:00:23.589 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:00:23.735 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:00:28.659 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 1e2ba88d9c2413dfd3a25be6011724ad
+2026-11-26 11:00:28.661 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:00:28.661 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:00:28.665 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:00:28.678 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:00:28.752 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: maximizeWindow()
+2026-11-26 11:00:28.862 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: navigateToUrl(BASE_URL + "/")
+2026-11-26 11:00:31.761 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: verifyTextPresent("Mulai langkah Anda belajar bahasa Inggris.", false)
+2026-11-26 11:00:32.419 ERROR c.k.k.core.keyword.internal.KeywordMain  - ❌ Text 'Mulai langkah Anda belajar bahasa Inggris.' is not present on page  (Root cause: com.kms.katalon.core.exception.StepFailedException: Text 'Mulai langkah Anda belajar bahasa Inggris.' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-001_Beranda_dan_WhatsApp.run(TC-001_Beranda_dan_WhatsApp:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+2026-11-26 11:00:34.247 ERROR c.k.k.core.keyword.internal.KeywordMain  - ❌ Unable to verify text 'Mulai langkah Anda belajar bahasa Inggris.' is present  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Mulai langkah Anda belajar bahasa Inggris.' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-001_Beranda_dan_WhatsApp.run(TC-001_Beranda_dan_WhatsApp:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Mulai langkah Anda belajar bahasa Inggris.' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+)
+2026-11-26 11:00:34.259 ERROR c.k.katalon.core.main.TestCaseExecutor   - ❌ Test Cases/TC-001_Beranda_dan_WhatsApp FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Mulai langkah Anda belajar bahasa Inggris.' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-001_Beranda_dan_WhatsApp.run(TC-001_Beranda_dan_WhatsApp:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Mulai langkah Anda belajar bahasa Inggris.' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+
+2026-11-26 11:00:34.271 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-001_Beranda_dan_WhatsApp
+2026-11-26 11:00:34.289 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:00:34.289 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-002_Informasi_Kelas_dan_Biaya
+2026-11-26 11:00:34.566 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:00:34.571 WARN  c.k.k.core.webui.driver.DriverFactory    - A browser is already opened. Closing browser and opening a new one
+2026-11-26 11:00:35.184 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:00:35.195 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:00:37.586 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 4935a2f9858824110a1652ce8ee29f2e
+2026-11-26 11:00:37.588 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:00:37.591 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:00:37.593 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:00:37.595 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:00:37.660 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: navigateToUrl(BASE_URL + "/informasi-kelas")
+2026-11-26 11:00:39.346 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: verifyTextPresent("Children", false)
+2026-11-26 11:00:39.917 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: verifyTextPresent("Rp265.000", false)
+2026-11-26 11:00:40.388 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: verifyTextPresent("Elementary", false)
+2026-11-26 11:00:40.939 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: verifyTextPresent("Rp270.000", false)
+2026-11-26 11:00:41.439 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: verifyTextPresent("Intermediate", false)
+2026-11-26 11:00:41.891 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 8: verifyTextPresent("Rp275.000", false)
+2026-11-26 11:00:42.279 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 9: verifyTextPresent("Conversation", false)
+2026-11-26 11:00:42.638 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 10: verifyTextPresent("Rp295.000", false)
+2026-11-26 11:00:42.988 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 11: closeBrowser()
+2026-11-26 11:00:43.465 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-002_Informasi_Kelas_dan_Biaya
+2026-11-26 11:00:43.479 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:00:43.480 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-003_Tentang_Kami
+2026-11-26 11:00:43.758 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:00:43.769 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:00:43.789 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:00:46.356 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = a033349b0ba5995cdbbe9b693581f62c
+2026-11-26 11:00:46.359 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:00:46.368 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:00:46.372 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:00:46.376 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:00:46.453 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: navigateToUrl(BASE_URL + "/tentang-kami")
+2026-11-26 11:00:49.514 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: verifyTextPresent("Profil International English Course", false)
+2026-11-26 11:00:49.890 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: verifyTextPresent("Visi", false)
+2026-11-26 11:00:50.205 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: verifyTextPresent("Misi", false)
+2026-11-26 11:00:50.480 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: closeBrowser()
+2026-11-26 11:00:50.694 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-003_Tentang_Kami
+2026-11-26 11:00:50.699 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:00:50.699 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-005_Pendaftaran_Calon_Siswa_Valid
+2026-11-26 11:00:50.870 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:00:50.875 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:00:50.880 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:00:52.851 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 78eee11115d3a8f98c7e829d48b00b7f
+2026-11-26 11:00:52.851 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:00:52.852 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:00:52.853 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:00:52.856 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:00:52.896 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: navigateToUrl(BASE_URL + "/pendaftaran")
+2026-11-26 11:00:55.812 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: setText(Helper.css("#nama_lengkap"), "Andi Pratama")
+2026-11-26 11:00:57.337 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: setText(Helper.css("#no_whatsapp"), "081234567890")
+2026-11-26 11:00:58.306 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: selectOptionByValue(Helper.css("#jenjang_pendidikan"), "SMA", false)
+2026-11-26 11:00:59.730 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: click(Helper.css("#belum_pernah"))
+2026-11-26 11:01:00.416 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: click(Helper.css("#hari_sen_rab_jum"))
+2026-11-26 11:01:01.030 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 8: click(Helper.css("#waktu_1"))
+2026-11-26 11:01:01.562 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 9: click(Helper.css("button.wl-submit-btn"))
+2026-11-26 11:01:03.196 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 10: waitForPageLoad(10)
+2026-11-26 11:01:03.595 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 11: verifyMatch(getUrl(), ".*/buat-akun.*", true)
+2026-11-26 11:01:03.703 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 12: verifyTextPresent("Pendaftaran berhasil dicatat!", false)
+2026-11-26 11:01:04.143 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 13: closeBrowser()
+2026-11-26 11:01:04.827 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-005_Pendaftaran_Calon_Siswa_Valid
+2026-11-26 11:01:04.844 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:01:04.844 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-007_Kondisional_Tempat_Kursus
+2026-11-26 11:01:05.308 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:01:05.316 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:01:05.322 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:01:07.657 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = b3984e0e33699551f3adeb8409fea865
+2026-11-26 11:01:07.658 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:01:07.659 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:01:07.660 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:01:07.661 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:01:07.708 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: navigateToUrl(BASE_URL + "/pendaftaran")
+2026-11-26 11:01:19.666 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: click(Helper.css("#belum_pernah"))
+2026-11-26 11:01:20.491 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: verifyElementNotVisible(Helper.css("#tempatKursusWrapper"))
+2026-11-26 11:01:20.847 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: click(Helper.css("#pernah"))
+2026-11-26 11:01:21.288 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: verifyElementVisible(Helper.css("#tempatKursusWrapper"))
+2026-11-26 11:01:21.610 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: setText(Helper.css("#nama_lengkap"), "Budi Kursus")
+2026-11-26 11:01:22.338 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 8: setText(Helper.css("#no_whatsapp"), "081234567899")
+2026-11-26 11:01:23.443 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 9: selectOptionByValue(Helper.css("#jenjang_pendidikan"), "SMA", false)
+2026-11-26 11:01:24.168 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 10: setText(Helper.css("#tempat_kursus_sebelumnya"), "English First Parepare")
+2026-11-26 11:01:25.516 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 11: click(Helper.css("#hari_sen_rab_jum"))
+2026-11-26 11:01:26.182 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 12: click(Helper.css("#waktu_1"))
+2026-11-26 11:01:26.692 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 13: click(Helper.css("button.wl-submit-btn"))
+2026-11-26 11:01:27.904 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 14: waitForPageLoad(10)
+2026-11-26 11:01:27.961 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 15: verifyMatch(getUrl(), ".*/buat-akun.*", true)
+2026-11-26 11:01:27.985 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 16: closeBrowser()
+2026-11-26 11:01:28.421 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-007_Kondisional_Tempat_Kursus
+2026-11-26 11:01:28.430 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:01:28.430 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-009_Buat_Akun_Siswa
+2026-11-26 11:01:28.871 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:01:28.875 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:01:28.879 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:01:31.485 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = fa36ce29008e84df22159a64b1629580
+2026-11-26 11:01:31.487 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:01:31.490 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:01:31.492 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:01:31.493 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:01:31.590 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: navigateToUrl(BASE_URL + "/pendaftaran")
+2026-11-26 11:01:35.167 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: setText(Helper.css("#nama_lengkap"), "Siti Katalon")
+2026-11-26 11:01:36.050 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: setText(Helper.css("#no_whatsapp"), "081298765432")
+2026-11-26 11:01:36.961 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: selectOptionByValue(Helper.css("#jenjang_pendidikan"), "SMA", false)
+2026-11-26 11:01:37.822 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: click(Helper.css("#belum_pernah"))
+2026-11-26 11:01:38.309 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: click(Helper.css("#hari_sen_rab_jum"))
+2026-11-26 11:01:38.823 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 8: click(Helper.css("#waktu_1"))
+2026-11-26 11:01:39.481 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 9: click(Helper.css("button.wl-submit-btn"))
+2026-11-26 11:01:43.129 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 10: waitForPageLoad(10)
+2026-11-26 11:01:43.175 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 11: uname = "kat_" + toString().takeRight(6)
+2026-11-26 11:01:43.227 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 12: setText(Helper.css("#username"), uname)
+2026-11-26 11:01:44.296 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 13: setText(Helper.css("#password"), "Siswa@123")
+2026-11-26 11:01:45.235 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 14: setText(Helper.css("#password_confirmation"), "Siswa@123")
+2026-11-26 11:01:46.363 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 15: click(Helper.css("button[type=\"submit\"]"))
+2026-11-26 11:01:49.711 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 16: waitForPageLoad(10)
+2026-11-26 11:01:49.722 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 17: verifyMatch(getUrl(), ".*/siswa/dashboard.*", true)
+2026-11-26 11:01:49.735 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 18: verifyTextPresent("Selamat datang, Siti Katalon!", false)
+2026-11-26 11:01:50.259 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 19: closeBrowser()
+2026-11-26 11:01:50.531 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-009_Buat_Akun_Siswa
+2026-11-26 11:01:50.539 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:01:50.540 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-010_Login_Tiga_Peran
+2026-11-26 11:01:50.732 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:01:50.735 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:01:50.738 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:01:53.067 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 7ed5f3d1ffd211fc2689eec06f2ed910
+2026-11-26 11:01:53.068 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:01:53.069 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:01:53.069 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:01:53.070 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:01:53.105 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: Helper.login("siswa", "siswa01", "Siswa@123")
+2026-11-26 11:02:00.719 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: verifyMatch(getUrl(), ".*/siswa/dashboard.*", true)
+2026-11-26 11:02:00.735 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: Helper.logout()
+2026-11-26 11:02:05.755 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: Helper.login("admin", "admin01", "Admin@123")
+2026-11-26 11:02:10.884 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: verifyMatch(getUrl(), ".*/admin/dashboard.*", true)
+2026-11-26 11:02:10.908 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: Helper.logout()
+2026-11-26 11:02:12.825 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 8: Helper.login("owner", "owner01", "Owner@123")
+2026-11-26 11:02:23.759 INFO  c.k.s.e.healers.SelfHealingPipeline      - [AI Self-Healing] Recovering element locator by using AI Self-Healing...
+2026-11-26 11:02:35.510 INFO  c.k.s.e.healers.SelfHealingPipeline      - [AI Self-Healing] No possible locators found
+2026-11-26 11:02:37.176 ERROR c.k.k.core.keyword.internal.KeywordMain  - ❌ Unable to select option by value 'owner' of object '#role'  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to select option by value 'owner' of object '#role' 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeywordUntilTimeout(WebUIKeywordMain.groovy:133)
+	at com.kms.katalon.core.webui.keyword.builtin.SelectOptionByValueKeyword.selectOptionByValue(SelectOptionByValueKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.SelectOptionByValueKeyword.execute(SelectOptionByValueKeyword.groovy:44)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.selectOptionByValue(WebUiBuiltInKeywords.groovy:1270)
+	at iec.Helper.login(Helper.groovy:29)
+	at TC-010_Login_Tiga_Peran.run(TC-010_Login_Tiga_Peran:15)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '#role' located by 'By.cssSelector: #role' not found
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementByNormalMethods(WebUiElementFinder.java:199)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:92)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:80)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:75)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElement(WebUiElementFinder.java:49)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.basicFindElement(WebUiElementFinderWithTimeout.java:51)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.lambda$0(WebUiElementFinderWithTimeout.java:29)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.findElement(WebUiElementFinderWithTimeout.java:28)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.lambda$1(WebUIAbstractKeyword.java:119)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:49)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:44)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.findWebElement(WebUIAbstractKeyword.java:116)
+	at com.kms.katalon.core.webui.keyword.builtin.SelectOptionByValueKeyword$_selectOptionByValue_closure1.doCall(SelectOptionByValueKeyword.groovy:63)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at jdk.proxy2/jdk.proxy2.$Proxy53.execute(Unknown Source)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.doCall(WebUIKeywordMain.groovy:135)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.call(WebUIKeywordMain.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeywordUntilTimeout(WebUIKeywordMain.groovy:133)
+	at com.kms.katalon.core.webui.keyword.builtin.SelectOptionByValueKeyword.selectOptionByValue(SelectOptionByValueKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.SelectOptionByValueKeyword.execute(SelectOptionByValueKeyword.groovy:44)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.selectOptionByValue(WebUiBuiltInKeywords.groovy:1270)
+	at iec.Helper.login(Helper.groovy:29)
+	at Script1700000000000.run(Script1700000000000.groovy:15)
+	... 13 more
+)
+2026-11-26 11:02:37.181 ERROR c.k.katalon.core.main.TestCaseExecutor   - ❌ Test Cases/TC-010_Login_Tiga_Peran FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to select option by value 'owner' of object '#role' 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeywordUntilTimeout(WebUIKeywordMain.groovy:133)
+	at com.kms.katalon.core.webui.keyword.builtin.SelectOptionByValueKeyword.selectOptionByValue(SelectOptionByValueKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.SelectOptionByValueKeyword.execute(SelectOptionByValueKeyword.groovy:44)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.selectOptionByValue(WebUiBuiltInKeywords.groovy:1270)
+	at iec.Helper.login(Helper.groovy:29)
+	at TC-010_Login_Tiga_Peran.run(TC-010_Login_Tiga_Peran:15)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '#role' located by 'By.cssSelector: #role' not found
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementByNormalMethods(WebUiElementFinder.java:199)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:92)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:80)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:75)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElement(WebUiElementFinder.java:49)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.basicFindElement(WebUiElementFinderWithTimeout.java:51)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.lambda$0(WebUiElementFinderWithTimeout.java:29)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.findElement(WebUiElementFinderWithTimeout.java:28)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.lambda$1(WebUIAbstractKeyword.java:119)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:49)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:44)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.findWebElement(WebUIAbstractKeyword.java:116)
+	at com.kms.katalon.core.webui.keyword.builtin.SelectOptionByValueKeyword$_selectOptionByValue_closure1.doCall(SelectOptionByValueKeyword.groovy:63)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at jdk.proxy2/jdk.proxy2.$Proxy53.execute(Unknown Source)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.doCall(WebUIKeywordMain.groovy:135)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.call(WebUIKeywordMain.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 20 more
+
+2026-11-26 11:02:37.186 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-010_Login_Tiga_Peran
+2026-11-26 11:02:37.194 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:02:37.194 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-011_Login_Gagal_dan_Peran_Salah
+2026-11-26 11:02:37.342 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:02:37.346 WARN  c.k.k.core.webui.driver.DriverFactory    - A browser is already opened. Closing browser and opening a new one
+2026-11-26 11:02:37.836 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:02:37.839 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:02:40.910 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 953ff60340eb371c45079d800dba2267
+2026-11-26 11:02:40.911 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:02:40.912 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:02:40.912 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:02:40.913 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:02:40.946 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: Helper.login("admin", "admin01", "salah123")
+2026-11-26 11:02:52.132 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: verifyTextPresent("Username atau password salah.", false)
+2026-11-26 11:02:52.654 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: Helper.login("owner", "admin01", "Admin@123")
+2026-11-26 11:02:57.598 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: verifyTextPresent("Peran yang dipilih tidak sesuai dengan hak akses akun Anda.", false)
+2026-11-26 11:02:58.112 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: closeBrowser()
+2026-11-26 11:02:58.478 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-011_Login_Gagal_dan_Peran_Salah
+2026-11-26 11:02:58.482 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:02:58.482 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-012_RBAC_Lintas_Peran
+2026-11-26 11:02:58.571 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:02:58.572 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:02:58.575 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:03:00.433 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 38dfaad32e64cf8981b407dc2cde7ef9
+2026-11-26 11:03:00.435 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:03:00.436 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:03:00.436 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:03:00.437 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:03:00.465 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: Helper.login("siswa", "siswa01", "Siswa@123")
+2026-11-26 11:03:11.619 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: navigateToUrl(BASE_URL + "/admin/dashboard")
+2026-11-26 11:03:12.802 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: verifyTextPresent("Anda tidak memiliki hak akses", false)
+2026-11-26 11:03:13.308 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: navigateToUrl(BASE_URL + "/owner/dashboard")
+2026-11-26 11:03:13.767 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: verifyTextPresent("Anda tidak memiliki hak akses", false)
+2026-11-26 11:03:14.295 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: closeBrowser()
+2026-11-26 11:03:14.780 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-012_RBAC_Lintas_Peran
+2026-11-26 11:03:14.790 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:03:14.790 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-013_Logout_dan_Proteksi_Sesi
+2026-11-26 11:03:15.097 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:03:15.100 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:03:15.105 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:03:17.809 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 4c70133a4bdd469d216b53be62b345d2
+2026-11-26 11:03:17.809 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:03:17.810 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:03:17.810 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:03:17.811 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:03:17.846 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: Helper.login("siswa", "siswa01", "Siswa@123")
+2026-11-26 11:03:24.439 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: verifyMatch(getUrl(), ".*/siswa/dashboard.*", true)
+2026-11-26 11:03:24.450 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: Helper.logout()
+2026-11-26 11:03:27.977 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: verifyMatch(getUrl(), ".*/login.*", true)
+2026-11-26 11:03:27.989 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: verifyTextPresent("Anda telah berhasil keluar dari sistem.", false)
+2026-11-26 11:03:28.400 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: navigateToUrl(BASE_URL + "/siswa/dashboard")
+2026-11-26 11:03:29.909 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 8: verifyMatch(getUrl(), ".*/login.*", true)
+2026-11-26 11:03:29.921 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 9: navigateToUrl(BASE_URL + "/admin/dashboard")
+2026-11-26 11:03:30.528 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 10: verifyMatch(getUrl(), ".*/login.*", true)
+2026-11-26 11:03:30.541 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 11: closeBrowser()
+2026-11-26 11:03:30.827 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-013_Logout_dan_Proteksi_Sesi
+2026-11-26 11:03:30.831 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:03:30.831 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1
+2026-11-26 11:03:30.956 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:03:30.958 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:03:30.959 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:03:32.534 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = b4640c4a2b5bcd0a53820a14e7d4ad71
+2026-11-26 11:03:32.534 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:03:32.535 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:03:32.535 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:03:32.536 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:03:32.556 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: navigateToUrl(BASE_URL + "/pendaftaran")
+2026-11-26 11:03:36.022 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: setText(Helper.css("#nama_lengkap"), "Siswa Uji Penawaran")
+2026-11-26 11:03:37.051 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: setText(Helper.css("#no_whatsapp"), "081255551111")
+2026-11-26 11:03:38.264 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: selectOptionByValue(Helper.css("#jenjang_pendidikan"), "SMA", false)
+2026-11-26 11:03:38.956 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: click(Helper.css("#belum_pernah"))
+2026-11-26 11:03:39.363 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: click(Helper.css("#hari_sen_rab_jum"))
+2026-11-26 11:03:39.764 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 8: click(Helper.css("#waktu_1"))
+2026-11-26 11:03:40.093 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 9: click(Helper.css("button.wl-submit-btn"))
+2026-11-26 11:03:40.450 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 10: waitForPageLoad(10)
+2026-11-26 11:03:41.457 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 11: Helper.login("owner", "owner01", "Owner@123")
+2026-11-26 11:03:47.160 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 12: verifyTextPresent("Siswa Uji Penawaran", false)
+2026-11-26 11:03:47.777 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 13: selectOptionByIndex(Helper.css("#section-penawaran-pertama select[name=\"kelas_id\"]"), 1)
+2026-11-26 11:03:48.738 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 14: click(Helper.css("#section-penawaran-pertama button[type=\"submit\"]"))
+2026-11-26 11:03:51.787 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 15: waitForPageLoad(10)
+2026-11-26 11:03:51.800 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 16: verifyTextPresent("Penawaran jadwal pertama berhasil dikirim ke siswa", false)
+2026-11-26 11:03:52.363 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 17: closeBrowser()
+2026-11-26 11:03:52.680 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1
+2026-11-26 11:03:52.686 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:03:52.686 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-021_Anti_Manipulasi_Nominal_DP
+2026-11-26 11:03:52.842 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:03:52.844 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:03:52.846 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:03:54.767 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 2d9b5e7470ed0aa348e70f39f0eb07b7
+2026-11-26 11:03:54.769 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:03:54.770 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:03:54.770 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:03:54.772 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:03:54.806 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: Helper.login("siswa", "siswa01", "Siswa@123")
+2026-11-26 11:04:03.466 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: navigateToUrl(BASE_URL + "/siswa/pembayaran")
+2026-11-26 11:04:04.053 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: verifyTextPresent("Informasi Pembayaran DP", false)
+2026-11-26 11:04:04.534 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: verifyTextPresent("TOTAL NOMINAL DP (TARIF RESMI IEC)", false)
+2026-11-26 11:04:05.166 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: verifyElementNotPresent(Helper.css("input[name=\"nominal_dp\"]"), 3)
+2026-11-26 11:04:05.916 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: closeBrowser()
+2026-11-26 11:04:06.581 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-021_Anti_Manipulasi_Nominal_DP
+2026-11-26 11:04:06.593 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:04:06.593 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-023_Metode_QRIS_dan_Tunai
+2026-11-26 11:04:06.976 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:04:06.978 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:04:06.980 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:04:09.184 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = b056d67afb407f721f7a32ae4a920777
+2026-11-26 11:04:09.184 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:04:09.184 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:04:09.186 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:04:09.187 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:04:09.216 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: Helper.login("siswa", "siswa01", "Siswa@123")
+2026-11-26 11:04:15.264 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: navigateToUrl(BASE_URL + "/siswa/pembayaran")
+2026-11-26 11:04:16.502 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: verifyTextNotPresent("Transfer Bank", false)
+2026-11-26 11:04:17.007 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: if (verifyElementPresent(Helper.css("#metode_qris"), 3, OPTIONAL))
+2026-11-26 11:04:20.191 WARN  c.k.k.core.keyword.internal.KeywordMain  - com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '#metode_qris' located by 'By.cssSelector: #metode_qris' not found (Root cause: com.kms.katalon.core.exception.StepFailedException: com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '#metode_qris' located by 'By.cssSelector: #metode_qris' not found
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword$_verifyElementPresent_closure1.doCall(VerifyElementPresentKeyword.groovy:88)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword$_verifyElementPresent_closure1.call(VerifyElementPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword.verifyElementPresent(VerifyElementPresentKeyword.groovy:95)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword.execute(VerifyElementPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyElementPresent(WebUiBuiltInKeywords.groovy:1550)
+	at TC-023_Metode_QRIS_dan_Tunai.run(TC-023_Metode_QRIS_dan_Tunai:11)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+2026-11-26 11:04:20.202 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: closeBrowser()
+2026-11-26 11:04:20.434 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-023_Metode_QRIS_dan_Tunai
+2026-11-26 11:04:20.437 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:04:20.437 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-028_QRIS_Dinonaktifkan_Admin
+2026-11-26 11:04:20.732 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:04:20.735 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:04:20.739 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:04:22.895 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 9e5b99b1712f7bb413682181d587d7a7
+2026-11-26 11:04:22.896 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:04:22.896 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:04:22.897 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:04:22.897 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:04:22.922 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: Helper.login("admin", "admin01", "Admin@123")
+2026-11-26 11:04:29.227 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: navigateToUrl(BASE_URL + "/admin/pengaturan-qris")
+2026-11-26 11:04:30.955 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: if (verifyTextPresent("Nonaktifkan QRIS", false, OPTIONAL))
+2026-11-26 11:04:31.262 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: btnNonaktif = Helper.xpath("//button[contains(.,'Nonaktifkan QRIS')]")
+2026-11-26 11:04:31.264 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: scrollToElement(btnNonaktif, 5)
+2026-11-26 11:04:31.561 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: click(btnNonaktif)
+2026-11-26 11:04:31.921 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: delay(2)
+2026-11-26 11:04:33.943 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: waitForPageLoad(10)
+2026-11-26 11:04:33.962 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: verifyTextPresent("QRIS resmi IEC berhasil dinonaktifkan.", false)
+2026-11-26 11:04:34.353 ERROR c.k.k.core.keyword.internal.KeywordMain  - ❌ Text 'QRIS resmi IEC berhasil dinonaktifkan.' is not present on page  (Root cause: com.kms.katalon.core.exception.StepFailedException: Text 'QRIS resmi IEC berhasil dinonaktifkan.' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:15)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+2026-11-26 11:04:34.799 ERROR c.k.k.core.keyword.internal.KeywordMain  - ❌ Unable to verify text 'QRIS resmi IEC berhasil dinonaktifkan.' is present  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'QRIS resmi IEC berhasil dinonaktifkan.' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:15)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'QRIS resmi IEC berhasil dinonaktifkan.' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+)
+2026-11-26 11:04:34.806 ERROR c.k.katalon.core.main.TestCaseExecutor   - ❌ Test Cases/TC-028_QRIS_Dinonaktifkan_Admin FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'QRIS resmi IEC berhasil dinonaktifkan.' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:15)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'QRIS resmi IEC berhasil dinonaktifkan.' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+
+2026-11-26 11:04:34.810 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-028_QRIS_Dinonaktifkan_Admin
+2026-11-26 11:04:34.822 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:04:34.822 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-029_Keamanan_Akses_Bukti_Pembayaran
+2026-11-26 11:04:35.196 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:04:35.202 WARN  c.k.k.core.webui.driver.DriverFactory    - A browser is already opened. Closing browser and opening a new one
+2026-11-26 11:04:35.684 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:04:35.688 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:04:37.409 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 571ad102c9baabce4bc950e7cf79a08b
+2026-11-26 11:04:37.410 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:04:37.410 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:04:37.411 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:04:37.411 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:04:37.436 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: navigateToUrl(BASE_URL + "/siswa/pembayaran/bukti")
+2026-11-26 11:04:39.303 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: verifyMatch(getUrl(), ".*/login.*", true)
+2026-11-26 11:04:39.322 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: navigateToUrl(BASE_URL + "/admin/verifikasi-pembayaran/1/bukti")
+2026-11-26 11:04:42.085 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: verifyMatch(getUrl(), ".*/login.*", true)
+2026-11-26 11:04:42.096 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: Helper.login("siswa", "siswa01", "Siswa@123")
+2026-11-26 11:04:45.529 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: navigateToUrl(BASE_URL + "/admin/verifikasi-pembayaran/1/bukti")
+2026-11-26 11:04:47.994 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 8: verifyTextPresent("Anda tidak memiliki hak akses", false)
+2026-11-26 11:04:48.605 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 9: closeBrowser()
+2026-11-26 11:04:49.285 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-029_Keamanan_Akses_Bukti_Pembayaran
+2026-11-26 11:04:49.296 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:04:49.296 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin
+2026-11-26 11:04:49.834 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:04:49.836 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:04:49.840 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:04:52.530 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = d08b71af10bbf728654537b20a2fa82f
+2026-11-26 11:04:52.531 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:04:52.532 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:04:52.532 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:04:52.532 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:04:52.574 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: Helper.login("admin", "admin01", "Admin@123")
+2026-11-26 11:05:00.332 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: navigateToUrl(BASE_URL + "/admin/verifikasi-pembayaran")
+2026-11-26 11:05:03.247 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: verifyTextPresent("Daftar Pembayaran DP Calon Siswa", false)
+2026-11-26 11:05:03.645 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: if (verifyElementPresent(Helper.xpath("//button[contains(.,'Minta Perbaikan')]"), 3, OPTIONAL))
+2026-11-26 11:05:06.697 WARN  c.k.k.core.keyword.internal.KeywordMain  - com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '//button[contains(.,'Minta Perbaikan')]' located by 'By.xpath: //button[contains(.,'Minta Perbaikan')]' not found (Root cause: com.kms.katalon.core.exception.StepFailedException: com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '//button[contains(.,'Minta Perbaikan')]' located by 'By.xpath: //button[contains(.,'Minta Perbaikan')]' not found
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword$_verifyElementPresent_closure1.doCall(VerifyElementPresentKeyword.groovy:88)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword$_verifyElementPresent_closure1.call(VerifyElementPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword.verifyElementPresent(VerifyElementPresentKeyword.groovy:95)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyElementPresentKeyword.execute(VerifyElementPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyElementPresent(WebUiBuiltInKeywords.groovy:1550)
+	at TC-031_Wajib_Catatan_Perbaikan_Admin.run(TC-031_Wajib_Catatan_Perbaikan_Admin:10)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+2026-11-26 11:05:06.700 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: closeBrowser()
+2026-11-26 11:05:07.142 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin
+2026-11-26 11:05:07.149 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:05:07.149 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-040_Syarat_Kenaikan_Level1_ke_Level2
+2026-11-26 11:05:07.274 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:05:07.275 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:05:07.277 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:05:09.501 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 882ffaac48f2f8ee7cf4ba8534451024
+2026-11-26 11:05:09.503 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:05:09.503 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:05:09.503 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:05:09.504 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:05:09.529 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: navigateToUrl(BASE_URL + "/informasi-kelas")
+2026-11-26 11:05:11.157 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: verifyTextPresent("Lulus ujian Level 1 sebelum ke Level 2", false)
+2026-11-26 11:05:11.614 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: verifyTextPresent("Level 1", false)
+2026-11-26 11:05:11.927 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: verifyTextPresent("Level 2", false)
+2026-11-26 11:05:12.211 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: closeBrowser()
+2026-11-26 11:05:12.502 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-040_Syarat_Kenaikan_Level1_ke_Level2
+2026-11-26 11:05:12.511 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:05:12.511 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-041_Filter_Data_Calon_Siswa
+2026-11-26 11:05:12.771 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:05:12.774 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:05:12.777 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:05:14.530 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 4d762829b24c8608c9ad430bb930f208
+2026-11-26 11:05:14.530 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:05:14.530 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:05:14.530 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:05:14.531 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:05:14.558 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: Helper.login("admin", "admin01", "Admin@123")
+2026-11-26 11:05:20.963 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: navigateToUrl(BASE_URL + "/admin/calon-siswa")
+2026-11-26 11:05:21.526 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: verifyTextPresent("Menunggu Penempatan Owner", false)
+2026-11-26 11:05:22.230 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: selectOptionByValue(Helper.css("select[name=\"status\"]"), "Menunggu Pembayaran", false)
+2026-11-26 11:05:22.981 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: click(Helper.xpath("//button[contains(.,'Terapkan')]"))
+2026-11-26 11:05:23.342 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: waitForPageLoad(10)
+2026-11-26 11:05:23.353 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 8: verifyMatch(getUrl(), ".*status=Menunggu\+Pembayaran.*", true)
+2026-11-26 11:05:23.365 ERROR c.k.k.core.keyword.internal.KeywordMain  - ❌ Unable to verify match between actual text 'http://127.0.0.1:8000/admin/calon-siswa' and expected text '.*status=Menunggu\+Pembayaran.*' using regular expression (Root cause: com.kms.katalon.core.exception.StepFailedException: Actual text 'http://127.0.0.1:8000/admin/calon-siswa' and expected text '.*status=Menunggu\+Pembayaran.*' are not matched using regular expression
+	at com.kms.katalon.core.keyword.builtin.VerifyMatchKeyword$_verifyMatch_closure1.doCall(VerifyMatchKeyword.groovy:57)
+	at com.kms.katalon.core.keyword.builtin.VerifyMatchKeyword$_verifyMatch_closure1.call(VerifyMatchKeyword.groovy)
+	at com.kms.katalon.core.keyword.internal.KeywordMain.runKeyword(KeywordMain.groovy:75)
+	at com.kms.katalon.core.keyword.builtin.VerifyMatchKeyword.verifyMatch(VerifyMatchKeyword.groovy:60)
+	at com.kms.katalon.core.keyword.builtin.VerifyMatchKeyword.execute(VerifyMatchKeyword.groovy:45)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.keyword.BuiltinKeywords.verifyMatch(BuiltinKeywords.groovy:62)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at TC-041_Filter_Data_Calon_Siswa.run(TC-041_Filter_Data_Calon_Siswa:13)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+2026-11-26 11:05:23.367 ERROR c.k.katalon.core.main.TestCaseExecutor   - ❌ Test Cases/TC-041_Filter_Data_Calon_Siswa FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Actual text 'http://127.0.0.1:8000/admin/calon-siswa' and expected text '.*status=Menunggu\+Pembayaran.*' are not matched using regular expression
+	at com.kms.katalon.core.keyword.builtin.VerifyMatchKeyword$_verifyMatch_closure1.doCall(VerifyMatchKeyword.groovy:57)
+	at com.kms.katalon.core.keyword.builtin.VerifyMatchKeyword$_verifyMatch_closure1.call(VerifyMatchKeyword.groovy)
+	at com.kms.katalon.core.keyword.internal.KeywordMain.runKeyword(KeywordMain.groovy:75)
+	at com.kms.katalon.core.keyword.builtin.VerifyMatchKeyword.verifyMatch(VerifyMatchKeyword.groovy:60)
+	at com.kms.katalon.core.keyword.builtin.VerifyMatchKeyword.execute(VerifyMatchKeyword.groovy:45)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.keyword.BuiltinKeywords.verifyMatch(BuiltinKeywords.groovy:62)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at TC-041_Filter_Data_Calon_Siswa.run(TC-041_Filter_Data_Calon_Siswa:13)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_11.run(S1126_11.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+
+2026-11-26 11:05:23.368 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-041_Filter_Data_Calon_Siswa
+2026-11-26 11:05:23.374 INFO  c.k.katalon.core.main.TestCaseExecutor   - --------------------
+2026-11-26 11:05:23.374 INFO  c.k.katalon.core.main.TestCaseExecutor   - START Test Cases/TC-044_Pengurutan_Prioritas_SAW
+2026-11-26 11:05:23.475 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 1: openBrowser("")
+2026-11-26 11:05:23.476 WARN  c.k.k.core.webui.driver.DriverFactory    - A browser is already opened. Closing browser and opening a new one
+2026-11-26 11:05:23.815 INFO  c.k.k.core.webui.driver.DriverFactory    - Starting 'Chrome' driver
+2026-11-26 11:05:23.818 INFO  c.k.k.core.webui.driver.DriverFactory    - Action delay is set to 0 milliseconds
+2026-11-26 11:05:25.428 INFO  c.k.k.core.webui.driver.DriverFactory    - sessionId = 0d8e5ae01325dcf6f60dc99ea99bca11
+2026-11-26 11:05:25.429 INFO  c.k.k.core.webui.driver.DriverFactory    - browser = Chrome 158.0.8127.38
+2026-11-26 11:05:25.430 INFO  c.k.k.core.webui.driver.DriverFactory    - platform = Windows 11
+2026-11-26 11:05:25.430 INFO  c.k.k.core.webui.driver.DriverFactory    - seleniumVersion = 4.46.0
+2026-11-26 11:05:25.431 INFO  c.k.k.core.webui.driver.DriverFactory    - proxyInformation = ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList="", isApplyToDesiredCapabilities=true }
+2026-11-26 11:05:25.456 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 2: Helper.login("admin", "admin01", "Admin@123")
+2026-11-26 11:05:30.903 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 3: navigateToUrl(BASE_URL + "/admin/proses-saw")
+2026-11-26 11:05:32.260 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 4: verifyTextPresent("Pengurutan Prioritas", false)
+2026-11-26 11:05:32.776 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 5: verifyTextPresent("Lama Menunggu", false)
+2026-11-26 11:05:33.048 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 6: verifyTextPresent("Kecocokan Jadwal", false)
+2026-11-26 11:05:33.323 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 7: verifyTextPresent("Kesediaan Mengikuti Kelas Berjalan", false)
+2026-11-26 11:05:33.588 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 8: verifyTextPresent("Total Bobot: 1,00", false)
+2026-11-26 11:05:33.855 DEBUG testcase.TC-001_Beranda_dan_WhatsApp     - 9: closeBrowser()
+2026-11-26 11:05:34.126 INFO  c.k.katalon.core.main.TestCaseExecutor   - END Test Cases/TC-044_Pengurutan_Prioritas_SAW
+2026-11-26 11:05:34.193 INFO  c.k.katalon.core.main.TestSuiteExecutor  - --------------------
+2026-11-26 11:05:34.193 INFO  c.k.katalon.core.main.TestSuiteExecutor  - END Test Suites/TS_IEC_Full_Suite
+2026-11-26 11:05:34.193 INFO  c.k.katalon.core.main.TestSuiteExecutor  - ====================

@@ -139,7 +139,10 @@ class ManualDpPaymentTest extends TestCase
             'bukti_pembayaran' => $file2,
         ])->assertSessionHasErrors('pembayaran');
 
-        // Owner student and Admin can view proof; other student cannot access admin proof route
+        // TC-029: Guest redirected to login; owner student and Admin can view proof; other student gets 403
+        auth()->logout();
+        $this->get('/siswa/pembayaran/bukti')->assertRedirect('/login');
+        $this->get('/admin/verifikasi-pembayaran/' . $pendaftaran->id . '/bukti')->assertRedirect('/login');
         $this->actingAs($student)->get('/siswa/pembayaran/bukti')->assertOk();
         $this->actingAs($this->admin)->get('/admin/verifikasi-pembayaran/' . $pendaftaran->id . '/bukti')->assertOk();
         $this->actingAs($otherStudent)->get('/admin/verifikasi-pembayaran/' . $pendaftaran->id . '/bukti')->assertForbidden();

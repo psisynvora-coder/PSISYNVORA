@@ -43,7 +43,7 @@
             <div class="col-md-2">
                 <select name="status" class="form-select iec-select">
                     <option value="">Semua status</option>
-                    @foreach(['Antrean', 'Sedang diproses', 'Terkirim', 'Diterima', 'Dibaca', 'Gagal'] as $st)
+                    @foreach(['Antrean', 'Sedang diproses', 'Terkirim', 'Diterima', 'Dibaca', 'Dilewati', 'Gagal'] as $st)
                         <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
                     @endforeach
                 </select>
@@ -107,7 +107,7 @@
                             <td>
                                 @include('partials.status-badge', ['status' => $n->status_pengiriman, 'size' => 'sm'])
                                 @if($n->keterangan_kesalahan)
-                                    <div class="text-iec-danger mt-1 d-none d-md-block" style="font-size: 0.74rem; max-width: 210px;">
+                                    <div class="{{ $n->status_pengiriman === 'Dilewati' ? 'text-iec-muted' : 'text-iec-danger' }} mt-1 d-none d-md-block" style="font-size: 13px; max-width: 220px;">
                                         {{ $n->keterangan_kesalahan }}
                                     </div>
                                 @endif

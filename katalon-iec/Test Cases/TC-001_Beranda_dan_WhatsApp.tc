@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-001: Verifikasi Hero Beranda, tombol Daftar / Masuk, tombol Chat WhatsApp, dan tombol WhatsApp mengambang</description>
+   <name>TC-001_Beranda_dan_WhatsApp</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>aadd74ca-af67-4b5b-8b46-5b7ce25ccd05</testCaseGuid>
+</TestCaseEntity>

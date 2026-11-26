@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-015 (Belum Diuji): Owner mengirim Penawaran Jadwal ke-1 kepada calon siswa tanpa error database</description>
+   <name>TC-015_Owner_Kirim_Penawaran_Ke1</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>f95ae809-2f8e-4750-8030-dca80d9fb778</testCaseGuid>
+</TestCaseEntity>

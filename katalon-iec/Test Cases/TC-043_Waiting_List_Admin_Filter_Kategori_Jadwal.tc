@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-043: Halaman Waiting List Admin hanya menampilkan siswa resmi dengan filter kategori dan jadwal</description>
+   <name>TC-043_Waiting_List_Admin_Filter_Kategori_Jadwal</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>ef07fe06-547b-44d5-9929-bad65ccecfa7</testCaseGuid>
+</TestCaseEntity>

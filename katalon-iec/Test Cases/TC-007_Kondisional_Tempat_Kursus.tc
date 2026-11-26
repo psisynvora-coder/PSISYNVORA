@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-007 (Belum Diuji): Kolom kondisional nama tempat kursus sebelumnya saat memilih Pernah</description>
+   <name>TC-007_Kondisional_Tempat_Kursus</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>bbe8d09c-e431-4a29-8d53-5ef226dab339</testCaseGuid>
+</TestCaseEntity>

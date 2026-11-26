@@ -1,0 +1,1404 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="TS_IEC_10_Belum_Diuji" time="156.834" tests="10" passed="5" failures="5" errors="0" incompleted="0" skipped="0">
+   <testsuite name="TS_IEC_10_Belum_Diuji" tests="10" passed="5" failures="5" errors="0" incompleted="0" skipped="0" time="156.834" timestamp="2026-11-26T02:36:51.995Z" hostname="ANDI NURUL SAIRAH - 192.168.1.38" id="Test Suites/TS_IEC_10_Belum_Diuji" status="FAILED">
+      <properties>
+         <property name="deviceName" value=""/>
+         <property name="devicePlatform"/>
+         <property name="logFolder" value="C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645"/>
+         <property name="logFiles" value="C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\console0.log, C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\execution0.log"/>
+         <property name="attachments" value="C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\1795660655389.png, C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\1795660665360.png, C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\1795660732907.png, C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\1795660753880.png, C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\1795660768108.png"/>
+         <property name="executionBindingVariables" value="[]"/>
+         <property name="hostName" value="ANDI NURUL SAIRAH - 192.168.1.38"/>
+         <property name="os" value="Windows 11 64bit"/>
+         <property name="katalonVersion" value="11.6.0"/>
+         <property name="browser" value="Chrome 158.0.8127.38"/>
+         <property name="userFullName" value="Annur sairah"/>
+         <property name="hostAddress" value="192.168.1.38"/>
+         <property name="sessionId" value="3c249f718c400bfae80f07e2dd156591"/>
+         <property name="projectName" value="iec-katalon"/>
+         <property name="seleniumVersion" value="4.46.0"/>
+         <property name="proxyInformation" value="ProxyInformation { proxyOption=NO_PROXY, proxyServerType=HTTP, username=, password=********, proxyServerAddress=, proxyServerPort=0, executionList=&quot;&quot;, isApplyToDesiredCapabilities=true }"/>
+         <property name="platform" value="Windows 11"/>
+      </properties>
+      <testcase name="Test Cases/TC-007_Kondisional_Tempat_Kursus" time="15.913" classname="Test Cases/TC-007_Kondisional_Tempat_Kursus" status="PASSED">
+         <system-out><![CDATA[26-11-2026T10:36:52 - [TEST_CASE][PASSED] - Test Cases/TC-007_Kondisional_Tempat_Kursus: Test Cases/TC-007_Kondisional_Tempat_Kursus
+
+26-11-2026T10:36:52 - [TEST_STEP][PASSED] - openBrowser(""): Browser is opened with url: ''
+
+26-11-2026T10:36:53 - [MESSAGE][INFO] - Starting 'Chrome' driver
+
+26-11-2026T10:36:53 - [MESSAGE][INFO] - Action delay is set to 0 milliseconds
+
+26-11-2026T10:36:58 - [MESSAGE][PASSED] - Browser is opened with url: ''
+
+26-11-2026T10:36:58 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/pendaftaran"): Navigate to 'http://127.0.0.1:8000/pendaftaran' successfully
+
+26-11-2026T10:37:00 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/pendaftaran' successfully
+
+26-11-2026T10:37:00 - [TEST_STEP][PASSED] - click(Helper.css("#belum_pernah")): Object: '#belum_pernah' is clicked on
+
+26-11-2026T10:37:01 - [MESSAGE][PASSED] - Object: '#belum_pernah' is clicked on
+
+26-11-2026T10:37:01 - [TEST_STEP][PASSED] - verifyElementNotVisible(Helper.css("#tempatKursusWrapper")): Object '#tempatKursusWrapper' is NOT visible
+
+26-11-2026T10:37:01 - [MESSAGE][PASSED] - Object '#tempatKursusWrapper' is NOT visible
+
+26-11-2026T10:37:01 - [TEST_STEP][PASSED] - click(Helper.css("#pernah")): Object: '#pernah' is clicked on
+
+26-11-2026T10:37:01 - [MESSAGE][PASSED] - Object: '#pernah' is clicked on
+
+26-11-2026T10:37:01 - [TEST_STEP][PASSED] - verifyElementVisible(Helper.css("#tempatKursusWrapper")): Object '#tempatKursusWrapper' is visible
+
+26-11-2026T10:37:02 - [MESSAGE][PASSED] - Object '#tempatKursusWrapper' is visible
+
+26-11-2026T10:37:02 - [TEST_STEP][PASSED] - setText(Helper.css("#nama_lengkap"), "Budi Kursus"): Text 'Budi Kursus' is set on object '#nama_lengkap'
+
+26-11-2026T10:37:03 - [MESSAGE][PASSED] - Text 'Budi Kursus' is set on object '#nama_lengkap'
+
+26-11-2026T10:37:03 - [TEST_STEP][PASSED] - setText(Helper.css("#no_whatsapp"), "081234567899"): Text '081234567899' is set on object '#no_whatsapp'
+
+26-11-2026T10:37:03 - [MESSAGE][PASSED] - Text '081234567899' is set on object '#no_whatsapp'
+
+26-11-2026T10:37:03 - [TEST_STEP][PASSED] - selectOptionByValue(Helper.css("#jenjang_pendidikan"), "SMA", false): All options with value 'SMA' are selected in object '#jenjang_pendidikan' 
+
+26-11-2026T10:37:04 - [MESSAGE][PASSED] - All options with value 'SMA' are selected in object '#jenjang_pendidikan' 
+
+26-11-2026T10:37:04 - [TEST_STEP][PASSED] - setText(Helper.css("#tempat_kursus_sebelumnya"), "English First Parepare"): Text 'English First Parepare' is set on object '#tempat_kursus_sebelumnya'
+
+26-11-2026T10:37:05 - [MESSAGE][PASSED] - Text 'English First Parepare' is set on object '#tempat_kursus_sebelumnya'
+
+26-11-2026T10:37:05 - [TEST_STEP][PASSED] - click(Helper.css("#hari_sen_rab_jum")): Object: '#hari_sen_rab_jum' is clicked on
+
+26-11-2026T10:37:05 - [MESSAGE][PASSED] - Object: '#hari_sen_rab_jum' is clicked on
+
+26-11-2026T10:37:05 - [TEST_STEP][PASSED] - click(Helper.css("#waktu_1")): Object: '#waktu_1' is clicked on
+
+26-11-2026T10:37:05 - [MESSAGE][PASSED] - Object: '#waktu_1' is clicked on
+
+26-11-2026T10:37:05 - [TEST_STEP][PASSED] - click(Helper.css("button.wl-submit-btn")): Object: 'button.wl-submit-btn' is clicked on
+
+26-11-2026T10:37:06 - [MESSAGE][PASSED] - Object: 'button.wl-submit-btn' is clicked on
+
+26-11-2026T10:37:06 - [TEST_STEP][PASSED] - waitForPageLoad(10): Wait for page load successfully
+
+26-11-2026T10:37:07 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:37:07 - [TEST_STEP][PASSED] - verifyMatch(getUrl(), ".*/buat-akun.*", true): Actual text 'http://127.0.0.1:8000/buat-akun' and expected text '.*/buat-akun.*' are matched  using regular expression
+
+26-11-2026T10:37:07 - [MESSAGE][PASSED] - Current window's url is: 'http://127.0.0.1:8000/buat-akun'
+
+26-11-2026T10:37:07 - [MESSAGE][PASSED] - Actual text 'http://127.0.0.1:8000/buat-akun' and expected text '.*/buat-akun.*' are matched  using regular expression
+
+26-11-2026T10:37:07 - [TEST_STEP][PASSED] - closeBrowser(): Browser is closed
+
+26-11-2026T10:37:08 - [MESSAGE][PASSED] - Browser is closed]]></system-out>
+         <system-err><![CDATA[]]></system-err>
+      </testcase>
+      <testcase name="Test Cases/TC-013_Logout_dan_Proteksi_Sesi" time="14.249" classname="Test Cases/TC-013_Logout_dan_Proteksi_Sesi" status="PASSED">
+         <system-out><![CDATA[26-11-2026T10:37:08 - [TEST_CASE][PASSED] - Test Cases/TC-013_Logout_dan_Proteksi_Sesi: Test Cases/TC-013_Logout_dan_Proteksi_Sesi
+
+26-11-2026T10:37:08 - [TEST_STEP][PASSED] - openBrowser(""): Browser is opened with url: ''
+
+26-11-2026T10:37:08 - [MESSAGE][INFO] - Starting 'Chrome' driver
+
+26-11-2026T10:37:08 - [MESSAGE][INFO] - Action delay is set to 0 milliseconds
+
+26-11-2026T10:37:09 - [MESSAGE][PASSED] - Browser is opened with url: ''
+
+26-11-2026T10:37:09 - [TEST_STEP][PASSED] - Helper.login("siswa", "siswa01", "Siswa@123"): Wait for page load successfully
+
+26-11-2026T10:37:11 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/login' successfully
+
+26-11-2026T10:37:11 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:37:12 - [MESSAGE][PASSED] - All options with value 'siswa' are selected in object '#role' 
+
+26-11-2026T10:37:12 - [MESSAGE][PASSED] - Text 'siswa01' is set on object '#username'
+
+26-11-2026T10:37:13 - [MESSAGE][PASSED] - Text 'Siswa@123' is set on object '#password'
+
+26-11-2026T10:37:15 - [MESSAGE][PASSED] - Object: 'button[type="submit"]' is clicked on
+
+26-11-2026T10:37:15 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:37:15 - [TEST_STEP][PASSED] - verifyMatch(getUrl(), ".*/siswa/dashboard.*", true): Actual text 'http://127.0.0.1:8000/siswa/dashboard' and expected text '.*/siswa/dashboard.*' are matched  using regular expression
+
+26-11-2026T10:37:15 - [MESSAGE][PASSED] - Current window's url is: 'http://127.0.0.1:8000/siswa/dashboard'
+
+26-11-2026T10:37:15 - [MESSAGE][PASSED] - Actual text 'http://127.0.0.1:8000/siswa/dashboard' and expected text '.*/siswa/dashboard.*' are matched  using regular expression
+
+26-11-2026T10:37:15 - [TEST_STEP][PASSED] - Helper.logout(): Wait for page load successfully
+
+26-11-2026T10:37:16 - [MESSAGE][PASSED] - Object: '.iec-role-pill' is clicked on
+
+26-11-2026T10:37:16 - [MESSAGE][PASSED] - Object '.dropdown-menu .js-iec-logout-trigger' is visible
+
+26-11-2026T10:37:17 - [MESSAGE][PASSED] - Object: '.dropdown-menu .js-iec-logout-trigger' is clicked on
+
+26-11-2026T10:37:17 - [MESSAGE][PASSED] - Object '#iecConfirmModalProceed' is visible
+
+26-11-2026T10:37:19 - [MESSAGE][PASSED] - Object: '#iecConfirmModalProceed' is clicked on
+
+26-11-2026T10:37:19 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:37:19 - [TEST_STEP][PASSED] - verifyMatch(getUrl(), ".*/login.*", true): Actual text 'http://127.0.0.1:8000/login' and expected text '.*/login.*' are matched  using regular expression
+
+26-11-2026T10:37:19 - [MESSAGE][PASSED] - Current window's url is: 'http://127.0.0.1:8000/login'
+
+26-11-2026T10:37:19 - [MESSAGE][PASSED] - Actual text 'http://127.0.0.1:8000/login' and expected text '.*/login.*' are matched  using regular expression
+
+26-11-2026T10:37:19 - [TEST_STEP][PASSED] - verifyTextPresent("Anda telah berhasil keluar dari sistem.", false): Text 'Anda telah berhasil keluar dari sistem.' is present on page 
+
+26-11-2026T10:37:19 - [MESSAGE][PASSED] - Text 'Anda telah berhasil keluar dari sistem.' is present on page 
+
+26-11-2026T10:37:19 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/siswa/dashboard"): Navigate to 'http://127.0.0.1:8000/siswa/dashboard' successfully
+
+26-11-2026T10:37:20 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/siswa/dashboard' successfully
+
+26-11-2026T10:37:20 - [TEST_STEP][PASSED] - verifyMatch(getUrl(), ".*/login.*", true): Actual text 'http://127.0.0.1:8000/login' and expected text '.*/login.*' are matched  using regular expression
+
+26-11-2026T10:37:20 - [MESSAGE][PASSED] - Current window's url is: 'http://127.0.0.1:8000/login'
+
+26-11-2026T10:37:20 - [MESSAGE][PASSED] - Actual text 'http://127.0.0.1:8000/login' and expected text '.*/login.*' are matched  using regular expression
+
+26-11-2026T10:37:20 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/admin/dashboard"): Navigate to 'http://127.0.0.1:8000/admin/dashboard' successfully
+
+26-11-2026T10:37:21 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/admin/dashboard' successfully
+
+26-11-2026T10:37:21 - [TEST_STEP][PASSED] - verifyMatch(getUrl(), ".*/login.*", true): Actual text 'http://127.0.0.1:8000/login' and expected text '.*/login.*' are matched  using regular expression
+
+26-11-2026T10:37:22 - [MESSAGE][PASSED] - Current window's url is: 'http://127.0.0.1:8000/login'
+
+26-11-2026T10:37:22 - [MESSAGE][PASSED] - Actual text 'http://127.0.0.1:8000/login' and expected text '.*/login.*' are matched  using regular expression
+
+26-11-2026T10:37:22 - [TEST_STEP][PASSED] - closeBrowser(): Browser is closed
+
+26-11-2026T10:37:22 - [MESSAGE][PASSED] - Browser is closed]]></system-out>
+         <system-err><![CDATA[]]></system-err>
+      </testcase>
+      <testcase name="Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1" time="13.296" classname="Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1" status="FAILED">
+         <failure type="FAILED" message="Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1 FAILED.&#xa;Reason:&#xa;com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Siswa Uji Penawaran' is present &#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)&#xa;	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)&#xa;	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)&#xa;	at TC-015_Owner_Kirim_Penawaran_Ke1.run(TC-015_Owner_Kirim_Penawaran_Ke1:19)&#xa;	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)&#xa;	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)&#xa;	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)&#xa;	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)&#xa;	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)&#xa;	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)&#xa;	at S1126_2.run(S1126_2.groovy:41)&#xa;	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)&#xa;Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Siswa Uji Penawaran' is not present on page &#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)&#xa;	... 18 more&#xa;"/>
+         <system-out><![CDATA[26-11-2026T10:37:22 - [TEST_CASE][FAILED] - Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1: Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1 FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Siswa Uji Penawaran' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-015_Owner_Kirim_Penawaran_Ke1.run(TC-015_Owner_Kirim_Penawaran_Ke1:19)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Siswa Uji Penawaran' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+
+
+26-11-2026T10:37:22 - [TEST_STEP][PASSED] - openBrowser(""): Browser is opened with url: ''
+
+26-11-2026T10:37:22 - [MESSAGE][INFO] - Starting 'Chrome' driver
+
+26-11-2026T10:37:22 - [MESSAGE][INFO] - Action delay is set to 0 milliseconds
+
+26-11-2026T10:37:23 - [MESSAGE][PASSED] - Browser is opened with url: ''
+
+26-11-2026T10:37:23 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/pendaftaran"): Navigate to 'http://127.0.0.1:8000/pendaftaran' successfully
+
+26-11-2026T10:37:25 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/pendaftaran' successfully
+
+26-11-2026T10:37:25 - [TEST_STEP][PASSED] - setText(Helper.css("#nama_lengkap"), "Siswa Uji Penawaran"): Text 'Siswa Uji Penawaran' is set on object '#nama_lengkap'
+
+26-11-2026T10:37:25 - [MESSAGE][PASSED] - Text 'Siswa Uji Penawaran' is set on object '#nama_lengkap'
+
+26-11-2026T10:37:25 - [TEST_STEP][PASSED] - setText(Helper.css("#no_whatsapp"), "081255551111"): Text '081255551111' is set on object '#no_whatsapp'
+
+26-11-2026T10:37:26 - [MESSAGE][PASSED] - Text '081255551111' is set on object '#no_whatsapp'
+
+26-11-2026T10:37:26 - [TEST_STEP][PASSED] - selectOptionByValue(Helper.css("#jenjang_pendidikan"), "SMA", false): All options with value 'SMA' are selected in object '#jenjang_pendidikan' 
+
+26-11-2026T10:37:27 - [MESSAGE][PASSED] - All options with value 'SMA' are selected in object '#jenjang_pendidikan' 
+
+26-11-2026T10:37:27 - [TEST_STEP][PASSED] - click(Helper.css("#belum_pernah")): Object: '#belum_pernah' is clicked on
+
+26-11-2026T10:37:27 - [MESSAGE][PASSED] - Object: '#belum_pernah' is clicked on
+
+26-11-2026T10:37:27 - [TEST_STEP][PASSED] - click(Helper.css("#hari_sen_rab_jum")): Object: '#hari_sen_rab_jum' is clicked on
+
+26-11-2026T10:37:27 - [MESSAGE][PASSED] - Object: '#hari_sen_rab_jum' is clicked on
+
+26-11-2026T10:37:27 - [TEST_STEP][PASSED] - click(Helper.css("#waktu_1")): Object: '#waktu_1' is clicked on
+
+26-11-2026T10:37:28 - [MESSAGE][PASSED] - Object: '#waktu_1' is clicked on
+
+26-11-2026T10:37:28 - [TEST_STEP][PASSED] - click(Helper.css("button.wl-submit-btn")): Object: 'button.wl-submit-btn' is clicked on
+
+26-11-2026T10:37:28 - [MESSAGE][PASSED] - Object: 'button.wl-submit-btn' is clicked on
+
+26-11-2026T10:37:28 - [TEST_STEP][PASSED] - waitForPageLoad(10): Wait for page load successfully
+
+26-11-2026T10:37:29 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:37:29 - [TEST_STEP][PASSED] - Helper.login("owner", "owner01", "Owner@123"): Wait for page load successfully
+
+26-11-2026T10:37:30 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/login' successfully
+
+26-11-2026T10:37:30 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:37:31 - [MESSAGE][PASSED] - All options with value 'owner' are selected in object '#role' 
+
+26-11-2026T10:37:32 - [MESSAGE][PASSED] - Text 'owner01' is set on object '#username'
+
+26-11-2026T10:37:32 - [MESSAGE][PASSED] - Text 'Owner@123' is set on object '#password'
+
+26-11-2026T10:37:33 - [MESSAGE][PASSED] - Object: 'button[type="submit"]' is clicked on
+
+26-11-2026T10:37:34 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:37:34 - [TEST_STEP][FAILED] - verifyTextPresent("Siswa Uji Penawaran", false): Unable to verify text 'Siswa Uji Penawaran' is present  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Siswa Uji Penawaran' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-015_Owner_Kirim_Penawaran_Ke1.run(TC-015_Owner_Kirim_Penawaran_Ke1:19)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Siswa Uji Penawaran' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+)
+
+26-11-2026T10:37:35 - [MESSAGE][FAILED] - Text 'Siswa Uji Penawaran' is not present on page  (Root cause: com.kms.katalon.core.exception.StepFailedException: Text 'Siswa Uji Penawaran' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-015_Owner_Kirim_Penawaran_Ke1.run(TC-015_Owner_Kirim_Penawaran_Ke1:19)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+
+26-11-2026T10:37:35 - [MESSAGE][FAILED] - Unable to verify text 'Siswa Uji Penawaran' is present  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Siswa Uji Penawaran' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-015_Owner_Kirim_Penawaran_Ke1.run(TC-015_Owner_Kirim_Penawaran_Ke1:19)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Siswa Uji Penawaran' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+)
+[[ATTACHMENT|C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\1795660655389.png]]]]></system-out>
+         <system-err><![CDATA[26-11-2026T10:37:22 - [TEST_CASE][FAILED] - Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1: Test Cases/TC-015_Owner_Kirim_Penawaran_Ke1 FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Siswa Uji Penawaran' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-015_Owner_Kirim_Penawaran_Ke1.run(TC-015_Owner_Kirim_Penawaran_Ke1:19)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Siswa Uji Penawaran' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more]]></system-err>
+      </testcase>
+      <testcase name="Test Cases/TC-021_Anti_Manipulasi_Nominal_DP" time="10.794" classname="Test Cases/TC-021_Anti_Manipulasi_Nominal_DP" status="FAILED">
+         <failure type="FAILED" message="Test Cases/TC-021_Anti_Manipulasi_Nominal_DP FAILED.&#xa;Reason:&#xa;com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Total Nominal DP (Tarif Resmi IEC)' is present &#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)&#xa;	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)&#xa;	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)&#xa;	at TC-021_Anti_Manipulasi_Nominal_DP.run(TC-021_Anti_Manipulasi_Nominal_DP:9)&#xa;	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)&#xa;	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)&#xa;	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)&#xa;	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)&#xa;	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)&#xa;	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)&#xa;	at S1126_2.run(S1126_2.groovy:41)&#xa;	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)&#xa;Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Total Nominal DP (Tarif Resmi IEC)' is not present on page &#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)&#xa;	... 18 more&#xa;"/>
+         <system-out><![CDATA[26-11-2026T10:37:35 - [TEST_CASE][FAILED] - Test Cases/TC-021_Anti_Manipulasi_Nominal_DP: Test Cases/TC-021_Anti_Manipulasi_Nominal_DP FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Total Nominal DP (Tarif Resmi IEC)' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-021_Anti_Manipulasi_Nominal_DP.run(TC-021_Anti_Manipulasi_Nominal_DP:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Total Nominal DP (Tarif Resmi IEC)' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+
+
+26-11-2026T10:37:35 - [TEST_STEP][PASSED] - openBrowser(""): Browser is opened with url: ''
+
+26-11-2026T10:37:35 - [MESSAGE][WARNING] - A browser is already opened. Closing browser and opening a new one
+
+26-11-2026T10:37:36 - [MESSAGE][INFO] - Starting 'Chrome' driver
+
+26-11-2026T10:37:36 - [MESSAGE][INFO] - Action delay is set to 0 milliseconds
+
+26-11-2026T10:37:37 - [MESSAGE][PASSED] - Browser is opened with url: ''
+
+26-11-2026T10:37:37 - [TEST_STEP][PASSED] - Helper.login("siswa", "siswa01", "Siswa@123"): Wait for page load successfully
+
+26-11-2026T10:37:39 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/login' successfully
+
+26-11-2026T10:37:39 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:37:39 - [MESSAGE][PASSED] - All options with value 'siswa' are selected in object '#role' 
+
+26-11-2026T10:37:40 - [MESSAGE][PASSED] - Text 'siswa01' is set on object '#username'
+
+26-11-2026T10:37:41 - [MESSAGE][PASSED] - Text 'Siswa@123' is set on object '#password'
+
+26-11-2026T10:37:41 - [MESSAGE][PASSED] - Object: 'button[type="submit"]' is clicked on
+
+26-11-2026T10:37:43 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:37:43 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/siswa/pembayaran"): Navigate to 'http://127.0.0.1:8000/siswa/pembayaran' successfully
+
+26-11-2026T10:37:44 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/siswa/pembayaran' successfully
+
+26-11-2026T10:37:44 - [TEST_STEP][FAILED] - verifyTextPresent("Total Nominal DP (Tarif Resmi IEC)", false): Unable to verify text 'Total Nominal DP (Tarif Resmi IEC)' is present  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Total Nominal DP (Tarif Resmi IEC)' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-021_Anti_Manipulasi_Nominal_DP.run(TC-021_Anti_Manipulasi_Nominal_DP:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Total Nominal DP (Tarif Resmi IEC)' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+)
+
+26-11-2026T10:37:45 - [MESSAGE][FAILED] - Text 'Total Nominal DP (Tarif Resmi IEC)' is not present on page  (Root cause: com.kms.katalon.core.exception.StepFailedException: Text 'Total Nominal DP (Tarif Resmi IEC)' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-021_Anti_Manipulasi_Nominal_DP.run(TC-021_Anti_Manipulasi_Nominal_DP:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+
+26-11-2026T10:37:46 - [MESSAGE][FAILED] - Unable to verify text 'Total Nominal DP (Tarif Resmi IEC)' is present  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Total Nominal DP (Tarif Resmi IEC)' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-021_Anti_Manipulasi_Nominal_DP.run(TC-021_Anti_Manipulasi_Nominal_DP:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Total Nominal DP (Tarif Resmi IEC)' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+)
+[[ATTACHMENT|C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\1795660665360.png]]]]></system-out>
+         <system-err><![CDATA[26-11-2026T10:37:35 - [TEST_CASE][FAILED] - Test Cases/TC-021_Anti_Manipulasi_Nominal_DP: Test Cases/TC-021_Anti_Manipulasi_Nominal_DP FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Total Nominal DP (Tarif Resmi IEC)' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-021_Anti_Manipulasi_Nominal_DP.run(TC-021_Anti_Manipulasi_Nominal_DP:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Total Nominal DP (Tarif Resmi IEC)' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more]]></system-err>
+      </testcase>
+      <testcase name="Test Cases/TC-023_Metode_QRIS_dan_Tunai" time="10.729" classname="Test Cases/TC-023_Metode_QRIS_dan_Tunai" status="PASSED">
+         <system-out><![CDATA[26-11-2026T10:37:46 - [TEST_CASE][PASSED] - Test Cases/TC-023_Metode_QRIS_dan_Tunai: Test Cases/TC-023_Metode_QRIS_dan_Tunai
+
+26-11-2026T10:37:46 - [TEST_STEP][PASSED] - openBrowser(""): Browser is opened with url: ''
+
+26-11-2026T10:37:46 - [MESSAGE][WARNING] - A browser is already opened. Closing browser and opening a new one
+
+26-11-2026T10:37:46 - [MESSAGE][INFO] - Starting 'Chrome' driver
+
+26-11-2026T10:37:46 - [MESSAGE][INFO] - Action delay is set to 0 milliseconds
+
+26-11-2026T10:37:48 - [MESSAGE][PASSED] - Browser is opened with url: ''
+
+26-11-2026T10:37:48 - [TEST_STEP][PASSED] - Helper.login("siswa", "siswa01", "Siswa@123"): Wait for page load successfully
+
+26-11-2026T10:37:49 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/login' successfully
+
+26-11-2026T10:37:49 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:37:49 - [MESSAGE][PASSED] - All options with value 'siswa' are selected in object '#role' 
+
+26-11-2026T10:37:50 - [MESSAGE][PASSED] - Text 'siswa01' is set on object '#username'
+
+26-11-2026T10:37:51 - [MESSAGE][PASSED] - Text 'Siswa@123' is set on object '#password'
+
+26-11-2026T10:37:51 - [MESSAGE][PASSED] - Object: 'button[type="submit"]' is clicked on
+
+26-11-2026T10:37:53 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:37:53 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/siswa/pembayaran"): Navigate to 'http://127.0.0.1:8000/siswa/pembayaran' successfully
+
+26-11-2026T10:37:54 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/siswa/pembayaran' successfully
+
+26-11-2026T10:37:54 - [TEST_STEP][PASSED] - verifyTextNotPresent("Transfer Bank", false): Text 'Transfer Bank' is not present on page
+
+26-11-2026T10:37:55 - [MESSAGE][PASSED] - Text 'Transfer Bank' is not present on page
+
+26-11-2026T10:37:55 - [TEST_STEP][PASSED] - if (verifyElementPresent(Helper.css("#metode_qris"), 3, OPTIONAL)): null
+
+26-11-2026T10:37:55 - [MESSAGE][PASSED] - Object '#metode_qris' is present
+
+26-11-2026T10:37:55 - [TEST_STEP][PASSED] - click(Helper.css("#metode_qris")): Object: '#metode_qris' is clicked on
+
+26-11-2026T10:37:55 - [MESSAGE][PASSED] - Object: '#metode_qris' is clicked on
+
+26-11-2026T10:37:55 - [TEST_STEP][PASSED] - verifyElementVisible(Helper.css("#panelQris")): Object '#panelQris' is visible
+
+26-11-2026T10:37:56 - [MESSAGE][PASSED] - Object '#panelQris' is visible
+
+26-11-2026T10:37:56 - [TEST_STEP][PASSED] - click(Helper.css("#metode_tunai")): Object: '#metode_tunai' is clicked on
+
+26-11-2026T10:37:56 - [MESSAGE][PASSED] - Object: '#metode_tunai' is clicked on
+
+26-11-2026T10:37:56 - [TEST_STEP][PASSED] - verifyElementVisible(Helper.css("#panelTunai")): Object '#panelTunai' is visible
+
+26-11-2026T10:37:56 - [MESSAGE][PASSED] - Object '#panelTunai' is visible
+
+26-11-2026T10:37:56 - [TEST_STEP][PASSED] - verifyTextPresent("Jln. H. Agussalim No. 150", false): Text 'Jln. H. Agussalim No. 150' is present on page 
+
+26-11-2026T10:37:56 - [MESSAGE][PASSED] - Text 'Jln. H. Agussalim No. 150' is present on page 
+
+26-11-2026T10:37:56 - [TEST_STEP][PASSED] - closeBrowser(): Browser is closed
+
+26-11-2026T10:37:57 - [MESSAGE][PASSED] - Browser is closed]]></system-out>
+         <system-err><![CDATA[]]></system-err>
+      </testcase>
+      <testcase name="Test Cases/TC-028_QRIS_Dinonaktifkan_Admin" time="57.83" classname="Test Cases/TC-028_QRIS_Dinonaktifkan_Admin" status="FAILED">
+         <failure type="FAILED" message="Test Cases/TC-028_QRIS_Dinonaktifkan_Admin FAILED.&#xa;Reason:&#xa;com.kms.katalon.core.exception.StepFailedException: Unable to click on object '.dropdown-menu .js-iec-logout-trigger'&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeywordUntilTimeout(WebUIKeywordMain.groovy:133)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.click(ClickKeyword.groovy:72)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.execute(ClickKeyword.groovy:38)&#xa;	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)&#xa;	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.click(WebUiBuiltInKeywords.groovy:722)&#xa;	at iec.Helper.logout(Helper.groovy:48)&#xa;	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:14)&#xa;	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)&#xa;	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)&#xa;	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)&#xa;	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)&#xa;	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)&#xa;	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)&#xa;	at S1126_2.run(S1126_2.groovy:41)&#xa;	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)&#xa;Caused by: com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '.dropdown-menu .js-iec-logout-trigger' located by 'By.cssSelector: .dropdown-menu .js-iec-logout-trigger' not found&#xa;	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementByNormalMethods(WebUiElementFinder.java:199)&#xa;	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:92)&#xa;	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:80)&#xa;	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:75)&#xa;	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElement(WebUiElementFinder.java:49)&#xa;	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.basicFindElement(WebUiElementFinderWithTimeout.java:51)&#xa;	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.lambda$0(WebUiElementFinderWithTimeout.java:29)&#xa;	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)&#xa;	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)&#xa;	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.findElement(WebUiElementFinderWithTimeout.java:28)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.lambda$1(WebUIAbstractKeyword.java:119)&#xa;	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)&#xa;	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)&#xa;	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:49)&#xa;	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:44)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.findWebElement(WebUIAbstractKeyword.java:116)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword$_click_closure1.doCall(ClickKeyword.groovy:52)&#xa;	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)&#xa;	at jdk.proxy2/jdk.proxy2.$Proxy53.execute(Unknown Source)&#xa;	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)&#xa;	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.doCall(WebUIKeywordMain.groovy:135)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.call(WebUIKeywordMain.groovy)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)&#xa;	... 20 more&#xa;"/>
+         <system-out><![CDATA[26-11-2026T10:37:57 - [TEST_CASE][FAILED] - Test Cases/TC-028_QRIS_Dinonaktifkan_Admin: Test Cases/TC-028_QRIS_Dinonaktifkan_Admin FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to click on object '.dropdown-menu .js-iec-logout-trigger'
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeywordUntilTimeout(WebUIKeywordMain.groovy:133)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.click(ClickKeyword.groovy:72)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.execute(ClickKeyword.groovy:38)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.click(WebUiBuiltInKeywords.groovy:722)
+	at iec.Helper.logout(Helper.groovy:48)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:14)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '.dropdown-menu .js-iec-logout-trigger' located by 'By.cssSelector: .dropdown-menu .js-iec-logout-trigger' not found
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementByNormalMethods(WebUiElementFinder.java:199)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:92)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:80)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:75)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElement(WebUiElementFinder.java:49)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.basicFindElement(WebUiElementFinderWithTimeout.java:51)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.lambda$0(WebUiElementFinderWithTimeout.java:29)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.findElement(WebUiElementFinderWithTimeout.java:28)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.lambda$1(WebUIAbstractKeyword.java:119)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:49)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:44)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.findWebElement(WebUIAbstractKeyword.java:116)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword$_click_closure1.doCall(ClickKeyword.groovy:52)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at jdk.proxy2/jdk.proxy2.$Proxy53.execute(Unknown Source)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.doCall(WebUIKeywordMain.groovy:135)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.call(WebUIKeywordMain.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 20 more
+
+
+26-11-2026T10:37:57 - [TEST_STEP][PASSED] - openBrowser(""): Browser is opened with url: ''
+
+26-11-2026T10:37:57 - [MESSAGE][INFO] - Starting 'Chrome' driver
+
+26-11-2026T10:37:57 - [MESSAGE][INFO] - Action delay is set to 0 milliseconds
+
+26-11-2026T10:37:58 - [MESSAGE][PASSED] - Browser is opened with url: ''
+
+26-11-2026T10:37:58 - [TEST_STEP][PASSED] - Helper.login("admin", "admin01", "Admin@123"): Wait for page load successfully
+
+26-11-2026T10:38:00 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/login' successfully
+
+26-11-2026T10:38:00 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:38:00 - [MESSAGE][PASSED] - All options with value 'admin' are selected in object '#role' 
+
+26-11-2026T10:38:01 - [MESSAGE][PASSED] - Text 'admin01' is set on object '#username'
+
+26-11-2026T10:38:01 - [MESSAGE][PASSED] - Text 'Admin@123' is set on object '#password'
+
+26-11-2026T10:38:02 - [MESSAGE][PASSED] - Object: 'button[type="submit"]' is clicked on
+
+26-11-2026T10:38:02 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:38:02 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/admin/pengaturan-qris"): Navigate to 'http://127.0.0.1:8000/admin/pengaturan-qris' successfully
+
+26-11-2026T10:38:05 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/admin/pengaturan-qris' successfully
+
+26-11-2026T10:38:05 - [TEST_STEP][WARNING] - if (verifyTextPresent("Nonaktifkan QRIS", false, OPTIONAL)): Text 'Nonaktifkan QRIS' is not present on page  (Root cause: com.kms.katalon.core.exception.StepFailedException: Text 'Nonaktifkan QRIS' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1809)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+
+26-11-2026T10:38:05 - [MESSAGE][WARNING] - Text 'Nonaktifkan QRIS' is not present on page  (Root cause: com.kms.katalon.core.exception.StepFailedException: Text 'Nonaktifkan QRIS' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1809)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+
+26-11-2026T10:38:05 - [TEST_STEP][FAILED] - Helper.logout(): Unable to click on object '.dropdown-menu .js-iec-logout-trigger' (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to click on object '.dropdown-menu .js-iec-logout-trigger'
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeywordUntilTimeout(WebUIKeywordMain.groovy:133)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.click(ClickKeyword.groovy:72)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.execute(ClickKeyword.groovy:38)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.click(WebUiBuiltInKeywords.groovy:722)
+	at iec.Helper.logout(Helper.groovy:48)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:14)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '.dropdown-menu .js-iec-logout-trigger' located by 'By.cssSelector: .dropdown-menu .js-iec-logout-trigger' not found
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementByNormalMethods(WebUiElementFinder.java:199)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:92)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:80)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:75)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElement(WebUiElementFinder.java:49)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.basicFindElement(WebUiElementFinderWithTimeout.java:51)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.lambda$0(WebUiElementFinderWithTimeout.java:29)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.findElement(WebUiElementFinderWithTimeout.java:28)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.lambda$1(WebUIAbstractKeyword.java:119)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:49)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:44)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.findWebElement(WebUIAbstractKeyword.java:116)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword$_click_closure1.doCall(ClickKeyword.groovy:52)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at jdk.proxy2/jdk.proxy2.$Proxy53.execute(Unknown Source)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.doCall(WebUIKeywordMain.groovy:135)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.call(WebUIKeywordMain.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeywordUntilTimeout(WebUIKeywordMain.groovy:133)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.click(ClickKeyword.groovy:72)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.execute(ClickKeyword.groovy:38)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.click(WebUiBuiltInKeywords.groovy:722)
+	at iec.Helper.logout(Helper.groovy:48)
+	at Script1700000000000.run(Script1700000000000.groovy:14)
+	... 13 more
+)
+
+26-11-2026T10:38:15 - [MESSAGE][INFO] - [AI Self-Healing] Recovering element locator by using AI Self-Healing...
+
+26-11-2026T10:38:27 - [MESSAGE][INFO] - [AI Self-Healing] Found "1" possible locators:
+ [
+  {
+    "type": "CSS",
+    "value": ".iec-select",
+    "semanticLocator": "User role selection dropdown",
+    "confidence": 0.98,
+    "reason": "Matched broken object attribute css\u003d\u0027.iec-role-pill\u0027 by functional role and the page\u0027s role selector class pattern; element is the visible user-role select labeled \u0027Peran pengguna\u0027."
+  }
+]
+
+26-11-2026T10:38:27 - [MESSAGE][INFO] - [AI Self-Healing] Verifying locator: ".iec-select"
+
+26-11-2026T10:38:27 - [MESSAGE][INFO] - [AI Self-Healing] Found valid locator: ".iec-select"
+
+26-11-2026T10:38:30 - [MESSAGE][INFO] - [AI Self-Healing] Screenshot: C:/xampp/htdocs/IEC/katalon-iec/Reports/Self-healing/.iec-role-pill_XPATH.png
+
+26-11-2026T10:38:30 - [MESSAGE][WARNING] - Waiting for element timed out
+
+26-11-2026T10:38:30 - [MESSAGE][PASSED] - Object: '.iec-role-pill' is clicked on
+
+26-11-2026T10:38:35 - [MESSAGE][WARNING] - Web element with id: '.dropdown-menu .js-iec-logout-trigger' located by 'By.cssSelector: .dropdown-menu .js-iec-logout-trigger' not found
+
+26-11-2026T10:38:45 - [MESSAGE][INFO] - [AI Self-Healing] Recovering element locator by using AI Self-Healing...
+
+26-11-2026T10:38:52 - [MESSAGE][INFO] - [AI Self-Healing] No possible locators found
+
+26-11-2026T10:38:55 - [MESSAGE][FAILED] - Unable to click on object '.dropdown-menu .js-iec-logout-trigger' (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to click on object '.dropdown-menu .js-iec-logout-trigger'
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeywordUntilTimeout(WebUIKeywordMain.groovy:133)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.click(ClickKeyword.groovy:72)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.execute(ClickKeyword.groovy:38)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.click(WebUiBuiltInKeywords.groovy:722)
+	at iec.Helper.logout(Helper.groovy:48)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:14)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '.dropdown-menu .js-iec-logout-trigger' located by 'By.cssSelector: .dropdown-menu .js-iec-logout-trigger' not found
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementByNormalMethods(WebUiElementFinder.java:199)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:92)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:80)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:75)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElement(WebUiElementFinder.java:49)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.basicFindElement(WebUiElementFinderWithTimeout.java:51)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.lambda$0(WebUiElementFinderWithTimeout.java:29)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.findElement(WebUiElementFinderWithTimeout.java:28)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.lambda$1(WebUIAbstractKeyword.java:119)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:49)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:44)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.findWebElement(WebUIAbstractKeyword.java:116)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword$_click_closure1.doCall(ClickKeyword.groovy:52)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at jdk.proxy2/jdk.proxy2.$Proxy53.execute(Unknown Source)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.doCall(WebUIKeywordMain.groovy:135)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.call(WebUIKeywordMain.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeywordUntilTimeout(WebUIKeywordMain.groovy:133)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.click(ClickKeyword.groovy:72)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.execute(ClickKeyword.groovy:38)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.click(WebUiBuiltInKeywords.groovy:722)
+	at iec.Helper.logout(Helper.groovy:48)
+	at Script1700000000000.run(Script1700000000000.groovy:14)
+	... 13 more
+)
+[[ATTACHMENT|C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\1795660732907.png]]]]></system-out>
+         <system-err><![CDATA[26-11-2026T10:37:57 - [TEST_CASE][FAILED] - Test Cases/TC-028_QRIS_Dinonaktifkan_Admin: Test Cases/TC-028_QRIS_Dinonaktifkan_Admin FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to click on object '.dropdown-menu .js-iec-logout-trigger'
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeywordUntilTimeout(WebUIKeywordMain.groovy:133)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.click(ClickKeyword.groovy:72)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword.execute(ClickKeyword.groovy:38)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.click(WebUiBuiltInKeywords.groovy:722)
+	at iec.Helper.logout(Helper.groovy:48)
+	at TC-028_QRIS_Dinonaktifkan_Admin.run(TC-028_QRIS_Dinonaktifkan_Admin:14)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.webui.exception.WebElementNotFoundException: Web element with id: '.dropdown-menu .js-iec-logout-trigger' located by 'By.cssSelector: .dropdown-menu .js-iec-logout-trigger' not found
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementByNormalMethods(WebUiElementFinder.java:199)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:92)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:80)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElementsBySelectedMethod(WebUiElementFinder.java:75)
+	at com.kms.katalon.core.webui.model.WebUiElementFinder.findElement(WebUiElementFinder.java:49)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.basicFindElement(WebUiElementFinderWithTimeout.java:51)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.lambda$0(WebUiElementFinderWithTimeout.java:29)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.WebUiElementFinderWithTimeout.findElement(WebUiElementFinderWithTimeout.java:28)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.lambda$1(WebUIAbstractKeyword.java:119)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:49)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.retry(SeleniumActionRetryController.java:44)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIAbstractKeyword.findWebElement(WebUIAbstractKeyword.java:116)
+	at com.kms.katalon.core.webui.keyword.builtin.ClickKeyword$_click_closure1.doCall(ClickKeyword.groovy:52)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at jdk.proxy2/jdk.proxy2.$Proxy53.execute(Unknown Source)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:96)
+	at com.kms.katalon.core.webui.model.SeleniumActionRetryController.performAction(SeleniumActionRetryController.java:83)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.doCall(WebUIKeywordMain.groovy:135)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain$_runKeywordUntilTimeout_closure1.call(WebUIKeywordMain.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 20 more]]></system-err>
+      </testcase>
+      <testcase name="Test Cases/TC-029_Keamanan_Akses_Bukti_Pembayaran" time="10.274" classname="Test Cases/TC-029_Keamanan_Akses_Bukti_Pembayaran" status="PASSED">
+         <system-out><![CDATA[26-11-2026T10:38:55 - [TEST_CASE][PASSED] - Test Cases/TC-029_Keamanan_Akses_Bukti_Pembayaran: Test Cases/TC-029_Keamanan_Akses_Bukti_Pembayaran
+
+26-11-2026T10:38:55 - [TEST_STEP][PASSED] - openBrowser(""): Browser is opened with url: ''
+
+26-11-2026T10:38:55 - [MESSAGE][WARNING] - A browser is already opened. Closing browser and opening a new one
+
+26-11-2026T10:38:55 - [MESSAGE][INFO] - Starting 'Chrome' driver
+
+26-11-2026T10:38:55 - [MESSAGE][INFO] - Action delay is set to 0 milliseconds
+
+26-11-2026T10:38:56 - [MESSAGE][PASSED] - Browser is opened with url: ''
+
+26-11-2026T10:38:56 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/siswa/pembayaran/bukti"): Navigate to 'http://127.0.0.1:8000/siswa/pembayaran/bukti' successfully
+
+26-11-2026T10:38:58 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/siswa/pembayaran/bukti' successfully
+
+26-11-2026T10:38:58 - [TEST_STEP][PASSED] - verifyMatch(getUrl(), ".*/login.*", true): Actual text 'http://127.0.0.1:8000/login' and expected text '.*/login.*' are matched  using regular expression
+
+26-11-2026T10:38:58 - [MESSAGE][PASSED] - Current window's url is: 'http://127.0.0.1:8000/login'
+
+26-11-2026T10:38:58 - [MESSAGE][PASSED] - Actual text 'http://127.0.0.1:8000/login' and expected text '.*/login.*' are matched  using regular expression
+
+26-11-2026T10:38:58 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/admin/verifikasi-pembayaran/1/bukti"): Navigate to 'http://127.0.0.1:8000/admin/verifikasi-pembayaran/1/bukti' successfully
+
+26-11-2026T10:38:59 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/admin/verifikasi-pembayaran/1/bukti' successfully
+
+26-11-2026T10:38:59 - [TEST_STEP][PASSED] - verifyMatch(getUrl(), ".*/login.*", true): Actual text 'http://127.0.0.1:8000/login' and expected text '.*/login.*' are matched  using regular expression
+
+26-11-2026T10:38:59 - [MESSAGE][PASSED] - Current window's url is: 'http://127.0.0.1:8000/login'
+
+26-11-2026T10:38:59 - [MESSAGE][PASSED] - Actual text 'http://127.0.0.1:8000/login' and expected text '.*/login.*' are matched  using regular expression
+
+26-11-2026T10:38:59 - [TEST_STEP][PASSED] - Helper.login("siswa", "siswa01", "Siswa@123"): Wait for page load successfully
+
+26-11-2026T10:38:59 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/login' successfully
+
+26-11-2026T10:38:59 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:39:00 - [MESSAGE][PASSED] - All options with value 'siswa' are selected in object '#role' 
+
+26-11-2026T10:39:01 - [MESSAGE][PASSED] - Text 'siswa01' is set on object '#username'
+
+26-11-2026T10:39:01 - [MESSAGE][PASSED] - Text 'Siswa@123' is set on object '#password'
+
+26-11-2026T10:39:03 - [MESSAGE][PASSED] - Object: 'button[type="submit"]' is clicked on
+
+26-11-2026T10:39:03 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:39:03 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/admin/verifikasi-pembayaran/1/bukti"): Navigate to 'http://127.0.0.1:8000/admin/verifikasi-pembayaran/1/bukti' successfully
+
+26-11-2026T10:39:04 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/admin/verifikasi-pembayaran/1/bukti' successfully
+
+26-11-2026T10:39:04 - [TEST_STEP][PASSED] - verifyTextPresent("Anda tidak memiliki hak akses", false): Text 'Anda tidak memiliki hak akses' is present on page 
+
+26-11-2026T10:39:05 - [MESSAGE][PASSED] - Text 'Anda tidak memiliki hak akses' is present on page 
+
+26-11-2026T10:39:05 - [TEST_STEP][PASSED] - closeBrowser(): Browser is closed
+
+26-11-2026T10:39:05 - [MESSAGE][PASSED] - Browser is closed]]></system-out>
+         <system-err><![CDATA[]]></system-err>
+      </testcase>
+      <testcase name="Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin" time="9.029" classname="Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin" status="FAILED">
+         <failure type="FAILED" message="Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin FAILED.&#xa;Reason:&#xa;com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Daftar Pembayaran DP Calon Siswa' is present &#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)&#xa;	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)&#xa;	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)&#xa;	at TC-031_Wajib_Catatan_Perbaikan_Admin.run(TC-031_Wajib_Catatan_Perbaikan_Admin:9)&#xa;	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)&#xa;	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)&#xa;	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)&#xa;	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)&#xa;	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)&#xa;	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)&#xa;	at S1126_2.run(S1126_2.groovy:41)&#xa;	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)&#xa;Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Daftar Pembayaran DP Calon Siswa' is not present on page &#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)&#xa;	... 18 more&#xa;"/>
+         <system-out><![CDATA[26-11-2026T10:39:05 - [TEST_CASE][FAILED] - Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin: Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Daftar Pembayaran DP Calon Siswa' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-031_Wajib_Catatan_Perbaikan_Admin.run(TC-031_Wajib_Catatan_Perbaikan_Admin:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Daftar Pembayaran DP Calon Siswa' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+
+
+26-11-2026T10:39:05 - [TEST_STEP][PASSED] - openBrowser(""): Browser is opened with url: ''
+
+26-11-2026T10:39:05 - [MESSAGE][INFO] - Starting 'Chrome' driver
+
+26-11-2026T10:39:05 - [MESSAGE][INFO] - Action delay is set to 0 milliseconds
+
+26-11-2026T10:39:06 - [MESSAGE][PASSED] - Browser is opened with url: ''
+
+26-11-2026T10:39:06 - [TEST_STEP][PASSED] - Helper.login("admin", "admin01", "Admin@123"): Wait for page load successfully
+
+26-11-2026T10:39:08 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/login' successfully
+
+26-11-2026T10:39:08 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:39:09 - [MESSAGE][PASSED] - All options with value 'admin' are selected in object '#role' 
+
+26-11-2026T10:39:09 - [MESSAGE][PASSED] - Text 'admin01' is set on object '#username'
+
+26-11-2026T10:39:10 - [MESSAGE][PASSED] - Text 'Admin@123' is set on object '#password'
+
+26-11-2026T10:39:12 - [MESSAGE][PASSED] - Object: 'button[type="submit"]' is clicked on
+
+26-11-2026T10:39:12 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:39:12 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/admin/verifikasi-pembayaran"): Navigate to 'http://127.0.0.1:8000/admin/verifikasi-pembayaran' successfully
+
+26-11-2026T10:39:13 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/admin/verifikasi-pembayaran' successfully
+
+26-11-2026T10:39:13 - [TEST_STEP][FAILED] - verifyTextPresent("Daftar Pembayaran DP Calon Siswa", false): Unable to verify text 'Daftar Pembayaran DP Calon Siswa' is present  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Daftar Pembayaran DP Calon Siswa' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-031_Wajib_Catatan_Perbaikan_Admin.run(TC-031_Wajib_Catatan_Perbaikan_Admin:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Daftar Pembayaran DP Calon Siswa' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+)
+
+26-11-2026T10:39:13 - [MESSAGE][FAILED] - Text 'Daftar Pembayaran DP Calon Siswa' is not present on page  (Root cause: com.kms.katalon.core.exception.StepFailedException: Text 'Daftar Pembayaran DP Calon Siswa' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-031_Wajib_Catatan_Perbaikan_Admin.run(TC-031_Wajib_Catatan_Perbaikan_Admin:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+
+26-11-2026T10:39:14 - [MESSAGE][FAILED] - Unable to verify text 'Daftar Pembayaran DP Calon Siswa' is present  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Daftar Pembayaran DP Calon Siswa' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-031_Wajib_Catatan_Perbaikan_Admin.run(TC-031_Wajib_Catatan_Perbaikan_Admin:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Daftar Pembayaran DP Calon Siswa' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+)
+[[ATTACHMENT|C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\1795660753880.png]]]]></system-out>
+         <system-err><![CDATA[26-11-2026T10:39:05 - [TEST_CASE][FAILED] - Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin: Test Cases/TC-031_Wajib_Catatan_Perbaikan_Admin FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Daftar Pembayaran DP Calon Siswa' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-031_Wajib_Catatan_Perbaikan_Admin.run(TC-031_Wajib_Catatan_Perbaikan_Admin:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Daftar Pembayaran DP Calon Siswa' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more]]></system-err>
+      </testcase>
+      <testcase name="Test Cases/TC-040_Syarat_Kenaikan_Level1_ke_Level2" time="4.793" classname="Test Cases/TC-040_Syarat_Kenaikan_Level1_ke_Level2" status="PASSED">
+         <system-out><![CDATA[26-11-2026T10:39:14 - [TEST_CASE][PASSED] - Test Cases/TC-040_Syarat_Kenaikan_Level1_ke_Level2: Test Cases/TC-040_Syarat_Kenaikan_Level1_ke_Level2
+
+26-11-2026T10:39:14 - [TEST_STEP][PASSED] - openBrowser(""): Browser is opened with url: ''
+
+26-11-2026T10:39:14 - [MESSAGE][WARNING] - A browser is already opened. Closing browser and opening a new one
+
+26-11-2026T10:39:14 - [MESSAGE][INFO] - Starting 'Chrome' driver
+
+26-11-2026T10:39:14 - [MESSAGE][INFO] - Action delay is set to 0 milliseconds
+
+26-11-2026T10:39:16 - [MESSAGE][PASSED] - Browser is opened with url: ''
+
+26-11-2026T10:39:16 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/informasi-kelas"): Navigate to 'http://127.0.0.1:8000/informasi-kelas' successfully
+
+26-11-2026T10:39:17 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/informasi-kelas' successfully
+
+26-11-2026T10:39:17 - [TEST_STEP][PASSED] - verifyTextPresent("Lulus ujian Level 1 sebelum ke Level 2", false): Text 'Lulus ujian Level 1 sebelum ke Level 2' is present on page 
+
+26-11-2026T10:39:18 - [MESSAGE][PASSED] - Text 'Lulus ujian Level 1 sebelum ke Level 2' is present on page 
+
+26-11-2026T10:39:18 - [TEST_STEP][PASSED] - verifyTextPresent("Level 1", false): Text 'Level 1' is present on page 
+
+26-11-2026T10:39:18 - [MESSAGE][PASSED] - Text 'Level 1' is present on page 
+
+26-11-2026T10:39:18 - [TEST_STEP][PASSED] - verifyTextPresent("Level 2", false): Text 'Level 2' is present on page 
+
+26-11-2026T10:39:18 - [MESSAGE][PASSED] - Text 'Level 2' is present on page 
+
+26-11-2026T10:39:18 - [TEST_STEP][PASSED] - closeBrowser(): Browser is closed
+
+26-11-2026T10:39:19 - [MESSAGE][PASSED] - Browser is closed]]></system-out>
+         <system-err><![CDATA[]]></system-err>
+      </testcase>
+      <testcase name="Test Cases/TC-044_Pengurutan_Prioritas_SAW" time="9.665" classname="Test Cases/TC-044_Pengurutan_Prioritas_SAW" status="FAILED">
+         <failure type="FAILED" message="Test Cases/TC-044_Pengurutan_Prioritas_SAW FAILED.&#xa;Reason:&#xa;com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Pengurutan Prioritas' is present &#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)&#xa;	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)&#xa;	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)&#xa;	at TC-044_Pengurutan_Prioritas_SAW.run(TC-044_Pengurutan_Prioritas_SAW:9)&#xa;	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)&#xa;	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)&#xa;	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)&#xa;	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)&#xa;	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)&#xa;	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)&#xa;	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)&#xa;	at S1126_2.run(S1126_2.groovy:41)&#xa;	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)&#xa;Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Pengurutan Prioritas' is not present on page &#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)&#xa;	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)&#xa;	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)&#xa;	... 18 more&#xa;"/>
+         <system-out><![CDATA[26-11-2026T10:39:19 - [TEST_CASE][FAILED] - Test Cases/TC-044_Pengurutan_Prioritas_SAW: Test Cases/TC-044_Pengurutan_Prioritas_SAW FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Pengurutan Prioritas' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-044_Pengurutan_Prioritas_SAW.run(TC-044_Pengurutan_Prioritas_SAW:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Pengurutan Prioritas' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+
+
+26-11-2026T10:39:19 - [TEST_STEP][PASSED] - openBrowser(""): Browser is opened with url: ''
+
+26-11-2026T10:39:19 - [MESSAGE][INFO] - Starting 'Chrome' driver
+
+26-11-2026T10:39:19 - [MESSAGE][INFO] - Action delay is set to 0 milliseconds
+
+26-11-2026T10:39:21 - [MESSAGE][PASSED] - Browser is opened with url: ''
+
+26-11-2026T10:39:21 - [TEST_STEP][PASSED] - Helper.login("admin", "admin01", "Admin@123"): Wait for page load successfully
+
+26-11-2026T10:39:22 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/login' successfully
+
+26-11-2026T10:39:22 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:39:23 - [MESSAGE][PASSED] - All options with value 'admin' are selected in object '#role' 
+
+26-11-2026T10:39:23 - [MESSAGE][PASSED] - Text 'admin01' is set on object '#username'
+
+26-11-2026T10:39:24 - [MESSAGE][PASSED] - Text 'Admin@123' is set on object '#password'
+
+26-11-2026T10:39:26 - [MESSAGE][PASSED] - Object: 'button[type="submit"]' is clicked on
+
+26-11-2026T10:39:26 - [MESSAGE][PASSED] - Wait for page load successfully
+
+26-11-2026T10:39:26 - [TEST_STEP][PASSED] - navigateToUrl(BASE_URL + "/admin/proses-saw"): Navigate to 'http://127.0.0.1:8000/admin/proses-saw' successfully
+
+26-11-2026T10:39:27 - [MESSAGE][PASSED] - Navigate to 'http://127.0.0.1:8000/admin/proses-saw' successfully
+
+26-11-2026T10:39:27 - [TEST_STEP][FAILED] - verifyTextPresent("Pengurutan Prioritas", false): Unable to verify text 'Pengurutan Prioritas' is present  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Pengurutan Prioritas' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-044_Pengurutan_Prioritas_SAW.run(TC-044_Pengurutan_Prioritas_SAW:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Pengurutan Prioritas' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+)
+
+26-11-2026T10:39:28 - [MESSAGE][FAILED] - Text 'Pengurutan Prioritas' is not present on page  (Root cause: com.kms.katalon.core.exception.StepFailedException: Text 'Pengurutan Prioritas' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-044_Pengurutan_Prioritas_SAW.run(TC-044_Pengurutan_Prioritas_SAW:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+)
+
+26-11-2026T10:39:28 - [MESSAGE][FAILED] - Unable to verify text 'Pengurutan Prioritas' is present  (Root cause: com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Pengurutan Prioritas' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-044_Pengurutan_Prioritas_SAW.run(TC-044_Pengurutan_Prioritas_SAW:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Pengurutan Prioritas' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more
+)
+[[ATTACHMENT|C:\\xampp\\htdocs\\IEC\\katalon-iec\\Reports\\20261126_103645\\TS_IEC_10_Belum_Diuji\\20261126_103645\\1795660768108.png]]]]></system-out>
+         <system-err><![CDATA[26-11-2026T10:39:19 - [TEST_CASE][FAILED] - Test Cases/TC-044_Pengurutan_Prioritas_SAW: Test Cases/TC-044_Pengurutan_Prioritas_SAW FAILED.
+Reason:
+com.kms.katalon.core.exception.StepFailedException: Unable to verify text 'Pengurutan Prioritas' is present 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:49)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.verifyTextPresent(VerifyTextPresentKeyword.groovy:83)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword.execute(VerifyTextPresentKeyword.groovy:68)
+	at com.kms.katalon.core.keyword.internal.KeywordExecutor.executeKeywordForPlatform(KeywordExecutor.groovy:106)
+	at com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords.verifyTextPresent(WebUiBuiltInKeywords.groovy:1825)
+	at TC-044_Pengurutan_Prioritas_SAW.run(TC-044_Pengurutan_Prioritas_SAW:9)
+	at com.kms.katalon.core.main.ScriptEngine.run(ScriptEngine.java:203)
+	at com.kms.katalon.core.main.ScriptEngine.runScriptAsRawText(ScriptEngine.java:115)
+	at com.kms.katalon.core.main.TestCaseExecutor.runScript(TestCaseExecutor.java:533)
+	at com.kms.katalon.core.main.TestCaseExecutor.doExecute(TestCaseExecutor.java:524)
+	at com.kms.katalon.core.main.TestCaseExecutor.processExecutionPhase(TestCaseExecutor.java:503)
+	at com.kms.katalon.core.main.TestCaseExecutor.accessMainPhase(TestCaseExecutor.java:495)
+	at com.kms.katalon.core.main.TestCaseExecutor.execute(TestCaseExecutor.java:359)
+	at com.kms.katalon.core.common.CommonExecutor.accessTestCaseMainPhase(CommonExecutor.java:71)
+	at com.kms.katalon.core.main.TestSuiteExecutor.accessTestSuiteMainPhase(TestSuiteExecutor.java:188)
+	at com.kms.katalon.core.main.TestSuiteExecutor.execute(TestSuiteExecutor.java:115)
+	at com.kms.katalon.core.main.TestCaseMain.startTestSuite(TestCaseMain.java:241)
+	at S1126_2.run(S1126_2.groovy:41)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Caused by: com.kms.katalon.core.exception.StepFailedException: Text 'Pengurutan Prioritas' is not present on page 
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.stepFailed(WebUIKeywordMain.groovy:177)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.doCall(VerifyTextPresentKeyword.groovy:79)
+	at com.kms.katalon.core.webui.keyword.builtin.VerifyTextPresentKeyword$_verifyTextPresent_closure1.call(VerifyTextPresentKeyword.groovy)
+	at com.kms.katalon.core.webui.keyword.internal.WebUIKeywordMain.runKeyword(WebUIKeywordMain.groovy:41)
+	... 18 more]]></system-err>
+      </testcase>
+      <system-out><![CDATA[26-11-2026T10:36:51 - [TEST_SUITE][FAILED] - TS_IEC_10_Belum_Diuji: null]]></system-out>
+      <system-err><![CDATA[26-11-2026T10:36:51 - [TEST_SUITE][FAILED] - TS_IEC_10_Belum_Diuji: null]]></system-err>
+   </testsuite>
+</testsuites>

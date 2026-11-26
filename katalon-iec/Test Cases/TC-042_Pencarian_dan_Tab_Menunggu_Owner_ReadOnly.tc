@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-042: Pencarian nama/WhatsApp dan tab Menunggu Keputusan Owner bersifat pantauan (read-only) bagi Admin</description>
+   <name>TC-042_Pencarian_dan_Tab_Menunggu_Owner_ReadOnly</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>10dfab64-60ff-4c27-acc7-b27085e24cff</testCaseGuid>
+</TestCaseEntity>

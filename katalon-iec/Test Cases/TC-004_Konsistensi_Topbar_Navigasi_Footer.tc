@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>TC-004: Verifikasi konsistensi top info bar, header navigasi, dan footer di halaman publik</description>
+   <name>TC-004_Konsistensi_Topbar_Navigasi_Footer</name>
+   <tag></tag>
+   <comment></comment>
+   <testCaseGuid>8233b542-cdf3-4eab-9862-e92752b88d26</testCaseGuid>
+</TestCaseEntity>
