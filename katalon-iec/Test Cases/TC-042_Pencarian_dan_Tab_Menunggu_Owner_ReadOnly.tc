@@ -3,6 +3,21 @@
    <description>TC-042: Pencarian nama/WhatsApp dan tab Menunggu Keputusan Owner bersifat pantauan (read-only) bagi Admin</description>
    <name>TC-042_Pencarian_dan_Tab_Menunggu_Owner_ReadOnly</name>
    <tag></tag>
+   <integratedEntity>
+      <productName>TESTOPS</productName>
+      <properties>
+         <entry>
+            <key>lastModifiedByName</key>
+            <value>Nuni Muthmainnah</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByUuid</key>
+            <value>573beb6a-734f-495a-9634-091fec098cbb</value>
+         </entry>
+      </properties>
+      <type>TESTCASE</type>
+   </integratedEntity>
    <comment></comment>
+   <recordOption>OTHER</recordOption>
    <testCaseGuid>10dfab64-60ff-4c27-acc7-b27085e24cff</testCaseGuid>
 </TestCaseEntity>

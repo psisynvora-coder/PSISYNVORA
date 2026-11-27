@@ -3,6 +3,21 @@
    <description>TC-016: Siswa menerima Penawaran Jadwal dari Owner dan berlanjut ke tahap pembayaran DP</description>
    <name>TC-016_Siswa_Terima_Penawaran_Jadwal</name>
    <tag></tag>
+   <integratedEntity>
+      <productName>TESTOPS</productName>
+      <properties>
+         <entry>
+            <key>lastModifiedByName</key>
+            <value>Nuni Muthmainnah</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByUuid</key>
+            <value>573beb6a-734f-495a-9634-091fec098cbb</value>
+         </entry>
+      </properties>
+      <type>TESTCASE</type>
+   </integratedEntity>
    <comment></comment>
+   <recordOption>OTHER</recordOption>
    <testCaseGuid>01a74610-14c9-43ce-ae7f-8674cc9c014c</testCaseGuid>
 </TestCaseEntity>

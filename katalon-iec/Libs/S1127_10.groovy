@@ -23,7 +23,7 @@ DriverCleanerCollector.getInstance().addDriverCleaner(new com.kms.katalon.core.l
 DriverCleanerCollector.getInstance().addDriverCleaner(new com.kms.katalon.core.testng.keyword.internal.TestNGDriverCleaner())
 
 
-RunConfiguration.setExecutionSettingFile('C:\\Users\\ANDINU~1\\AppData\\Local\\Temp\\Katalon\\Test Cases\\TC-001_Beranda_dan_WhatsApp\\20261127_001425_941\\execution.properties')
+RunConfiguration.setExecutionSettingFile('C:\\Users\\OS\\AppData\\Local\\Temp\\Katalon\\Test Cases\\TC-026_Unggah_Ulang_Bukti_Setelah_Perbaikan\\20261127_110615_942\\execution.properties')
 
 TestCaseMain.beforeStart()
 
@@ -31,9 +31,9 @@ new ExecutionMain().init();
 
 Map<String, String> tcProperties = new HashMap<String, String>();
 
-def __tcBinding = new TestCaseBinding('Test Cases/TC-001_Beranda_dan_WhatsApp', [:])
-if (__tcBinding != null) { __tcBinding.setTestCaseExecutionId(UUID.fromString('e1b82dad-f2ca-4c2d-bded-03f7cc6060ea')) }
+def __tcBinding = new TestCaseBinding('Test Cases/TC-026_Unggah_Ulang_Bukti_Setelah_Perbaikan', [:])
+if (__tcBinding != null) { __tcBinding.setTestCaseExecutionId(UUID.fromString('48591caf-36fb-4fbd-8b49-f0bd16577c59')) }
 
 
-        TestCaseMain.runTestCase('Test Cases/TC-001_Beranda_dan_WhatsApp', __tcBinding, FailureHandling.STOP_ON_FAILURE , false, tcProperties)
+        TestCaseMain.runTestCase('Test Cases/TC-026_Unggah_Ulang_Bukti_Setelah_Perbaikan', __tcBinding, FailureHandling.STOP_ON_FAILURE , false, tcProperties)
     

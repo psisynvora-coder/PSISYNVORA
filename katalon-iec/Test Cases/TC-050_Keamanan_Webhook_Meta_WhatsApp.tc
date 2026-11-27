@@ -3,6 +3,21 @@
    <description>TC-050: Pengujian keamanan verifikasi webhook Meta Cloud API (GET verify_token &amp; POST HMAC-SHA256)</description>
    <name>TC-050_Keamanan_Webhook_Meta_WhatsApp</name>
    <tag></tag>
+   <integratedEntity>
+      <productName>TESTOPS</productName>
+      <properties>
+         <entry>
+            <key>lastModifiedByName</key>
+            <value>Nuni Muthmainnah</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByUuid</key>
+            <value>573beb6a-734f-495a-9634-091fec098cbb</value>
+         </entry>
+      </properties>
+      <type>TESTCASE</type>
+   </integratedEntity>
    <comment></comment>
+   <recordOption>OTHER</recordOption>
    <testCaseGuid>6829f7d8-951c-412e-97ec-e65d2c2a5015</testCaseGuid>
 </TestCaseEntity>
