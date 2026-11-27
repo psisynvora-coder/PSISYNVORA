@@ -35,5 +35,7 @@ WebUI.click(findTestObject('Page_Login/btn_masuk'))
 
 WebUI.click(findTestObject('Page_Admin_Verifikasi/btn_verifikasi_pertama'))
 
-WebUI.setText(findTestObject('Page_Admin_Verifikasi/input_catatan_pertama'), '')
+WebUI.setText(findTestObject('Page_Admin_Verifikasi/input_catatan_pertama'), 'Foto buram, mohon unggah ulang')
+
+WebUI.click(findTestObject('Page_Admin_Verifikasi/btn_minta_perbaikan_pertama'))
 
