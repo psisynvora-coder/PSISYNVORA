@@ -4,9 +4,11 @@
    <name>iec-katalon</name>
    <tag></tag>
    <UUID>981ea672-fe21-4efb-88d5-6375fe2aa6cd</UUID>
+   <freeLicense>true</freeLicense>
    <migratedVersion>5.9.0</migratedVersion>
+   <modifiedEdition>ENTERPRISE</modifiedEdition>
+   <modifiedVersion>11.7.0</modifiedVersion>
    <pageLoadTimeout>30</pageLoadTimeout>
-   <projectFileLocation>C:/xampp/htdocs/IEC/katalon-iec/iec-katalon.prj</projectFileLocation>
    <sourceContent>
       <sourceFolderList>
          <sourceFolderConfiguration>
@@ -25,5 +27,6 @@
          </systemFolderConfiguration>
       </systemFolderList>
    </sourceContent>
+   <timeStampInProperties>true</timeStampInProperties>
    <type>WEBUI</type>
 </Project>

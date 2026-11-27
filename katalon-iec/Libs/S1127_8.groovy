@@ -23,7 +23,7 @@ DriverCleanerCollector.getInstance().addDriverCleaner(new com.kms.katalon.core.l
 DriverCleanerCollector.getInstance().addDriverCleaner(new com.kms.katalon.core.testng.keyword.internal.TestNGDriverCleaner())
 
 
-RunConfiguration.setExecutionSettingFile('C:\\Users\\OS\\AppData\\Local\\Temp\\Katalon\\Test Cases\\TC-026_Unggah_Ulang_Bukti_Setelah_Perbaikan\\20261127_110615_942\\execution.properties')
+RunConfiguration.setExecutionSettingFile('C:\\Users\\OS\\AppData\\Local\\Temp\\Katalon\\Test Cases\\TC-037_Konsistensi_8_Kategori_Kelas\\20261127_192437_291\\execution.properties')
 
 TestCaseMain.beforeStart()
 
@@ -31,9 +31,9 @@ new ExecutionMain().init();
 
 Map<String, String> tcProperties = new HashMap<String, String>();
 
-def __tcBinding = new TestCaseBinding('Test Cases/TC-026_Unggah_Ulang_Bukti_Setelah_Perbaikan', [:])
-if (__tcBinding != null) { __tcBinding.setTestCaseExecutionId(UUID.fromString('48591caf-36fb-4fbd-8b49-f0bd16577c59')) }
+def __tcBinding = new TestCaseBinding('Test Cases/TC-037_Konsistensi_8_Kategori_Kelas', [:])
+if (__tcBinding != null) { __tcBinding.setTestCaseExecutionId(UUID.fromString('2f4ded45-b112-4fea-852f-1fee49fdc908')) }
 
 
-        TestCaseMain.runTestCase('Test Cases/TC-026_Unggah_Ulang_Bukti_Setelah_Perbaikan', __tcBinding, FailureHandling.STOP_ON_FAILURE , false, tcProperties)
+        TestCaseMain.runTestCase('Test Cases/TC-037_Konsistensi_8_Kategori_Kelas', __tcBinding, FailureHandling.STOP_ON_FAILURE , false, tcProperties)
     

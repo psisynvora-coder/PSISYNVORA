@@ -3,6 +3,21 @@
    <description>TC-037: Konsistensi 8 kategori kelas (4 Program x 2 Level) di seluruh modul sistem</description>
    <name>TC-037_Konsistensi_8_Kategori_Kelas</name>
    <tag></tag>
+   <integratedEntity>
+      <productName>TESTOPS</productName>
+      <properties>
+         <entry>
+            <key>lastModifiedByName</key>
+            <value>Nuni Muthmainnah</value>
+         </entry>
+         <entry>
+            <key>lastModifiedByUuid</key>
+            <value>573beb6a-734f-495a-9634-091fec098cbb</value>
+         </entry>
+      </properties>
+      <type>TESTCASE</type>
+   </integratedEntity>
    <comment></comment>
+   <recordOption>OTHER</recordOption>
    <testCaseGuid>1a84de67-c32f-4818-b2bf-4b6247984574</testCaseGuid>
 </TestCaseEntity>
