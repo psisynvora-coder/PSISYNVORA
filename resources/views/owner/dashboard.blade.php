@@ -203,9 +203,97 @@
         </div>
     </div>
 
+    <!-- Penawaran Kelas Aktif (Menunggu Persetujuan Siswa / Belum Bayar DP) -->
+    @if(isset($activeOffers) && $activeOffers->isNotEmpty())
+        <div id="section-penawaran-aktif" class="iec-card mb-4">
+            <div class="iec-card-title mb-2">Penawaran Kelas Aktif ({{ $activeOffers->count() }})</div>
+            <p class="text-iec-muted mb-3" style="font-size: 0.84rem;">
+                Daftar penawaran kelas yang sedang menunggu persetujuan siswa atau menunggu pembayaran DP. Owner dapat membatalkan penawaran apabila jadwal kelas berubah.
+            </p>
+            <div class="table-responsive iec-table-wrap">
+                <table class="iec-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Siswa</th>
+                            <th>Kelas &amp; Jadwal Ditawarkan</th>
+                            <th>Status Penawaran</th>
+                            <th>Aksi Owner</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($activeOffers as $ao)
+                            <tr>
+                                <td class="fw-bold">{{ $ao->pendaftaran && $ao->pendaftaran->siswa ? $ao->pendaftaran->siswa->nama : '-' }}</td>
+                                <td>
+                                    @if($ao->kelas && $ao->kelas->level)
+                                        <span class="fw-semibold">{{ $ao->kelas->level->jenis_kelas }} {{ $ao->kelas->level->nama_level }}</span>
+                                        <div class="text-iec-muted small">{{ $ao->kelas->jadwal ? $ao->kelas->jadwal->deskripsi : '-' }}</div>
+                                    @else
+                                        -
+                                    @endif
+                                </td>
+                                <td>@include('partials.status-badge', ['status' => $ao->status_penawaran, 'size' => 'sm'])</td>
+                                <td>
+                                    <form action="{{ route('owner.penawaran.batalkan', $ao->id) }}" method="POST" onsubmit="return confirm('Batalkan penawaran kelas ini? Siswa tidak akan dapat membayar DP sebelum menerima penawaran baru.');">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-iec-outline text-danger">Batalkan Penawaran</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
+    @if(isset($reopenableKelas) && $reopenableKelas->isNotEmpty())
+        <!-- Persetujuan Buka Kembali Penerimaan (< 13 siswa & < 2 bulan) -->
+        <div class="iec-card mb-4">
+            <div class="iec-card-title mb-2">Persetujuan Buka Kembali Penerimaan Kelas ({{ $reopenableKelas->count() }})</div>
+            <p class="text-iec-muted mb-3" style="font-size: 0.84rem;">
+                Kelompok kelas berikut sebelumnya penuh dan kini memiliki siswa kurang dari 13 (belum mencapai 2 bulan). Penerimaan hanya dibuka kembali setelah disetujui Owner.
+            </p>
+            <div class="table-responsive iec-table-wrap">
+                <table class="iec-table">
+                    <thead>
+                        <tr>
+                            <th>Kelompok Kelas</th>
+                            <th>Jadwal</th>
+                            <th>Tgl Mulai</th>
+                            <th>Siswa Aktif</th>
+                            <th>Aksi Owner</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($reopenableKelas as $rk)
+                            <tr>
+                                <td class="fw-semibold">{{ $rk->level ? $rk->level->jenis_kelas . ' ' . $rk->level->nama_level : '-' }}</td>
+                                <td>{{ $rk->jadwal ? $rk->jadwal->deskripsi : '-' }}</td>
+                                <td>{{ $rk->periode_mulai ?: '-' }}</td>
+                                <td>{{ (int) $rk->jumlah_siswa }} / {{ min((int) ($rk->kuota ?? 13), 13) }}</td>
+                                <td>
+                                    <form method="POST" action="{{ route('owner.kelas.reopen', $rk->id) }}">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-iec">Setujui Buka Penerimaan</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
     <!-- Ketersediaan Kelompok Kelas Aktif -->
     <div class="iec-card mb-4">
-        <div class="iec-card-title mb-3">Ketersediaan Kelompok Kelas yang Dapat Ditawarkan ({{ $eligibleKelasList->count() }})</div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="iec-card-title mb-0">Ketersediaan Kelompok Kelas yang Dapat Ditawarkan ({{ $eligibleKelasList->count() }})</div>
+            <button type="button" class="btn btn-sm btn-iec" data-bs-toggle="modal" data-bs-target="#modalBukaKelasBaru">
+                + Buka Kelompok Kelas Baru
+            </button>
+        </div>
         <div class="table-responsive iec-table-wrap">
             <table class="iec-table">
                 <thead>
@@ -214,6 +302,7 @@
                         <th>Level</th>
                         <th>Hari</th>
                         <th>Jam</th>
+                        <th>Guru</th>
                         <th>Terisi / Kapasitas</th>
                         <th>Sisa Slot</th>
                         <th>Status</th>
@@ -230,17 +319,68 @@
                             <td>{{ $k->level ? $k->level->nama_level : '-' }}</td>
                             <td>{{ $k->jadwal ? $k->jadwal->hari : '-' }}</td>
                             <td>{{ $k->jadwal ? substr((string) $k->jadwal->jam_mulai, 0, 5) . '–' . substr((string) $k->jadwal->jam_selesai, 0, 5) : '-' }}</td>
+                            <td>{{ $k->nama_guru ?: '—' }}</td>
                             <td>{{ (int) $k->jumlah_siswa }} / {{ $kap }}</td>
                             <td class="fw-bold text-iec">{{ $sisa }}</td>
                             <td>@include('partials.status-badge', ['status' => 'Aktif', 'tone' => 'green', 'size' => 'sm'])</td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-iec-muted py-3">Belum ada kelompok kelas aktif yang menerima siswa baru.</td>
+                            <td colspan="8" class="text-center text-iec-muted py-3">Belum ada kelompok kelas aktif yang menerima siswa baru.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    <!-- Modal Buka Kelompok Kelas Baru (Wewenang Owner) -->
+    <div class="modal fade" id="modalBukaKelasBaru" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form action="{{ route('owner.kelas.store') }}" method="POST" class="modal-content" style="border-radius: 14px;">
+                @csrf
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold text-iec">Buka Kelompok Kelas Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-iec-muted mb-3" style="font-size: 0.82rem;">
+                        Gunakan formulir ini untuk membuka kelompok kelas baru tanpa mengubah riwayat kelas lama yang sudah ditutup (&ge; 2 bulan).
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label iec-label">Jenis Kelas &amp; Level</label>
+                        <select name="level_id" class="form-select iec-select" required>
+                            @foreach($levels as $lvl)
+                                <option value="{{ $lvl->id }}">{{ $lvl->jenis_kelas }} {{ $lvl->nama_level }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label iec-label">Jadwal</label>
+                        <select name="jadwal_id" class="form-select iec-select" required>
+                            @foreach($jadwals as $jdw)
+                                <option value="{{ $jdw->id }}">{{ $jdw->deskripsi }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label iec-label">Nama Guru</label>
+                        <input type="text" name="nama_guru" class="form-control iec-input" placeholder="Contoh: Miss Sarah" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label iec-label">Tanggal Mulai Kelas Baru</label>
+                        <input type="date" name="periode_mulai" class="form-control iec-input" value="{{ now()->toDateString() }}" required>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label iec-label">Kapasitas Maksimal (maks. 13 siswa)</label>
+                        <input type="number" name="kuota" class="form-control iec-input" value="13" min="1" max="13" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-iec-outline" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-iec">Buka Kelompok Baru</button>
+                </div>
+            </form>
         </div>
     </div>
 

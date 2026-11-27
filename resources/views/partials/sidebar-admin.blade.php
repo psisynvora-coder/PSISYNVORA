@@ -32,11 +32,6 @@
     <span class="iec-sidebar-link-main"><i class="bi bi-mortarboard"></i><span>Penempatan Siswa</span></span>
 </a>
 
-<div class="iec-sidebar-group">Notifikasi</div>
-<a href="{{ route('admin.riwayat-whatsapp') }}" class="iec-sidebar-link {{ request()->routeIs('admin.riwayat-whatsapp') ? 'active' : '' }}" @if(request()->routeIs('admin.riwayat-whatsapp')) aria-current="page" @endif>
-    <span class="iec-sidebar-link-main"><i class="bi bi-bell"></i><span>Riwayat Notifikasi</span></span>
-</a>
-
 <hr class="my-2" style="border-color: #E4ECE7;">
 <a href="#" class="iec-sidebar-link text-danger js-iec-logout-trigger">
     <span class="iec-sidebar-link-main"><i class="bi bi-box-arrow-right"></i><span>Keluar</span></span>

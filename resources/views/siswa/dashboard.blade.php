@@ -157,6 +157,11 @@
         $progressPct = (int) round(($doneCount / count($flowSteps)) * 100);
 
         // Kartu "Langkah berikutnya untuk Anda" (1 tombol aksi utama sesuai status)
+        $offeredSummary = ($hasPendingOffer && $latestOffer && $latestOffer->kelas)
+            ? trim(($latestOffer->kelas->level ? $latestOffer->kelas->level->jenis_kelas . ' ' . $latestOffer->kelas->level->nama_level : 'Kelas')
+                . ($latestOffer->kelas->jadwal ? ' • ' . $latestOffer->kelas->jadwal->deskripsi : ''))
+            : null;
+
         if ($isOfferClosed) {
             $nextStep = [
                 'tone' => 'red',
@@ -170,10 +175,10 @@
         } elseif ($hasPendingOffer) {
             $nextStep = [
                 'tone' => 'yellow',
-                'badge' => 'Menunggu Respons Siswa',
-                'judul' => 'Owner sudah mengirimkan penawaran jadwal untuk Anda',
-                'deskripsi' => 'Silakan buka halaman Penawaran Jadwal untuk melihat jadwal yang ditawarkan dan pilih apakah Anda bisa mengikutinya.',
-                'cta_label' => 'Tinjau Penawaran Jadwal',
+                'badge' => 'Menunggu Persetujuan Siswa',
+                'judul' => 'Owner menawarkan kelas: ' . ($offeredSummary ?: 'Penawaran Jadwal Baru'),
+                'deskripsi' => 'Periksa detail kelas dan jadwal yang ditawarkan Owner. Anda wajib menyetujui penawaran ini terlebih dahulu sebelum dapat melakukan pembayaran DP.',
+                'cta_label' => 'Tinjau & Setujui Penawaran',
                 'cta_url' => route('siswa.penawaran-jadwal'),
                 'cta_icon' => 'bi-calendar2-check',
             ];
@@ -187,22 +192,22 @@
                 'cta_url' => route('pendaftaran'),
                 'cta_icon' => 'bi-pencil-square',
             ];
-        } elseif (in_array($stateKey, ['menunggu_penempatan_owner', 'pendaftaran_berhasil', 'menunggu_penempatan'], true)) {
+        } elseif (!empty($offerIsCancelled) || in_array($stateKey, ['menunggu_penempatan_owner', 'pendaftaran_berhasil', 'menunggu_penempatan'], true)) {
             $nextStep = [
                 'tone' => 'yellow',
-                'badge' => 'Menunggu Penempatan',
-                'judul' => 'Tunggu penentuan kelas dan jadwal dari Owner IEC',
-                'deskripsi' => 'Data pendaftaran Anda sudah kami terima. Owner IEC sedang menyesuaikan jenis kelas, level, dan jadwal untuk Anda.',
-                'cta_label' => 'Lihat Penawaran Jadwal',
+                'badge' => 'Menunggu Keputusan Owner',
+                'judul' => 'Menunggu penawaran kelas dan jadwal dari Owner IEC',
+                'deskripsi' => 'Pilihan kelas dan jadwal saat pendaftaran hanya merupakan preferensi awal (belum pasti). Owner IEC akan menentukan penawaran kelas berdasarkan ketersediaan kuota dan aturan IEC.',
+                'cta_label' => 'Lihat Status Penawaran',
                 'cta_url' => route('siswa.penawaran-jadwal'),
                 'cta_icon' => 'bi-calendar-event',
             ];
         } elseif ($stateKey === 'menunggu_pembayaran') {
             $nextStep = [
                 'tone' => 'yellow',
-                'badge' => 'Menunggu Pembayaran',
-                'judul' => 'Selesaikan pembayaran DP sebesar ' . $nominalDpFormatted,
-                'deskripsi' => 'Penempatan awal Anda sudah ditetapkan. Lakukan pembayaran DP via QRIS atau Tunai lalu unggah buktinya agar masuk waiting list.',
+                'badge' => 'Menunggu Pembayaran DP',
+                'judul' => 'Penawaran Disetujui — Selesaikan pembayaran DP sebesar ' . $nominalDpFormatted,
+                'deskripsi' => 'Anda telah menyetujui penawaran kelas dari Owner. Silakan selesaikan pembayaran DP via QRIS atau Tunai lalu unggah bukti pembayaran agar diverifikasi Admin IEC.',
                 'cta_label' => 'Bayar DP Sekarang',
                 'cta_url' => route('siswa.pembayaran'),
                 'cta_icon' => 'bi-wallet2',
@@ -220,7 +225,7 @@
         } elseif ($stateKey === 'menunggu_verifikasi_pembayaran') {
             $nextStep = [
                 'tone' => 'yellow',
-                'badge' => 'Menunggu Verifikasi',
+                'badge' => 'Menunggu Verifikasi DP',
                 'judul' => 'Bukti pembayaran DP sedang diperiksa Admin IEC',
                 'deskripsi' => 'Anda tidak perlu mengirim ulang bukti. Setelah diverifikasi valid oleh Admin, Anda akan otomatis masuk waiting list resmi.',
                 'cta_label' => 'Lihat Status Pembayaran',
@@ -230,8 +235,8 @@
         } elseif ($stateKey === 'menunggu_waiting_list') {
             $nextStep = [
                 'tone' => 'blue',
-                'badge' => 'Menunggu dalam Waiting List',
-                'judul' => 'Anda resmi terdaftar di Waiting List IEC',
+                'badge' => 'DP Terverifikasi',
+                'judul' => 'DP Terverifikasi — Anda resmi terdaftar di Waiting List IEC',
                 'deskripsi' => 'Pembayaran DP sudah terverifikasi. Pantau posisi antrean pribadi Anda secara berkala sampai jadwal penempatan kelas dibuka.',
                 'cta_label' => 'Lihat Posisi Antrean',
                 'cta_url' => route('siswa.posisi-antrean'),
@@ -250,7 +255,7 @@
         } else {
             $nextStep = [
                 'tone' => 'green',
-                'badge' => 'Sudah Dikonfirmasi',
+                'badge' => 'Dikonfirmasi',
                 'judul' => 'Seluruh tahapan pendaftaran Anda telah selesai',
                 'deskripsi' => 'Konfirmasi keikutsertaan Anda sudah tercatat. Anda dapat melihat detail jadwal dan informasi kelas kapan saja.',
                 'cta_label' => 'Lihat Informasi Kelas',
@@ -370,9 +375,15 @@
 
         <div class="col-sm-6 col-xl-3">
             <div class="iec-stat-card">
-                <div class="iec-stat-label">KELOMPOK KELAS</div>
-                <div class="siswa-stat-value tone-{{ $kelompokKelasTone }}">{{ $kelompokKelas }}</div>
-                <div class="iec-stat-sub">{{ $kelompokKelasSub }}</div>
+                @if(!$hasOwnerPlacement && !$isPlaced)
+                    <div class="iec-stat-label">PILIHAN KELAS DAN JADWAL ANDA</div>
+                    <div class="siswa-stat-value tone-muted">{{ !empty($preferensiJadwalAwal) ? $preferensiJadwalAwal : 'Belum ditentukan' }}</div>
+                    <div class="iec-stat-sub">Preferensi awal (belum pasti) — menunggu keputusan Owner IEC</div>
+                @else
+                    <div class="iec-stat-label">KELOMPOK KELAS</div>
+                    <div class="siswa-stat-value tone-{{ $kelompokKelasTone }}">{{ $kelompokKelas }}</div>
+                    <div class="iec-stat-sub">{{ $kelompokKelasSub }}</div>
+                @endif
             </div>
         </div>
 
@@ -396,8 +407,14 @@
                         <div class="iec-card-title mb-0">Informasi Penempatan</div>
                         @if($isPlaced && $penempatanDetail)
                             @include('partials.status-badge', ['status' => 'Sudah Ditempatkan', 'tone' => 'green', 'size' => 'sm'])
+                        @elseif($stateKey === 'belum_mendaftar')
+                            @include('partials.status-badge', ['status' => 'Belum Mendaftar', 'tone' => 'gray', 'size' => 'sm'])
+                        @elseif($hasPendingOffer)
+                            @include('partials.status-badge', ['status' => 'Menunggu Persetujuan Siswa', 'tone' => 'yellow', 'size' => 'sm'])
+                        @elseif(!$hasOwnerPlacement)
+                            @include('partials.status-badge', ['status' => 'Menunggu Keputusan Owner', 'tone' => 'yellow', 'size' => 'sm'])
                         @else
-                            @include('partials.status-badge', ['status' => 'Menunggu Penempatan', 'tone' => 'yellow', 'size' => 'sm'])
+                            @include('partials.status-badge', ['status' => 'Penawaran Disetujui', 'tone' => 'green', 'size' => 'sm'])
                         @endif
                     </div>
 
@@ -424,9 +441,24 @@
                                 <span class="siswa-placement-val">{{ $penempatanDetail['kelompok'] }} (Maks. {{ $penempatanDetail['kuota'] }} siswa)</span>
                             </div>
                         </div>
+                    @elseif($stateKey === 'belum_mendaftar')
+                        <p class="mb-0" style="font-size: 0.9rem; line-height: 1.7; color: #344054;">
+                            Data pendaftaran kursus Anda belum tercatat. Silakan klik tombol <strong>Isi Formulir Pendaftaran</strong> di atas agar Owner IEC dapat mengevaluasi penempatan kelas Anda.
+                        </p>
+                    @elseif($hasPendingOffer && $offeredSummary)
+                        <p class="mb-2" style="font-size: 0.9rem; line-height: 1.7; color: #344054;">
+                            Owner IEC telah mengirimkan penawaran kelas: <strong>{{ $offeredSummary }}</strong>.
+                        </p>
+                        <p class="mb-0 text-iec-muted" style="font-size: 0.85rem; line-height: 1.6;">
+                            Silakan buka halaman <strong>Penawaran Jadwal</strong> untuk menyetujui penawaran terlebih dahulu sebelum melakukan pembayaran DP.
+                        </p>
+                    @elseif(!$hasOwnerPlacement)
+                        <p class="mb-0" style="font-size: 0.9rem; line-height: 1.7; color: #344054;">
+                            Pilihan kelas dan jadwal saat pendaftaran hanya merupakan preferensi awal (belum pasti). Owner IEC akan menentukan penawaran kelas berdasarkan ketersediaan kuota dan aturan IEC.
+                        </p>
                     @else
                         <p class="mb-0" style="font-size: 0.9rem; line-height: 1.7; color: #344054;">
-                            Jenis kelas, level, dan jadwal pembelajaran Anda masih menunggu keputusan Owner IEC. Informasi penempatan akan ditampilkan setelah ditentukan.
+                            Penawaran kelas dan jadwal dari Owner IEC telah Anda setujui ({{ $kelompokKelas }} • {{ $jadwalPembelajaran }}).
                         </p>
                     @endif
                 </div>

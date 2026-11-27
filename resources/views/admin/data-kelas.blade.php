@@ -41,7 +41,7 @@
     </form>
 
     <div class="iec-info-box mb-4">
-        8 kategori kelas IEC (Children, Elementary, Intermediate, Conversation &times; Level 1 &amp; 2) &bull; Kapasitas maksimal 13 siswa per kelompok &bull; Kelas berjalan &ge; 2 bulan tidak menerima siswa baru.
+        8 kategori kelas IEC (Children, Elementary, Intermediate, Conversation &times; Level 1 &amp; 2) &bull; Kapasitas maksimal 13 siswa per kelompok &bull; Kelas berjalan &ge; 2 bulan otomatis berstatus penerimaan <strong>Ditutup</strong> (pembukaan kelompok baru merupakan wewenang Owner).
     </div>
 
     <div class="iec-card">
@@ -64,9 +64,22 @@
                 <tbody>
                     @forelse($filteredRows as $row)
                         @php
+                            $statusKelasTone = match($row['status_kelas']) {
+                                'Berjalan' => 'green',
+                                'Belum Dimulai' => 'yellow',
+                                'Selesai' => 'gray',
+                                default => 'gray',
+                            };
+                            $penerimaanTone = match($row['status_penerimaan']) {
+                                'Aktif' => 'green',
+                                'Penuh' => 'yellow',
+                                'Ditutup' => 'red',
+                                default => 'gray',
+                            };
                             $kelasDetailRows = [
                                 ['label' => 'Kategori Kelas', 'value' => $row['nama']],
                                 ['label' => 'Jadwal', 'value' => $row['jadwal']],
+                                ['label' => 'Guru', 'value' => $row['nama_guru'] ?: '—'],
                                 ['label' => 'Tanggal Mulai', 'value' => $row['periode_mulai'] ?: '—'],
                                 ['label' => 'Siswa / Kapasitas', 'value' => $row['jumlah_siswa'] . ' / ' . $row['kapasitas'] . ' (Sisa slot: ' . $row['sisa_slot'] . ')'],
                                 ['label' => 'Status Kelas', 'value' => $row['status_kelas']],
@@ -76,6 +89,9 @@
                         <tr>
                             <td>
                                 <div class="fw-semibold">{{ $row['nama'] }}</div>
+                                @if(!empty($row['nama_guru']))
+                                    <div class="text-iec-muted" style="font-size: 0.74rem;">Guru: {{ $row['nama_guru'] }}</div>
+                                @endif
                                 <div class="text-iec-muted d-md-none" style="font-size: 0.74rem;">{{ $row['jadwal'] }}</div>
                             </td>
                             <td class="d-none d-md-table-cell">{{ $row['jadwal'] }}</td>
@@ -85,13 +101,18 @@
                             </td>
                             <td class="d-none d-md-table-cell fw-bold {{ $row['sisa_slot'] > 0 ? 'text-iec' : 'text-iec-danger' }}">{{ $row['sisa_slot'] }}</td>
                             <td class="d-none d-md-table-cell">{{ $row['kapasitas'] }}</td>
-                            <td class="d-none d-md-table-cell">@include('partials.status-badge', ['status' => $row['status_kelas'], 'size' => 'sm'])</td>
+                            <td class="d-none d-md-table-cell">
+                                @include('partials.status-badge', ['status' => $row['status_kelas'], 'tone' => $statusKelasTone, 'size' => 'sm'])
+                            </td>
                             <td>
                                 @include('partials.status-badge', [
                                     'status' => $row['status_penerimaan'],
-                                    'tone' => $row['status_kelompok'] === 'Aktif' ? 'green' : ($row['status_kelompok'] === 'Belum memiliki jadwal' ? 'gray' : 'red'),
+                                    'tone' => $penerimaanTone,
                                     'size' => 'sm',
                                 ])
+                                @if($row['terkunci_dua_bulan'])
+                                    <div class="text-iec-muted mt-1" style="font-size: 0.7rem;">Berjalan &ge; 2 bulan</div>
+                                @endif
                             </td>
                             <td class="d-md-none text-end">
                                 <button

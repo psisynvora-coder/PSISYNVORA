@@ -115,7 +115,7 @@ class SystemAuditConsistencyTest extends TestCase
         foreach (array_keys($this->levels) as $catName) {
             $resp->assertSee($catName);
         }
-        $resp->assertSee('Penuh')->assertSee('Ditutup (≥ 2 bln)');
+        $resp->assertSee('Penuh')->assertSee('Ditutup');
     }
 
     public function test_saw_computation_and_strict_saw_order_placement_across_modules(): void

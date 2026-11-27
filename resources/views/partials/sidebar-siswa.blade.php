@@ -26,14 +26,6 @@
     <span class="iec-sidebar-link-main"><i class="bi bi-check2-circle"></i><span>Konfirmasi Keikutsertaan</span></span>
 </a>
 
-<div class="iec-sidebar-group">Notifikasi</div>
-<a href="{{ route('siswa.notifikasi') }}" class="iec-sidebar-link {{ request()->routeIs('siswa.notifikasi') ? 'active' : '' }}" @if(request()->routeIs('siswa.notifikasi')) aria-current="page" @endif>
-    <span class="iec-sidebar-link-main"><i class="bi bi-bell"></i><span>Notifikasi</span></span>
-    @if(!empty($sidebarBadges['siswa_notifikasi']))
-        <span class="iec-sidebar-badge">{{ $sidebarBadges['siswa_notifikasi'] }}</span>
-    @endif
-</a>
-
 <hr class="my-2" style="border-color: #E4ECE7;">
 <a href="#" class="iec-sidebar-link text-danger js-iec-logout-trigger">
     <span class="iec-sidebar-link-main"><i class="bi bi-box-arrow-right"></i><span>Keluar</span></span>

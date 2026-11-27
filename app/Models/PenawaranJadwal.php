@@ -11,6 +11,7 @@ class PenawaranJadwal extends Model
     public const STATUS_MENUNGGU_RESPONS = 'Menunggu Respons Siswa';
     public const STATUS_DITERIMA = 'Diterima Siswa';
     public const STATUS_TIDAK_SESUAI = 'Tidak Sesuai Jadwal';
+    public const STATUS_DIBATALKAN = 'Dibatalkan Owner';
     public const STATUS_DITUTUP = 'Ditutup - Batas Penawaran Tercapai';
 
     public const PENGAJUAN_MENUNGGU_OWNER = 'Menunggu Tindak Lanjut Owner';

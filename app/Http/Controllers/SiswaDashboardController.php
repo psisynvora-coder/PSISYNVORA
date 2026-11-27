@@ -248,12 +248,12 @@ class SiswaDashboardController extends Controller
 
         if (!$pendaftaran || !$state['hasOwnerPlacement']) {
             return redirect()->route('siswa.pembayaran')
-                ->withErrors(['pembayaran' => 'Pemilihan metode pembayaran baru dapat dilakukan setelah Owner IEC menentukan penempatan kelas Anda.']);
+                ->withErrors(['pembayaran' => 'Pemilihan metode pembayaran baru dapat dilakukan setelah Owner IEC mengirimkan penawaran kelas dan Anda menyetujuinya.']);
         }
 
         if (!$state['canUploadPayment']) {
             return redirect()->route('siswa.pembayaran')
-                ->withErrors(['pembayaran' => 'Metode pembayaran tidak dapat diubah saat ini.']);
+                ->withErrors(['pembayaran' => 'Anda wajib menyetujui penawaran kelas yang berlaku dari Owner terlebih dahulu sebelum memilih metode pembayaran DP.']);
         }
 
         if ($request->input('metode_pembayaran') === 'QRIS' && !$state['qrisAvailable']) {
@@ -261,7 +261,12 @@ class SiswaDashboardController extends Controller
                 ->withErrors(['pembayaran' => 'QRIS belum tersedia. Silakan hubungi Admin untuk informasi pembayaran.']);
         }
 
-        $service->selectPaymentMethod($pendaftaran, $request->input('metode_pembayaran'));
+        try {
+            $service->selectPaymentMethod($pendaftaran, $request->input('metode_pembayaran'));
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('siswa.pembayaran')
+                ->withErrors(['pembayaran' => $e->getMessage()]);
+        }
 
         return redirect()->route('siswa.pembayaran')
             ->with('success', 'Metode pembayaran ' . $request->input('metode_pembayaran') . ' berhasil dipilih. Silakan unggah bukti pembayaran Anda.');
@@ -270,9 +275,11 @@ class SiswaDashboardController extends Controller
     public function submitPembayaran(Request $request, WaitingListService $service)
     {
         $request->validate([
+            'jenis_pembayaran' => ['nullable', 'in:DP,Lunas,Pelunasan'],
             'metode_pembayaran' => ['required', 'in:QRIS,Tunai'],
             'bukti_pembayaran' => ['required', 'file', 'mimes:jpg,jpeg,png', 'max:2048'],
         ], [
+            'jenis_pembayaran.in' => 'Jenis pembayaran tidak valid. Pilih Bayar DP, Bayar Lunas, atau Pelunasan.',
             'metode_pembayaran.required' => 'Silakan pilih metode pembayaran.',
             'metode_pembayaran.in' => 'Metode pembayaran yang tersedia hanya QRIS atau Tunai.',
             'bukti_pembayaran.required' => 'Bukti pembayaran wajib diunggah.',
@@ -285,12 +292,15 @@ class SiswaDashboardController extends Controller
 
         if (!$pendaftaran || !$state['hasOwnerPlacement']) {
             return redirect()->route('siswa.pembayaran')
-                ->withErrors(['pembayaran' => 'Pembayaran DP baru dapat dilakukan setelah Owner IEC menentukan jenis kelas, level, dan kelompok jadwal Anda.']);
+                ->withErrors(['pembayaran' => 'Pembayaran biaya kursus baru dapat dilakukan setelah Owner IEC memberikan penawaran kelas dan Anda menyetujuinya.']);
         }
 
-        if (!$state['canUploadPayment']) {
+        $jenisPembayaran = $request->input('jenis_pembayaran')
+            ?: ($state['canUploadPelunasan'] ? 'Pelunasan' : 'DP');
+
+        if (!$state['canUploadPayment'] && !$state['canUploadPelunasan']) {
             return redirect()->route('siswa.pembayaran')
-                ->withErrors(['pembayaran' => 'Bukti pembayaran Anda sudah dikirim dan tidak dapat dikirim berulang kali.']);
+                ->withErrors(['pembayaran' => 'Pembayaran belum diizinkan atau sedang menunggu verifikasi Admin.']);
         }
 
         if ($request->input('metode_pembayaran') === 'QRIS' && !$state['qrisAvailable']) {
@@ -298,21 +308,41 @@ class SiswaDashboardController extends Controller
                 ->withErrors(['pembayaran' => 'QRIS belum tersedia. Silakan hubungi Admin untuk informasi pembayaran.']);
         }
 
-        // Delete previous rejected proof file if re-uploading
-        if ($pendaftaran->bukti_pembayaran && Storage::disk('local')->exists($pendaftaran->bukti_pembayaran)) {
+        try {
+            $service->assertEligibleForDpPayment($pendaftaran);
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('siswa.pembayaran')
+                ->withErrors(['pembayaran' => $e->getMessage()]);
+        }
+
+        // Hanya hapus file lama jika itu bukti revisi (bukan bukti DP yang sudah terverifikasi)
+        if ($jenisPembayaran !== 'Pelunasan' && !$state['hasVerifiedDp'] && $pendaftaran->bukti_pembayaran && Storage::disk('local')->exists($pendaftaran->bukti_pembayaran)) {
             Storage::disk('local')->delete($pendaftaran->bukti_pembayaran);
         }
 
         $storedPath = $request->file('bukti_pembayaran')->store('private/bukti-pembayaran', 'local');
 
-        $service->submitPaymentProof(
-            $pendaftaran,
-            $storedPath,
-            $request->input('metode_pembayaran')
-        );
+        try {
+            $service->submitPaymentProof(
+                $pendaftaran,
+                $storedPath,
+                $request->input('metode_pembayaran'),
+                $jenisPembayaran
+            );
+        } catch (InvalidArgumentException $e) {
+            if (Storage::disk('local')->exists($storedPath)) {
+                Storage::disk('local')->delete($storedPath);
+            }
 
-        return redirect()->route('siswa.pembayaran')
-            ->with('success', 'Bukti pembayaran berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi oleh Admin IEC.');
+            return redirect()->route('siswa.pembayaran')
+                ->withErrors(['pembayaran' => $e->getMessage()]);
+        }
+
+        $statusMsg = $jenisPembayaran === 'DP'
+            ? 'Bukti pembayaran DP berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi DP oleh Admin IEC.'
+            : 'Bukti pembayaran pelunasan berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi Pelunasan oleh Admin IEC.';
+
+        return redirect()->route('siswa.pembayaran')->with('success', $statusMsg);
     }
 
     public function lihatBuktiPembayaran()
@@ -409,7 +439,31 @@ class SiswaDashboardController extends Controller
             && $hasOwnerPlacement
             && $isPaymentVerified;
 
-        // Canonical state key matching all 6+ business conditions
+        $offerHistory = ($pendaftaran && Schema::hasTable('penawaran_jadwals'))
+            ? PenawaranJadwal::with(['kelas.level', 'kelas.jadwal', 'owner'])
+                ->where('pendaftaran_id', $pendaftaran->id)
+                ->orderByDesc('urutan_penawaran')
+                ->orderByDesc('id')
+                ->get()
+            : collect();
+        $latestOffer = $offerHistory->first();
+        $offerIsPendingApproval = $latestOffer !== null
+            && $latestOffer->status_penawaran === PenawaranJadwal::STATUS_MENUNGGU_RESPONS;
+        $offerIsRejected = $latestOffer !== null
+            && $latestOffer->status_penawaran === PenawaranJadwal::STATUS_TIDAK_SESUAI;
+        $offerIsCancelled = $latestOffer !== null
+            && $latestOffer->status_penawaran === PenawaranJadwal::STATUS_DIBATALKAN;
+        $offerIsClosed = ($pendaftaran && $pendaftaran->status === PenawaranJadwal::STATUS_DITUTUP)
+            || ($latestOffer && $latestOffer->status_penawaran === PenawaranJadwal::STATUS_DITUTUP);
+        $offerBlocksPayment = $latestOffer !== null
+            && in_array($latestOffer->status_penawaran, [
+                PenawaranJadwal::STATUS_MENUNGGU_RESPONS,
+                PenawaranJadwal::STATUS_TIDAK_SESUAI,
+                PenawaranJadwal::STATUS_DIBATALKAN,
+                PenawaranJadwal::STATUS_DITUTUP,
+            ], true);
+
+        // Canonical state key matching all business conditions from database
         if (!$pendaftaran) {
             $stateKey = 'belum_mendaftar';
         } elseif ($isPlaced && $konfirmasi) {
@@ -422,11 +476,15 @@ class SiswaDashboardController extends Controller
             $stateKey = 'perlu_perbaikan_pembayaran';
         } elseif ($isPaymentPending) {
             $stateKey = 'menunggu_verifikasi_pembayaran';
-        } elseif ($hasOwnerPlacement && $isUnpaidDp) {
+        } elseif ($offerIsPendingApproval) {
+            $stateKey = 'menunggu_persetujuan_siswa';
+        } elseif ($offerIsRejected) {
+            $stateKey = 'menunggu_penempatan_owner';
+        } elseif ($hasOwnerPlacement && $isUnpaidDp && !$offerBlocksPayment) {
             $stateKey = 'menunggu_pembayaran';
         } elseif (!$hasOwnerPlacement && $isPaymentVerified) {
             $stateKey = 'menunggu_penempatan';
-        } elseif (!$hasOwnerPlacement && in_array($lowerStatus, ['menunggu penempatan owner', 'pendaftaran berhasil'], true)) {
+        } elseif (!$hasOwnerPlacement && in_array($lowerStatus, ['menunggu penempatan owner', 'menunggu keputusan owner', 'pendaftaran berhasil'], true)) {
             $stateKey = 'menunggu_penempatan_owner';
         } else {
             $stateKey = 'menunggu_penempatan';
@@ -441,32 +499,39 @@ class SiswaDashboardController extends Controller
                 'wl_desc' => 'Data pendaftaran Anda belum tercatat. Silakan lengkapi formulir pendaftaran waiting list terlebih dahulu.',
             ],
             'menunggu_penempatan_owner' => [
-                'card' => 'Menunggu Penempatan Owner',
-                'sub' => 'Menunggu keputusan Owner IEC',
+                'card' => 'Menunggu Keputusan Owner',
+                'sub' => 'Pilihan awal belum pasti — menunggu penawaran Owner',
                 'tone' => 'amber',
-                'wl_status' => 'Menunggu Penempatan Owner',
-                'wl_desc' => 'Data pendaftaran Anda telah diterima. Silakan menunggu proses penentuan kelompok kelas oleh Owner IEC.',
+                'wl_status' => 'Menunggu Keputusan Owner',
+                'wl_desc' => 'Data pendaftaran Anda telah diterima. Owner IEC akan menentukan penawaran kelas dan jadwal sesuai ketersediaan dan aturan IEC.',
+            ],
+            'menunggu_persetujuan_siswa' => [
+                'card' => 'Menunggu Persetujuan Siswa',
+                'sub' => 'Setujui penawaran sebelum bayar DP',
+                'tone' => 'amber',
+                'wl_status' => 'Menunggu Persetujuan Siswa',
+                'wl_desc' => 'Owner IEC telah mengirimkan penawaran kelas dan jadwal. Anda wajib menyetujui penawaran terlebih dahulu sebelum dapat membayar DP.',
             ],
             'menunggu_penempatan' => [
-                'card' => 'Menunggu Penempatan',
+                'card' => 'Menunggu Keputusan Owner',
                 'sub' => 'Menunggu keputusan Owner IEC',
                 'tone' => 'amber',
-                'wl_status' => 'Menunggu Penempatan',
-                'wl_desc' => 'Owner IEC sedang menentukan jenis kelas, level, dan jadwal pembelajaran Anda.',
+                'wl_status' => 'Menunggu Keputusan Owner',
+                'wl_desc' => 'Owner IEC sedang menentukan penawaran jenis kelas, level, dan jadwal pembelajaran Anda.',
             ],
             'menunggu_pembayaran' => [
-                'card' => 'Menunggu Pembayaran',
-                'sub' => 'Silakan lakukan pembayaran DP',
+                'card' => 'Menunggu Pembayaran DP',
+                'sub' => 'Penawaran disetujui — silakan bayar DP',
                 'tone' => 'amber',
-                'wl_status' => 'Menunggu Pembayaran',
-                'wl_desc' => 'Silakan lakukan pembayaran DP sesuai informasi yang telah diberikan.',
+                'wl_status' => 'Menunggu Pembayaran DP',
+                'wl_desc' => 'Penawaran kelas telah Anda setujui. Silakan selesaikan pembayaran DP sesuai informasi yang telah diberikan.',
             ],
             'menunggu_verifikasi_pembayaran' => [
-                'card' => 'Menunggu Verifikasi Pembayaran',
-                'sub' => 'Bukti pembayaran sedang diperiksa',
+                'card' => 'Menunggu Verifikasi DP',
+                'sub' => 'Bukti pembayaran DP sedang diperiksa',
                 'tone' => 'amber',
-                'wl_status' => 'Menunggu Verifikasi Pembayaran',
-                'wl_desc' => 'Bukti pembayaran Anda sedang diperiksa oleh Admin IEC.',
+                'wl_status' => 'Menunggu Verifikasi DP',
+                'wl_desc' => 'Bukti pembayaran DP Anda sedang diperiksa oleh Admin IEC.',
             ],
             'perlu_perbaikan_pembayaran' => [
                 'card' => 'Perlu Perbaikan Pembayaran',
@@ -476,11 +541,11 @@ class SiswaDashboardController extends Controller
                 'wl_desc' => 'Bukti pembayaran Anda perlu diperbaiki. Silakan periksa keterangan dari Admin dan unggah kembali bukti pembayaran yang sesuai.',
             ],
             'menunggu_waiting_list' => [
-                'card' => 'Menunggu dalam Waiting List',
+                'card' => 'DP Terverifikasi',
                 'sub' => 'Resmi terdaftar di waiting list IEC',
                 'tone' => 'green',
                 'wl_status' => 'Menunggu dalam Waiting List',
-                'wl_desc' => 'Anda telah resmi masuk waiting list IEC. Silakan lihat posisi antrean melalui menu Posisi Antrean.',
+                'wl_desc' => 'Pembayaran DP telah terverifikasi dan Anda resmi masuk waiting list IEC. Silakan lihat posisi antrean melalui menu Posisi Antrean.',
             ],
             'menunggu_konfirmasi' => [
                 'card' => 'Sudah Ditempatkan',
@@ -490,7 +555,7 @@ class SiswaDashboardController extends Controller
                 'wl_desc' => 'Anda telah mendapatkan penempatan kelas. Silakan periksa informasi kelas dan lakukan konfirmasi keikutsertaan.',
             ],
             'sudah_dikonfirmasi' => [
-                'card' => 'Sudah Ditempatkan',
+                'card' => 'Dikonfirmasi',
                 'sub' => 'Konfirmasi keikutsertaan tercatat',
                 'tone' => 'green',
                 'wl_status' => 'Sudah Dikonfirmasi',
@@ -699,22 +764,9 @@ class SiswaDashboardController extends Controller
             $statusPembayaran = 'Perlu Perbaikan';
         }
 
-        $offerHistory = ($pendaftaran && Schema::hasTable('penawaran_jadwals'))
-            ? PenawaranJadwal::with(['kelas.level', 'kelas.jadwal', 'owner'])
-                ->where('pendaftaran_id', $pendaftaran->id)
-                ->orderByDesc('urutan_penawaran')
-                ->orderByDesc('id')
-                ->get()
-            : collect();
-        $latestOffer = $offerHistory->first();
-        $offerIsClosed = ($pendaftaran && $pendaftaran->status === PenawaranJadwal::STATUS_DITUTUP)
-            || ($latestOffer && $latestOffer->status_penawaran === PenawaranJadwal::STATUS_DITUTUP);
-        $offerBlocksPayment = $latestOffer !== null
-            && in_array($latestOffer->status_penawaran, [
-                PenawaranJadwal::STATUS_MENUNGGU_RESPONS,
-                PenawaranJadwal::STATUS_TIDAK_SESUAI,
-                PenawaranJadwal::STATUS_DITUTUP,
-            ], true);
+        $preferensiJadwalAwal = ($pendaftaran && $pendaftaran->jadwal)
+            ? $pendaftaran->jadwal->deskripsi
+            : null;
 
         $previousRegistrationsOffers = ($siswa && $pendaftaran && Schema::hasTable('penawaran_jadwals'))
             ? PenawaranJadwal::with(['kelas.level', 'kelas.jadwal', 'pendaftaran'])
@@ -724,11 +776,49 @@ class SiswaDashboardController extends Controller
                 ->get()
             : collect();
 
+        $paymentSummary = $pendaftaran
+            ? $waitingListService->getPaymentSummary($pendaftaran)
+            : [
+                'total_biaya' => 0,
+                'nominal_dp' => 0,
+                'total_terverifikasi' => 0,
+                'sisa_tagihan' => 0,
+                'has_verified_dp' => false,
+                'is_lunas' => false,
+                'has_pending_tx' => false,
+                'pending_tx' => null,
+                'latest_tx' => null,
+                'status_tagihan' => 'Menunggu Pembayaran',
+                'transactions' => collect(),
+            ];
+
+        $totalBiaya = ($hasOwnerPlacement || $isPlaced) ? (int) $paymentSummary['total_biaya'] : null;
+        $totalBiayaFormatted = $totalBiaya ? 'Rp ' . number_format($totalBiaya, 0, ',', '.') : 'Belum ditentukan';
+        $totalTerverifikasi = (int) $paymentSummary['total_terverifikasi'];
+        $totalTerverifikasiFormatted = 'Rp ' . number_format($totalTerverifikasi, 0, ',', '.');
+        $sisaTagihan = ($hasOwnerPlacement || $isPlaced) ? (int) $paymentSummary['sisa_tagihan'] : null;
+        $sisaTagihanFormatted = $sisaTagihan !== null ? 'Rp ' . number_format($sisaTagihan, 0, ',', '.') : 'Belum ditentukan';
+        $hasVerifiedDp = (bool) $paymentSummary['has_verified_dp'];
+        $isLunas = (bool) $paymentSummary['is_lunas'];
+        $statusTagihan = $paymentSummary['status_tagihan'];
+        $paymentTransactions = $paymentSummary['transactions'];
+        $hasPendingTx = (bool) $paymentSummary['has_pending_tx'];
+
         $canUploadPayment = $pendaftaran !== null
             && $hasOwnerPlacement
             && !$isPlaced
             && !$offerBlocksPayment
+            && !$hasPendingTx
+            && !$hasVerifiedDp
             && in_array(mb_strtolower(trim((string) $statusPembayaran)), ['belum bayar', 'menunggu pembayaran', 'menunggu bukti pembayaran', 'perlu perbaikan', ''], true);
+
+        $canUploadPelunasan = $pendaftaran !== null
+            && $hasOwnerPlacement
+            && !$offerBlocksPayment
+            && $hasVerifiedDp
+            && !$isLunas
+            && !$hasPendingTx
+            && ($sisaTagihan ?? 0) > 0;
 
         $hasUploadedProof = $pendaftaran !== null
             && !empty($pendaftaran->bukti_pembayaran)
@@ -791,6 +881,18 @@ class SiswaDashboardController extends Controller
             'metodePembayaran',
             'catatanPembayaran',
             'canUploadPayment',
+            'canUploadPelunasan',
+            'totalBiaya',
+            'totalBiayaFormatted',
+            'totalTerverifikasi',
+            'totalTerverifikasiFormatted',
+            'sisaTagihan',
+            'sisaTagihanFormatted',
+            'hasVerifiedDp',
+            'isLunas',
+            'statusTagihan',
+            'paymentTransactions',
+            'hasPendingTx',
             'hasUploadedProof',
             'bankSettings',
             'bankConfigured',
@@ -798,7 +900,9 @@ class SiswaDashboardController extends Controller
             'latestOffer',
             'offerHistory',
             'offerIsClosed',
+            'offerIsCancelled',
             'offerBlocksPayment',
+            'preferensiJadwalAwal',
             'previousRegistrationsOffers',
             'qrisAvailable'
         );

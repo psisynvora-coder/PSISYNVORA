@@ -84,12 +84,51 @@
         </div>
     </div>
 
-    <div class="iec-info-box mb-4">
-        Setelah mendapatkan penempatan, Anda akan diminta memilih "Bersedia" atau "Tidak Bersedia" mengikuti kelas yang telah ditetapkan oleh Owner IEC.
-    </div>
+    @if(!($isPlaced && $konfirmasi))
+        <div class="iec-info-box mb-4">
+            @if(in_array($stateKey, ['menunggu_penempatan_owner', 'menunggu_penempatan'], true))
+                <strong>Status Penawaran:</strong> Pendaftaran Anda sedang menunggu evaluasi dan penawaran kelas dari Owner IEC. Konfirmasi keikutsertaan akan tersedia setelah Anda mendapatkan penempatan kelas.
+            @elseif($stateKey === 'menunggu_persetujuan_siswa')
+                <strong>Status Penawaran:</strong> Owner IEC telah mengirimkan penawaran kelas untuk Anda. Silakan tinjau dan setujui penawaran tersebut terlebih dahulu sebelum melanjutkan ke pembayaran DP.
+            @elseif(in_array($stateKey, ['menunggu_pembayaran', 'perlu_perbaikan_pembayaran'], true))
+                <strong>Status Pembayaran DP:</strong> Anda telah menyetujui penawaran kelas dari Owner. Silakan selesaikan pembayaran DP agar dapat diproses ke tahap berikutnya.
+            @elseif($stateKey === 'menunggu_verifikasi_pembayaran')
+                <strong>Status Pembayaran DP:</strong> Bukti pembayaran DP Anda sedang diverifikasi oleh Admin IEC.
+            @else
+                Setelah mendapatkan penempatan, Anda akan diminta memilih "Bersedia" atau "Tidak Bersedia" mengikuti kelas yang telah ditetapkan oleh IEC.
+            @endif
+        </div>
+    @endif
 
     <div class="d-flex flex-wrap gap-3">
-        <a href="{{ route('siswa.status-waiting-list') }}" class="btn btn-iec">Lihat Status Waiting List</a>
+        @if($isPlaced && $konfirmasi)
+            {{-- 6. Sudah dikonfirmasi -> Lihat Informasi Kelas (jangan tampilkan tombol waiting list) --}}
+            <a href="{{ route('siswa.informasi-kelas') }}" class="btn btn-iec">Lihat Informasi Kelas</a>
+        @elseif($isPlaced)
+            {{-- Sudah ditempatkan (menunggu konfirmasi) -> Lihat Informasi Kelas --}}
+            <a href="{{ route('siswa.informasi-kelas') }}" class="btn btn-iec">Lihat Informasi Kelas</a>
+        @elseif($stateKey === 'menunggu_waiting_list' || $isInWaitingList)
+            {{-- 1 & 5. Menunggu antrean resmi & DP sudah terverifikasi --}}
+            <a href="{{ route('siswa.status-waiting-list') }}" class="btn btn-iec">Lihat Status Waiting List</a>
+            <a href="{{ route('siswa.informasi-kelas') }}" class="btn btn-iec-outline">Lihat Informasi Kelas</a>
+        @elseif($isPaymentVerified)
+            {{-- 5. DP sudah diverifikasi --}}
+            <a href="{{ route('siswa.informasi-kelas') }}" class="btn btn-iec">Lihat Informasi Kelas</a>
+        @elseif($stateKey === 'menunggu_persetujuan_siswa')
+            {{-- 3. Owner sudah memberikan penawaran -> Lihat Penawaran Kelas --}}
+            <a href="{{ route('siswa.penawaran-jadwal') }}" class="btn btn-iec">Lihat Penawaran Kelas</a>
+        @elseif(in_array($stateKey, ['menunggu_pembayaran', 'perlu_perbaikan_pembayaran'], true))
+            {{-- 4. Penawaran disetujui, belum bayar DP -> Lanjut Pembayaran DP --}}
+            <a href="{{ route('siswa.pembayaran') }}" class="btn btn-iec">Lanjut Pembayaran DP</a>
+        @elseif($stateKey === 'menunggu_verifikasi_pembayaran')
+            <a href="{{ route('siswa.pembayaran') }}" class="btn btn-iec">Lihat Status Pembayaran</a>
+        @elseif(in_array($stateKey, ['menunggu_penempatan_owner', 'menunggu_penempatan'], true))
+            {{-- 2. Menunggu penawaran Owner --}}
+            <a href="{{ route('siswa.penawaran-jadwal') }}" class="btn btn-iec">Lihat Status Penawaran</a>
+        @elseif($stateKey === 'belum_mendaftar')
+            <a href="{{ route('pendaftaran') }}" class="btn btn-iec">Isi Formulir Pendaftaran</a>
+        @endif
+
         <a href="{{ route('siswa.dashboard') }}" class="btn btn-iec-outline">Kembali ke Dashboard</a>
     </div>
 @endsection

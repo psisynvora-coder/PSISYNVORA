@@ -113,6 +113,11 @@
                         <div class="mt-1">Alternatif yang disampaikan: <strong>{{ trim(($latestOffer->alternatif_hari ?? '') . ' ' . ($latestOffer->alternatif_waktu ?? '')) }}</strong></div>
                     @endif
                 </div>
+            @elseif($latestOffer->status_penawaran === \App\Models\PenawaranJadwal::STATUS_DIBATALKAN)
+                <div class="alert alert-warning border-0 mb-0" style="border-radius: 10px; font-size: 0.87rem;">
+                    <div class="fw-bold mb-1">Penawaran Kelas Dibatalkan oleh Owner IEC</div>
+                    <div>Penawaran ini sudah tidak berlaku dan tidak dapat digunakan untuk pembayaran DP. Silakan menunggu penawaran kelas terbaru dari Owner IEC.</div>
+                </div>
             @elseif($latestOffer->status_penawaran === \App\Models\PenawaranJadwal::STATUS_DITUTUP)
                 <div class="alert alert-danger border-0 mb-3" style="border-radius: 10px; font-size: 0.87rem;">
                     <div class="fw-bold mb-1">Proses Penawaran Ditutup (Batas Maksimal 3 Penawaran Tercapai)</div>

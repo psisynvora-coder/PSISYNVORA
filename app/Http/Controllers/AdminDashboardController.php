@@ -6,6 +6,7 @@ use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\KriteriaSaw;
 use App\Models\Level;
+use App\Models\PembayaranTransaksi;
 use App\Models\Pendaftaran;
 use App\Models\QrisSetting;
 use App\Models\WaitingList;
@@ -69,13 +70,14 @@ class AdminDashboardController extends Controller
                     'nama_level' => $level->nama_level,
                     'nama' => $categoryName,
                     'jadwal' => 'Belum memiliki jadwal',
+                    'nama_guru' => null,
                     'periode_mulai' => null,
                     'jumlah_siswa' => 0,
                     'sisa_slot' => 0,
                     'kapasitas' => 13,
-                    'status_kelas' => 'Belum memiliki jadwal',
+                    'status_kelas' => 'Belum Dimulai',
                     'status_kelompok' => 'Belum memiliki jadwal',
-                    'status_penerimaan' => 'Belum memiliki jadwal',
+                    'status_penerimaan' => 'Belum Tersedia',
                     'terkunci_dua_bulan' => false,
                     'is_eligible' => false,
                 ]);
@@ -87,25 +89,11 @@ class AdminDashboardController extends Controller
                 $jumlahSiswa = (int) ($kelas->jumlah_siswa ?? 0);
                 $hasSchedule = $kelas->jadwal_id !== null && $kelas->jadwal !== null;
                 $berjalanDuaBulan = $service->isClassRunningTwoMonths($kelas);
-                $penuh = $jumlahSiswa >= $kapasitas;
-                $ditutupManual = mb_strtolower((string) $kelas->status) === 'ditutup';
-
-                if (!$hasSchedule) {
-                    $statusKelompok = 'Belum memiliki jadwal';
-                } elseif ($ditutupManual || $berjalanDuaBulan) {
-                    $statusKelompok = 'Ditutup';
-                } elseif ($penuh) {
-                    $statusKelompok = 'Penuh';
-                } else {
-                    $statusKelompok = 'Aktif';
-                }
-
-                $isEligible = $statusKelompok === 'Aktif';
+                $statusKelas = $service->resolveClassStatus($kelas);
+                $statusPenerimaan = $service->resolveAdmissionStatus($kelas);
+                $statusKelompok = !$hasSchedule ? 'Belum memiliki jadwal' : $statusPenerimaan;
+                $isEligible = $statusPenerimaan === 'Aktif';
                 $sisaSlot = $isEligible ? max(0, $kapasitas - $jumlahSiswa) : 0;
-
-                $statusPenerimaan = $berjalanDuaBulan
-                    ? 'Ditutup (≥ 2 bln)'
-                    : $statusKelompok;
 
                 $rows->push([
                     'option_key' => 'kelas:' . $kelas->id,
@@ -115,11 +103,12 @@ class AdminDashboardController extends Controller
                     'nama_level' => $level->nama_level,
                     'nama' => $categoryName,
                     'jadwal' => $hasSchedule ? $kelas->jadwal->deskripsi : 'Belum memiliki jadwal',
+                    'nama_guru' => $kelas->nama_guru ?? null,
                     'periode_mulai' => $kelas->periode_mulai,
                     'jumlah_siswa' => $jumlahSiswa,
                     'sisa_slot' => $sisaSlot,
                     'kapasitas' => $kapasitas,
-                    'status_kelas' => $kelas->status_periode ?: 'Berjalan',
+                    'status_kelas' => $statusKelas,
                     'status_kelompok' => $statusKelompok,
                     'status_penerimaan' => $statusPenerimaan,
                     'terkunci_dua_bulan' => $berjalanDuaBulan,
@@ -486,7 +475,7 @@ class AdminDashboardController extends Controller
         ));
     }
 
-    public function storeKelas(Request $request)
+    public function storeKelas(Request $request, WaitingListService $service)
     {
         $validated = $request->validate([
             'level_id' => ['required', 'exists:levels,id'],
@@ -495,20 +484,36 @@ class AdminDashboardController extends Controller
             'periode_mulai' => ['nullable', 'date'],
         ]);
 
-        Kelas::firstOrCreate(
-            [
-                'level_id' => $validated['level_id'],
-                'jadwal_id' => $validated['jadwal_id'],
-            ],
-            [
-                'kuota' => min((int) $validated['kuota'], 13),
-                'jumlah_siswa' => 0,
-                'periode_mulai' => $validated['periode_mulai'] ?? now()->toDateString(),
-                'status_periode' => 'Berjalan',
-                'status_ujian' => 'Belum',
-                'status' => 'Dibuka',
-            ]
-        );
+        $existing = Kelas::where('level_id', $validated['level_id'])
+            ->where('jadwal_id', $validated['jadwal_id'])
+            ->orderByDesc('id')
+            ->first();
+
+        if ($existing && ($service->isClassRunningTwoMonths($existing) || $service->resolveAdmissionStatus($existing) === 'Ditutup')) {
+            return redirect()->route('admin.data-kelas')->withErrors([
+                'kelas' => 'Kelompok kelas ini sudah ditutup (berjalan >= 2 bulan atau selesai). Pembukaan kelompok kelas baru merupakan wewenang Owner IEC.',
+            ]);
+        }
+
+        if ($existing) {
+            return redirect()->route('admin.data-kelas')->with('success', 'Kelompok kelas pada jadwal tersebut sudah tersedia.');
+        }
+
+        $periodeMulai = $validated['periode_mulai'] ?? now()->toDateString();
+        $statusPeriode = \Carbon\Carbon::parse($periodeMulai)->startOfDay()->isFuture()
+            ? 'Belum Dimulai'
+            : 'Berjalan';
+
+        Kelas::create([
+            'level_id' => $validated['level_id'],
+            'jadwal_id' => $validated['jadwal_id'],
+            'kuota' => min((int) $validated['kuota'], 13),
+            'jumlah_siswa' => 0,
+            'periode_mulai' => $periodeMulai,
+            'status_periode' => $statusPeriode,
+            'status_ujian' => 'Belum',
+            'status' => 'Dibuka',
+        ]);
 
         return redirect()->route('admin.data-kelas')->with('success', 'Kelompok kelas berhasil disimpan.');
     }
@@ -518,8 +523,19 @@ class AdminDashboardController extends Controller
         $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')
             && Schema::hasColumn('pendaftarans', 'status_pembayaran');
 
-        $kelasOptions = $this->buildAllEightCategoryClasses($service);
+        $placedWlIds = \Illuminate\Support\Facades\DB::table('penempatan_kelas')->pluck('waiting_list_id');
+        $wlCountsByKelas = $this->officialWaitingListQuery($hasEligibilityCols)
+            ->whereNotIn('id', $placedWlIds)
+            ->selectRaw('kelas_id, COUNT(*) as total')
+            ->groupBy('kelas_id')
+            ->pluck('total', 'kelas_id');
 
+        $kelasOptions = $this->buildAllEightCategoryClasses($service)->map(function ($opt) use ($wlCountsByKelas) {
+            $opt['wl_count'] = $opt['id'] ? (int) ($wlCountsByKelas[$opt['id']] ?? 0) : 0;
+            return $opt;
+        });
+
+        $isDummyMode = $request->query('mode') === 'uji';
         $requestedKey = (string) $request->query('kelompok', '');
         $requestedKelasId = $request->query('kelas_id');
 
@@ -528,19 +544,24 @@ class AdminDashboardController extends Controller
         } elseif ($requestedKelasId) {
             $selectedOption = $kelasOptions->firstWhere('id', (int) $requestedKelasId);
         } else {
-            $selectedOption = $kelasOptions->firstWhere('is_eligible', true) ?: $kelasOptions->first();
+            // Prioritaskan kelompok kelas aktif yang memiliki kandidat resmi waiting list agar tidak tampil 0 kandidat
+            $selectedOption = $kelasOptions->first(fn ($opt) => $opt['is_eligible'] && $opt['wl_count'] > 0)
+                ?: ($kelasOptions->firstWhere('is_eligible', true) ?: $kelasOptions->first());
         }
 
         $selectedKelas = ($selectedOption && $selectedOption['id'])
             ? Kelas::with(['level', 'jadwal'])->find($selectedOption['id'])
             : null;
 
-        $kriteria = KriteriaSaw::orderBy('kode')->get();
+        $kriteria = KriteriaSaw::orderBy('kode')->get()->map(function ($kr) {
+            if ($kr->kode === 'C3') {
+                $kr->nama_kriteria = 'Ketersediaan Guru';
+            }
+            return $kr;
+        });
         $kriteriaByKode = $kriteria->keyBy('kode');
         $totalBobot = round((float) $kriteria->sum('bobot'), 2);
         $kriteriaValid = $kriteriaByKode->has('C1') && $kriteriaByKode->has('C2') && $kriteriaByKode->has('C3') && $totalBobot === 1.00;
-
-        $placedWlIds = \Illuminate\Support\Facades\DB::table('penempatan_kelas')->pluck('waiting_list_id');
 
         $candidates = $selectedKelas
             ? $this->officialWaitingListQuery($hasEligibilityCols)
@@ -550,10 +571,26 @@ class AdminDashboardController extends Controller
                 ->orderBy('ranking', 'asc')
                 ->orderByDesc('skor_saw')
                 ->get()
-                ->map(function (WaitingList $wl) use ($kriteriaByKode) {
+                ->map(function (WaitingList $wl) use ($kriteriaByKode, $selectedKelas, $service) {
                     $vals = \Illuminate\Support\Facades\DB::table('nilai_saws')
                         ->where('waiting_list_id', $wl->id)
                         ->pluck('nilai', 'kriteria_saw_id');
+
+                    $rawC1 = $kriteriaByKode->has('C1') && $vals->has($kriteriaByKode['C1']->id)
+                        ? (float) $vals[$kriteriaByKode['C1']->id]
+                        : ($wl->lama_menunggu > 0
+                            ? (float) $wl->lama_menunggu
+                            : ($wl->tgl_masuk ? (float) max(1, \Carbon\Carbon::parse($wl->tgl_masuk)->diffInDays(now()) + 1) : 1.0));
+                    $rawC2 = $kriteriaByKode->has('C2') && $vals->has($kriteriaByKode['C2']->id)
+                        ? (float) $vals[$kriteriaByKode['C2']->id]
+                        : ($wl->pendaftaran && $wl->pendaftaran->jadwal_id === $selectedKelas->jadwal_id ? 3.0 : 2.0);
+                    $rawC3 = $kriteriaByKode->has('C3') && $vals->has($kriteriaByKode['C3']->id)
+                        ? (float) $vals[$kriteriaByKode['C3']->id]
+                        : $service->resolveTeacherAvailabilityScore($wl, $selectedKelas);
+
+                    $wl->raw_c1 = $rawC1;
+                    $wl->raw_c2 = $rawC2;
+                    $wl->raw_c3 = $rawC3;
 
                     $wl->nilai_c1 = $kriteriaByKode->has('C1') && $vals->has($kriteriaByKode['C1']->id)
                         ? number_format((float) $vals[$kriteriaByKode['C1']->id], 2, ',', '.')
@@ -569,14 +606,36 @@ class AdminDashboardController extends Controller
                 })
             : collect();
 
+        $weights = [
+            'C1' => $kriteriaByKode->has('C1') ? (float) $kriteriaByKode['C1']->bobot : 0.40,
+            'C2' => $kriteriaByKode->has('C2') ? (float) $kriteriaByKode['C2']->bobot : 0.35,
+            'C3' => $kriteriaByKode->has('C3') ? (float) $kriteriaByKode['C3']->bobot : 0.25,
+        ];
+
+        $liveBreakdownRows = $candidates->map(function ($c) use ($selectedOption) {
+            return [
+                'nama' => $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-',
+                'kelompok' => $selectedOption ? $selectedOption['nama'] : '-',
+                'jadwal' => $selectedOption ? $selectedOption['jadwal'] : '-',
+                'status' => $c->status,
+                'c1' => $c->raw_c1,
+                'c2' => $c->raw_c2,
+                'c3' => $c->raw_c3,
+            ];
+        })->all();
+
+        $sawBreakdown = $isDummyMode
+            ? $service->getSawSimulationDummyBreakdown()
+            : $service->buildSawBreakdown($liveBreakdownRows, $weights);
+
         $slotTersedia = $selectedOption ? $selectedOption['sisa_slot'] : 0;
         $terkunciDuaBulan = $selectedOption ? $selectedOption['terkunci_dua_bulan'] : false;
         $kelasEligible = $selectedOption ? $selectedOption['is_eligible'] : false;
 
-        $canRunSaw = $selectedKelas !== null && $kelasEligible && $kriteriaValid && $candidates->isNotEmpty();
-        $hasSavedSawResults = $candidates->isNotEmpty()
+        $canRunSaw = !$isDummyMode && $selectedKelas !== null && $kelasEligible && $kriteriaValid && $candidates->isNotEmpty();
+        $hasSavedSawResults = !$isDummyMode && $candidates->isNotEmpty()
             && $candidates->every(fn ($c) => $c->ranking !== null && $c->skor_saw !== null);
-        $canProceedPlacement = $selectedKelas !== null && $kelasEligible && $hasSavedSawResults;
+        $canProceedPlacement = !$isDummyMode && $selectedKelas !== null && $kelasEligible && $hasSavedSawResults;
 
         return view('admin.proses-saw', compact(
             'kelasOptions',
@@ -591,7 +650,9 @@ class AdminDashboardController extends Controller
             'kelasEligible',
             'canRunSaw',
             'hasSavedSawResults',
-            'canProceedPlacement'
+            'canProceedPlacement',
+            'isDummyMode',
+            'sawBreakdown'
         ));
     }
 
@@ -697,6 +758,20 @@ class AdminDashboardController extends Controller
                     : $service->resolveNominalDp($jenis);
 
                 $p->resolved_nominal_dp = $nominal;
+                $summary = $service->getPaymentSummary($p);
+                $p->payment_summary = $summary;
+                $p->resolved_total_biaya = $summary['total_biaya'];
+                $p->resolved_total_terverifikasi = $summary['total_terverifikasi'];
+                $p->resolved_sisa_tagihan = $summary['sisa_tagihan'];
+                $p->resolved_status_tagihan = $summary['status_tagihan'];
+                $p->pending_tx = $summary['pending_tx'];
+                $p->latest_tx = $summary['latest_tx'];
+                $p->resolved_jenis_pembayaran = $summary['pending_tx']
+                    ? $summary['pending_tx']->jenis_pembayaran
+                    : ($summary['latest_tx'] ? $summary['latest_tx']->jenis_pembayaran : 'DP');
+                $p->resolved_nominal_transaksi = $summary['pending_tx']
+                    ? (int) $summary['pending_tx']->nominal
+                    : ($summary['latest_tx'] ? (int) $summary['latest_tx']->nominal : (int) ($nominal ?? 0));
                 $p->has_proof_file = !empty($p->bukti_pembayaran)
                     && Storage::disk('local')->exists($p->bukti_pembayaran);
 
@@ -718,9 +793,8 @@ class AdminDashboardController extends Controller
 
                 $p->resolved_metode = $metode ?: 'Belum Dipilih';
                 $p->resolved_status_pembayaran = $resolvedStatus;
-                $p->can_admin_verify = $hasEligibilityCols
-                    && $resolvedStatus === 'Menunggu Verifikasi'
-                    && !empty($p->bukti_pembayaran);
+                $p->can_admin_verify = ($p->pending_tx !== null)
+                    || ($hasEligibilityCols && $resolvedStatus === 'Menunggu Verifikasi' && !empty($p->bukti_pembayaran));
 
                 return $p;
             });
@@ -735,6 +809,15 @@ class AdminDashboardController extends Controller
         }
 
         return response()->file(storage_path('app/' . ltrim($pendaftaran->bukti_pembayaran, '/')));
+    }
+
+    public function lihatBuktiTransaksi(PembayaranTransaksi $transaksi)
+    {
+        if (!$transaksi->bukti_pembayaran || !Storage::disk('local')->exists($transaksi->bukti_pembayaran)) {
+            abort(404, 'Bukti pembayaran transaksi tidak ditemukan.');
+        }
+
+        return Storage::disk('local')->response($transaksi->bukti_pembayaran);
     }
 
     public function prosesVerifikasiPembayaran(Request $request, Pendaftaran $pendaftaran, WaitingListService $service)
@@ -758,9 +841,15 @@ class AdminDashboardController extends Controller
 
         $request->validate($rules, $messages);
 
-        if (empty($pendaftaran->bukti_pembayaran)) {
+        $transaksiId = $request->filled('transaksi_id') ? (int) $request->input('transaksi_id') : null;
+        $targetTx = ($transaksiId && Schema::hasTable('pembayaran_transaksis'))
+            ? PembayaranTransaksi::where('pendaftaran_id', $pendaftaran->id)->where('id', $transaksiId)->first()
+            : null;
+        $proofPath = $targetTx ? $targetTx->bukti_pembayaran : $pendaftaran->bukti_pembayaran;
+
+        if (empty($proofPath)) {
             return redirect()->route('admin.verifikasi-pembayaran')
-                ->withErrors(['verifikasi' => 'Aksi verifikasi tidak tersedia karena siswa belum mengunggah bukti pembayaran.']);
+                ->withErrors(['verifikasi' => 'Aksi verifikasi tidak tersedia karena bukti pembayaran belum diunggah.']);
         }
 
         $isValid = !$isPerbaikan;
@@ -768,12 +857,16 @@ class AdminDashboardController extends Controller
             $pendaftaran,
             $isValid,
             $request->input('catatan_pembayaran'),
-            Auth::id()
+            Auth::id(),
+            $transaksiId
         );
 
+        $summaryAfter = $service->getPaymentSummary($pendaftaran->fresh());
         $msg = $isValid
-            ? 'Pembayaran DP berhasil diverifikasi valid.'
-            : 'Status pembayaran berhasil diperbarui menjadi Perlu Perbaikan.';
+            ? ($summaryAfter['is_lunas']
+                ? 'Pembayaran berhasil diverifikasi. Status tagihan siswa kini Lunas.'
+                : 'Pembayaran DP berhasil diverifikasi valid (DP Terverifikasi).')
+            : 'Transaksi pembayaran ditolak dan status diperbarui menjadi Perlu Perbaikan.';
 
         return redirect()->route('admin.verifikasi-pembayaran')->with('success', $msg);
     }
@@ -921,6 +1014,6 @@ class AdminDashboardController extends Controller
             abort(404, 'QRIS sedang tidak aktif.');
         }
 
-        return response()->file(storage_path('app/public/' . ltrim($setting->image_path, '/')));
+        return Storage::disk('public')->response($setting->image_path);
     }
 }

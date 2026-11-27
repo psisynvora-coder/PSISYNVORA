@@ -46,7 +46,11 @@
     </form>
 
     <div class="iec-info-box mb-4">
-        <strong>{{ $waitingLists->count() }}</strong> siswa resmi dalam waiting list &bull; Urutan prioritas mengikuti hasil perhitungan SAW pada masing-masing kelompok.
+        @if($waitingLists->isEmpty())
+            Belum ada siswa yang memenuhi syarat untuk masuk Waiting List pada kelompok ini.
+        @else
+            <strong>{{ $waitingLists->count() }}</strong> siswa resmi dalam waiting list &bull; Urutan prioritas mengikuti hasil perhitungan SAW pada masing-masing kelompok.
+        @endif
     </div>
 
     <div class="iec-card mb-4">
@@ -81,14 +85,14 @@
                             ];
                         @endphp
                         <tr>
-                            <td class="fw-bold text-iec iec-num">{{ $wl->ranking ?? 'Belum dihitung' }}</td>
+                            <td class="fw-bold text-iec iec-num">{{ $wl->ranking !== null ? '#' . $wl->ranking : 'Belum dihitung' }}</td>
                             <td>
                                 <div class="fw-semibold">{{ $nama }}</div>
                                 <div class="text-iec-muted d-md-none" style="font-size: 0.74rem;">{{ $kelompok }}</div>
                             </td>
                             <td class="d-none d-md-table-cell">{{ $kelompok }}</td>
                             <td class="d-none d-md-table-cell">{{ $jadwal }}</td>
-                            <td class="d-none d-md-table-cell iec-num">{{ $wl->skor_saw !== null ? number_format((float) $wl->skor_saw, 2) : '—' }}</td>
+                            <td class="d-none d-md-table-cell iec-num">{{ $wl->skor_saw !== null ? number_format((float) $wl->skor_saw, 4, ',', '.') : 'Belum dihitung' }}</td>
                             <td>@include('partials.status-badge', ['status' => $wl->status, 'size' => 'sm'])</td>
                             <td class="d-md-none text-end">
                                 <button
@@ -106,11 +110,9 @@
                             <td colspan="7">
                                 <div class="iec-empty-state">
                                     <i class="bi bi-list-ul" aria-hidden="true"></i>
-                                    <p>Belum ada siswa resmi dalam Waiting List pada filter ini.</p>
+                                    <p class="mb-2">Belum ada siswa yang memenuhi syarat untuk masuk Waiting List pada kelompok ini.</p>
                                     @if($levelFilter || $jadwalFilter)
                                         <a href="{{ route('admin.waiting-list') }}" class="btn btn-sm btn-iec-outline">Reset Filter</a>
-                                    @else
-                                        <a href="{{ route('admin.verifikasi-pembayaran') }}" class="btn btn-sm btn-iec-outline">Buka Verifikasi Pembayaran</a>
                                     @endif
                                 </div>
                             </td>

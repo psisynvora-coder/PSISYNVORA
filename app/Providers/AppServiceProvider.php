@@ -31,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     {
         View::composer('layouts.dashboard', function ($view) {
             $siswaPlacementToast = null;
+            $siswaHeaderNotifications = collect();
             $adminPlacementToastCount = 0;
             $sidebarBadges = [
                 'admin_verifikasi' => 0,
@@ -42,7 +43,7 @@ class AppServiceProvider extends ServiceProvider
 
             $user = Auth::user();
             if (!$user) {
-                $view->with(compact('siswaPlacementToast', 'adminPlacementToastCount', 'sidebarBadges'));
+                $view->with(compact('siswaPlacementToast', 'siswaHeaderNotifications', 'adminPlacementToastCount', 'sidebarBadges'));
                 return;
             }
 
@@ -55,6 +56,13 @@ class AppServiceProvider extends ServiceProvider
                         ->orderByDesc('tanggal_kirim')
                         ->orderByDesc('id')
                         ->first();
+
+                    $siswaHeaderNotifications = Notifikasi::where('siswa_id', $siswa->id)
+                        ->orderBy('status_baca', 'asc')
+                        ->orderByDesc('tanggal_kirim')
+                        ->orderByDesc('id')
+                        ->limit(10)
+                        ->get();
 
                     $sidebarBadges['siswa_notifikasi'] = Notifikasi::where('siswa_id', $siswa->id)
                         ->where('status_baca', false)
@@ -110,7 +118,7 @@ class AppServiceProvider extends ServiceProvider
                 }
             }
 
-            $view->with(compact('siswaPlacementToast', 'adminPlacementToastCount', 'sidebarBadges'));
+            $view->with(compact('siswaPlacementToast', 'siswaHeaderNotifications', 'adminPlacementToastCount', 'sidebarBadges'));
         });
     }
 }

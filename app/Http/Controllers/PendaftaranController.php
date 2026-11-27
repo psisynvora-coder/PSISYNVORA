@@ -6,6 +6,7 @@ use App\Models\Jadwal;
 use App\Models\Pendaftaran;
 use App\Models\Siswa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 
 class PendaftaranController extends Controller
@@ -47,9 +48,10 @@ class PendaftaranController extends Controller
         }
 
         $hasConsent = $request->boolean('whatsapp_consent');
+        $loggedInSiswaUser = (Auth::check() && Auth::user()->hasRole('Siswa')) ? Auth::user() : null;
 
         $siswaData = [
-            'user_id' => null,
+            'user_id' => $loggedInSiswaUser ? $loggedInSiswaUser->id : null,
             'nama' => $validated['nama_lengkap'],
             'no_whatsapp' => $validated['no_whatsapp'],
             'jenjang_pendidikan' => $validated['jenjang_pendidikan'],
@@ -64,7 +66,21 @@ class PendaftaranController extends Controller
             $siswaData['whatsapp_consent_revoked_at'] = null;
         }
 
-        $siswa = Siswa::create($siswaData);
+        if ($loggedInSiswaUser) {
+            $existingSiswa = Siswa::where('user_id', $loggedInSiswaUser->id)->first();
+            if ($existingSiswa) {
+                $existingSiswa->update($siswaData);
+                $siswa = $existingSiswa;
+            } else {
+                $siswa = Siswa::create($siswaData);
+            }
+
+            if (empty($loggedInSiswaUser->no_whatsapp)) {
+                $loggedInSiswaUser->update(['no_whatsapp' => $validated['no_whatsapp']]);
+            }
+        } else {
+            $siswa = Siswa::create($siswaData);
+        }
 
         $pendaftaranData = [
             'siswa_id' => $siswa->id,
@@ -83,6 +99,11 @@ class PendaftaranController extends Controller
         }
 
         Pendaftaran::create($pendaftaranData);
+
+        if ($loggedInSiswaUser) {
+            return redirect()->route('siswa.dashboard')
+                ->with('success', 'Pendaftaran berhasil dicatat! Data Anda kini menunggu evaluasi dan penawaran jadwal dari Owner IEC.');
+        }
 
         session(['registered_siswa_id' => $siswa->id]);
 

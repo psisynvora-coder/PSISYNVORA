@@ -73,4 +73,9 @@ class Pendaftaran extends Model
     {
         return $this->hasOne(PenawaranJadwal::class)->latestOfMany('id');
     }
+
+    public function pembayaranTransaksis()
+    {
+        return $this->hasMany(PembayaranTransaksi::class)->orderBy('id');
+    }
 }

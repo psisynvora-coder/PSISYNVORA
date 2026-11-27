@@ -26,28 +26,145 @@
                 </a>
             </div>
 
-            <div class="dropdown">
-                <a class="iec-role-pill dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu akun pengguna">
-                    <i class="bi bi-person-circle" aria-hidden="true"></i>
-                    <span>@yield('role_label', 'Pengguna')</span>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm border" style="border-radius: 12px;">
-                    <li>
-                        <div class="dropdown-header">
-                            <div class="fw-bold text-dark">{{ Auth::user()->name ?? 'Pengguna' }}</div>
-                            <div class="small text-muted">{{ Auth::user()->username ?? '' }}</div>
+            @php
+                $isSiswaRole = Auth::check() && Auth::user()->hasRole('Siswa');
+                $bellCount = $isSiswaRole
+                    ? (int) ($sidebarBadges['siswa_notifikasi'] ?? 0)
+                    : (int) ($adminPlacementToastCount ?? 0);
+            @endphp
+
+            <div class="d-flex align-items-center gap-2">
+                <!-- Ikon Lonceng Notifikasi di Bagian Atas -->
+                <div class="dropdown">
+                    <button
+                        class="btn btn-light position-relative d-inline-flex align-items-center justify-content-center border"
+                        type="button"
+                        id="iecNotifBellBtn"
+                        data-bs-toggle="dropdown"
+                        data-bs-auto-close="outside"
+                        aria-expanded="false"
+                        aria-label="Notifikasi"
+                        style="width: 38px; height: 38px; border-radius: 999px; border-color: #DCE8E1 !important; color: #162E24;"
+                    >
+                        <i class="bi bi-bell{{ $bellCount > 0 ? '-fill text-iec' : '' }}" style="font-size: 1.05rem;" aria-hidden="true"></i>
+                        @if($bellCount > 0)
+                            <span
+                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                style="font-size: 0.66rem; padding: 0.25em 0.48em;"
+                            >
+                                {{ $bellCount > 99 ? '99+' : $bellCount }}
+                            </span>
+                        @endif
+                    </button>
+
+                    <div class="dropdown-menu dropdown-menu-end shadow-lg border p-0" aria-labelledby="iecNotifBellBtn" style="width: 360px; max-width: calc(100vw - 24px); border-radius: 14px; overflow: hidden;">
+                        <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom" style="background: #F4FAF6;">
+                            <span class="fw-bold text-iec" style="font-size: 0.88rem;">
+                                <i class="bi bi-bell-fill me-1" aria-hidden="true"></i>Notifikasi
+                            </span>
+                            @if($bellCount > 0)
+                                <span class="badge bg-success-subtle text-success">{{ $bellCount }} belum dibaca</span>
+                            @endif
                         </div>
-                    </li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li>
-                        <a class="dropdown-item text-danger js-iec-logout-trigger" href="#">
-                            <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Keluar
-                        </a>
-                    </li>
-                </ul>
-                <form id="iec-logout-form" action="{{ route('iec.logout') }}" method="POST" class="d-none">
-                    @csrf
-                </form>
+
+                        <div class="p-3 d-flex flex-column gap-2" style="max-height: 380px; overflow-y: auto;">
+                            @if($isSiswaRole)
+                                @forelse($siswaHeaderNotifications ?? collect() as $notif)
+                                    @php
+                                        $isUnread = !$notif->status_baca;
+                                    @endphp
+                                    <div class="p-2 rounded-3 border" style="background: {{ $isUnread ? '#F2FAF5' : '#FFFFFF' }}; border-color: {{ $isUnread ? '#B7DFC8' : '#E5ECE8' }} !important;">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                            <div class="fw-bold text-dark" style="font-size: 0.84rem; line-height: 1.3;">
+                                                @if($isUnread)
+                                                    <span class="d-inline-block rounded-circle bg-success me-1" style="width: 7px; height: 7px; vertical-align: middle;"></span>
+                                                @endif
+                                                {{ $notif->judul }}
+                                            </div>
+                                            <span class="badge bg-light text-secondary border" style="font-size: 0.68rem;">{{ $notif->jenis_notifikasi }}</span>
+                                        </div>
+                                        <p class="mb-2 text-iec-secondary" style="font-size: 0.8rem; line-height: 1.45;">{{ $notif->pesan }}</p>
+                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                            <span class="text-iec-muted" style="font-size: 0.72rem;">
+                                                {{ $notif->tanggal_kirim ? \Carbon\Carbon::parse($notif->tanggal_kirim)->format('d M Y, H:i') . ' WITA' : '' }}
+                                            </span>
+                                            @if($isUnread)
+                                                <form action="{{ route('siswa.notifikasi.baca', $notif->id) }}" method="POST" class="m-0">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-iec-outline py-0 px-2" style="font-size: 0.74rem;">Tandai dibaca</button>
+                                                </form>
+                                            @else
+                                                <span class="text-iec-muted" style="font-size: 0.72rem;">Sudah dibaca</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @empty
+                                    <div class="text-center text-iec-muted py-3" style="font-size: 0.84rem;">
+                                        <i class="bi bi-bell-slash d-block fs-4 mb-1" aria-hidden="true"></i>
+                                        Belum ada notifikasi saat ini.
+                                    </div>
+                                @endforelse
+                            @elseif(!empty($adminPlacementToastCount) && $adminPlacementToastCount > 0)
+                                <div class="p-2 rounded-3 border" style="background: #FFFDF5; border-color: #F3E0A3 !important;">
+                                    <div class="fw-bold text-dark mb-1" style="font-size: 0.86rem;">
+                                        <i class="bi bi-info-circle-fill text-iec-amber me-1" aria-hidden="true"></i>Penempatan Owner Baru
+                                    </div>
+                                    <p class="mb-2 text-iec-secondary" style="font-size: 0.82rem; line-height: 1.5;">
+                                        <strong>{{ $adminPlacementToastCount }} siswa baru ditetapkan Owner dan menunggu pembayaran DP.</strong>
+                                    </p>
+                                    <a href="{{ route('admin.verifikasi-pembayaran') }}" class="btn btn-sm btn-iec w-100" style="font-size: 0.78rem;">Buka Verifikasi Pembayaran</a>
+                                </div>
+                            @else
+                                <div class="text-center text-iec-muted py-3" style="font-size: 0.84rem;">
+                                    <i class="bi bi-bell-slash d-block fs-4 mb-1" aria-hidden="true"></i>
+                                    Belum ada notifikasi baru saat ini.
+                                </div>
+                            @endif
+                        </div>
+
+                        @if($isSiswaRole)
+                            <div class="border-top text-center py-2" style="background: #FAFDFB;">
+                                <a href="{{ route('siswa.notifikasi') }}" class="text-iec fw-semibold text-decoration-none" style="font-size: 0.82rem;">
+                                    Lihat Semua Notifikasi &amp; Pengaturan WhatsApp
+                                </a>
+                            </div>
+                        @elseif(Auth::check() && Auth::user()->hasRole('Admin'))
+                            <div class="border-top d-flex justify-content-between align-items-center px-3 py-2 gap-2" style="background: #FAFDFB;">
+                                <a href="{{ route('admin.riwayat-whatsapp') }}" class="text-iec fw-semibold text-decoration-none" style="font-size: 0.82rem;">
+                                    Lihat Semua Notifikasi
+                                </a>
+                                <a href="{{ route('admin.riwayat-whatsapp') }}" class="btn btn-sm btn-iec-outline py-0 px-2" style="font-size: 0.76rem;">
+                                    <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Riwayat WhatsApp
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Menu Profil Pengguna -->
+                <div class="dropdown">
+                    <a class="iec-role-pill dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu akun pengguna">
+                        <i class="bi bi-person-circle" aria-hidden="true"></i>
+                        <span>@yield('role_label', 'Pengguna')</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border" style="border-radius: 12px;">
+                        <li>
+                            <div class="dropdown-header">
+                                <div class="fw-bold text-dark">{{ Auth::user()->name ?? 'Pengguna' }}</div>
+                                <div class="small text-muted">{{ Auth::user()->username ?? '' }}</div>
+                            </div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item text-danger js-iec-logout-trigger" href="#">
+                                <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Keluar
+                            </a>
+                        </li>
+                    </ul>
+                    <form id="iec-logout-form" action="{{ route('iec.logout') }}" method="POST" class="d-none">
+                        @csrf
+                    </form>
+                </div>
             </div>
         </div>
     </nav>
@@ -76,46 +193,7 @@
         </main>
     </div>
 
-    <!-- Toast Notifikasi Penempatan Owner (Siswa & Admin) -->
-    @if(!empty($siswaPlacementToast) || !empty($adminPlacementToastCount))
-        <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1085; max-width: 100%;">
-            @if(!empty($siswaPlacementToast))
-                <div class="toast show border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true" style="border-radius: 14px; border-left: 5px solid #097A4A !important; max-width: 360px;">
-                    <div class="toast-header bg-white border-bottom" style="border-radius: 14px 14px 0 0;">
-                        <i class="bi bi-bell-fill text-iec me-2" aria-hidden="true"></i>
-                        <strong class="me-auto text-dark">{{ $siswaPlacementToast->judul }}</strong>
-                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Tutup"></button>
-                    </div>
-                    <div class="toast-body bg-white" style="border-radius: 0 0 14px 14px; font-size: 0.88rem;">
-                        <p class="mb-3 text-iec-secondary">{{ $siswaPlacementToast->pesan }}</p>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a href="{{ route('siswa.pembayaran') }}" class="btn btn-sm btn-iec flex-grow-1">Bayar DP</a>
-                            <form action="{{ route('siswa.notifikasi.baca', $siswaPlacementToast->id) }}" method="POST" class="flex-grow-1">
-                                @csrf
-                                <button type="submit" class="btn btn-sm btn-iec-outline w-100">Tandai dibaca</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            @endif
-
-            @if(!empty($adminPlacementToastCount) && $adminPlacementToastCount > 0)
-                <div class="toast show border-0 shadow-lg" role="alert" aria-live="polite" aria-atomic="true" style="border-radius: 14px; border-left: 5px solid #D97706 !important; max-width: 360px;">
-                    <div class="toast-header bg-white border-bottom" style="border-radius: 14px 14px 0 0;">
-                        <i class="bi bi-info-circle-fill text-iec-amber me-2" aria-hidden="true"></i>
-                        <strong class="me-auto text-dark">Penempatan Owner Baru</strong>
-                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Tutup"></button>
-                    </div>
-                    <div class="toast-body bg-white" style="border-radius: 0 0 14px 14px; font-size: 0.88rem;">
-                        <p class="mb-2 text-iec-secondary">
-                            <strong>{{ $adminPlacementToastCount }} siswa baru ditetapkan Owner dan menunggu pembayaran DP.</strong>
-                        </p>
-                        <a href="{{ route('admin.verifikasi-pembayaran') }}" class="btn btn-sm btn-iec w-100">Buka Verifikasi Pembayaran</a>
-                    </div>
-                </div>
-            @endif
-        </div>
-    @endif
+    <!-- Notifikasi dipindahkan ke ikon lonceng di header atas agar tidak menutupi konten bawah -->
 
     <!-- Modal Konfirmasi Aksi Penting (Bootstrap) -->
     <div class="modal fade" id="iecConfirmModal" tabindex="-1" aria-labelledby="iecConfirmModalLabel" aria-hidden="true">

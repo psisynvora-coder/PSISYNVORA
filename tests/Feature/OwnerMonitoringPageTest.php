@@ -1,0 +1,169 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Jadwal;
+use App\Models\Kelas;
+use App\Models\Level;
+use App\Models\Siswa;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class OwnerMonitoringPageTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function createOwner(): User
+    {
+        Role::firstOrCreate(['name' => 'Owner']);
+        $owner = User::create([
+            'name' => 'Owner Monitoring',
+            'username' => 'owner_monitoring',
+            'email' => 'owner-monitoring@iec.test',
+            'status' => 'aktif',
+            'password' => bcrypt('password123'),
+        ]);
+        $owner->assignRole('Owner');
+
+        return $owner;
+    }
+
+    public function test_monitoring_page_renders_actual_database_periods_stats_and_statuses(): void
+    {
+        $owner = $this->createOwner();
+
+        $level1 = Level::create([
+            'jenis_kelas' => 'Children',
+            'nama_level' => 'Level 1',
+            'biaya_pendaftaran' => 70000,
+            'biaya_kursus' => 450000,
+            'biaya_dp' => 270000,
+        ]);
+
+        $level2 = Level::create([
+            'jenis_kelas' => 'Elementary',
+            'nama_level' => 'Level 1',
+            'biaya_pendaftaran' => 70000,
+            'biaya_kursus' => 480000,
+            'biaya_dp' => 270000,
+        ]);
+
+        $level3 = Level::create([
+            'jenis_kelas' => 'Intermediate',
+            'nama_level' => 'Level 1',
+            'biaya_pendaftaran' => 70000,
+            'biaya_kursus' => 520000,
+            'biaya_dp' => 270000,
+        ]);
+
+        $jadwal = Jadwal::create([
+            'hari' => 'Senin/Rabu/Jumat',
+            'jam_mulai' => '15:00:00',
+            'jam_selesai' => '16:30:00',
+            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+        ]);
+
+        // 1. Selesai + Ujian Terlaksana (with actual hasil_ujians & evaluasi_kelas)
+        $kelasSelesai = Kelas::create([
+            'level_id' => $level1->id,
+            'jadwal_id' => $jadwal->id,
+            'nama_guru' => 'Miss Clara',
+            'kuota' => 13,
+            'jumlah_siswa' => 10,
+            'periode_mulai' => '2026-08-01',
+            'periode_selesai' => '2026-10-31',
+            'status_periode' => 'Selesai',
+            'status_ujian' => 'Terlaksana',
+            'status' => 'Ditutup',
+        ]);
+
+        $siswa = Siswa::create([
+            'nama' => 'Siswa Ujian',
+            'no_whatsapp' => '081234567890',
+            'jenjang_pendidikan' => 'SD',
+            'riwayat_kursus' => 'Belum pernah',
+            'tgl_daftar' => '2026-07-20',
+            'status' => 'Aktif',
+        ]);
+
+        DB::table('hasil_ujians')->insert([
+            'siswa_id' => $siswa->id,
+            'kelas_id' => $kelasSelesai->id,
+            'level_id' => $level1->id,
+            'tgl_ujian' => '2026-10-28',
+            'status_hasil' => 'Lulus',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DB::table('evaluasi_kelas')->insert([
+            'kelas_id' => $kelasSelesai->id,
+            'tgl_evaluasi' => now(),
+            'jumlah_calon_siswa' => 9,
+            'hasil' => 'Layak',
+            'status' => 'Diproses',
+            'catatan' => 'Siap dipertimbangkan untuk pembukaan batch baru.',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        // 2. Sedang Berjalan + Ujian Belum Terlaksana (no periode_selesai, no tgl_ujian)
+        Kelas::create([
+            'level_id' => $level2->id,
+            'jadwal_id' => $jadwal->id,
+            'kuota' => 13,
+            'jumlah_siswa' => 6,
+            'periode_mulai' => now()->subWeeks(2)->toDateString(),
+            'periode_selesai' => null,
+            'status_periode' => 'Berjalan',
+            'status_ujian' => 'Belum',
+            'status' => 'Dibuka',
+        ]);
+
+        // 3. Belum Dimulai + Ujian Belum Terlaksana
+        Kelas::create([
+            'level_id' => $level3->id,
+            'jadwal_id' => $jadwal->id,
+            'kuota' => 13,
+            'jumlah_siswa' => 0,
+            'periode_mulai' => now()->addWeeks(2)->toDateString(),
+            'periode_selesai' => null,
+            'status_periode' => 'Belum Dimulai',
+            'status_ujian' => 'Belum',
+            'status' => 'Dibuka',
+        ]);
+
+        // Default view (all periods)
+        $resp = $this->actingAs($owner)->get(route('owner.monitoring'));
+        $resp->assertOk();
+        $resp->assertSee('Monitoring Periode &amp; Ujian', false);
+        $resp->assertSee('Pantau perkembangan pembelajaran, penyelesaian periode, dan pelaksanaan ujian setiap kelompok kelas.');
+        $resp->assertDontSee('Dicatat Admin');
+        $resp->assertDontSee('Periode aktif: sesuai data IEC');
+        $resp->assertDontSee('Pantau periode');
+        $resp->assertSee('Lihat Detail');
+        $resp->assertSee('Selesai');
+        $resp->assertSee('Sedang Berjalan');
+        $resp->assertSee('Belum Dimulai');
+        $resp->assertSee('Terlaksana');
+        $resp->assertSee('Belum Terlaksana');
+        $resp->assertSee('28 Okt 2026');
+        $resp->assertSee('Siap dipertimbangkan untuk pembukaan batch baru.');
+        $resp->assertSee('Evaluasi Pembukaan Kelas');
+        $resp->assertViewHas('periodeSelesaiCount', 1);
+        $resp->assertViewHas('ujianTerlaksanaCount', 1);
+        $resp->assertViewHas('perluTindakLanjutCount', 2);
+
+        // Filter by specific period (2026-08) -> only Children Level 1 appears
+        $filtered = $this->actingAs($owner)->get(route('owner.monitoring', ['periode' => '2026-08']));
+        $filtered->assertOk();
+        $filtered->assertSee('Children Level 1');
+        $filtered->assertDontSee('Elementary Level 1');
+        $filtered->assertViewHas('periodeSelesaiCount', 1);
+        $filtered->assertViewHas('ujianTerlaksanaCount', 1);
+        $filtered->assertViewHas('perluTindakLanjutCount', 0);
+    }
+}

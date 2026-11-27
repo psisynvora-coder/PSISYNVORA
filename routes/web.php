@@ -68,6 +68,7 @@ Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/calon-siswa', [AdminDashboardController::class, 'calonSiswa'])->name('calon-siswa');
     Route::get('/verifikasi-pembayaran', [AdminDashboardController::class, 'verifikasiPembayaran'])->name('verifikasi-pembayaran');
     Route::get('/verifikasi-pembayaran/{pendaftaran}/bukti', [AdminDashboardController::class, 'lihatBuktiPembayaran'])->name('verifikasi-pembayaran.bukti');
+    Route::get('/verifikasi-pembayaran/transaksi/{transaksi}/bukti', [AdminDashboardController::class, 'lihatBuktiTransaksi'])->name('verifikasi-pembayaran.transaksi.bukti');
     Route::post('/verifikasi-pembayaran/{pendaftaran}', [AdminDashboardController::class, 'prosesVerifikasiPembayaran'])->name('verifikasi-pembayaran.proses');
     Route::get('/pengaturan-qris', [AdminDashboardController::class, 'pengaturanQris'])->name('pengaturan-qris');
     Route::post('/pengaturan-qris', [AdminDashboardController::class, 'uploadQris'])->name('pengaturan-qris.upload');
@@ -92,9 +93,12 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::get('/dashboard', [OwnerDashboardController::class, 'index'])->name('dashboard');
     Route::post('/penempatan/{pendaftaran}', [OwnerDashboardController::class, 'tetapkanPenempatan'])->name('penempatan.tetapkan');
     Route::post('/penawaran/{pendaftaran}', [OwnerDashboardController::class, 'kirimPenawaranPertama'])->name('penawaran.kirim');
+    Route::post('/penawaran/{offer}/batalkan', [OwnerDashboardController::class, 'batalkanPenawaran'])->name('penawaran.batalkan');
+    Route::post('/kelas/buka-baru', [OwnerDashboardController::class, 'storeKelasBaru'])->name('kelas.store');
+    Route::post('/kelas/{kelas}/buka-penerimaan', [OwnerDashboardController::class, 'bukaPenerimaanKelas'])->name('kelas.reopen');
     Route::get('/pengajuan-jadwal/{offer}', [OwnerDashboardController::class, 'detailPengajuanJadwal'])->name('pengajuan-jadwal.detail');
     Route::post('/pengajuan-jadwal/{offer}/tawarkan-ulang', [OwnerDashboardController::class, 'kirimPenawaranJadwalBaru'])->name('pengajuan-jadwal.kirim-baru');
-    Route::view('/monitoring', 'owner.monitoring')->name('monitoring');
+    Route::get('/monitoring', [OwnerDashboardController::class, 'monitoring'])->name('monitoring');
     Route::view('/aturan', 'owner.aturan')->name('aturan');
     Route::view('/evaluasi', 'owner.evaluasi')->name('evaluasi');
     Route::view('/laporan', 'owner.laporan')->name('laporan');

@@ -6,6 +6,7 @@ use App\Models\Kelas;
 use App\Models\KriteriaSaw;
 use App\Models\Level;
 use App\Models\Notifikasi;
+use App\Models\PembayaranTransaksi;
 use App\Models\PenawaranJadwal;
 use App\Models\Pendaftaran;
 use App\Models\WaitingList;
@@ -37,21 +38,303 @@ class WaitingListService
     }
 
     /**
-     * Checks whether a class group can still accept new students
-     * (capacity < 13 AND not running >= 2 months).
+     * Evaluates C3 (Ketersediaan Guru) from class schedule & teacher availability data
+     * rather than student willingness.
      */
-    public function isClassAcceptingStudents(Kelas $kelas): bool
+    public function resolveTeacherAvailabilityScore(WaitingList $wl, Kelas $kelas): float
     {
-        $maxKuota = min((int) ($kelas->kuota ?? 13), 13);
-        if ((int) $kelas->jumlah_siswa >= $maxKuota) {
-            return false;
+        if (!$kelas->jadwal_id || !$kelas->jadwal) {
+            return 1.0;
+        }
+
+        $sisaSlot = max(0, min((int) ($kelas->kuota ?? 13), 13) - (int) ($kelas->jumlah_siswa ?? 0));
+        if ($sisaSlot <= 0 || !$this->isClassAcceptingStudents($kelas)) {
+            return 1.0;
+        }
+
+        $studentJadwal = $wl->pendaftaran ? $wl->pendaftaran->jadwal : null;
+        if ($studentJadwal && (int) $studentJadwal->id === (int) $kelas->jadwal_id) {
+            return 3.0; // Guru tersedia penuh pada jadwal yang cocok dengan kelas aktif
+        }
+
+        return 2.0; // Guru tersedia pada kelas aktif dengan penyesuaian jadwal
+    }
+
+    /**
+     * Pure SAW Benefit calculation returning complete 6-step breakdown:
+     * 1) Data awal & Matriks keputusan (xij), 2) Max per kriteria,
+     * 3) Normalisasi rij = xij / max(xij), 4) Perkalian bobot (w * rij),
+     * 5) Nilai preferensi akhir Vi, 6) Peringkat tertinggi ke terendah.
+     *
+     * @param array<int, array<string, mixed>> $rows
+     * @param array{C1: float, C2: float, C3: float} $weights
+     */
+    public function buildSawBreakdown(array $rows, array $weights = ['C1' => 0.40, 'C2' => 0.35, 'C3' => 0.25]): array
+    {
+        if (empty($rows)) {
+            return [
+                'weights' => $weights,
+                'extrema' => ['C1' => 0.0, 'C2' => 0.0, 'C3' => 0.0],
+                'rows' => [],
+            ];
+        }
+
+        $maxC1 = max(array_map(fn ($r) => (float) $r['c1'], $rows));
+        $maxC2 = max(array_map(fn ($r) => (float) $r['c2'], $rows));
+        $maxC3 = max(array_map(fn ($r) => (float) $r['c3'], $rows));
+
+        $computed = [];
+        foreach ($rows as $idx => $r) {
+            $c1 = (float) $r['c1'];
+            $c2 = (float) $r['c2'];
+            $c3 = (float) $r['c3'];
+
+            $r1 = $maxC1 > 0 ? ($c1 / $maxC1) : 0.0;
+            $r2 = $maxC2 > 0 ? ($c2 / $maxC2) : 0.0;
+            $r3 = $maxC3 > 0 ? ($c3 / $maxC3) : 0.0;
+
+            $w1 = $weights['C1'] * $r1;
+            $w2 = $weights['C2'] * $r2;
+            $w3 = $weights['C3'] * $r3;
+            $vi = $w1 + $w2 + $w3;
+
+            $computed[] = array_merge($r, [
+                'orig_index' => $idx,
+                'c1' => round($c1, 2),
+                'c2' => round($c2, 2),
+                'c3' => round($c3, 2),
+                'r1' => round($r1, 4),
+                'r2' => round($r2, 4),
+                'r3' => round($r3, 4),
+                'w1' => round($w1, 4),
+                'w2' => round($w2, 4),
+                'w3' => round($w3, 4),
+                'vi' => round($vi, 4),
+            ]);
+        }
+
+        usort($computed, function ($a, $b) {
+            if ($b['vi'] <=> $a['vi']) {
+                return $b['vi'] <=> $a['vi'];
+            }
+            return $a['orig_index'] <=> $b['orig_index'];
+        });
+
+        foreach ($computed as $i => &$item) {
+            $item['ranking'] = $i + 1;
+            unset($item['orig_index']);
+        }
+        unset($item);
+
+        return [
+            'weights' => $weights,
+            'extrema' => [
+                'C1' => round($maxC1, 2),
+                'C2' => round($maxC2, 2),
+                'C3' => round($maxC3, 2),
+            ],
+            'rows' => $computed,
+        ];
+    }
+
+    /**
+     * Mode DATA UJI terpisah (in-memory, tidak menyentuh database asli):
+     * 3 siswa dummy Level 1 untuk simulasi & validasi rumus SAW.
+     */
+    public function getSawSimulationDummyBreakdown(): array
+    {
+        $dummyRows = [
+            [
+                'nama' => '[DATA UJI] Raka Pratama',
+                'kelompok' => 'Elementary Level 1',
+                'jadwal' => 'Sen/Rab/Jum 15.00–16.30',
+                'status' => 'DATA UJI — Menunggu',
+                'c1' => 15,
+                'c2' => 3,
+                'c3' => 3,
+            ],
+            [
+                'nama' => '[DATA UJI] Sinta Dewi',
+                'kelompok' => 'Elementary Level 1',
+                'jadwal' => 'Sen/Rab/Jum 15.00–16.30',
+                'status' => 'DATA UJI — Menunggu',
+                'c1' => 10,
+                'c2' => 3,
+                'c3' => 2,
+            ],
+            [
+                'nama' => '[DATA UJI] Fajar Hidayat',
+                'kelompok' => 'Elementary Level 1',
+                'jadwal' => 'Sen/Rab/Jum 15.00–16.30',
+                'status' => 'DATA UJI — Menunggu',
+                'c1' => 12,
+                'c2' => 2,
+                'c3' => 3,
+            ],
+        ];
+
+        return $this->buildSawBreakdown($dummyRows, ['C1' => 0.40, 'C2' => 0.35, 'C3' => 0.25]);
+    }
+
+    /**
+     * Resolves the class execution status (Status Kelas):
+     * Belum Dimulai | Berjalan | Selesai
+     */
+    public function resolveClassStatus(Kelas $kelas): string
+    {
+        $raw = mb_strtolower(trim((string) $kelas->status_periode));
+
+        if ($raw === 'selesai') {
+            return 'Selesai';
+        }
+
+        if ($raw === 'belum dimulai') {
+            return 'Belum Dimulai';
+        }
+
+        if ($kelas->periode_mulai && Carbon::parse($kelas->periode_mulai)->startOfDay()->isFuture() && $raw !== 'berjalan') {
+            return 'Belum Dimulai';
+        }
+
+        return 'Berjalan';
+    }
+
+    /**
+     * Resolves the student admission status (Status Penerimaan):
+     * Aktif | Penuh | Ditutup | Belum Tersedia
+     */
+    public function resolveAdmissionStatus(Kelas $kelas): string
+    {
+        $hasSchedule = $kelas->jadwal_id !== null
+            && (!$kelas->relationLoaded('jadwal') || $kelas->jadwal !== null);
+
+        if (!$hasSchedule) {
+            return 'Belum Tersedia';
+        }
+
+        if ($this->resolveClassStatus($kelas) === 'Selesai') {
+            return 'Ditutup';
         }
 
         if ($this->isClassRunningTwoMonths($kelas)) {
-            return false;
+            return 'Ditutup';
         }
 
-        return mb_strtolower((string) $kelas->status) !== 'ditutup';
+        $rawStatus = mb_strtolower(trim((string) $kelas->status));
+        if ($rawStatus === 'ditutup') {
+            return 'Ditutup';
+        }
+
+        $maxKuota = min((int) ($kelas->kuota ?? 13), 13);
+        if ((int) $kelas->jumlah_siswa >= $maxKuota) {
+            return 'Penuh';
+        }
+
+        // If previously full and a student withdrew, admission stays 'Penuh' until Owner explicitly approves reopening.
+        if ($rawStatus === 'penuh' && !(bool) ($kelas->owner_approved_reopen ?? false)) {
+            return 'Penuh';
+        }
+
+        return 'Aktif';
+    }
+
+    /**
+     * Checks whether a class group can still accept new students
+     * (has schedule, not Selesai, capacity < 13, not running >= 2 months, and admission is Aktif).
+     */
+    public function isClassAcceptingStudents(Kelas $kelas): bool
+    {
+        return $this->resolveAdmissionStatus($kelas) === 'Aktif';
+    }
+
+    /**
+     * Records a student withdrawal from a class group.
+     * If the class was full (13/13 or status Penuh), admission does NOT automatically reopen;
+     * Owner must explicitly approve reopening (only if class < 2 months).
+     */
+    public function recordStudentWithdrawal(Kelas $kelas): Kelas
+    {
+        $maxKuota = min((int) ($kelas->kuota ?? 13), 13);
+        $wasFull = ((int) $kelas->jumlah_siswa >= $maxKuota)
+            || mb_strtolower(trim((string) $kelas->status)) === 'penuh';
+
+        $kelas->jumlah_siswa = max(0, (int) $kelas->jumlah_siswa - 1);
+
+        if ($wasFull && !$this->isClassRunningTwoMonths($kelas) && $this->resolveClassStatus($kelas) !== 'Selesai') {
+            $kelas->status = 'Penuh';
+            if (Schema::hasColumn('kelas', 'owner_approved_reopen')) {
+                $kelas->owner_approved_reopen = false;
+            }
+        }
+
+        $kelas->save();
+
+        return $kelas->fresh();
+    }
+
+    /**
+     * Owner explicitly approves reopening admission for a class group (< 13 students AND < 2 months).
+     */
+    public function reopenAdmissionByOwner(Kelas $kelas): Kelas
+    {
+        if ($kelas->jadwal_id === null) {
+            throw new InvalidArgumentException('Kelas yang belum memiliki jadwal tidak dapat dibuka penerimaannya.');
+        }
+
+        if ($this->resolveClassStatus($kelas) === 'Selesai') {
+            throw new InvalidArgumentException('Kelas yang sudah selesai tidak dapat dibuka kembali penerimaannya.');
+        }
+
+        if ($this->isClassRunningTwoMonths($kelas)) {
+            throw new InvalidArgumentException('Kelas sudah berjalan 2 bulan atau lebih sehingga penerimaan ditutup permanen. Silakan buka kelompok kelas baru.');
+        }
+
+        $maxKuota = min((int) ($kelas->kuota ?? 13), 13);
+        if ((int) $kelas->jumlah_siswa >= $maxKuota) {
+            throw new InvalidArgumentException('Kapasitas kelas masih penuh (maksimal 13 siswa).');
+        }
+
+        $kelas->status = 'Dibuka';
+        if (Schema::hasColumn('kelas', 'owner_approved_reopen')) {
+            $kelas->owner_approved_reopen = true;
+        }
+        $kelas->save();
+
+        return $kelas->fresh();
+    }
+
+    /**
+     * Owner opens a brand-new class group without modifying any previously closed class.
+     */
+    public function openNewClassGroupByOwner(array $data): Kelas
+    {
+        $periodeMulai = $data['periode_mulai'] ?? now()->toDateString();
+        $statusPeriode = Carbon::parse($periodeMulai)->startOfDay()->isFuture()
+            ? 'Belum Dimulai'
+            : 'Berjalan';
+
+        $payload = [
+            'level_id' => (int) $data['level_id'],
+            'jadwal_id' => (int) $data['jadwal_id'],
+            'kuota' => min(max(1, (int) ($data['kuota'] ?? 13)), 13),
+            'jumlah_siswa' => 0,
+            'periode_mulai' => $periodeMulai,
+            'status_periode' => $statusPeriode,
+            'status_ujian' => 'Belum',
+            'status' => 'Dibuka',
+        ];
+
+        if (Schema::hasColumn('kelas', 'nama_guru')) {
+            $payload['nama_guru'] = isset($data['nama_guru']) && trim((string) $data['nama_guru']) !== ''
+                ? trim((string) $data['nama_guru'])
+                : null;
+        }
+
+        if (Schema::hasColumn('kelas', 'owner_approved_reopen')) {
+            $payload['owner_approved_reopen'] = false;
+        }
+
+        return Kelas::create($payload);
     }
 
     public function isClassRunningTwoMonths(Kelas $kelas): bool
@@ -165,10 +448,10 @@ class WaitingListService
                 ? (float) $storedValues[$kriteriaList['C2']->id]
                 : $this->resolveScheduleMatchScore($wl, $kelas);
 
-            // C3: Kesediaan Mengikuti Kelas Berjalan
+            // C3: Ketersediaan Guru (berdasarkan ketersediaan jadwal & pengajar pada kelas tujuan)
             $c3 = $storedValues->has($kriteriaList['C3']->id)
                 ? (float) $storedValues[$kriteriaList['C3']->id]
-                : $this->resolveWillingnessScore($wl->kesediaan_kelas_berjalan);
+                : $this->resolveTeacherAvailabilityScore($wl, $kelas);
 
             if ($c1 === null || $c1 <= 0 || $c2 === null || $c2 <= 0 || $c3 === null || $c3 <= 0) {
                 $incompleteNames[] = ($wl->pendaftaran && $wl->pendaftaran->siswa)
@@ -453,73 +736,172 @@ class WaitingListService
 
         $jenisKelas = $kelas->level ? $kelas->level->jenis_kelas : null;
 
-        // Mark any previous rejected offers as followed up (without deleting/overwriting history)
-        PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
-            ->where('status_pengajuan', PenawaranJadwal::PENGAJUAN_MENUNGGU_OWNER)
-            ->update(['status_pengajuan' => PenawaranJadwal::PENGAJUAN_SELESAI]);
+        // Mark any previous rejected offers as followed up, and cancel any still-pending older offers
+        return DB::transaction(function () use ($pendaftaran, $kelas, $ownerId, $jenisKelas, $existingCount) {
+            PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
+                ->where('status_pengajuan', PenawaranJadwal::PENGAJUAN_MENUNGGU_OWNER)
+                ->update(['status_pengajuan' => PenawaranJadwal::PENGAJUAN_SELESAI]);
 
-        $nextOrder = $existingCount + 1;
+            PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
+                ->where('status_penawaran', PenawaranJadwal::STATUS_MENUNGGU_RESPONS)
+                ->update([
+                    'status_penawaran' => PenawaranJadwal::STATUS_DIBATALKAN,
+                    'closed_at' => Schema::hasColumn('penawaran_jadwals', 'closed_at') ? now() : null,
+                ]);
 
-        $offer = PenawaranJadwal::create([
-            'pendaftaran_id' => $pendaftaran->id,
-            'kelas_id' => $kelas->id,
-            'owner_id' => $ownerId,
-            'urutan_penawaran' => $nextOrder,
-            'status_penawaran' => PenawaranJadwal::STATUS_MENUNGGU_RESPONS,
-            'status_pengajuan' => null,
-            'offered_at' => now(),
-        ]);
+            $nextOrder = $existingCount + 1;
 
-        $pendaftaran->level_id = $kelas->level_id;
-        $pendaftaran->jadwal_id = $kelas->jadwal_id;
-        if (Schema::hasColumn('pendaftarans', 'kelas_id')) {
-            $pendaftaran->kelas_id = $kelas->id;
-        }
-        if (Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {
-            $pendaftaran->penempatan_oleh_owner = true;
-        }
-        if (Schema::hasColumn('pendaftarans', 'penempatan_at')) {
-            $pendaftaran->penempatan_at = now();
-        }
-        if (Schema::hasColumn('pendaftarans', 'nominal_dp')) {
-            $pendaftaran->nominal_dp = $this->resolveNominalDp($jenisKelas);
-        }
-        $pendaftaran->status = PenawaranJadwal::STATUS_MENUNGGU_RESPONS;
-        $pendaftaran->save();
+            $offer = PenawaranJadwal::create([
+                'pendaftaran_id' => $pendaftaran->id,
+                'kelas_id' => $kelas->id,
+                'owner_id' => $ownerId,
+                'urutan_penawaran' => $nextOrder,
+                'status_penawaran' => PenawaranJadwal::STATUS_MENUNGGU_RESPONS,
+                'status_pengajuan' => null,
+                'offered_at' => now(),
+            ]);
 
-        $this->createNotificationOnce(
-            $pendaftaran->siswa_id,
-            'Penempatan',
-            $nextOrder > 1 ? 'Penawaran jadwal baru tersedia' : 'Penawaran penempatan kelas',
-            'Owner IEC telah mengirimkan penawaran jadwal (' . ($kelas->level ? $kelas->level->jenis_kelas . ' ' . $kelas->level->nama_level : 'Kelas') . ' — ' . ($kelas->jadwal ? $kelas->jadwal->deskripsi : '-') . '). Silakan berikan respons melalui menu Penawaran Jadwal.'
-        );
+            $pendaftaran->level_id = $kelas->level_id;
+            $pendaftaran->jadwal_id = $kelas->jadwal_id;
+            if (Schema::hasColumn('pendaftarans', 'kelas_id')) {
+                $pendaftaran->kelas_id = $kelas->id;
+            }
+            if (Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {
+                $pendaftaran->penempatan_oleh_owner = true;
+            }
+            if (Schema::hasColumn('pendaftarans', 'penempatan_at')) {
+                $pendaftaran->penempatan_at = now();
+            }
+            if (Schema::hasColumn('pendaftarans', 'nominal_dp')) {
+                $pendaftaran->nominal_dp = $this->resolveNominalDp($jenisKelas, $kelas->level ? $kelas->level->nama_level : null);
+            }
+            $pendaftaran->status = PenawaranJadwal::STATUS_MENUNGGU_RESPONS;
+            $pendaftaran->save();
 
-        app(WhatsAppService::class)->queuePlacementNotification($pendaftaran->fresh(), $offer->id);
+            $this->createNotificationOnce(
+                $pendaftaran->siswa_id,
+                'Penempatan',
+                $nextOrder > 1 ? 'Penawaran jadwal baru tersedia' : 'Penawaran penempatan kelas',
+                'Owner IEC telah mengirimkan penawaran jadwal (' . ($kelas->level ? $kelas->level->jenis_kelas . ' ' . $kelas->level->nama_level : 'Kelas') . ' — ' . ($kelas->jadwal ? $kelas->jadwal->deskripsi : '-') . '). Silakan berikan respons melalui menu Penawaran Jadwal.'
+            );
 
-        return $offer->fresh();
+            app(WhatsAppService::class)->queuePlacementNotification($pendaftaran->fresh(), $offer->id);
+
+            return $offer->fresh();
+        });
+    }
+
+    /**
+     * Owner cancels or invalidates an active/unpaid schedule offer.
+     * Prevents students from approving or paying DP for a cancelled/outdated offer.
+     */
+    public function cancelScheduleOfferByOwner(PenawaranJadwal $offer, ?string $alasan = null): PenawaranJadwal
+    {
+        return DB::transaction(function () use ($offer, $alasan) {
+            $offer->refresh();
+            $pendaftaran = $offer->pendaftaran;
+
+            if (!$pendaftaran) {
+                throw new InvalidArgumentException('Data pendaftaran untuk penawaran ini tidak ditemukan.');
+            }
+
+            $payLower = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
+            if (in_array($payLower, ['menunggu verifikasi', 'terverifikasi'], true)) {
+                throw new InvalidArgumentException('Penawaran tidak dapat dibatalkan karena bukti pembayaran DP sedang diverifikasi atau sudah terverifikasi.');
+            }
+
+            if (in_array($offer->status_penawaran, [PenawaranJadwal::STATUS_DIBATALKAN, PenawaranJadwal::STATUS_DITUTUP], true)) {
+                throw new InvalidArgumentException('Penawaran ini sudah dibatalkan atau ditutup sebelumnya.');
+            }
+
+            $update = [
+                'status_penawaran' => PenawaranJadwal::STATUS_DIBATALKAN,
+                'alasan_penolakan' => $alasan ? trim($alasan) : $offer->alasan_penolakan,
+            ];
+            if (Schema::hasColumn('penawaran_jadwals', 'closed_at')) {
+                $update['closed_at'] = now();
+            }
+            $offer->update($update);
+
+            $pendaftaran->level_id = null;
+            if (Schema::hasColumn('pendaftarans', 'kelas_id')) {
+                $pendaftaran->kelas_id = null;
+            }
+            if (Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {
+                $pendaftaran->penempatan_oleh_owner = false;
+            }
+            if (Schema::hasColumn('pendaftarans', 'nominal_dp')) {
+                $pendaftaran->nominal_dp = null;
+            }
+            $pendaftaran->status = 'Menunggu Keputusan Owner';
+            $pendaftaran->save();
+
+            $this->createNotificationOnce(
+                $pendaftaran->siswa_id,
+                'Penempatan',
+                'Penawaran kelas diperbarui oleh Owner',
+                'Penawaran jadwal sebelumnya telah dibatalkan oleh Owner IEC. Silakan menunggu penawaran kelas terbaru.'
+            );
+
+            return $offer->fresh();
+        });
     }
 
     /**
      * Student accepts the offered schedule -> proceeds to DP payment (NOT waiting list yet).
+     * Strictly validates that the offer is active, latest, not cancelled, and class/schedule are still valid.
      */
     public function acceptScheduleOfferByStudent(PenawaranJadwal $offer): PenawaranJadwal
     {
-        if ($offer->status_penawaran !== PenawaranJadwal::STATUS_MENUNGGU_RESPONS) {
-            throw new InvalidArgumentException('Penawaran jadwal ini sudah direspons sebelumnya.');
-        }
+        return DB::transaction(function () use ($offer) {
+            $offer->refresh();
 
-        $offer->update([
-            'status_penawaran' => PenawaranJadwal::STATUS_DITERIMA,
-            'responded_at' => now(),
-        ]);
+            if ($offer->status_penawaran === PenawaranJadwal::STATUS_DIBATALKAN) {
+                throw new InvalidArgumentException('Penawaran kelas ini telah dibatalkan oleh Owner IEC dan tidak lagi berlaku.');
+            }
 
-        $pendaftaran = $offer->pendaftaran;
-        if ($pendaftaran) {
-            $pendaftaran->status = 'Menunggu Pembayaran';
-            $pendaftaran->save();
-        }
+            if ($offer->status_penawaran !== PenawaranJadwal::STATUS_MENUNGGU_RESPONS) {
+                throw new InvalidArgumentException('Penawaran jadwal ini sudah direspons atau tidak lagi berlaku.');
+            }
 
-        return $offer->fresh();
+            $latestOffer = PenawaranJadwal::where('pendaftaran_id', $offer->pendaftaran_id)
+                ->orderByDesc('urutan_penawaran')
+                ->orderByDesc('id')
+                ->first();
+
+            if (!$latestOffer || (int) $latestOffer->id !== (int) $offer->id) {
+                throw new InvalidArgumentException('Penawaran ini sudah digantikan oleh penawaran terbaru dari Owner IEC.');
+            }
+
+            $kelas = Kelas::with(['level', 'jadwal'])->find($offer->kelas_id);
+            if (!$kelas || !$kelas->jadwal_id || !$this->isClassAcceptingStudents($kelas)) {
+                throw new InvalidArgumentException('Kelas dan jadwal pada penawaran ini sudah tidak tersedia atau penuh. Hubungi Owner IEC untuk penawaran baru.');
+            }
+
+            $offer->update([
+                'status_penawaran' => PenawaranJadwal::STATUS_DITERIMA,
+                'responded_at' => now(),
+            ]);
+
+            $pendaftaran = $offer->pendaftaran;
+            if ($pendaftaran) {
+                $pendaftaran->level_id = $kelas->level_id;
+                $pendaftaran->jadwal_id = $kelas->jadwal_id;
+                if (Schema::hasColumn('pendaftarans', 'kelas_id')) {
+                    $pendaftaran->kelas_id = $kelas->id;
+                }
+                if (Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {
+                    $pendaftaran->penempatan_oleh_owner = true;
+                }
+                if (Schema::hasColumn('pendaftarans', 'nominal_dp') && $kelas->level) {
+                    $pendaftaran->nominal_dp = $this->resolveNominalDp($kelas->level->jenis_kelas, $kelas->level->nama_level);
+                }
+                $pendaftaran->status = 'Menunggu Pembayaran DP';
+                $pendaftaran->save();
+            }
+
+            return $offer->fresh();
+        });
     }
 
     /**
@@ -604,6 +986,55 @@ class WaitingListService
     }
 
     /**
+     * Strict backend gate ensuring DP payment is ONLY permitted when:
+     * 1) Owner has determined/offered class placement,
+     * 2) If an offer exists, the latest offer is explicitly approved by the student (not pending/rejected/cancelled/closed),
+     * 3) The approved class & schedule are still valid and match the registration.
+     */
+    public function assertEligibleForDpPayment(Pendaftaran $pendaftaran): void
+    {
+        $pendaftaran->refresh();
+        $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner');
+
+        if ($hasEligibilityCols && (!$pendaftaran->penempatan_oleh_owner || !$pendaftaran->kelas_id || !$pendaftaran->level_id)) {
+            throw new InvalidArgumentException('Pembayaran DP belum dapat dilakukan karena Owner IEC belum memberikan penawaran kelas dan jadwal.');
+        }
+
+        if (!$hasEligibilityCols && !$pendaftaran->level_id) {
+            throw new InvalidArgumentException('Pembayaran DP belum dapat dilakukan sebelum Owner IEC menetapkan kelas Anda.');
+        }
+
+        if (Schema::hasTable('penawaran_jadwals')) {
+            $latestOffer = PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
+                ->orderByDesc('urutan_penawaran')
+                ->orderByDesc('id')
+                ->first();
+
+            if ($latestOffer) {
+                if ($latestOffer->status_penawaran === PenawaranJadwal::STATUS_DIBATALKAN) {
+                    throw new InvalidArgumentException('Penawaran kelas sebelumnya telah dibatalkan oleh Owner IEC. Pembayaran DP ditolak.');
+                }
+                if ($latestOffer->status_penawaran === PenawaranJadwal::STATUS_MENUNGGU_RESPONS) {
+                    throw new InvalidArgumentException('Anda wajib menyetujui penawaran kelas dari Owner terlebih dahulu sebelum melakukan pembayaran DP.');
+                }
+                if ($latestOffer->status_penawaran !== PenawaranJadwal::STATUS_DITERIMA) {
+                    throw new InvalidArgumentException('Penawaran kelas belum disetujui atau sudah tidak berlaku. Pembayaran DP tidak diizinkan.');
+                }
+                if ($pendaftaran->kelas_id && (int) $latestOffer->kelas_id !== (int) $pendaftaran->kelas_id) {
+                    throw new InvalidArgumentException('Data kelas pada penawaran yang disetujui sudah berubah. Silakan periksa penawaran terbaru dari Owner.');
+                }
+            }
+        }
+
+        if ($pendaftaran->kelas_id) {
+            $kelas = Kelas::with(['level', 'jadwal'])->find($pendaftaran->kelas_id);
+            if (!$kelas || !$kelas->jadwal_id || !$kelas->level_id) {
+                throw new InvalidArgumentException('Data kelas atau jadwal yang disetujui sudah tidak valid. Hubungi Admin/Owner IEC.');
+            }
+        }
+    }
+
+    /**
      * Student chooses payment method (QRIS or Tunai) before uploading proof.
      */
     public function selectPaymentMethod(Pendaftaran $pendaftaran, string $metode): Pendaftaran
@@ -612,106 +1043,323 @@ class WaitingListService
             throw new InvalidArgumentException('Metode pembayaran yang tersedia hanya QRIS atau Tunai.');
         }
 
-        $currentPayStatus = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
-        if (in_array($currentPayStatus, ['menunggu verifikasi', 'terverifikasi'], true)) {
-            throw new InvalidArgumentException('Metode pembayaran tidak dapat diubah saat pembayaran sedang diverifikasi atau sudah terverifikasi.');
-        }
+        return DB::transaction(function () use ($pendaftaran, $metode) {
+            $this->assertEligibleForDpPayment($pendaftaran);
 
-        if (Schema::hasColumn('pendaftarans', 'metode_pembayaran')) {
-            $pendaftaran->metode_pembayaran = $metode;
-        }
-        if (Schema::hasColumn('pendaftarans', 'status_pembayaran') && empty($pendaftaran->bukti_pembayaran)) {
-            $pendaftaran->status_pembayaran = 'Menunggu Bukti Pembayaran';
-        }
-        $pendaftaran->status = 'Menunggu Pembayaran';
-        $pendaftaran->save();
+            $currentPayStatus = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
+            if (in_array($currentPayStatus, ['menunggu verifikasi', 'terverifikasi'], true)) {
+                throw new InvalidArgumentException('Metode pembayaran tidak dapat diubah saat pembayaran sedang diverifikasi atau sudah terverifikasi.');
+            }
 
-        return $pendaftaran->fresh();
+            if (Schema::hasColumn('pendaftarans', 'metode_pembayaran')) {
+                $pendaftaran->metode_pembayaran = $metode;
+            }
+            if (Schema::hasColumn('pendaftarans', 'status_pembayaran') && empty($pendaftaran->bukti_pembayaran)) {
+                $pendaftaran->status_pembayaran = 'Menunggu Bukti Pembayaran';
+            }
+            $pendaftaran->status = 'Menunggu Pembayaran DP';
+            $pendaftaran->save();
+
+            return $pendaftaran->fresh();
+        });
     }
 
     /**
-     * Student uploads manual DP payment proof (QRIS or Tunai).
-     * Nominal DP is always computed server-side from official IEC tariffs.
+     * Resolve total course fee (Bayar Lunas = biaya_pendaftaran + biaya_kursus) from server config.
      */
-    public function submitPaymentProof(Pendaftaran $pendaftaran, string $buktiPath, string $metode = 'Tunai'): Pendaftaran
+    public function resolveTotalBiayaKursus(?string $jenisKelas): ?int
     {
+        if (!$jenisKelas) {
+            return null;
+        }
+
+        $programs = config('iec_payment.programs', []);
+        if (isset($programs[$jenisKelas])) {
+            $p = $programs[$jenisKelas];
+            $daftar = (int) ($p['biaya_pendaftaran'] ?? 0);
+            $kursus = (int) ($p['biaya_kursus'] ?? 0);
+            $total = $daftar + $kursus;
+
+            return $total > 0 ? $total : null;
+        }
+
+        return $this->resolveNominalDp($jenisKelas);
+    }
+
+    /**
+     * Computes authoritative payment ledger summary from database for a registration.
+     */
+    public function getPaymentSummary(Pendaftaran $pendaftaran): array
+    {
+        $pendaftaran->loadMissing(['level', 'kelas.level']);
+        $lvl = ($pendaftaran->kelas && $pendaftaran->kelas->level)
+            ? $pendaftaran->kelas->level
+            : $pendaftaran->level;
+        $jenisKelas = $lvl ? $lvl->jenis_kelas : null;
+        $namaLevel = $lvl ? $lvl->nama_level : null;
+
+        $totalBiaya = $this->resolveTotalBiayaKursus($jenisKelas) ?? 0;
+        $nominalDp = $this->resolveNominalDp($jenisKelas, $namaLevel)
+            ?? (Schema::hasColumn('pendaftarans', 'nominal_dp') && $pendaftaran->nominal_dp ? (int) $pendaftaran->nominal_dp : 0);
+
+        $hasTxTable = Schema::hasTable('pembayaran_transaksis');
+        $transactions = $hasTxTable
+            ? PembayaranTransaksi::with('verifier')
+                ->where('pendaftaran_id', $pendaftaran->id)
+                ->orderBy('id')
+                ->get()
+            : collect();
+
+        if ($transactions->isNotEmpty()) {
+            $verifiedTotal = (int) $transactions
+                ->where('status', PembayaranTransaksi::STATUS_TERVERIFIKASI)
+                ->sum('nominal');
+            $pendingTx = $transactions->firstWhere('status', PembayaranTransaksi::STATUS_MENUNGGU_VERIFIKASI);
+            $latestTx = $transactions->last();
+            $hasVerifiedDp = $transactions
+                ->where('status', PembayaranTransaksi::STATUS_TERVERIFIKASI)
+                ->whereIn('jenis_pembayaran', [PembayaranTransaksi::JENIS_DP, PembayaranTransaksi::JENIS_LUNAS])
+                ->isNotEmpty();
+        } else {
+            // Backwards compatibility for legacy records without pembayaran_transaksis rows
+            $rawPayLower = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
+            $hasVerifiedDp = $rawPayLower === 'terverifikasi';
+            $verifiedTotal = $hasVerifiedDp ? $nominalDp : 0;
+            $pendingTx = null;
+            $latestTx = null;
+        }
+
+        $sisaTagihan = max(0, $totalBiaya - $verifiedTotal);
+        $isLunas = $totalBiaya > 0 && $verifiedTotal >= $totalBiaya;
+
+        if ($isLunas) {
+            $statusTagihan = 'Lunas';
+        } elseif ($pendingTx) {
+            $statusTagihan = $pendingTx->jenis_pembayaran === PembayaranTransaksi::JENIS_DP
+                ? 'Menunggu Verifikasi DP'
+                : 'Menunggu Verifikasi Pelunasan';
+        } elseif ($latestTx && $latestTx->status === PembayaranTransaksi::STATUS_PERLU_PERBAIKAN) {
+            $statusTagihan = 'Perlu Perbaikan';
+        } elseif ($hasVerifiedDp && $sisaTagihan > 0) {
+            $statusTagihan = 'DP Terverifikasi';
+        } else {
+            $rawPayLower = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
+            if ($rawPayLower === 'menunggu verifikasi') {
+                $statusTagihan = 'Menunggu Verifikasi DP';
+            } elseif ($rawPayLower === 'perlu perbaikan') {
+                $statusTagihan = 'Perlu Perbaikan';
+            } else {
+                $statusTagihan = 'Menunggu Pembayaran';
+            }
+        }
+
+        return [
+            'total_biaya' => $totalBiaya,
+            'nominal_dp' => $nominalDp,
+            'total_terverifikasi' => $verifiedTotal,
+            'sisa_tagihan' => $sisaTagihan,
+            'has_verified_dp' => $hasVerifiedDp,
+            'is_lunas' => $isLunas,
+            'has_pending_tx' => $pendingTx !== null,
+            'pending_tx' => $pendingTx,
+            'latest_tx' => $latestTx,
+            'status_tagihan' => $statusTagihan,
+            'transactions' => $transactions,
+        ];
+    }
+
+    /**
+     * Student uploads manual payment proof (DP, Lunas, or Pelunasan sisa tagihan) via QRIS or Tunai.
+     * Nominal is ALWAYS computed and validated server-side against official IEC fees and remaining balance.
+     */
+    public function submitPaymentProof(
+        Pendaftaran $pendaftaran,
+        string $buktiPath,
+        string $metode = 'Tunai',
+        string $jenisPembayaran = PembayaranTransaksi::JENIS_DP
+    ): Pendaftaran {
         if (!in_array($metode, ['QRIS', 'Tunai'], true)) {
             throw new InvalidArgumentException('Metode pembayaran yang tersedia hanya QRIS atau Tunai.');
         }
 
-        $currentPayStatus = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
-        if (in_array($currentPayStatus, ['menunggu verifikasi', 'terverifikasi'], true)) {
-            throw new InvalidArgumentException('Bukti pembayaran sudah dikirim dan tidak dapat dikirim ulang saat ini.');
+        if (!in_array($jenisPembayaran, [PembayaranTransaksi::JENIS_DP, PembayaranTransaksi::JENIS_LUNAS, PembayaranTransaksi::JENIS_PELUNASAN], true)) {
+            throw new InvalidArgumentException('Jenis pembayaran tidak valid. Pilih Bayar DP, Bayar Lunas, atau Pelunasan.');
         }
 
-        $pendaftaran->loadMissing(['level', 'kelas.level']);
-        $jenisKelas = ($pendaftaran->kelas && $pendaftaran->kelas->level)
-            ? $pendaftaran->kelas->level->jenis_kelas
-            : ($pendaftaran->level ? $pendaftaran->level->jenis_kelas : null);
+        return DB::transaction(function () use ($pendaftaran, $buktiPath, $metode, $jenisPembayaran) {
+            $this->assertEligibleForDpPayment($pendaftaran);
 
-        $pendaftaran->bukti_pembayaran = $buktiPath;
-        $pendaftaran->status_pembayaran = 'Menunggu Verifikasi';
-        $pendaftaran->catatan_pembayaran = null;
-        $pendaftaran->status = 'Menunggu Verifikasi Pembayaran';
+            $summary = $this->getPaymentSummary($pendaftaran);
 
-        if (Schema::hasColumn('pendaftarans', 'metode_pembayaran')) {
-            $pendaftaran->metode_pembayaran = $metode;
-        }
-        if (Schema::hasColumn('pendaftarans', 'nominal_dp') && $jenisKelas) {
-            $pendaftaran->nominal_dp = $this->resolveNominalDp($jenisKelas);
-        }
+            if ($summary['is_lunas'] || $summary['sisa_tagihan'] <= 0) {
+                throw new InvalidArgumentException('Seluruh biaya kursus Anda sudah Lunas. Tidak dapat mengirim pembayaran lagi.');
+            }
 
-        $pendaftaran->save();
+            if ($summary['has_pending_tx']) {
+                throw new InvalidArgumentException('Masih terdapat transaksi pembayaran yang menunggu verifikasi Admin. Tidak dapat mengirim transaksi ganda.');
+            }
 
-        return $pendaftaran->fresh();
+            // Legacy check when pembayaran_transaksis has no rows yet
+            $currentPayStatus = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
+            if ($summary['transactions']->isEmpty() && $currentPayStatus === 'menunggu verifikasi') {
+                throw new InvalidArgumentException('Bukti pembayaran sudah dikirim dan tidak dapat dikirim ulang saat ini.');
+            }
+
+            if ($jenisPembayaran === PembayaranTransaksi::JENIS_DP) {
+                if ($summary['has_verified_dp']) {
+                    throw new InvalidArgumentException('DP Anda sudah terverifikasi. Silakan pilih Pelunasan untuk membayar sisa tagihan.');
+                }
+                $nominal = min($summary['nominal_dp'], $summary['sisa_tagihan']);
+            } elseif ($jenisPembayaran === PembayaranTransaksi::JENIS_LUNAS) {
+                if ($summary['total_terverifikasi'] > 0) {
+                    throw new InvalidArgumentException('Anda sudah memiliki pembayaran DP terverifikasi. Silakan pilih Pelunasan sisa tagihan.');
+                }
+                $nominal = $summary['total_biaya'];
+            } else {
+                // Pelunasan sisa tagihan setelah DP terverifikasi
+                if (!$summary['has_verified_dp']) {
+                    throw new InvalidArgumentException('Pelunasan sisa tagihan hanya tersedia setelah pembayaran DP diverifikasi Admin.');
+                }
+                $nominal = $summary['sisa_tagihan'];
+            }
+
+            if ($nominal <= 0 || $nominal > $summary['sisa_tagihan']) {
+                throw new InvalidArgumentException('Nominal pembayaran tidak valid atau melebihi sisa tagihan.');
+            }
+
+            if (Schema::hasTable('pembayaran_transaksis')) {
+                PembayaranTransaksi::create([
+                    'pendaftaran_id' => $pendaftaran->id,
+                    'jenis_pembayaran' => $jenisPembayaran,
+                    'metode_pembayaran' => $metode,
+                    'nominal' => $nominal,
+                    'bukti_pembayaran' => $buktiPath,
+                    'status' => PembayaranTransaksi::STATUS_MENUNGGU_VERIFIKASI,
+                ]);
+            }
+
+            $pendaftaran->bukti_pembayaran = $buktiPath;
+            $pendaftaran->catatan_pembayaran = null;
+            if (!$summary['has_verified_dp']) {
+                $pendaftaran->status_pembayaran = 'Menunggu Verifikasi';
+            }
+            $pendaftaran->status = $jenisPembayaran === PembayaranTransaksi::JENIS_DP
+                ? 'Menunggu Verifikasi DP'
+                : 'Menunggu Verifikasi Pelunasan';
+
+            if (Schema::hasColumn('pendaftarans', 'metode_pembayaran')) {
+                $pendaftaran->metode_pembayaran = $metode;
+            }
+            if (Schema::hasColumn('pendaftarans', 'nominal_dp') && $jenisPembayaran === PembayaranTransaksi::JENIS_DP) {
+                $pendaftaran->nominal_dp = $nominal;
+            } elseif (Schema::hasColumn('pendaftarans', 'nominal_dp') && !$pendaftaran->nominal_dp) {
+                $pendaftaran->nominal_dp = $summary['nominal_dp'];
+            }
+
+            $pendaftaran->save();
+
+            return $pendaftaran->fresh();
+        });
     }
 
     /**
-     * Admin verifies DP payment proof (valid or needs revision) and stores verification history.
+     * Admin verifies a payment transaction (DP, Lunas, or Pelunasan) and updates ledger & waiting list status.
      */
     public function verifyPaymentByAdmin(
         Pendaftaran $pendaftaran,
         bool $isValid,
         ?string $catatan = null,
-        ?int $adminUserId = null
+        ?int $adminUserId = null,
+        ?int $transaksiId = null
     ): Pendaftaran {
-        if (!$isValid) {
-            $pendaftaran->status_pembayaran = 'Perlu Perbaikan';
-            $pendaftaran->catatan_pembayaran = ($catatan !== null && trim($catatan) !== '') ? trim($catatan) : null;
-            $pendaftaran->verified_at = null;
+        return DB::transaction(function () use ($pendaftaran, $isValid, $catatan, $adminUserId, $transaksiId) {
+            $targetTx = null;
+            if (Schema::hasTable('pembayaran_transaksis')) {
+                $txQuery = PembayaranTransaksi::where('pendaftaran_id', $pendaftaran->id);
+                $targetTx = $transaksiId
+                    ? (clone $txQuery)->where('id', $transaksiId)->first()
+                    : (clone $txQuery)->where('status', PembayaranTransaksi::STATUS_MENUNGGU_VERIFIKASI)->latest('id')->first();
+            }
+
+            if (!$isValid) {
+                $cleanNote = ($catatan !== null && trim($catatan) !== '') ? trim($catatan) : null;
+                if ($targetTx) {
+                    $targetTx->update([
+                        'status' => PembayaranTransaksi::STATUS_PERLU_PERBAIKAN,
+                        'catatan' => $cleanNote,
+                        'verified_by' => $adminUserId,
+                        'verified_at' => null,
+                    ]);
+                }
+
+                $summaryAfterReject = $this->getPaymentSummary($pendaftaran->fresh());
+                $pendaftaran->catatan_pembayaran = $cleanNote;
+                if (Schema::hasColumn('pendaftarans', 'verified_by')) {
+                    $pendaftaran->verified_by = $adminUserId;
+                }
+
+                // Jika DP sebelumnya sudah terverifikasi (yang ditolak adalah pelunasan), JANGAN batalkan status verifikasi DP
+                if (!$summaryAfterReject['has_verified_dp']) {
+                    $pendaftaran->status_pembayaran = 'Perlu Perbaikan';
+                    $pendaftaran->verified_at = null;
+                    $pendaftaran->status = 'Perlu Perbaikan Pembayaran';
+                }
+                $pendaftaran->save();
+
+                return $pendaftaran->fresh();
+            }
+
+            if ($targetTx) {
+                $targetTx->update([
+                    'status' => PembayaranTransaksi::STATUS_TERVERIFIKASI,
+                    'catatan' => $catatan,
+                    'verified_by' => $adminUserId,
+                    'verified_at' => now(),
+                ]);
+            }
+
+            $pendaftaran->status_pembayaran = 'Terverifikasi';
+            $pendaftaran->catatan_pembayaran = $catatan;
+            $pendaftaran->verified_at = now();
             if (Schema::hasColumn('pendaftarans', 'verified_by')) {
                 $pendaftaran->verified_by = $adminUserId;
             }
-            $pendaftaran->status = 'Perlu Perbaikan Pembayaran';
+
+            $summaryAfterVerify = $this->getPaymentSummary($pendaftaran->fresh());
+
+            if (!$this->hasOwnerPlacement($pendaftaran)) {
+                $pendaftaran->status = 'Menunggu Penempatan';
+            } elseif ($summaryAfterVerify['is_lunas']) {
+                if ($pendaftaran->status !== 'Ditempatkan') {
+                    $pendaftaran->status = 'Lunas';
+                }
+            } else {
+                if ($pendaftaran->status !== 'Ditempatkan') {
+                    $pendaftaran->status = 'DP Terverifikasi';
+                }
+            }
+
             $pendaftaran->save();
 
+            $notifTitle = $summaryAfterVerify['is_lunas']
+                ? 'Pembayaran biaya kursus Lunas'
+                : 'Pembayaran DP terverifikasi';
+            $notifBody = $summaryAfterVerify['is_lunas']
+                ? 'Seluruh biaya kursus Anda telah terverifikasi Lunas oleh Admin IEC.'
+                : 'Pembayaran DP Anda telah berhasil diverifikasi. Sisa tagihan: Rp ' . number_format($summaryAfterVerify['sisa_tagihan'], 0, ',', '.') . '.';
+
+            $this->createNotificationOnce(
+                $pendaftaran->siswa_id,
+                'Pendaftaran',
+                $notifTitle,
+                $notifBody
+            );
+
+            // Automatically enroll into waiting list only if Owner placement is also ready
+            $this->tryEnrollWaitingList($pendaftaran->fresh());
+
             return $pendaftaran->fresh();
-        }
-
-        $pendaftaran->status_pembayaran = 'Terverifikasi';
-        $pendaftaran->catatan_pembayaran = $catatan;
-        $pendaftaran->verified_at = now();
-        if (Schema::hasColumn('pendaftarans', 'verified_by')) {
-            $pendaftaran->verified_by = $adminUserId;
-        }
-
-        if (!$this->hasOwnerPlacement($pendaftaran)) {
-            $pendaftaran->status = 'Menunggu Penempatan';
-        }
-
-        $pendaftaran->save();
-
-        $this->createNotificationOnce(
-            $pendaftaran->siswa_id,
-            'Pendaftaran',
-            'Pembayaran DP terverifikasi',
-            'Pembayaran DP Anda telah berhasil diverifikasi.'
-        );
-
-        // Automatically enroll into waiting list only if Owner placement is also ready
-        $this->tryEnrollWaitingList($pendaftaran->fresh());
-
-        return $pendaftaran->fresh();
+        });
     }
 
     /**
