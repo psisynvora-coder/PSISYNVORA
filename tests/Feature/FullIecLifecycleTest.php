@@ -80,6 +80,7 @@ class FullIecLifecycleTest extends TestCase
         // 2. Account Creation linked to registered Siswa
         $this->post('/buat-akun', [
             'username' => 'salsabila01',
+            'email' => 'salsabila01@iec.test',
             'password' => 'Siswa@123',
             'password_confirmation' => 'Siswa@123',
         ])->assertRedirect('/siswa/dashboard');

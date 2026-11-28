@@ -156,6 +156,19 @@
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
+                            <a class="dropdown-item" href="{{ route('account.settings') }}">
+                                <i class="bi bi-envelope-check me-2 text-iec" aria-hidden="true"></i>Pengaturan Akun &amp; Email
+                            </a>
+                        </li>
+                        @if(Auth::check() && Auth::user()->hasRole('Owner'))
+                            <li>
+                                <a class="dropdown-item" href="{{ route('owner.admins.index') }}">
+                                    <i class="bi bi-people me-2 text-iec" aria-hidden="true"></i>Kelola Akun Admin
+                                </a>
+                            </li>
+                        @endif
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
                             <a class="dropdown-item text-danger js-iec-logout-trigger" href="#">
                                 <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Keluar
                             </a>

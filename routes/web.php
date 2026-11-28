@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AccountRecoveryController;
+use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\IecAuthController;
 use App\Http\Controllers\OwnerDashboardController;
@@ -31,6 +33,39 @@ Route::get('/login', [IecAuthController::class, 'showLogin'])->name('iec.login')
 Route::post('/login', [IecAuthController::class, 'login'])->name('iec.login.submit');
 Route::post('/logout', [IecAuthController::class, 'logout'])->middleware('auth')->name('iec.logout');
 Route::get('/qris/gambar', [AdminDashboardController::class, 'tampilkanGambarQris'])->middleware('auth')->name('qris.gambar');
+
+/*
+|--------------------------------------------------------------------------
+| Pemulihan Akun & Verifikasi Email (Siswa, Admin, Owner)
+|--------------------------------------------------------------------------
+*/
+Route::get('/pemulihan-akun', [AccountRecoveryController::class, 'index'])->name('account.recovery');
+Route::post('/pemulihan-akun/lupa-username', [AccountRecoveryController::class, 'sendUsername'])
+    ->middleware('throttle:5,1')
+    ->name('account.recovery.username');
+Route::post('/pemulihan-akun/lupa-password', [AccountRecoveryController::class, 'sendPasswordReset'])
+    ->middleware('throttle:5,1')
+    ->name('account.recovery.password');
+Route::get('/pemulihan-akun/reset-password/{token}', [AccountRecoveryController::class, 'showResetForm'])
+    ->name('account.recovery.reset.form');
+Route::post('/pemulihan-akun/reset-password/{token}', [AccountRecoveryController::class, 'resetPassword'])
+    ->middleware('throttle:5,1')
+    ->name('account.recovery.reset.submit');
+Route::get('/verifikasi-email/{token}', [AccountRecoveryController::class, 'verifyEmail'])
+    ->name('account.email.verify');
+
+/*
+|--------------------------------------------------------------------------
+| Pengaturan Akun & Email (Semua Aktor Terautentikasi)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth'])->prefix('akun')->name('account.')->group(function () {
+    Route::get('/pengaturan', [AccountSettingsController::class, 'show'])->name('settings');
+    Route::post('/pengaturan/email', [AccountSettingsController::class, 'updateEmail'])->name('settings.email.update');
+    Route::post('/pengaturan/email/kirim-ulang', [AccountSettingsController::class, 'resendVerification'])
+        ->middleware('throttle:5,1')
+        ->name('settings.email.resend');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -98,6 +133,9 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::post('/kelas/{kelas}/buka-penerimaan', [OwnerDashboardController::class, 'bukaPenerimaanKelas'])->name('kelas.reopen');
     Route::get('/pengajuan-jadwal/{offer}', [OwnerDashboardController::class, 'detailPengajuanJadwal'])->name('pengajuan-jadwal.detail');
     Route::post('/pengajuan-jadwal/{offer}/tawarkan-ulang', [OwnerDashboardController::class, 'kirimPenawaranJadwalBaru'])->name('pengajuan-jadwal.kirim-baru');
+    Route::get('/kelola-admin', [AccountSettingsController::class, 'ownerAdminAccounts'])->name('admins.index');
+    Route::post('/kelola-admin', [AccountSettingsController::class, 'storeAdmin'])->name('admins.store');
+    Route::post('/kelola-admin/{admin}/email', [AccountSettingsController::class, 'updateAdminEmail'])->name('admins.email.update');
     Route::get('/monitoring', [OwnerDashboardController::class, 'monitoring'])->name('monitoring');
     Route::view('/aturan', 'owner.aturan')->name('aturan');
     Route::view('/evaluasi', 'owner.evaluasi')->name('evaluasi');

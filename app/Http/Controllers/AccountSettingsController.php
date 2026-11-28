@@ -1,0 +1,235 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Services\AccountRecoveryService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
+use Spatie\Permission\Models\Role;
+
+class AccountSettingsController extends Controller
+{
+    public function show(AccountRecoveryService $service)
+    {
+        $user = Auth::user();
+        $roleLabel = $service->resolveRoleLabel($user);
+
+        return view('account.settings', compact('user', 'roleLabel'));
+    }
+
+    public function updateEmail(Request $request, AccountRecoveryService $service)
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
+        ], [
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+        ]);
+
+        $normalized = $service->normalizeEmail($validated['email']);
+
+        // Reject duplicate email used by another account
+        $emailTaken = User::where('id', '!=', $user->id)
+            ->where(function ($q) use ($normalized) {
+                $q->whereRaw('LOWER(email) = ?', [$normalized]);
+                if (Schema::hasColumn('users', 'pending_email')) {
+                    $q->orWhereRaw('LOWER(pending_email) = ?', [$normalized]);
+                }
+            })
+            ->exists();
+
+        if ($emailTaken) {
+            return back()
+                ->withInput()
+                ->withErrors(['email' => 'Alamat email ini sudah digunakan oleh akun lain.']);
+        }
+
+        if ($user->hasVerifiedRecoveryEmail() && $service->normalizeEmail($user->email) === $normalized) {
+            return back()->with('success', 'Alamat email Anda sudah terdaftar dan terverifikasi.');
+        }
+
+        // If user already has a verified email, store the new one in pending_email so access & recovery stay intact until verified
+        if ($user->hasVerifiedRecoveryEmail()) {
+            if (Schema::hasColumn('users', 'pending_email')) {
+                $user->pending_email = $normalized;
+                $user->save();
+            }
+        } else {
+            // Legacy account completing email or unverified email being updated
+            $user->email = $normalized;
+            $user->email_verified_at = null;
+            if (Schema::hasColumn('users', 'pending_email')) {
+                $user->pending_email = null;
+            }
+            $user->save();
+        }
+
+        $sent = $service->sendEmailVerification($user, $normalized, $request);
+
+        if (!$sent) {
+            return back()->withErrors([
+                'email' => 'Email tersimpan menunggu verifikasi, tetapi pengiriman email verifikasi gagal. Periksa konfigurasi SMTP atau coba kirim ulang nanti.',
+            ]);
+        }
+
+        return back()->with(
+            'success',
+            'Tautan verifikasi telah dikirim ke ' . $normalized . '. Silakan buka email Anda untuk menyelesaikan verifikasi.'
+        );
+    }
+
+    public function resendVerification(Request $request, AccountRecoveryService $service)
+    {
+        $user = Auth::user();
+        $targetEmail = !empty($user->pending_email)
+            ? $user->pending_email
+            : (!$user->hasVerifiedRecoveryEmail() ? $user->email : null);
+
+        if (empty($targetEmail)) {
+            return back()->with('success', 'Alamat email Anda sudah terverifikasi.');
+        }
+
+        $sent = $service->sendEmailVerification($user, $targetEmail, $request);
+
+        if (!$sent) {
+            return back()->withErrors([
+                'email' => 'Gagal mengirim ulang email verifikasi. Silakan coba beberapa saat lagi.',
+            ]);
+        }
+
+        return back()->with('success', 'Email verifikasi telah dikirim ulang ke ' . $targetEmail . '.');
+    }
+
+    /**
+     * Owner-only: list and manage Admin accounts (with mandatory unique email).
+     */
+    public function ownerAdminAccounts()
+    {
+        $admins = User::role('Admin')
+            ->orderBy('id')
+            ->get();
+
+        $legacyAccountsWithoutEmail = User::where(function ($q) {
+            $q->whereNull('email')->orWhere('email', '');
+        })->orderBy('id')->get();
+
+        return view('owner.admins', compact('admins', 'legacyAccountsWithoutEmail'));
+    }
+
+    /**
+     * Owner-only: create a new Admin account with mandatory unique email & send verification link.
+     */
+    public function storeAdmin(Request $request, AccountRecoveryService $service)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'username' => ['required', 'string', 'min:4', 'max:50', 'alpha_dash', 'unique:users,username'],
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
+            'no_whatsapp' => ['nullable', 'string', 'max:20'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'name.required' => 'Nama lengkap Admin wajib diisi.',
+            'username.required' => 'Username Admin wajib diisi.',
+            'username.unique' => 'Username tersebut sudah digunakan.',
+            'email.required' => 'Alamat email Admin wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak sesuai.',
+        ]);
+
+        $normalizedEmail = $service->normalizeEmail($validated['email']);
+        $emailTaken = User::whereRaw('LOWER(email) = ?', [$normalizedEmail])
+            ->when(Schema::hasColumn('users', 'pending_email'), function ($q) use ($normalizedEmail) {
+                $q->orWhereRaw('LOWER(pending_email) = ?', [$normalizedEmail]);
+            })
+            ->exists();
+
+        if ($emailTaken) {
+            return back()
+                ->withInput($request->except('password', 'password_confirmation'))
+                ->withErrors(['email' => 'Alamat email ini sudah digunakan oleh akun lain.']);
+        }
+
+        $roleAdmin = Role::firstOrCreate(['name' => 'Admin']);
+
+        $admin = User::create([
+            'name' => trim($validated['name']),
+            'username' => trim($validated['username']),
+            'email' => $normalizedEmail,
+            'no_whatsapp' => !empty($validated['no_whatsapp']) ? trim($validated['no_whatsapp']) : null,
+            'status' => 'aktif',
+            'email_verified_at' => null,
+            'password' => Hash::make($validated['password']),
+        ]);
+        $admin->assignRole($roleAdmin);
+
+        $service->recordLog(Auth::id(), $normalizedEmail, 'admin_created', 'success', $request, 'Owner membuat akun Admin: ' . $admin->username);
+        $sent = $service->sendEmailVerification($admin, $normalizedEmail, $request);
+
+        $msg = $sent
+            ? 'Akun Admin ' . $admin->username . ' berhasil dibuat. Tautan verifikasi email telah dikirim ke ' . $normalizedEmail . '.'
+            : 'Akun Admin ' . $admin->username . ' berhasil dibuat, tetapi pengiriman email verifikasi gagal. Admin dapat mengirim ulang dari Pengaturan Akun.';
+
+        return redirect()->route('owner.admins.index')->with('success', $msg);
+    }
+
+    /**
+     * Owner-only: update an Admin's email (requires email verification before activating).
+     */
+    public function updateAdminEmail(Request $request, User $admin, AccountRecoveryService $service)
+    {
+        if (!$admin->hasRole('Admin')) {
+            abort(403, 'Hanya akun dengan peran Admin yang dapat diperbarui melalui menu ini.');
+        }
+
+        $validated = $request->validate([
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
+        ], [
+            'email.required' => 'Alamat email baru wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+        ]);
+
+        $normalizedEmail = $service->normalizeEmail($validated['email']);
+        $emailTaken = User::where('id', '!=', $admin->id)
+            ->where(function ($q) use ($normalizedEmail) {
+                $q->whereRaw('LOWER(email) = ?', [$normalizedEmail]);
+                if (Schema::hasColumn('users', 'pending_email')) {
+                    $q->orWhereRaw('LOWER(pending_email) = ?', [$normalizedEmail]);
+                }
+            })
+            ->exists();
+
+        if ($emailTaken) {
+            return back()->withErrors(['email' => 'Alamat email ini sudah digunakan oleh akun lain.']);
+        }
+
+        if ($admin->hasVerifiedRecoveryEmail()) {
+            if (Schema::hasColumn('users', 'pending_email')) {
+                $admin->pending_email = $normalizedEmail;
+                $admin->save();
+            }
+        } else {
+            $admin->email = $normalizedEmail;
+            $admin->email_verified_at = null;
+            if (Schema::hasColumn('users', 'pending_email')) {
+                $admin->pending_email = null;
+            }
+            $admin->save();
+        }
+
+        $service->recordLog(Auth::id(), $normalizedEmail, 'admin_email_updated', 'success', $request, 'Owner mengajukan pembaruan email Admin: ' . $admin->username);
+        $sent = $service->sendEmailVerification($admin, $normalizedEmail, $request);
+
+        $msg = $sent
+            ? 'Pembaruan email Admin ' . $admin->username . ' dicatat. Tautan verifikasi telah dikirim ke ' . $normalizedEmail . '.'
+            : 'Pembaruan email Admin ' . $admin->username . ' dicatat, tetapi pengiriman email verifikasi gagal.';
+
+        return redirect()->route('owner.admins.index')->with('success', $msg);
+    }
+}

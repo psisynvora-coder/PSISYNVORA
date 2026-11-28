@@ -86,6 +86,7 @@ class AuthAndRegistrationTest extends TestCase
         // Username ganda ditolak
         $this->post('/buat-akun', [
             'username' => 'ayu_existing',
+            'email' => 'ayu.lestari@iec.test',
             'password' => 'Rahasia123',
             'password_confirmation' => 'Rahasia123',
         ])->assertSessionHasErrors('username');
@@ -93,6 +94,7 @@ class AuthAndRegistrationTest extends TestCase
         // Buat akun valid -> terhubung ke siswa & otomatis login ke /siswa/dashboard
         $this->post('/buat-akun', [
             'username' => 'ayu_lestari09',
+            'email' => 'ayu.lestari@iec.test',
             'password' => 'Rahasia123',
             'password_confirmation' => 'Rahasia123',
         ])->assertRedirect('/siswa/dashboard');

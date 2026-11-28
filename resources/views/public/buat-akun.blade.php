@@ -30,6 +30,15 @@
                     </div>
 
                     <div class="mb-3">
+                        <label for="email" class="form-label iec-label">Alamat Email <span class="text-danger">*</span></label>
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control iec-input @error('email') is-invalid @enderror" placeholder="contoh@email.com" required autocomplete="email">
+                        <div class="form-text">Wajib diisi dengan email aktif &amp; unik. Digunakan untuk verifikasi serta pemulihan username atau password.</div>
+                        @error('email')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="mb-3">
                         <label for="password" class="form-label iec-label">Password <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <input type="password" id="password" name="password" class="form-control iec-input @error('password') is-invalid @enderror" placeholder="Masukkan password" required>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <title>Verifikasi Email — IEC</title>
+</head>
+<body style="margin:0;padding:24px;background:#f5f7f6;font-family:Arial,Helvetica,sans-serif;color:#1e293b;">
+    <div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:14px;overflow:hidden;border:1px solid #e2e8f0;">
+        <div style="background:#0f6b3a;padding:22px 28px;color:#ffffff;">
+            <div style="font-size:13px;letter-spacing:0.05em;text-transform:uppercase;opacity:0.88;">International English Course (IEC)</div>
+            <h1 style="margin:6px 0 0;font-size:20px;font-weight:700;">Verifikasi Alamat Email Akun</h1>
+        </div>
+        <div style="padding:26px 28px;line-height:1.65;font-size:14px;">
+            <p style="margin-top:0;">Halo <strong>{{ $user->name }}</strong>,</p>
+            <p>Silakan verifikasi alamat email <strong>{{ $targetEmail }}</strong> untuk mengaktifkannya sebagai email resmi pemulihan akun IEC Anda (username: <strong>{{ $user->username }}</strong>).</p>
+            <p>Klik tombol di bawah ini untuk menyelesaikan verifikasi. Tautan berlaku selama <strong>{{ $expiresMinutes }} menit</strong> dan hanya dapat digunakan satu kali:</p>
+            <p style="margin:22px 0;">
+                <a href="{{ $verifyUrl }}" style="display:inline-block;background:#0f6b3a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:700;">Verifikasi Email Saya</a>
+            </p>
+            <p style="font-size:12px;color:#475569;word-break:break-all;">
+                Atau salin tautan berikut ke browser Anda:<br>
+                <a href="{{ $verifyUrl }}" style="color:#0f6b3a;">{{ $verifyUrl }}</a>
+            </p>
+            <p style="font-size:12px;color:#64748b;margin-bottom:0;">Jika Anda tidak meminta perubahan atau verifikasi email ini, abaikan email ini.</p>
+        </div>
+        <div style="background:#faf8f2;padding:14px 28px;font-size:12px;color:#64748b;border-top:1px solid #e2e8f0;">
+            International English Course (IEC) Parepare &bull; Email otomatis, mohon tidak membalas email ini.
+        </div>
+    </div>
+</body>
+</html>
