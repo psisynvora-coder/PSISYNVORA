@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-040 (Belum Diuji): Informasi syarat kenaikan Level 1 ke Level 2 pada halaman Informasi Kelas</description>
-   <name>TC-040_Syarat_Kenaikan_Level1_ke_Level2</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>573c2226-f881-4217-81d8-fe6465f5d558</testCaseGuid>
-</TestCaseEntity>

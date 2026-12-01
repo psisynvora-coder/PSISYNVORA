@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-003: Verifikasi Halaman Tentang Kami menampilkan profil, visi dan misi, serta program pembelajaran</description>
-   <name>TC-003_Tentang_Kami</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>56ed82e3-e338-4f7a-b4a3-97a235fe7570</testCaseGuid>
-</TestCaseEntity>

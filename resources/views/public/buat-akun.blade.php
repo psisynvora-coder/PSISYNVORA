@@ -31,7 +31,7 @@
 
                     <div class="mb-3">
                         <label for="email" class="form-label iec-label">Alamat Email <span class="text-danger">*</span></label>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" class="form-control iec-input @error('email') is-invalid @enderror" placeholder="contoh@email.com" required autocomplete="email">
+                        <input type="email" id="email" name="email" value="{{ old('email', session('registered_siswa_email')) }}" class="form-control iec-input @error('email') is-invalid @enderror" placeholder="contoh@email.com" required autocomplete="email">
                         <div class="form-text">Wajib diisi dengan email aktif &amp; unik. Digunakan untuk verifikasi serta pemulihan username atau password.</div>
                         @error('email')
                             <div class="invalid-feedback d-block">{{ $message }}</div>

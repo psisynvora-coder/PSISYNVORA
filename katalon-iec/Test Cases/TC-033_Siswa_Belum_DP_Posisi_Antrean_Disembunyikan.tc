@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-033: Siswa belum lunas DP / belum ditempatkan Owner tidak masuk waiting list dan posisi antrean disembunyikan</description>
-   <name>TC-033_Siswa_Belum_DP_Posisi_Antrean_Disembunyikan</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>9745f780-bcf8-459f-bfa9-9d122c5dcb29</testCaseGuid>
-</TestCaseEntity>

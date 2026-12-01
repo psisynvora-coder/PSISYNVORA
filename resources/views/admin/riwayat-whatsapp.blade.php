@@ -122,6 +122,15 @@
                                     >
                                         <i class="bi bi-eye me-1" aria-hidden="true"></i>Lihat
                                     </button>
+                                    @php
+                                        $waDigits = preg_replace('/[^0-9]/', '', (string) $n->nomor_tujuan);
+                                        if (str_starts_with($waDigits, '08')) {
+                                            $waDigits = '62' . substr($waDigits, 1);
+                                        }
+                                        $waUrl = preg_match('/^628[0-9]{7,13}$/', $waDigits)
+                                            ? 'https://wa.me/' . $waDigits . '?text=' . rawurlencode((string) $n->isi_pesan)
+                                            : null;
+                                    @endphp
                                     @if($n->status_pengiriman === 'Gagal')
                                         <form action="{{ route('admin.riwayat-whatsapp.retry', $n->id) }}" method="POST">
                                             @csrf
@@ -129,7 +138,12 @@
                                                 Kirim Ulang
                                             </button>
                                         </form>
-                                    @else
+                                    @endif
+                                    @if($waUrl)
+                                        <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-iec-outline" style="font-size: 0.76rem; padding: 0.3rem 0.7rem;" title="Buka pesan di WhatsApp Web / HP">
+                                            <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Buka WA
+                                        </a>
+                                    @elseif($n->status_pengiriman !== 'Gagal')
                                         <span class="text-iec-muted d-none d-md-inline" style="font-size: 0.78rem;">—</span>
                                     @endif
                                 </div>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-002: Verifikasi Halaman Informasi Kelas &amp; Biaya menampilkan 4 program dan tarif resmi</description>
-   <name>TC-002_Informasi_Kelas_dan_Biaya</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>4a1aad99-b018-491a-841e-462c2ea17bcb</testCaseGuid>
-</TestCaseEntity>

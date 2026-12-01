@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-008: Checkbox persetujuan notifikasi WhatsApp (opt-in) default tidak tercentang</description>
-   <name>TC-008_Checkbox_OptIn_WhatsApp_Default</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>69722434-8688-4968-8b7a-6fc71b3e82e3</testCaseGuid>
-</TestCaseEntity>

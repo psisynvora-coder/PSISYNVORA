@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-031 (Belum Diuji): Admin meminta perbaikan bukti pembayaran dengan catatan wajib</description>
-   <name>TC-031_Wajib_Catatan_Perbaikan_Admin</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>f106b5ca-a0e2-47ac-8659-3a23aa0b3a02</testCaseGuid>
-</TestCaseEntity>

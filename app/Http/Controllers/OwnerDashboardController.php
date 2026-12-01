@@ -7,7 +7,9 @@ use App\Models\Kelas;
 use App\Models\Level;
 use App\Models\PenawaranJadwal;
 use App\Models\Pendaftaran;
+use App\Models\TesPenempatan;
 use App\Models\WaitingList;
+use App\Services\AturanPembukaanService;
 use App\Services\WaitingListService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -257,7 +259,7 @@ class OwnerDashboardController extends Controller
             ->with('success', 'Penawaran jadwal berhasil dibatalkan. Anda dapat mengirimkan penawaran kelas baru.');
     }
 
-    public function storeKelasBaru(Request $request, WaitingListService $service)
+    public function storeKelasBaru(Request $request, WaitingListService $service, AturanPembukaanService $aturanService)
     {
         $validated = $request->validate([
             'level_id' => ['required', 'exists:levels,id'],
@@ -273,22 +275,91 @@ class OwnerDashboardController extends Controller
             'kuota.max' => 'Kapasitas maksimal kelas adalah 13 siswa.',
         ]);
 
-        $service->openNewClassGroupByOwner($validated);
+        $peminatNames = Pendaftaran::with('siswa')
+            ->where('level_id', (int) $validated['level_id'])
+            ->where('jadwal_id', (int) $validated['jadwal_id'])
+            ->when(Schema::hasColumn('pendaftarans', 'status_alur'), function ($q) {
+                $q->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS);
+            }, function ($q) {
+                $q->where('status', 'Menunggu Pembukaan Kelas');
+            })
+            ->get()
+            ->map(fn (Pendaftaran $p) => $p->siswa ? $p->siswa->nama : 'Siswa #' . $p->siswa_id)
+            ->values()
+            ->all();
 
-        return redirect()->route('owner.dashboard')
-            ->with('success', 'Kelompok kelas baru berhasil dibuka dan aktif menerima siswa.');
+        $newClass = $service->openNewClassGroupByOwner($validated);
+        if (Schema::hasColumn('kelas', 'opened_notified_at')) {
+            $newClass->update(['opened_notified_at' => now()]);
+        }
+        $linkedCount = $aturanService->linkWaitingStudentsToNewClass($newClass);
+        try {
+            app(\App\Services\WhatsAppService::class)->notifyAdminsClassOpened($newClass, $peminatNames);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Admin class-opened notification failed', [
+                'kelas_id' => $newClass->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        $msg = $linkedCount > 0
+            ? "Kelompok kelas baru berhasil dibuka dan {$linkedCount} siswa dari antrean Menunggu Pembukaan Kelas otomatis terhubung ke kelompok ini."
+            : 'Kelompok kelas baru berhasil dibuka dan aktif menerima siswa.';
+
+        return redirect()->route('owner.dashboard')->with('success', $msg);
     }
 
-    public function bukaPenerimaanKelas(Kelas $kelas, WaitingListService $service)
+    public function bukaKelompokKelas(Request $request, AturanPembukaanService $aturanService)
+    {
+        $validated = $request->validate([
+            'level_id' => ['required', 'exists:levels,id'],
+            'jadwal_id' => ['required', 'exists:jadwals,id'],
+            'nama_guru' => ['nullable', 'string', 'max:120'],
+            'periode_mulai' => ['nullable', 'date'],
+            'kuota' => ['nullable', 'integer', 'min:1', 'max:13'],
+        ], [
+            'level_id.required' => 'Pilih jenis kelas dan level.',
+            'jadwal_id.required' => 'Pilih jadwal kelompok kelas.',
+            'kuota.max' => 'Kapasitas maksimal kelompok kelas adalah 13 siswa.',
+        ]);
+
+        try {
+            $result = $aturanService->openEligibleGroupByOwner(
+                (int) $validated['level_id'],
+                (int) $validated['jadwal_id'],
+                $validated
+            );
+        } catch (InvalidArgumentException $e) {
+            return redirect()->back()->withErrors(['kelas' => $e->getMessage()]);
+        }
+
+        if (!empty($result['already_opened'])) {
+            return redirect()->back()->with('success', 'Kelompok kelas ini sudah dibuka sebelumnya (tidak ada notifikasi ganda yang dikirim).');
+        }
+
+        $notified = (int) ($result['notified_count'] ?? 0);
+
+        return redirect()->back()->with(
+            'success',
+            "Kelompok kelas berhasil dibuka oleh Owner. {$notified} peminat telah diubah ke status Menunggu DP (batas bayar sesuai pengaturan)."
+        );
+    }
+
+    public function bukaPenerimaanKelas(Kelas $kelas, WaitingListService $service, AturanPembukaanService $aturanService)
     {
         try {
             $service->reopenAdmissionByOwner($kelas);
+            $kelas->refresh();
+            $linkedCount = $aturanService->linkWaitingStudentsToNewClass($kelas);
         } catch (InvalidArgumentException $e) {
             return redirect()->route('owner.dashboard')->withErrors(['kelas' => $e->getMessage()]);
         }
 
-        return redirect()->route('owner.dashboard')
-            ->with('success', 'Penerimaan siswa untuk kelompok kelas berhasil dibuka kembali oleh Owner.');
+        $msg = $linkedCount > 0
+            ? "Penerimaan siswa berhasil dibuka kembali oleh Owner dan {$linkedCount} siswa yang menunggu otomatis diberi notifikasi."
+            : 'Penerimaan siswa untuk kelompok kelas berhasil dibuka kembali oleh Owner.';
+
+        return redirect()->route('owner.dashboard')->with('success', $msg);
     }
 
     public function monitoring(Request $request, WaitingListService $service)
@@ -444,5 +515,352 @@ class OwnerDashboardController extends Controller
             'ujianTerlaksanaCount',
             'perluTindakLanjutCount'
         ));
+    }
+
+    public function evaluasi(Request $request, WaitingListService $service, AturanPembukaanService $aturanService)
+    {
+        $selectedLevelId = $request->query('level_id') ? (int) $request->query('level_id') : null;
+        $selectedHasil = trim((string) $request->query('hasil', ''));
+
+        $levels = Level::with(['kelas.jadwal'])
+            ->orderByRaw("CASE jenis_kelas WHEN 'Children' THEN 1 WHEN 'Elementary' THEN 2 WHEN 'Intermediate' THEN 3 WHEN 'Conversation' THEN 4 ELSE 5 END ASC")
+            ->orderBy('nama_level')
+            ->get();
+
+        $allRows = $this->buildEightCategoryEvaluationRows($levels, $service);
+
+        $filteredRows = $allRows->filter(function (array $row) use ($selectedLevelId, $selectedHasil) {
+            if ($selectedLevelId !== null && $row['level_id'] !== $selectedLevelId) {
+                return false;
+            }
+            if ($selectedHasil !== '' && $row['hasil'] !== $selectedHasil) {
+                return false;
+            }
+            return true;
+        })->values();
+
+        // Evaluasi per kelompok (level + jadwal) berbasis peminat + waiting_list untuk tombol "Buka kelas" Owner
+        $rules = $aturanService->getRules();
+        $hasAlurCol = Schema::hasColumn('pendaftarans', 'status_alur');
+        $groupPairs = Pendaftaran::with(['level', 'jadwal'])
+            ->whereNotNull('level_id')
+            ->whereNotNull('jadwal_id')
+            ->when($hasAlurCol, function ($q) {
+                $q->whereIn('status_alur', [
+                    Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS,
+                    Pendaftaran::STATUS_ALUR_WAITING_LIST,
+                ]);
+            }, function ($q) {
+                $q->where('status', 'Menunggu Pembukaan Kelas');
+            })
+            ->get()
+            ->unique(fn (Pendaftaran $p) => $p->level_id . ':' . $p->jadwal_id);
+
+        $groupEvaluations = $groupPairs->map(function (Pendaftaran $p) use ($aturanService, $rules) {
+            $eval = $aturanService->evaluateGroupEligibility((int) $p->level_id, (int) $p->jadwal_id, $rules);
+            $eval['nama_kelompok'] = $p->level ? trim($p->level->jenis_kelas . ' ' . $p->level->nama_level) : 'Kelompok #' . $p->level_id;
+            $eval['jadwal_deskripsi'] = $p->jadwal ? $p->jadwal->deskripsi : 'Jadwal #' . $p->jadwal_id;
+
+            return $eval;
+        })->filter(function (array $g) use ($selectedLevelId, $selectedHasil) {
+            if ($selectedLevelId !== null && (int) $g['level_id'] !== $selectedLevelId) {
+                return false;
+            }
+            if ($selectedHasil === 'Layak' && !$g['is_layak']) {
+                return false;
+            }
+            if ($selectedHasil === 'Belum' && $g['is_layak']) {
+                return false;
+            }
+
+            return true;
+        })->sortByDesc('is_layak')->values();
+
+        return view('owner.evaluasi', compact(
+            'levels',
+            'filteredRows',
+            'groupEvaluations',
+            'selectedLevelId',
+            'selectedHasil'
+        ));
+    }
+
+    public function jalankanEvaluasi(WaitingListService $service)
+    {
+        $levels = Level::with(['kelas.jadwal'])
+            ->orderByRaw("CASE jenis_kelas WHEN 'Children' THEN 1 WHEN 'Elementary' THEN 2 WHEN 'Intermediate' THEN 3 WHEN 'Conversation' THEN 4 ELSE 5 END ASC")
+            ->orderBy('nama_level')
+            ->get();
+
+        $rows = $this->buildEightCategoryEvaluationRows($levels, $service);
+
+        if (Schema::hasTable('evaluasi_kelas')) {
+            foreach ($rows as $row) {
+                if (!$row['latest_kelas_id']) {
+                    continue;
+                }
+                DB::table('evaluasi_kelas')->insert([
+                    'kelas_id' => $row['latest_kelas_id'],
+                    'tgl_evaluasi' => now(),
+                    'jumlah_calon_siswa' => $row['antrean'],
+                    'hasil' => $row['hasil'],
+                    'status' => $row['hasil'] === 'Layak' ? 'Diproses' : 'Menunggu',
+                    'catatan' => $row['ringkasan_catatan'],
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        }
+
+        return redirect()->route('owner.evaluasi')
+            ->with('success', 'Evaluasi pembukaan kelas untuk seluruh 8 kategori berhasil diperbarui sesuai data terbaru.');
+    }
+
+    private function buildEightCategoryEvaluationRows($levels, WaitingListService $service)
+    {
+        $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')
+            && Schema::hasColumn('pendaftarans', 'status_pembayaran');
+        $placedWlIds = DB::table('penempatan_kelas')->pluck('waiting_list_id');
+
+        $allKelasIds = $levels->flatMap(fn (Level $l) => $l->kelas->pluck('id'))->all();
+        $examCountsByKelas = (Schema::hasTable('hasil_ujians') && !empty($allKelasIds))
+            ? DB::table('hasil_ujians')
+                ->whereIn('kelas_id', $allKelasIds)
+                ->selectRaw('kelas_id, COUNT(*) as total')
+                ->groupBy('kelas_id')
+                ->pluck('total', 'kelas_id')
+            : collect();
+
+        return $levels->map(function (Level $level) use ($service, $hasEligibilityCols, $placedWlIds, $examCountsByKelas) {
+            $nama = trim($level->jenis_kelas . ' ' . $level->nama_level);
+            $kelasIds = $level->kelas->pluck('id');
+
+            $hasAlurCol = Schema::hasColumn('pendaftarans', 'status_alur');
+
+            // Peminat yang belum bayar DP (status_alur = menunggu_pembukaan_kelas, kedaluwarsa TIDAK dihitung)
+            $peminatCount = Pendaftaran::where('level_id', $level->id)
+                ->when($hasAlurCol, function ($q) {
+                    $q->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS);
+                }, function ($q) {
+                    $q->where('status', 'Menunggu Pembukaan Kelas');
+                })
+                ->count();
+
+            $waitingListCount = $kelasIds->isEmpty()
+                ? 0
+                : WaitingList::where('status', 'Menunggu')
+                    ->whereIn('kelas_id', $kelasIds)
+                    ->whereNotIn('id', $placedWlIds)
+                    ->whereHas('pendaftaran', function ($q) use ($hasEligibilityCols, $hasAlurCol) {
+                        if ($hasAlurCol) {
+                            $q->where('status_alur', Pendaftaran::STATUS_ALUR_WAITING_LIST);
+                        } elseif ($hasEligibilityCols) {
+                            $q->where('penempatan_oleh_owner', true)
+                                ->whereNotNull('kelas_id')
+                                ->where('status_pembayaran', 'Terverifikasi');
+                        }
+                    })
+                    ->count();
+
+            $antreanCount = $peminatCount + $waitingListCount;
+
+            $latestKelas = $level->kelas->sortByDesc('id')->first();
+            $periodeSelesai = false;
+            $ujianTerlaksana = false;
+            $berjalanDuaBulan = false;
+
+            if (!$latestKelas) {
+                $periodeUjianLabel = 'Belum memiliki kelompok';
+            } else {
+                $periodeSelesai = mb_strtolower(trim((string) $latestKelas->status_periode)) === 'selesai';
+                $rawUjian = mb_strtolower(trim((string) $latestKelas->status_ujian));
+                $ujianTerlaksana = in_array($rawUjian, ['terlaksana', 'sudah', 'selesai'], true)
+                    || ((int) ($examCountsByKelas->get($latestKelas->id, 0)) > 0);
+                $berjalanDuaBulan = $service->isClassRunningTwoMonths($latestKelas);
+
+                if ($periodeSelesai && $ujianTerlaksana) {
+                    $periodeUjianLabel = 'Selesai / Terlaksana';
+                } elseif ($periodeSelesai) {
+                    $periodeUjianLabel = 'Periode Selesai / Ujian Belum';
+                } elseif ($berjalanDuaBulan) {
+                    $periodeUjianLabel = 'Berjalan ≥ 2 bln (Ditutup)';
+                } else {
+                    $periodeUjianLabel = 'Sedang Berjalan / Belum Lengkap';
+                }
+            }
+
+            $kesiapanPeriode = (!$latestKelas) || ($periodeSelesai && $ujianTerlaksana) || $berjalanDuaBulan;
+            $memenuhiKuotaMinimal = $antreanCount >= 5 && $antreanCount <= 13;
+            $isLayak = $memenuhiKuotaMinimal && $kesiapanPeriode;
+
+            $hasil = $isLayak ? 'Layak' : 'Belum';
+            $status = $antreanCount >= 13 && !$isLayak
+                ? 'Pendaftaran Ditutup'
+                : ($isLayak ? 'Siap Dibuka' : 'Menunggu');
+
+            $catatan = $isLayak
+                ? "Memenuhi syarat pembukaan kelompok baru ({$antreanCount} calon siswa: {$peminatCount} peminat + {$waitingListCount} waiting list, kondisi periode/ujian siap)."
+                : ($antreanCount > 13
+                    ? "Calon siswa melebihi batas maksimal 13 siswa ({$antreanCount} siswa). Pendaftaran kelompok ditutup."
+                    : ($antreanCount < 5
+                        ? "Calon siswa baru {$antreanCount} orang ({$peminatCount} peminat + {$waitingListCount} waiting list; minimal 5 siswa untuk membuka kelompok baru)."
+                        : 'Periode pembelajaran atau ujian kelompok sebelumnya belum selesai.'));
+
+            return [
+                'level_id' => $level->id,
+                'latest_kelas_id' => $latestKelas ? $latestKelas->id : null,
+                'nama' => $nama,
+                'jumlah_kelompok' => $level->kelas->count(),
+                'peminat' => $peminatCount,
+                'waiting_list' => $waitingListCount,
+                'antrean' => $antreanCount,
+                'pendaftaran_ditutup' => $antreanCount >= 13,
+                'periode_ujian' => $periodeUjianLabel,
+                'hasil' => $hasil,
+                'status' => $status,
+                'ringkasan_catatan' => $catatan,
+            ];
+        });
+    }
+
+    public function aturan(AturanPembukaanService $aturanService)
+    {
+        $rules = $aturanService->getRules();
+        $statusInfo = $aturanService->getPrerequisiteAndQueueStatus($rules);
+
+        $levels = Level::orderByRaw("CASE jenis_kelas WHEN 'Children' THEN 1 WHEN 'Elementary' THEN 2 WHEN 'Intermediate' THEN 3 WHEN 'Conversation' THEN 4 ELSE 5 END ASC")
+            ->orderBy('nama_level')
+            ->get();
+
+        $jadwals = Jadwal::orderBy('id')->get();
+
+        // Students who have prior course history (wajib tes penempatan Owner) or already have placement test records
+        $existingTestsByPendaftaran = Schema::hasTable('tes_penempatans')
+            ? TesPenempatan::with(['level', 'jadwal', 'kelas', 'owner'])
+                ->get()
+                ->keyBy('pendaftaran_id')
+            : collect();
+
+        $placementCandidates = Pendaftaran::with(['siswa', 'level', 'jadwal'])
+            ->where(function ($q) use ($existingTestsByPendaftaran) {
+                $q->where(function ($sub) {
+                    $sub->whereRaw("LOWER(riwayat_kursus) LIKE '%pernah%'")
+                        ->whereRaw("LOWER(riwayat_kursus) NOT LIKE '%belum%'");
+                });
+                if ($existingTestsByPendaftaran->isNotEmpty()) {
+                    $q->orWhereIn('id', $existingTestsByPendaftaran->keys()->all());
+                }
+            })
+            ->orderByDesc('id')
+            ->get()
+            ->map(function (Pendaftaran $p) use ($existingTestsByPendaftaran) {
+                $tes = $existingTestsByPendaftaran->get($p->id);
+                return [
+                    'pendaftaran' => $p,
+                    'tes' => $tes,
+                    'status_hasil' => $tes ? $tes->status_hasil : TesPenempatan::STATUS_BELUM_DINILAI,
+                ];
+            });
+
+        $allSelectablePendaftarans = Pendaftaran::with(['siswa', 'jadwal'])
+            ->where('status', '!=', 'Ditempatkan')
+            ->whereRaw("LOWER(riwayat_kursus) LIKE '%pernah%'")
+            ->whereRaw("LOWER(riwayat_kursus) NOT LIKE '%belum%'")
+            ->orderByDesc('id')
+            ->get();
+
+        return view('owner.aturan', compact(
+            'rules',
+            'statusInfo',
+            'levels',
+            'jadwals',
+            'placementCandidates',
+            'allSelectablePendaftarans'
+        ));
+    }
+
+    public function simpanTesPenempatanLangsung(Request $request, AturanPembukaanService $aturanService)
+    {
+        $request->validate([
+            'pendaftaran_id' => ['required', 'exists:pendaftarans,id'],
+        ], [
+            'pendaftaran_id.required' => 'Pilih siswa yang akan dinilai terlebih dahulu.',
+        ]);
+
+        $pendaftaran = Pendaftaran::findOrFail((int) $request->input('pendaftaran_id'));
+
+        return $this->simpanTesPenempatan($request, $pendaftaran, $aturanService);
+    }
+
+    public function simpanAturan(Request $request, AturanPembukaanService $aturanService)
+    {
+        $validated = $request->validate([
+            'min_siswa' => ['required', 'integer', 'min:1', 'max:13'],
+            'max_siswa' => ['required', 'integer', 'min:1', 'max:13', 'gte:min_siswa'],
+            'prasyarat_periode_selesai' => ['nullable', 'boolean'],
+            'prasyarat_ujian_terlaksana' => ['nullable', 'boolean'],
+            'batas_waktu_pilihan_jam' => ['nullable', 'integer', 'min:1', 'max:168'],
+            'batas_waktu_dp_jam' => ['nullable', 'integer', 'min:1', 'max:168'],
+            'komponen_tes_text' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'min_siswa.required' => 'Minimal siswa pembukaan kelompok wajib diisi.',
+            'max_siswa.max' => 'Kapasitas maksimal kelompok kelas IEC tidak boleh melebihi 13 siswa.',
+            'max_siswa.gte' => 'Maksimal siswa harus lebih besar atau sama dengan minimal siswa.',
+        ]);
+
+        $savePayload = [
+            'min_siswa' => $validated['min_siswa'],
+            'max_siswa' => $validated['max_siswa'],
+            'prasyarat_periode_selesai' => $request->boolean('prasyarat_periode_selesai'),
+            'prasyarat_ujian_terlaksana' => $request->boolean('prasyarat_ujian_terlaksana'),
+            'komponen_tes_text' => $validated['komponen_tes_text'] ?? '',
+        ];
+        if (array_key_exists('batas_waktu_pilihan_jam', $validated) && $validated['batas_waktu_pilihan_jam'] !== null) {
+            $savePayload['batas_waktu_pilihan_jam'] = $validated['batas_waktu_pilihan_jam'];
+        }
+        if (array_key_exists('batas_waktu_dp_jam', $validated) && $validated['batas_waktu_dp_jam'] !== null) {
+            $savePayload['batas_waktu_dp_jam'] = $validated['batas_waktu_dp_jam'];
+        }
+
+        $aturanService->saveRules($savePayload);
+
+        return redirect()->route('owner.aturan')
+            ->with('success', 'Aturan pembukaan kelas dan konfigurasi penilaian tes berhasil disimpan.');
+    }
+
+    public function simpanTesPenempatan(Request $request, Pendaftaran $pendaftaran, AturanPembukaanService $aturanService)
+    {
+        $validated = $request->validate([
+            'total_nilai' => ['required', 'numeric', 'min:0', 'max:100'],
+            'level_id' => ['nullable', 'exists:levels,id'],
+            'jadwal_id' => ['nullable', 'exists:jadwals,id'],
+            'komponen_nama' => ['nullable', 'array'],
+            'komponen_nama.*' => ['nullable', 'string', 'max:80'],
+            'komponen_skor' => ['nullable', 'array'],
+            'komponen_skor.*' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'catatan_owner' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'total_nilai.required' => 'Nilai hasil tes siswa wajib diisi agar sistem dapat menentukan kelas secara otomatis.',
+            'total_nilai.max' => 'Nilai hasil tes maksimal 100.',
+        ]);
+
+        // Always use student's registered schedule preference unless explicitly provided
+        $validated['jadwal_id'] = !empty($validated['jadwal_id'])
+            ? (int) $validated['jadwal_id']
+            : (int) $pendaftaran->jadwal_id;
+
+        try {
+            $tes = $aturanService->saveOwnerPlacementTest($pendaftaran, $validated, Auth::id());
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('owner.aturan')->withErrors(['tes' => $e->getMessage()]);
+        }
+
+        $kelasLabel = $tes->level ? trim($tes->level->jenis_kelas . ' ' . $tes->level->nama_level) : 'Kelompok tujuan';
+
+        $msg = $tes->status_hasil === TesPenempatan::STATUS_SELESAI_PENEMPATAN
+            ? "Nilai tersimpan. Sistem otomatis menetapkan kelas {$kelasLabel} dan menghubungkan siswa ke kelompok yang tersedia."
+            : "Nilai tersimpan. Sistem otomatis menetapkan kelas {$kelasLabel}. Karena kelompok belum dibuka/penuh, siswa masuk antrean Menunggu Pembukaan Kelas.";
+
+        return redirect()->route('owner.aturan')->with('success', $msg);
     }
 }

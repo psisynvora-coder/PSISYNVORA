@@ -13,7 +13,7 @@
         <p>Informasi posisi antrean pribadi Anda pada waiting list International English Course.</p>
     </div>
 
-    @if($isInWaitingList && $queuePosition !== null)
+    @if(($isInWaitingList || ($stateKey ?? '') === 'menunggu_pembukaan_kelas') && $queuePosition !== null)
         <!-- Resmi Masuk Waiting List: tampilkan detail posisi antrean berdasarkan ranking SAW -->
         <div class="iec-card mb-4">
             <div class="iec-stat-label mb-2">POSISI ANTREAN ANDA</div>

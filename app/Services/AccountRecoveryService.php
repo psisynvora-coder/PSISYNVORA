@@ -184,7 +184,7 @@ class AccountRecoveryService
     public function requestPasswordReset(string $email, Request $request, int $expiresMinutes = self::PASSWORD_RESET_TTL_MINUTES): array
     {
         $normalized = $this->normalizeEmail($email);
-        $genericMessage = 'Jika alamat email tersebut terdaftar dan telah terverifikasi pada sistem IEC, tautan reset kata sandi telah dikirimkan ke email Anda.';
+        $genericMessage = 'Jika alamat email tersebut terdaftar dan telah terverifikasi pada sistem IEC, informasi username dan tautan reset kata sandi telah dikirimkan ke email Anda.';
 
         $user = User::whereRaw('LOWER(email) = ?', [$normalized])
             ->where('status', 'aktif')

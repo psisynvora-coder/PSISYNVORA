@@ -76,6 +76,8 @@ Route::middleware(['auth', 'role:Siswa'])->prefix('siswa')->name('siswa.')->grou
     Route::get('/dashboard', [SiswaDashboardController::class, 'index'])->name('dashboard');
     Route::get('/informasi-kelas', [SiswaDashboardController::class, 'informasiKelas'])->name('informasi-kelas');
     Route::get('/penawaran-jadwal', [SiswaDashboardController::class, 'penawaranJadwal'])->name('penawaran-jadwal');
+    Route::post('/penawaran-jadwal/pilih-jadwal', [SiswaDashboardController::class, 'pilihJadwalMandiri'])->name('penawaran-jadwal.pilih');
+    Route::post('/penawaran-jadwal/konfirmasi-pembukaan', [SiswaDashboardController::class, 'konfirmasiPembukaanKelas'])->name('penawaran-jadwal.konfirmasi-pembukaan');
     Route::post('/penawaran-jadwal/{offer}/terima', [SiswaDashboardController::class, 'terimaPenawaranJadwal'])->name('penawaran-jadwal.terima');
     Route::post('/penawaran-jadwal/{offer}/tolak', [SiswaDashboardController::class, 'tolakPenawaranJadwal'])->name('penawaran-jadwal.tolak');
     Route::post('/penawaran-jadwal/daftar-ulang', [SiswaDashboardController::class, 'daftarUlang'])->name('penawaran-jadwal.daftar-ulang');
@@ -109,6 +111,7 @@ Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->grou
     Route::post('/pengaturan-qris', [AdminDashboardController::class, 'uploadQris'])->name('pengaturan-qris.upload');
     Route::post('/pengaturan-qris/toggle', [AdminDashboardController::class, 'toggleQris'])->name('pengaturan-qris.toggle');
     Route::get('/waiting-list', [AdminDashboardController::class, 'waitingList'])->name('waiting-list');
+    Route::post('/waiting-list/{pendaftaran}/kirim-ulang-dp', [AdminDashboardController::class, 'kirimUlangNotifikasiDp'])->name('waiting-list.kirim-ulang-dp');
     Route::get('/data-kelas', [AdminDashboardController::class, 'dataKelas'])->name('data-kelas');
     Route::post('/data-kelas', [AdminDashboardController::class, 'storeKelas'])->name('data-kelas.store');
     Route::get('/proses-saw', [AdminDashboardController::class, 'prosesSaw'])->name('proses-saw');
@@ -130,6 +133,7 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::post('/penawaran/{pendaftaran}', [OwnerDashboardController::class, 'kirimPenawaranPertama'])->name('penawaran.kirim');
     Route::post('/penawaran/{offer}/batalkan', [OwnerDashboardController::class, 'batalkanPenawaran'])->name('penawaran.batalkan');
     Route::post('/kelas/buka-baru', [OwnerDashboardController::class, 'storeKelasBaru'])->name('kelas.store');
+    Route::post('/kelas/buka-kelompok', [OwnerDashboardController::class, 'bukaKelompokKelas'])->name('kelas.buka-kelompok');
     Route::post('/kelas/{kelas}/buka-penerimaan', [OwnerDashboardController::class, 'bukaPenerimaanKelas'])->name('kelas.reopen');
     Route::get('/pengajuan-jadwal/{offer}', [OwnerDashboardController::class, 'detailPengajuanJadwal'])->name('pengajuan-jadwal.detail');
     Route::post('/pengajuan-jadwal/{offer}/tawarkan-ulang', [OwnerDashboardController::class, 'kirimPenawaranJadwalBaru'])->name('pengajuan-jadwal.kirim-baru');
@@ -137,7 +141,11 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::post('/kelola-admin', [AccountSettingsController::class, 'storeAdmin'])->name('admins.store');
     Route::post('/kelola-admin/{admin}/email', [AccountSettingsController::class, 'updateAdminEmail'])->name('admins.email.update');
     Route::get('/monitoring', [OwnerDashboardController::class, 'monitoring'])->name('monitoring');
-    Route::view('/aturan', 'owner.aturan')->name('aturan');
-    Route::view('/evaluasi', 'owner.evaluasi')->name('evaluasi');
+    Route::get('/aturan', [OwnerDashboardController::class, 'aturan'])->name('aturan');
+    Route::post('/aturan', [OwnerDashboardController::class, 'simpanAturan'])->name('aturan.save');
+    Route::post('/aturan/tes-penempatan', [OwnerDashboardController::class, 'simpanTesPenempatanLangsung'])->name('aturan.tes.store');
+    Route::post('/aturan/tes-penempatan/{pendaftaran}', [OwnerDashboardController::class, 'simpanTesPenempatan'])->name('aturan.tes.save');
+    Route::get('/evaluasi', [OwnerDashboardController::class, 'evaluasi'])->name('evaluasi');
+    Route::post('/evaluasi/hitung', [OwnerDashboardController::class, 'jalankanEvaluasi'])->name('evaluasi.run');
     Route::view('/laporan', 'owner.laporan')->name('laporan');
 });

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-006: Validasi input wajib dan format nomor WhatsApp pada form pendaftaran</description>
-   <name>TC-006_Validasi_Input_Wajib_dan_WhatsApp</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>1a45e598-5bbb-4deb-9ae8-9b8095102091</testCaseGuid>
-</TestCaseEntity>

@@ -91,7 +91,7 @@ class FullIecLifecycleTest extends TestCase
         // 3. Synchronized pre-placement state across Siswa, Admin, Owner
         $this->actingAs($studentUser)->get('/siswa/dashboard')
             ->assertOk()
-            ->assertSee('Selamat datang, Salsabila Rahman!')
+            ->assertSee('Halo, Salsabila Rahman!')
             ->assertSee('Menunggu Penempatan Owner')
             ->assertSee('Belum tersedia');
 

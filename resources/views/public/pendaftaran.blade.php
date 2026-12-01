@@ -1,635 +1,536 @@
 @extends('layouts.public')
 
 @section('title', 'Pendaftaran Calon Siswa Baru — International English Course')
-@section('main_class', 'py-4 py-lg-5')
+@section('main_class', 'py-3 py-lg-4')
 
 @push('styles')
 <style>
+    .iec-topbar {
+        display: none !important;
+    }
+
     body {
-        background-color: #F4F9F6;
+        background: linear-gradient(180deg, #f5f9f6 0%, #eef5f0 100%);
     }
 
-    /* Left Column: Info & Original Activity Photo */
-    .reg-left-title {
-        font-size: clamp(1.95rem, 3.2vw, 2.45rem);
-        font-weight: 800;
-        line-height: 1.15;
-        letter-spacing: -0.025em;
-        color: #132A1F;
-        margin-bottom: 14px;
+    .reg-shell {
+        max-width: 680px;
+        margin: 0 auto;
     }
 
-    .reg-left-title span {
-        color: #085A34;
-    }
-
-    .reg-left-desc {
-        font-size: 0.94rem;
-        line-height: 1.68;
-        color: #3C4F46;
-        margin-bottom: 24px;
-        max-width: 440px;
-    }
-
-    .reg-photo-card {
-        position: relative;
-        padding-bottom: 12px;
-    }
-
-    .reg-photo-frame {
-        border-radius: 18px;
+    .reg-card {
+        background: #ffffff;
+        border: 1px solid #dce8e1;
+        border-radius: 20px;
+        box-shadow: 0 14px 36px rgba(10, 56, 33, 0.08);
         overflow: hidden;
-        background-color: #E7F1EB;
-        border: 1px solid #D9E7DF;
-        box-shadow: 0 12px 28px rgba(10, 56, 33, 0.09);
     }
 
-    .reg-photo-frame img {
-        width: 100%;
-        height: auto;
-        object-fit: cover;
-        display: block;
+    .reg-card-accent {
+        height: 5px;
+        background: linear-gradient(90deg, #0f6b3a 0%, #198754 60%, #15294b 100%);
     }
 
-    .reg-photo-accent {
-        position: absolute;
-        left: -10px;
-        bottom: 0;
-        width: 72px;
-        height: 54px;
-        pointer-events: none;
-        z-index: 2;
+    .reg-card-body {
+        padding: clamp(1.35rem, 3.8vw, 2.25rem);
     }
 
-    /* Right Column: Single-Column Form Card */
-    .wl-card {
-        background-color: #FFFFFF;
-        border: 1px solid #DCE8E1;
-        border-radius: 16px;
-        box-shadow: 0 10px 30px rgba(10, 56, 33, 0.06);
-        padding: 30px 32px;
+    /* Stepper 1-2-3 */
+    .reg-stepper {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.6rem;
+        margin-bottom: 1.75rem;
     }
 
-    .wl-header {
-        padding-bottom: 18px;
-        margin-bottom: 22px;
-        border-bottom: 1px solid #E7F0EB;
-    }
-
-    .wl-title {
-        font-size: 1.45rem;
-        font-weight: 800;
-        color: #085A34;
-        letter-spacing: -0.02em;
-        margin-bottom: 4px;
-    }
-
-    .wl-subtitle {
-        font-size: 0.89rem;
-        color: #5C6B63;
-        margin: 0;
-    }
-
-    .wl-field {
-        margin-bottom: 18px;
-    }
-
-    .wl-label {
-        display: block;
-        font-size: 0.88rem;
-        font-weight: 700;
-        color: #162E24;
-        margin-bottom: 7px;
-    }
-
-    .wl-sub-label {
-        display: block;
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: #3D5247;
-        margin-bottom: 7px;
-    }
-
-    .wl-helper {
-        font-size: 0.78rem;
-        color: #607067;
-        margin-top: 6px;
-        line-height: 1.45;
-    }
-
-    /* Input with leading icon */
-    .wl-input-wrap {
-        position: relative;
-    }
-
-    .wl-input-icon {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #0A733E;
-        font-size: 1rem;
-        pointer-events: none;
-        line-height: 1;
-    }
-
-    .wl-input,
-    .wl-select {
-        width: 100%;
-        border: 1px solid #CBD9D1;
-        border-radius: 10px;
-        padding: 0.68rem 0.95rem 0.68rem 2.55rem;
-        font-size: 0.91rem;
-        color: #162E24;
-        background-color: #FFFFFF;
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .wl-input.no-icon {
-        padding-left: 0.95rem;
-    }
-
-    .wl-input::placeholder {
-        color: #8C9B93;
-    }
-
-    .wl-input:focus,
-    .wl-select:focus {
-        border-color: #097A4A;
-        box-shadow: 0 0 0 3px rgba(9, 122, 74, 0.12);
-        outline: none;
-    }
-
-    /* Strictly vertical radio option stack (no side-by-side form fields) */
-    .wl-radio-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    .wl-radio-option {
+    .reg-step-pill {
         display: flex;
         align-items: center;
-        gap: 11px;
-        width: 100%;
-        padding: 10px 14px;
-        border: 1px solid #D5E2DA;
-        border-radius: 10px;
-        background-color: #FFFFFF;
-        cursor: pointer;
-        margin: 0;
-        transition: border-color 0.15s ease, background-color 0.15s ease;
+        gap: 0.55rem;
+        padding: 0.65rem 0.75rem;
+        border-radius: 12px;
+        border: 1px solid #e1ece5;
+        background: #f8fbf9;
+        color: #607067;
+        font-size: 0.86rem;
+        font-weight: 600;
+        transition: all 0.15s ease;
     }
 
-    .wl-radio-option:hover {
-        border-color: #097A4A;
-        background-color: #F7FBF8;
-    }
-
-    .wl-radio-option input[type="radio"] {
-        width: 16px;
-        height: 16px;
-        accent-color: #085A34;
-        flex-shrink: 0;
-        margin: 0;
-        cursor: pointer;
-    }
-
-    .wl-radio-option:has(input[type="radio"]:checked) {
-        border-color: #085A34;
-        background-color: #EDF7F1;
-    }
-
-    .wl-radio-text {
-        font-size: 0.9rem;
-        font-weight: 500;
-        color: #162E24;
-        line-height: 1.35;
-    }
-
-    /* Conditional field box */
-    .wl-conditional {
-        margin-top: 12px;
-        padding: 14px 15px;
-        background-color: #F7FBF8;
-        border: 1px solid #D8E9DF;
-        border-radius: 10px;
-    }
-
-    .wl-schedule-block {
-        margin-top: 10px;
-    }
-
-    .wl-schedule-block + .wl-schedule-block {
-        margin-top: 14px;
-    }
-
-    /* Catatan Box */
-    .wl-note-box {
-        background-color: #FFFBEB;
-        border: 1px solid #F3E0A3;
-        border-radius: 10px;
-        padding: 15px 17px;
-        margin-top: 20px;
-        margin-bottom: 22px;
-        display: flex;
-        align-items: flex-start;
-        gap: 11px;
-    }
-
-    .wl-note-icon {
-        color: #B47B09;
-        font-size: 1.15rem;
-        line-height: 1.2;
-        flex-shrink: 0;
-        margin-top: 1px;
-    }
-
-    .wl-note-title {
-        font-size: 0.88rem;
-        font-weight: 700;
-        color: #6B4C07;
-        margin-bottom: 6px;
-    }
-
-    .wl-note-list {
-        margin: 0;
-        padding-left: 17px;
-        color: #463A1D;
-        font-size: 0.83rem;
-        line-height: 1.6;
-    }
-
-    .wl-note-list li + li {
-        margin-top: 3px;
-    }
-
-    /* Submit Button */
-    .wl-submit-btn {
-        width: 100%;
-        background-color: #085A34;
-        color: #FFFFFF;
-        border: 1px solid #085A34;
-        border-radius: 10px;
-        padding: 0.84rem 1.25rem;
-        font-size: 0.95rem;
-        font-weight: 700;
-        letter-spacing: 0.01em;
-        cursor: pointer;
+    .reg-step-num {
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        background: #e1ece5;
+        color: #3f5549;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 9px;
-        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+        font-size: 0.82rem;
+        font-weight: 800;
+        flex-shrink: 0;
     }
 
-    .wl-submit-btn:hover,
-    .wl-submit-btn:focus {
-        background-color: #064728;
-        border-color: #064728;
-        color: #FFFFFF;
-        transform: translateY(-1px);
+    .reg-step-pill.is-active {
+        background: #edf8f1;
+        border-color: #0f6b3a;
+        color: #085a34;
     }
 
-    .wl-submit-btn:active {
-        transform: translateY(0);
+    .reg-step-pill.is-active .reg-step-num {
+        background: #0f6b3a;
+        color: #ffffff;
     }
 
-    @media (max-width: 991.98px) {
-        .reg-photo-accent {
-            left: 6px;
-        }
+    .reg-step-pill.is-done {
+        background: #f3faf5;
+        border-color: #b7dfc8;
+        color: #0f6b3a;
+    }
+
+    .reg-step-pill.is-done .reg-step-num {
+        background: #198754;
+        color: #ffffff;
+    }
+
+    .reg-label {
+        display: block;
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: #162e24;
+        margin-bottom: 0.4rem;
+    }
+
+    .reg-input,
+    .reg-select {
+        min-height: 48px;
+        font-size: 0.97rem;
+        border-radius: 11px;
+        border: 1px solid #cedbd3;
+        padding: 0.6rem 0.9rem;
+    }
+
+    .reg-input:focus,
+    .reg-select:focus {
+        border-color: #0f6b3a;
+        box-shadow: 0 0 0 3px rgba(15, 107, 58, 0.14);
+    }
+
+    .reg-helper {
+        font-size: 0.84rem;
+        color: #5c6e64;
+        margin-top: 0.35rem;
+    }
+
+    /* Large Radio Cards (Step 2) */
+    .reg-radio-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.85rem;
+        padding: 1rem 1.1rem;
+        border-radius: 14px;
+        border: 2px solid #dce8e1;
+        background: #ffffff;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .reg-radio-card:hover {
+        border-color: #7cc49b;
+        background: #fafdfb;
+    }
+
+    .reg-radio-card input[type="radio"] {
+        width: 22px;
+        height: 22px;
+        accent-color: #0f6b3a;
+        margin-top: 2px;
+        flex-shrink: 0;
+        cursor: pointer;
+    }
+
+    .reg-radio-card:has(input:checked) {
+        border-color: #0f6b3a;
+        background: #f1faf4;
+        box-shadow: 0 4px 14px rgba(15, 107, 58, 0.10);
+    }
+
+    /* Clickable Schedule Cards (Step 3) */
+    .reg-choice-grid {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .reg-choice-grid.cols-2 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .reg-choice-grid.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .reg-choice-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0.95rem 0.75rem;
+        border-radius: 13px;
+        border: 2px solid #dce8e1;
+        background: #ffffff;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.93rem;
+        color: #162e24;
+        transition: all 0.15s ease;
+        min-height: 62px;
+    }
+
+    .reg-choice-card input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .reg-choice-card:hover {
+        border-color: #7cc49b;
+        background: #fafdfb;
+    }
+
+    .reg-choice-card:has(input:checked) {
+        border-color: #0f6b3a;
+        background: #edf8f1;
+        color: #085a34;
+        box-shadow: 0 4px 12px rgba(15, 107, 58, 0.12);
+    }
+
+    .reg-note-compact {
+        background: #fffbeb;
+        border: 1px solid #f3dfa2;
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        font-size: 0.88rem;
+        color: #6b4e09;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        line-height: 1.5;
+    }
+
+    .reg-bottom-info-bar {
+        margin-top: 1.25rem;
+        padding: 0.75rem 1rem;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid #e1ece5;
+        font-size: 0.82rem;
+        color: #4b5d53;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.45rem 1.1rem;
+        text-align: center;
+    }
+
+    .reg-bottom-info-bar a {
+        color: #0f6b3a;
+        font-weight: 600;
+        text-decoration: none;
     }
 
     @media (max-width: 575.98px) {
-        .wl-card {
-            padding: 22px 18px;
+        .reg-step-pill {
+            flex-direction: column;
+            text-align: center;
+            gap: 0.3rem;
+            padding: 0.55rem 0.4rem;
+            font-size: 0.78rem;
         }
 
-        .wl-title {
-            font-size: 1.32rem;
+        .reg-choice-grid.cols-2,
+        .reg-choice-grid.cols-3 {
+            grid-template-columns: 1fr;
         }
     }
 </style>
 @endpush
 
+@php
+    $initialStep = 1;
+    if ($errors->hasAny(['riwayat_kursus', 'tempat_kursus_sebelumnya'])) {
+        $initialStep = 2;
+    } elseif ($errors->hasAny(['pilihan_hari', 'pilihan_waktu'])) {
+        $initialStep = 3;
+    }
+@endphp
+
 @section('content')
 <div class="container">
-    <div class="row g-4 g-lg-5 align-items-start">
-        <!-- BAGIAN KIRI: INFORMASI PENDAFTARAN & FOTO KEGIATAN IEC -->
-        <div class="col-lg-5">
-            <h1 class="reg-left-title">
-                Pendaftaran<br>
-                <span>Calon Siswa Baru</span>
-            </h1>
-            <p class="reg-left-desc">
-                Lengkapi data diri sesuai dengan ketentuan. Penentuan kelas, level, dan jadwal dilakukan oleh Owner IEC.
-            </p>
-
-            <div class="reg-photo-card">
-                <div class="reg-photo-frame">
-                    <img
-                        src="{{ asset('images/hero-1.jpg') }}"
-                        alt="Kegiatan siswa International English Course (IEC) Parepare"
-                    >
+    <div class="reg-shell">
+        <div class="reg-card">
+            <div class="reg-card-accent" aria-hidden="true"></div>
+            <div class="reg-card-body">
+                <div class="text-center mb-4">
+                    <h1 class="fw-bold mb-1" style="font-size: clamp(1.35rem, 3vw, 1.65rem); color: #085a34;">
+                        Pendaftaran Calon Siswa Baru
+                    </h1>
+                    <p class="text-iec-muted mb-0" style="font-size: 0.92rem;">
+                        Lengkapi 3 langkah singkat di bawah ini untuk mendaftar di IEC.
+                    </p>
                 </div>
 
-                <!-- Subtle IEC book accent -->
-                <svg class="reg-photo-accent" viewBox="0 0 84 62" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M8 38L44 26L76 35L40 48L8 38Z" fill="#D9A86C"/>
-                    <path d="M8 38V46L40 57L76 43V35L40 48L8 38Z" fill="#B98345"/>
-                    <path d="M40 48L74 36.5V42L40 54.5V48Z" fill="#FAF6EF"/>
-                    <path d="M10 24L46 12L78 21L42 34L10 24Z" fill="#229954"/>
-                    <path d="M10 24V32L42 43L78 29V21L42 34L10 24Z" fill="#0B6E3B"/>
-                    <path d="M42 34L76 22.5V28L42 40.5V34Z" fill="#F2F8F4"/>
-                </svg>
-            </div>
-        </div>
-
-        <!-- BAGIAN KANAN: FORM PENDAFTARAN WAITING LIST -->
-        <div class="col-lg-7">
-            <div class="wl-card">
-                <div class="wl-header">
-                    <h2 class="wl-title">Form Pendaftaran Waiting List</h2>
-                    <p class="wl-subtitle">Isi semua data yang diperlukan dengan benar.</p>
+                <!-- Stepper 1 - 2 - 3 -->
+                <div class="reg-stepper" role="list" aria-label="Tahapan pendaftaran">
+                    <div class="reg-step-pill is-active" data-step-indicator="1" role="listitem">
+                        <span class="reg-step-num">1</span>
+                        <span>Data Diri</span>
+                    </div>
+                    <div class="reg-step-pill" data-step-indicator="2" role="listitem">
+                        <span class="reg-step-num">2</span>
+                        <span>Riwayat Kursus</span>
+                    </div>
+                    <div class="reg-step-pill" data-step-indicator="3" role="listitem">
+                        <span class="reg-step-num">3</span>
+                        <span>Jadwal</span>
+                    </div>
                 </div>
 
                 @include('partials.flash-alerts')
 
-                <form action="{{ route('pendaftaran.submit') }}" method="POST" id="waitingListForm">
+                <div id="stepValidationAlert" class="alert alert-danger d-none mb-3" style="border-radius: 12px; font-size: 0.9rem;"></div>
+
+                <form id="iecRegistrationForm" action="{{ route('pendaftaran.submit') }}" method="POST" novalidate>
                     @csrf
 
-                    <!-- BAGIAN 1: DATA DIRI CALON SISWA -->
-                    <div class="iec-form-section">
-                        <div class="iec-form-section-head">
-                            <span class="iec-form-section-num">1</span>
-                            <div>
-                                <div class="fw-bold" style="font-size: 15px; color: #162E24;">Data Diri Calon Siswa</div>
-                                <div class="text-iec-muted" style="font-size: 13px;">Lengkapi identitas dasar dan nomor WhatsApp aktif yang dapat dihubungi.</div>
-                            </div>
-                        </div>
-
-                    <!-- A. Nama Lengkap -->
-                    <div class="wl-field">
-                        <label for="nama_lengkap" class="wl-label">Nama Lengkap <span class="text-danger">*</span></label>
-                        <div class="wl-input-wrap">
-                            <i class="bi bi-person wl-input-icon" aria-hidden="true"></i>
+                    <!-- LANGKAH 1: DATA DIRI -->
+                    <div class="reg-step-pane" data-step-pane="1">
+                        <div class="mb-3">
+                            <label for="nama_lengkap" class="reg-label">Nama Lengkap <span class="text-danger">*</span></label>
                             <input
                                 type="text"
                                 id="nama_lengkap"
                                 name="nama_lengkap"
-                                class="form-control wl-input @error('nama_lengkap') is-invalid @enderror"
-                                placeholder="Masukkan nama lengkap"
+                                class="form-control reg-input @error('nama_lengkap') is-invalid @enderror"
+                                placeholder="Masukkan nama lengkap calon siswa"
                                 value="{{ old('nama_lengkap') }}"
                                 required
                             >
+                            <div class="reg-helper">Sesuai nama resmi calon siswa.</div>
+                            @error('nama_lengkap')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
-                        <div class="wl-helper">Tuliskan nama lengkap sesuai identitas calon siswa.</div>
-                        @error('nama_lengkap')
-                            <div class="invalid-feedback d-block">{{ $message }}</div>
-                        @enderror
-                    </div>
 
-                    <!-- B. Nomor WhatsApp -->
-                    <div class="wl-field">
-                        <label for="no_whatsapp" class="wl-label">Nomor WhatsApp <span class="text-danger">*</span></label>
-                        <div class="wl-input-wrap">
-                            <i class="bi bi-whatsapp wl-input-icon" aria-hidden="true"></i>
+                        <div class="mb-3">
+                            <label for="no_whatsapp" class="reg-label">Nomor WhatsApp <span class="text-danger">*</span></label>
                             <input
                                 type="tel"
                                 id="no_whatsapp"
                                 name="no_whatsapp"
-                                class="form-control wl-input @error('no_whatsapp') is-invalid @enderror"
-                                placeholder="08xxxxxxxxxx"
-                                inputmode="numeric"
-                                pattern="^08[0-9]{8,13}$"
-                                title="Nomor WhatsApp harus diawali 08 dan berisi 10 sampai 15 digit angka"
+                                class="form-control reg-input @error('no_whatsapp') is-invalid @enderror"
+                                placeholder="Contoh: 081234567890"
                                 value="{{ old('no_whatsapp') }}"
+                                inputmode="numeric"
                                 required
                             >
+                            <div class="reg-helper">Nomor aktif diawali 08 (10–15 digit angka).</div>
+                            @error('no_whatsapp')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
-                        <div class="wl-helper">Gunakan format nomor Indonesia yang diawali angka 08 (contoh: 081234567890).</div>
-                        @error('no_whatsapp')
-                            <div class="invalid-feedback d-block">{{ $message }}</div>
-                        @enderror
-                    </div>
 
-                    <!-- C. Jenjang Pendidikan -->
-                    <div class="wl-field">
-                        <label for="jenjang_pendidikan" class="wl-label">Jenjang Pendidikan <span class="text-danger">*</span></label>
-                        <div class="wl-input-wrap">
-                            <i class="bi bi-mortarboard wl-input-icon" aria-hidden="true"></i>
-                            <select id="jenjang_pendidikan" name="jenjang_pendidikan" class="form-select wl-select @error('jenjang_pendidikan') is-invalid @enderror" required>
+                        <div class="mb-3">
+                            <label for="email" class="reg-label">Alamat Email Aktif <span class="text-danger">*</span></label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                class="form-control reg-input @error('email') is-invalid @enderror"
+                                placeholder="contoh@email.com"
+                                value="{{ old('email', Auth::check() ? Auth::user()->email : '') }}"
+                                required
+                                autocomplete="email"
+                            >
+                            <div class="reg-helper">Dipakai untuk akun siswa dan pemulihan kata sandi jika lupa.</div>
+                            @error('email')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="jenjang_pendidikan" class="reg-label">Jenjang Pendidikan <span class="text-danger">*</span></label>
+                            <select id="jenjang_pendidikan" name="jenjang_pendidikan" class="form-select reg-select @error('jenjang_pendidikan') is-invalid @enderror" required>
                                 <option value="" disabled {{ old('jenjang_pendidikan') ? '' : 'selected' }}>Pilih jenjang pendidikan</option>
                                 @foreach(['SD', 'SMP', 'SMA', 'SMK', 'Umum'] as $jenjang)
                                     <option value="{{ $jenjang }}" {{ old('jenjang_pendidikan') === $jenjang ? 'selected' : '' }}>{{ $jenjang }}</option>
                                 @endforeach
                             </select>
+                            <div class="reg-helper">Membantu penentuan kategori kelas awal yang sesuai.</div>
+                            @error('jenjang_pendidikan')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
-                        <div class="wl-helper">Pilih jenjang pendidikan calon siswa saat ini.</div>
-                        @error('jenjang_pendidikan')
-                            <div class="invalid-feedback d-block">{{ $message }}</div>
-                        @enderror
-                    </div>
+
+                        <div class="d-flex justify-content-end">
+                            <button type="button" class="btn btn-iec px-4 py-2 fw-bold js-next-step" data-next="2" style="min-height: 46px; border-radius: 10px;">
+                                Lanjut ke Riwayat Kursus <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </div>
 
-                    <!-- BAGIAN 2: RIWAYAT KURSUS -->
-                    <div class="iec-form-section">
-                        <div class="iec-form-section-head">
-                            <span class="iec-form-section-num">2</span>
-                            <div>
-                                <div class="fw-bold" style="font-size: 15px; color: #162E24;">Riwayat Kursus Bahasa Inggris</div>
-                                <div class="text-iec-muted" style="font-size: 13px;">Informasi ini membantu Owner menentukan apakah perlu tes penempatan.</div>
+                    <!-- LANGKAH 2: RIWAYAT KURSUS -->
+                    <div class="reg-step-pane d-none" data-step-pane="2">
+                        <div class="mb-3">
+                            <label class="reg-label mb-2">Pernah mengikuti kursus bahasa Inggris sebelumnya? <span class="text-danger">*</span></label>
+                            <div class="d-flex flex-column gap-3">
+                                <label class="reg-radio-card" for="belum_pernah">
+                                    <input
+                                        type="radio"
+                                        name="riwayat_kursus"
+                                        id="belum_pernah"
+                                        value="Belum pernah"
+                                        {{ old('riwayat_kursus') === 'Belum pernah' ? 'checked' : '' }}
+                                        required
+                                    >
+                                    <div>
+                                        <div class="fw-bold" style="font-size: 1rem; color: #162e24;">Belum pernah</div>
+                                        <div class="text-iec-muted" style="font-size: 0.86rem;">
+                                            Kelas awal langsung ditentukan otomatis sesuai jenjang pendidikan (tanpa tes penempatan).
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="reg-radio-card" for="pernah">
+                                    <input
+                                        type="radio"
+                                        name="riwayat_kursus"
+                                        id="pernah"
+                                        value="Pernah"
+                                        {{ old('riwayat_kursus') === 'Pernah' ? 'checked' : '' }}
+                                        required
+                                    >
+                                    <div>
+                                        <div class="fw-bold" style="font-size: 1rem; color: #162e24;">Pernah mengikuti kursus</div>
+                                        <div class="text-iec-muted" style="font-size: 0.86rem;">
+                                            Akan mengikuti tes penempatan oleh Owner IEC agar kelas &amp; level sesuai kemampuan.
+                                        </div>
+                                    </div>
+                                </label>
                             </div>
+                            @error('riwayat_kursus')<div class="invalid-feedback d-block mt-2">{{ $message }}</div>@enderror
                         </div>
 
-                    <!-- D. Riwayat Kursus Bahasa Inggris -->
-                    <div class="wl-field">
-                        <label class="wl-label">Pernah mengikuti kursus bahasa Inggris sebelumnya? <span class="text-danger">*</span></label>
-                        <div class="wl-radio-stack">
-                            <label class="wl-radio-option" for="belum_pernah">
-                                <input
-                                    type="radio"
-                                    name="riwayat_kursus"
-                                    id="belum_pernah"
-                                    value="Belum pernah"
-                                    {{ old('riwayat_kursus') === 'Belum pernah' ? 'checked' : '' }}
-                                    required
-                                >
-                                <span class="wl-radio-text">Belum pernah</span>
-                            </label>
-
-                            <label class="wl-radio-option" for="pernah">
-                                <input
-                                    type="radio"
-                                    name="riwayat_kursus"
-                                    id="pernah"
-                                    value="Pernah"
-                                    {{ old('riwayat_kursus') === 'Pernah' ? 'checked' : '' }}
-                                    required
-                                >
-                                <span class="wl-radio-text">Pernah</span>
-                            </label>
-                        </div>
-
-                        <div id="tempatKursusWrapper" class="wl-conditional d-none">
-                            <label for="tempat_kursus_sebelumnya" class="wl-label mb-2">Nama tempat kursus sebelumnya <span class="text-danger">*</span></label>
+                        <div id="tempatKursusWrapper" class="mb-4 d-none">
+                            <label for="tempat_kursus_sebelumnya" class="reg-label">Nama Tempat Kursus Sebelumnya <span class="text-danger">*</span></label>
                             <input
                                 type="text"
                                 id="tempat_kursus_sebelumnya"
                                 name="tempat_kursus_sebelumnya"
-                                class="form-control wl-input no-icon @error('tempat_kursus_sebelumnya') is-invalid @enderror"
-                                placeholder="Masukkan nama tempat kursus sebelumnya"
+                                class="form-control reg-input @error('tempat_kursus_sebelumnya') is-invalid @enderror"
+                                placeholder="Tuliskan nama lembaga kursus sebelumnya"
                                 value="{{ old('tempat_kursus_sebelumnya') }}"
                             >
-                            @error('tempat_kursus_sebelumnya')
-                                <div class="invalid-feedback d-block">{{ $message }}</div>
-                            @enderror
+                            @error('tempat_kursus_sebelumnya')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
-                        @error('riwayat_kursus')
-                            <div class="invalid-feedback d-block">{{ $message }}</div>
-                        @enderror
+
+                        <div class="d-flex justify-content-between gap-2 pt-2">
+                            <button type="button" class="btn btn-iec-outline px-4 py-2 fw-semibold js-prev-step" data-prev="1" style="min-height: 46px; border-radius: 10px;">
+                                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Kembali
+                            </button>
+                            <button type="button" class="btn btn-iec px-4 py-2 fw-bold js-next-step" data-next="3" style="min-height: 46px; border-radius: 10px;">
+                                Lanjut ke Jadwal <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </div>
-                    </div>
 
-                    <!-- BAGIAN 3: PREFERENSI JADWAL -->
-                    <div class="iec-form-section">
-                        <div class="iec-form-section-head">
-                            <span class="iec-form-section-num">3</span>
-                            <div>
-                                <div class="fw-bold" style="font-size: 15px; color: #162E24;">Preferensi Hari &amp; Waktu Belajar</div>
-                                <div class="text-iec-muted" style="font-size: 13px;">Pilih hari dan jam yang biasanya bisa Anda ikuti sebagai bahan pertimbangan Owner.</div>
-                            </div>
-                        </div>
-
-                    <!-- E. Pilihan Jadwal -->
-                    <div class="wl-field">
-                        <label class="wl-label mb-1">Hari dan waktu yang dapat diikuti <span class="text-danger">*</span></label>
-                        <div class="wl-helper mt-0 mb-3">
-                            Jadwal yang dipilih merupakan informasi ketersediaan atau preferensi Anda, bukan jadwal kelas final.
-                        </div>
-
-                        <div class="wl-schedule-block">
-                            <span class="wl-sub-label">Pilihan hari</span>
-                            <div class="wl-radio-stack">
-                                <label class="wl-radio-option" for="hari_sen_rab_jum">
-                                    <input
-                                        type="radio"
-                                        name="pilihan_hari"
-                                        id="hari_sen_rab_jum"
-                                        value="Senin / Rabu / Jumat"
-                                        {{ old('pilihan_hari') === 'Senin / Rabu / Jumat' ? 'checked' : '' }}
-                                        required
-                                    >
-                                    <span class="wl-radio-text">Senin / Rabu / Jumat</span>
+                    <!-- LANGKAH 3: JADWAL & KONFIRMASI -->
+                    <div class="reg-step-pane d-none" data-step-pane="3">
+                        <div class="mb-3">
+                            <label class="reg-label mb-2">Pilih Hari Belajar <span class="text-danger">*</span></label>
+                            <div class="reg-choice-grid cols-2">
+                                <label class="reg-choice-card" for="hari_sen_rab_jum">
+                                    <input type="radio" name="pilihan_hari" id="hari_sen_rab_jum" value="Senin / Rabu / Jumat" {{ old('pilihan_hari') === 'Senin / Rabu / Jumat' ? 'checked' : '' }} required>
+                                    <span>Senin / Rabu / Jumat</span>
                                 </label>
-
-                                <label class="wl-radio-option" for="hari_sel_kam_sab">
-                                    <input
-                                        type="radio"
-                                        name="pilihan_hari"
-                                        id="hari_sel_kam_sab"
-                                        value="Selasa / Kamis / Sabtu"
-                                        {{ old('pilihan_hari') === 'Selasa / Kamis / Sabtu' ? 'checked' : '' }}
-                                        required
-                                    >
-                                    <span class="wl-radio-text">Selasa / Kamis / Sabtu</span>
+                                <label class="reg-choice-card" for="hari_sel_kam_sab">
+                                    <input type="radio" name="pilihan_hari" id="hari_sel_kam_sab" value="Selasa / Kamis / Sabtu" {{ old('pilihan_hari') === 'Selasa / Kamis / Sabtu' ? 'checked' : '' }} required>
+                                    <span>Selasa / Kamis / Sabtu</span>
                                 </label>
                             </div>
+                            @error('pilihan_hari')<div class="invalid-feedback d-block mt-1">{{ $message }}</div>@enderror
                         </div>
 
-                        <div class="wl-schedule-block">
-                            <span class="wl-sub-label">Pilihan waktu</span>
-                            <div class="wl-radio-stack">
-                                <label class="wl-radio-option" for="waktu_1">
-                                    <input
-                                        type="radio"
-                                        name="pilihan_waktu"
-                                        id="waktu_1"
-                                        value="15.00–16.30"
-                                        {{ old('pilihan_waktu') === '15.00–16.30' ? 'checked' : '' }}
-                                        required
-                                    >
-                                    <span class="wl-radio-text">15.00–16.30</span>
+                        <div class="mb-3">
+                            <label class="reg-label mb-2">Pilih Jam Belajar (WITA) <span class="text-danger">*</span></label>
+                            <div class="reg-choice-grid cols-3">
+                                <label class="reg-choice-card" for="waktu_1">
+                                    <input type="radio" name="pilihan_waktu" id="waktu_1" value="15.00–16.30" {{ old('pilihan_waktu') === '15.00–16.30' ? 'checked' : '' }} required>
+                                    <span>15.00 – 16.30</span>
                                 </label>
-
-                                <label class="wl-radio-option" for="waktu_2">
-                                    <input
-                                        type="radio"
-                                        name="pilihan_waktu"
-                                        id="waktu_2"
-                                        value="16.30–18.00"
-                                        {{ old('pilihan_waktu') === '16.30–18.00' ? 'checked' : '' }}
-                                        required
-                                    >
-                                    <span class="wl-radio-text">16.30–18.00</span>
+                                <label class="reg-choice-card" for="waktu_2">
+                                    <input type="radio" name="pilihan_waktu" id="waktu_2" value="16.30–18.00" {{ old('pilihan_waktu') === '16.30–18.00' ? 'checked' : '' }} required>
+                                    <span>16.30 – 18.00</span>
                                 </label>
-
-                                <label class="wl-radio-option" for="waktu_3">
-                                    <input
-                                        type="radio"
-                                        name="pilihan_waktu"
-                                        id="waktu_3"
-                                        value="19.00–20.30"
-                                        {{ old('pilihan_waktu') === '19.00–20.30' ? 'checked' : '' }}
-                                        required
-                                    >
-                                    <span class="wl-radio-text">19.00–20.30</span>
+                                <label class="reg-choice-card" for="waktu_3">
+                                    <input type="radio" name="pilihan_waktu" id="waktu_3" value="19.00–20.30" {{ old('pilihan_waktu') === '19.00–20.30' ? 'checked' : '' }} required>
+                                    <span>19.00 – 20.30</span>
                                 </label>
                             </div>
+                            @error('pilihan_waktu')<div class="invalid-feedback d-block mt-1">{{ $message }}</div>@enderror
                         </div>
 
                         <input type="hidden" name="jadwal" id="jadwal_combined" value="{{ old('jadwal') }}">
-                    </div>
-                    </div>
 
-                    <!-- Catatan -->
-                    <div class="wl-note-box">
-                        <i class="bi bi-info-circle wl-note-icon" aria-hidden="true"></i>
-                        <div>
-                            <div class="wl-note-title">Catatan:</div>
-                            <ul class="wl-note-list">
-                                <li>Pendaftaran ini merupakan waiting list (daftar antrean).</li>
-                                <li>Jenis kelas dan level akan ditentukan oleh Owner IEC.</li>
-                                <li>Siswa yang pernah mengikuti kursus bahasa Inggris sebelumnya wajib mengikuti tes penempatan langsung oleh Owner IEC.</li>
-                                <li>Jadwal yang dipilih merupakan preferensi dan belum menjamin penempatan.</li>
-                            </ul>
+                        <!-- Catatan Padat 1 Kalimat -->
+                        <div class="reg-note-compact mb-3">
+                            <i class="bi bi-info-circle-fill mt-1 flex-shrink-0" aria-hidden="true"></i>
+                            <span>Jadwal di atas merupakan preferensi awal Anda; penempatan kelas dan ketersediaan kuota (maks. 13 siswa) diproses sesuai aturan IEC.</span>
+                        </div>
+
+                        <!-- Persetujuan WhatsApp -->
+                        <div class="mb-4">
+                            <label class="d-flex align-items-start gap-2 p-3 rounded-3 border bg-white" for="whatsapp_consent" style="cursor: pointer;">
+                                <input
+                                    type="checkbox"
+                                    name="whatsapp_consent"
+                                    id="whatsapp_consent"
+                                    value="1"
+                                    {{ old('whatsapp_consent') ? 'checked' : '' }}
+                                    style="width: 19px; height: 19px; accent-color: #0f6b3a; margin-top: 2px; flex-shrink: 0;"
+                                >
+                                <span style="font-size: 0.88rem; color: #2a3e33; line-height: 1.5;">
+                                    Saya menyetujui menerima notifikasi WhatsApp resmi dari IEC terkait <strong>penempatan kelas</strong> dan <strong>konfirmasi keikutsertaan</strong>.
+                                </span>
+                            </label>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+                            <button type="button" class="btn btn-iec-outline px-4 py-2 fw-semibold js-prev-step" data-prev="2" style="min-height: 46px; border-radius: 10px;">
+                                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Kembali
+                            </button>
+                            <button type="submit" class="btn btn-iec px-4 py-2 fw-bold flex-grow-1 flex-sm-grow-0" style="min-height: 46px; border-radius: 10px; font-size: 0.98rem;">
+                                <i class="bi bi-send-fill me-1" aria-hidden="true"></i>Daftar Sekarang
+                            </button>
+                        </div>
+
+                        <div class="pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <span class="text-iec-muted" style="font-size: 0.85rem;">Butuh bantuan mengisi formulir?</span>
+                            <a
+                                href="https://wa.me/6282293259049?text={{ urlencode('Halo Admin IEC, saya butuh bantuan untuk mengisi formulir pendaftaran kursus.') }}"
+                                target="_blank"
+                                rel="noopener"
+                                class="btn btn-sm btn-iec-outline d-inline-flex align-items-center gap-1"
+                                style="border-radius: 9px;"
+                            >
+                                <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                                <span>Bantuan Admin (WhatsApp)</span>
+                            </a>
                         </div>
                     </div>
-
-                    <!-- Persetujuan Notifikasi WhatsApp (Opt-in aktif, tidak tercentang otomatis) -->
-                    <div class="wl-field">
-                        <label class="wl-radio-option" for="whatsapp_consent" style="align-items: flex-start;">
-                            <input
-                                type="checkbox"
-                                name="whatsapp_consent"
-                                id="whatsapp_consent"
-                                value="1"
-                                style="width: 17px; height: 17px; accent-color: #085A34; margin-top: 2px; flex-shrink: 0;"
-                            >
-                            <span class="wl-radio-text" style="font-size: 0.85rem; line-height: 1.5;">
-                                Saya menyetujui menerima notifikasi WhatsApp resmi dari IEC terkait <strong>penempatan kelas</strong> dan <strong>konfirmasi keikutsertaan</strong>. Persetujuan ini dapat dicabut kapan saja melalui akun siswa.
-                            </span>
-                        </label>
-                    </div>
-
-                    <!-- Tombol Pendaftaran -->
-                    <button type="submit" class="wl-submit-btn">
-                        <i class="bi bi-send-fill" aria-hidden="true"></i>
-                        <span>Daftar Sekarang</span>
-                    </button>
                 </form>
-
-                <div class="mt-4">
-                    @include('partials.whatsapp-help-button', [
-                        'mode' => 'card',
-                        'title' => 'Kesulitan Mengisi Formulir?',
-                        'description' => 'Hubungi Admin IEC lewat WhatsApp, kami siap membantu proses pendaftaran Anda.',
-                        'buttonLabel' => 'Bantuan via WhatsApp',
-                        'message' => 'Halo Admin IEC, saya butuh bantuan untuk mengisi formulir pendaftaran kursus.',
-                    ])
-                </div>
             </div>
+        </div>
+
+        <div class="reg-bottom-info-bar">
+            <span><i class="bi bi-geo-alt-fill text-iec me-1" aria-hidden="true"></i>Jln. H. Agussalim No. 150, Parepare</span>
+            <span><i class="bi bi-clock text-iec me-1" aria-hidden="true"></i>14.30–20.30 WITA</span>
+            <a href="https://wa.me/6282293259049" target="_blank" rel="noopener">
+                <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>+62 822-9325-9049
+            </a>
         </div>
     </div>
 </div>
@@ -638,52 +539,131 @@
 @push('scripts')
 <script>
     (function () {
-        const radioBelum = document.getElementById('belum_pernah');
+        let currentStep = {{ $initialStep }};
+        const panes = document.querySelectorAll('[data-step-pane]');
+        const indicators = document.querySelectorAll('[data-step-indicator]');
+        const alertBox = document.getElementById('stepValidationAlert');
         const radioPernah = document.getElementById('pernah');
+        const radioBelum = document.getElementById('belum_pernah');
         const tempatWrapper = document.getElementById('tempatKursusWrapper');
         const tempatInput = document.getElementById('tempat_kursus_sebelumnya');
         const waInput = document.getElementById('no_whatsapp');
-        const hariInputs = document.querySelectorAll('input[name="pilihan_hari"]');
-        const waktuInputs = document.querySelectorAll('input[name="pilihan_waktu"]');
         const jadwalCombined = document.getElementById('jadwal_combined');
+        const form = document.getElementById('iecRegistrationForm');
+
+        function showAlert(msg) {
+            if (!alertBox) return;
+            alertBox.textContent = msg;
+            alertBox.classList.remove('d-none');
+        }
+
+        function hideAlert() {
+            if (!alertBox) return;
+            alertBox.classList.add('d-none');
+        }
+
+        function goToStep(step) {
+            currentStep = step;
+            hideAlert();
+            panes.forEach(function (pane) {
+                const s = Number(pane.getAttribute('data-step-pane'));
+                pane.classList.toggle('d-none', s !== step);
+            });
+            indicators.forEach(function (ind) {
+                const s = Number(ind.getAttribute('data-step-indicator'));
+                ind.classList.toggle('is-active', s === step);
+                ind.classList.toggle('is-done', s < step);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
         function toggleTempatKursus() {
-            if (radioPernah.checked) {
+            if (radioPernah && radioPernah.checked) {
                 tempatWrapper.classList.remove('d-none');
                 tempatInput.setAttribute('required', 'required');
             } else {
                 tempatWrapper.classList.add('d-none');
                 tempatInput.removeAttribute('required');
-                tempatInput.value = '';
             }
         }
 
         function syncJadwal() {
-            const selectedHari = document.querySelector('input[name="pilihan_hari"]:checked');
-            const selectedWaktu = document.querySelector('input[name="pilihan_waktu"]:checked');
-            if (selectedHari && selectedWaktu) {
-                jadwalCombined.value = selectedHari.value + ' • ' + selectedWaktu.value;
-            } else {
-                jadwalCombined.value = '';
-            }
+            const h = document.querySelector('input[name="pilihan_hari"]:checked');
+            const w = document.querySelector('input[name="pilihan_waktu"]:checked');
+            jadwalCombined.value = (h && w) ? (h.value + ' • ' + w.value) : '';
         }
 
-        waInput.addEventListener('input', function () {
-            this.value = this.value.replace(/[^0-9]/g, '');
-            if (this.value && !this.value.startsWith('08')) {
-                this.setCustomValidity('Nomor WhatsApp harus diawali dengan angka 08.');
-            } else {
-                this.setCustomValidity('');
+        function validateStep(step) {
+            if (step === 1) {
+                const nama = document.getElementById('nama_lengkap').value.trim();
+                const wa = waInput.value.trim();
+                const email = document.getElementById('email').value.trim();
+                const jenjang = document.getElementById('jenjang_pendidikan').value;
+
+                if (!nama) { showAlert('Nama lengkap wajib diisi.'); return false; }
+                if (!/^08[0-9]{8,13}$/.test(wa)) { showAlert('Nomor WhatsApp harus diawali 08 dan berisi 10–15 digit angka.'); return false; }
+                if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showAlert('Alamat email aktif wajib diisi dengan format yang valid.'); return false; }
+                if (!jenjang) { showAlert('Silakan pilih jenjang pendidikan Anda.'); return false; }
+                return true;
             }
+            if (step === 2) {
+                const riwayat = document.querySelector('input[name="riwayat_kursus"]:checked');
+                if (!riwayat) { showAlert('Silakan pilih riwayat kursus bahasa Inggris Anda.'); return false; }
+                if (riwayat.value === 'Pernah' && !tempatInput.value.trim()) {
+                    showAlert('Nama tempat kursus sebelumnya wajib diisi.');
+                    return false;
+                }
+                return true;
+            }
+            if (step === 3) {
+                const h = document.querySelector('input[name="pilihan_hari"]:checked');
+                const w = document.querySelector('input[name="pilihan_waktu"]:checked');
+                if (!h) { showAlert('Silakan pilih hari belajar terlebih dahulu.'); return false; }
+                if (!w) { showAlert('Silakan pilih jam belajar terlebih dahulu.'); return false; }
+                syncJadwal();
+                return true;
+            }
+            return true;
+        }
+
+        document.querySelectorAll('.js-next-step').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const next = Number(btn.getAttribute('data-next'));
+                if (validateStep(currentStep)) {
+                    goToStep(next);
+                }
+            });
         });
 
-        radioBelum.addEventListener('change', toggleTempatKursus);
-        radioPernah.addEventListener('change', toggleTempatKursus);
-        hariInputs.forEach(function (el) { el.addEventListener('change', syncJadwal); });
-        waktuInputs.forEach(function (el) { el.addEventListener('change', syncJadwal); });
+        document.querySelectorAll('.js-prev-step').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                goToStep(Number(btn.getAttribute('data-prev')));
+            });
+        });
+
+        if (radioPernah) radioPernah.addEventListener('change', toggleTempatKursus);
+        if (radioBelum) radioBelum.addEventListener('change', toggleTempatKursus);
+        document.querySelectorAll('input[name="pilihan_hari"], input[name="pilihan_waktu"]').forEach(function (el) {
+            el.addEventListener('change', syncJadwal);
+        });
+
+        if (waInput) {
+            waInput.addEventListener('input', function () {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        }
+
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                if (!validateStep(1)) { e.preventDefault(); goToStep(1); validateStep(1); return; }
+                if (!validateStep(2)) { e.preventDefault(); goToStep(2); validateStep(2); return; }
+                if (!validateStep(3)) { e.preventDefault(); return; }
+            });
+        }
 
         toggleTempatKursus();
         syncJadwal();
+        goToStep(currentStep);
     })();
 </script>
 @endpush

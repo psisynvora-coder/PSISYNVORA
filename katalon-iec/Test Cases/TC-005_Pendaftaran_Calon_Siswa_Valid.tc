@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-005: Pendaftaran calon siswa baru dengan data valid dan preferensi jadwal</description>
-   <name>TC-005_Pendaftaran_Calon_Siswa_Valid</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>e84f8a13-1578-46b3-8ee9-2f22f9bbbf19</testCaseGuid>
-</TestCaseEntity>

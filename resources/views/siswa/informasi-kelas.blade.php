@@ -9,427 +9,484 @@
 
 @push('styles')
 <style>
-    /* Banner with subtle decorative open book */
-    .ik-banner {
-        background: linear-gradient(135deg, #097A4A 0%, #07613B 100%);
-        color: #FFFFFF;
-        border-radius: 14px;
-        padding: 24px 28px;
+    .ik-page-head {
         margin-bottom: 18px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        position: relative;
-        overflow: hidden;
     }
 
-    .ik-banner h1 {
-        font-size: 1.65rem;
-        font-weight: 800;
-        margin: 0 0 5px 0;
-        letter-spacing: -0.02em;
-    }
-
-    .ik-banner p {
-        margin: 0;
-        font-size: 0.9rem;
-        color: rgba(255, 255, 255, 0.9);
-    }
-
-    .ik-banner-art {
-        width: 68px;
-        height: 54px;
-        opacity: 0.24;
-        flex-shrink: 0;
-    }
-
-    /* Kelompok Tujuan Anda Card */
-    .ik-target-card {
-        background-color: #FFFFFF;
-        border: 1px solid #DCE8E1;
-        border-radius: 14px;
-        padding: 24px 28px;
-        margin-bottom: 16px;
-        display: flex;
-        align-items: center;
-        gap: 28px;
-    }
-
-    .ik-target-visual {
-        width: 112px;
-        height: 112px;
-        border-radius: 50%;
-        background-color: #EDF7F1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-
-    .ik-target-divider {
-        width: 1px;
-        align-self: stretch;
-        background-color: #E6EFEA;
-        flex-shrink: 0;
-    }
-
-    .ik-target-kicker {
-        font-size: 0.98rem;
-        font-weight: 700;
-        color: #085A34;
-        margin-bottom: 8px;
-    }
-
-    .ik-status-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.78rem;
-        font-weight: 700;
-        padding: 4px 12px;
-        border-radius: 999px;
-        margin-bottom: 10px;
-    }
-
-    .ik-status-badge.waiting {
-        background-color: #FEF3C7;
-        color: #92400E;
-    }
-
-    .ik-status-badge.placed {
-        background-color: #EBF6F0;
-        color: #097A4A;
-    }
-
-    .ik-target-heading {
+    .ik-page-head h1 {
         font-size: 1.45rem;
         font-weight: 800;
         color: #132A1F;
         letter-spacing: -0.02em;
-        margin-bottom: 6px;
+        margin: 0 0 4px 0;
     }
 
-    .ik-target-desc {
-        font-size: 0.89rem;
-        color: #4D5E55;
-        line-height: 1.6;
+    .ik-page-head p {
         margin: 0;
+        font-size: 0.88rem;
+        color: #5C6B63;
     }
 
-    .ik-placement-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px 24px;
-        margin-top: 12px;
-    }
-
-    .ik-placement-item {
-        font-size: 0.86rem;
-    }
-
-    .ik-placement-label {
-        color: #667085;
-        font-size: 0.78rem;
-        font-weight: 600;
-        margin-bottom: 2px;
-    }
-
-    .ik-placement-val {
-        color: #132A1F;
-        font-weight: 700;
-    }
-
-    /* Waiting List Info Strip */
-    .ik-notice-box {
-        border-radius: 12px;
-        padding: 13px 18px;
+    /* Kartu Kelas Kamu */
+    .ik-my-card {
+        background-color: #FFFFFF;
+        border: 1px solid #DCE8E1;
+        border-left: 4px solid #097A4A;
+        border-radius: 14px;
+        padding: 20px 24px;
         margin-bottom: 24px;
+    }
+
+    .ik-my-card.tone-amber {
+        border-left-color: #D97706;
+        background-color: #FFFDF7;
+    }
+
+    .ik-my-top {
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 12px;
-        font-size: 0.87rem;
-        line-height: 1.5;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
     }
 
-    .ik-notice-box.tone-green {
-        background-color: #EBF6F0;
-        border: 1px solid #D3EAE0;
-        color: #163C29;
+    .ik-my-kicker {
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #085A34;
     }
 
-    .ik-notice-box.tone-amber {
-        background-color: #FFFBEB;
-        border: 1px solid #F3E0A3;
-        color: #5C4308;
-    }
-
-    .ik-notice-icon {
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-        font-size: 0.95rem;
-    }
-
-    .ik-notice-box.tone-green .ik-notice-icon {
-        background-color: #D5EFE2;
-        color: #097A4A;
-    }
-
-    .ik-notice-box.tone-amber .ik-notice-icon {
-        background-color: #FDE68A;
+    .ik-my-card.tone-amber .ik-my-kicker {
         color: #92400E;
     }
 
-    /* Section Title */
-    .ik-section-title {
-        font-size: 1.05rem;
+    .ik-my-title {
+        font-size: 1.2rem;
         font-weight: 800;
-        color: #085A34;
+        color: #132A1F;
+        letter-spacing: -0.015em;
+        margin: 0 0 6px 0;
+    }
+
+    .ik-my-desc {
+        font-size: 0.88rem;
+        color: #4D5E55;
+        line-height: 1.55;
+        margin: 0;
+    }
+
+    .ik-my-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px 18px;
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid #E8F0EC;
+    }
+
+    .ik-my-label {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #667085;
+        margin-bottom: 2px;
+    }
+
+    .ik-my-val {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #132A1F;
+    }
+
+    /* Section Header & Filter */
+    .ik-section-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
         margin-bottom: 14px;
     }
 
-    /* Program Cards (2 Columns) */
-    .ik-program-card {
+    .ik-section-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #132A1F;
+        margin: 0;
+    }
+
+    .ik-section-sub {
+        font-size: 0.82rem;
+        color: #5C6B63;
+        margin: 2px 0 0 0;
+    }
+
+    .ik-filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .ik-filter-btn {
+        border: 1px solid #D5E3DB;
+        background-color: #FFFFFF;
+        color: #365043;
+        border-radius: 999px;
+        padding: 5px 13px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .ik-filter-btn:hover {
+        border-color: #097A4A;
+        color: #097A4A;
+    }
+
+    .ik-filter-btn.is-active {
+        background-color: #097A4A;
+        border-color: #097A4A;
+        color: #FFFFFF;
+    }
+
+    /* Kartu Kelas Sedang Berjalan */
+    .ik-class-card {
         background-color: #FFFFFF;
         border: 1px solid #DCE8E1;
         border-radius: 14px;
         padding: 18px 20px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 14px;
         height: 100%;
-    }
-
-    .ik-program-left {
         display: flex;
-        align-items: center;
-        gap: 14px;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .ik-program-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background-color: #EDF7F1;
-        color: #097A4A;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.45rem;
-        flex-shrink: 0;
+    .ik-class-card.is-highlight {
+        border-color: #86C9A8;
+        background-color: #FAFFFC;
     }
 
-    .ik-program-name {
-        font-size: 1.05rem;
+    .ik-class-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .ik-class-name {
+        font-size: 1.02rem;
         font-weight: 800;
         color: #132A1F;
-        margin-bottom: 2px;
+        margin: 0;
+        line-height: 1.3;
     }
 
-    .ik-program-levels {
-        font-size: 0.83rem;
-        color: #5C6B63;
-    }
-
-    .ik-quota-pill {
-        background-color: #EDF7F1;
-        color: #085A34;
-        border-radius: 999px;
-        padding: 6px 13px;
-        font-size: 0.78rem;
-        font-weight: 700;
-        display: inline-flex;
+    .ik-class-tags {
+        display: flex;
         align-items: center;
         gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 5px;
+    }
+
+    .ik-tag-match {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background-color: #EBF6F0;
+        color: #085A34;
+    }
+
+    .ik-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 4px 11px;
+        border-radius: 999px;
         white-space: nowrap;
         flex-shrink: 0;
     }
 
-    /* Bottom Catatan Box */
-    .ik-note-box {
-        background-color: #FFF8E1;
-        border: 1px solid #F3DFA2;
-        border-radius: 12px;
-        padding: 15px 18px;
-        display: flex;
-        align-items: flex-start;
-        gap: 13px;
-        font-size: 0.85rem;
-        line-height: 1.6;
-        color: #463814;
+    .ik-status-pill.is-open {
+        background-color: #EBF6F0;
+        color: #085A34;
     }
 
-    .ik-note-icon {
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        background-color: #FDE68A;
-        color: #7C5806;
-        display: inline-flex;
+    .ik-status-pill.is-full {
+        background-color: #FEF3C7;
+        color: #92400E;
+    }
+
+    .ik-status-pill.is-closed {
+        background-color: #F2F4F7;
+        color: #475467;
+    }
+
+    .ik-class-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.85rem;
+        color: #42544B;
+    }
+
+    .ik-class-meta-row {
+        display: flex;
         align-items: center;
-        justify-content: center;
-        font-size: 0.95rem;
+        gap: 8px;
+    }
+
+    .ik-class-meta-row i {
+        color: #097A4A;
+        font-size: 0.9rem;
         flex-shrink: 0;
+    }
+
+    .ik-class-foot {
+        padding-top: 10px;
+        border-top: 1px solid #EEF4F0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.8rem;
+        color: #5C6B63;
+    }
+
+    .ik-empty-box {
+        background-color: #FFFFFF;
+        border: 1px dashed #CBDAD1;
+        border-radius: 14px;
+        padding: 28px 20px;
+        text-align: center;
+        color: #5C6B63;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+    }
+
+    /* Catatan Ketentuan Ringkas */
+    .ik-note-box {
+        background-color: #FFFBEB;
+        border: 1px solid #F3E0A3;
+        border-radius: 12px;
+        padding: 13px 16px;
+        display: flex;
+        align-items: flex-start;
+        gap: 11px;
+        font-size: 0.84rem;
+        line-height: 1.55;
+        color: #4A3B14;
+    }
+
+    .ik-note-box i {
+        color: #B45309;
+        font-size: 1rem;
         margin-top: 1px;
+        flex-shrink: 0;
     }
 
     @media (max-width: 767.98px) {
-        .ik-target-card {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 16px;
-            padding: 20px;
+        .ik-my-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
-        .ik-target-visual {
-            width: 82px;
-            height: 82px;
-        }
-
-        .ik-target-divider {
-            display: none;
-        }
-
-        .ik-placement-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .ik-program-card {
-            flex-wrap: wrap;
+        .ik-my-card {
+            padding: 18px;
         }
     }
 </style>
 @endpush
 
 @section('content')
-    <!-- 1. Banner Informasi Kelas -->
-    <div class="ik-banner">
-        <div>
-            <h1>Informasi Kelas</h1>
-            <p>Lihat program kelas, level, dan ketentuan pembelajaran di IEC.</p>
-        </div>
-        <svg class="ik-banner-art d-none d-sm-block" viewBox="0 0 72 56" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M6 12C15 10 26 12 36 18V50C26 44 15 42 6 44V12Z" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M66 12C57 10 46 12 36 18V50C46 44 57 42 66 44V12Z" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M14 22H28M14 30H28M44 22H58M44 30H58" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-    </div>
-
-    <!-- 2. Kelompok Tujuan Anda -->
-    <div class="ik-target-card">
-        <div class="ik-target-visual" aria-hidden="true">
-            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="10" y="14" width="38" height="36" rx="6" fill="#FFFFFF" stroke="#085A34" stroke-width="2.6"/>
-                <path d="M10 24H48" stroke="#085A34" stroke-width="2.6"/>
-                <path d="M10 20C10 16.6863 12.6863 14 16 14H42C45.3137 14 48 16.6863 48 20V24H10V20Z" fill="#097A4A"/>
-                <path d="M20 10V17M29 10V17M38 10V17" stroke="#085A34" stroke-width="2.6" stroke-linecap="round"/>
-                <rect x="17" y="30" width="5" height="5" rx="1" fill="#CBE7D8"/>
-                <rect x="26" y="30" width="5" height="5" rx="1" fill="#CBE7D8"/>
-                <rect x="35" y="30" width="5" height="5" rx="1" fill="#CBE7D8"/>
-                <rect x="17" y="39" width="5" height="5" rx="1" fill="#CBE7D8"/>
-                <rect x="26" y="39" width="5" height="5" rx="1" fill="#CBE7D8"/>
-                <circle cx="44" cy="44" r="11" fill="#FFFFFF" stroke="#085A34" stroke-width="2.6"/>
-                <path d="M44 39V44.5L47.5 46.5" stroke="#085A34" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-        </div>
-
-        <div class="ik-target-divider" aria-hidden="true"></div>
-
-        <div class="flex-grow-1">
-            <div class="ik-target-kicker">Kelompok Tujuan Anda</div>
-
-            @if($isPlaced && $penempatanDetail)
-                <div class="mb-2">
-                    @include('partials.status-badge', ['status' => 'Sudah ditentukan', 'tone' => 'green', 'size' => 'sm'])
-                </div>
-                <div class="ik-target-heading">{{ $penempatanDetail['jenis_kelas'] }} {{ $penempatanDetail['level_kelas'] }}</div>
-
-                <div class="ik-placement-grid">
-                    <div class="ik-placement-item">
-                        <div class="ik-placement-label">Jenis Kelas</div>
-                        <div class="ik-placement-val">{{ $penempatanDetail['jenis_kelas'] }}</div>
-                    </div>
-                    <div class="ik-placement-item">
-                        <div class="ik-placement-label">Level Kelas</div>
-                        <div class="ik-placement-val">{{ $penempatanDetail['level_kelas'] }}</div>
-                    </div>
-                    <div class="ik-placement-item">
-                        <div class="ik-placement-label">Hari Pembelajaran</div>
-                        <div class="ik-placement-val">{{ $penempatanDetail['hari'] }}</div>
-                    </div>
-                    <div class="ik-placement-item">
-                        <div class="ik-placement-label">Jam Pembelajaran</div>
-                        <div class="ik-placement-val">{{ $penempatanDetail['jam'] }}</div>
-                    </div>
-                </div>
-            @else
-                <div class="mb-2">
-                    @include('partials.status-badge', ['status' => 'Belum ditentukan', 'tone' => 'gray', 'size' => 'sm'])
-                </div>
-                <div class="ik-target-heading">Menunggu Penempatan</div>
-                <p class="ik-target-desc">
-                    Jenis kelas, level, dan jadwal pembelajaran Anda akan diinformasikan setelah ditentukan oleh Owner IEC.
-                </p>
-            @endif
-        </div>
-    </div>
-
-    <!-- 3. Informasi Waiting List / Status -->
-    <div class="ik-notice-box tone-{{ $statusNotice['tone'] }}">
-        <span class="ik-notice-icon" aria-hidden="true">
-            <i class="bi bi-info-circle"></i>
-        </span>
-        <div>
-            <strong>{{ $statusNotice['lead'] }}</strong> {{ $statusNotice['body'] }}
-        </div>
-    </div>
-
-    <!-- 4. Pilihan Program IEC (2 Kolom) -->
     @php
-        $programs = [
-            ['nama' => 'Children', 'icon' => 'bi-people-fill'],
-            ['nama' => 'Elementary', 'icon' => 'bi-mortarboard-fill'],
-            ['nama' => 'Intermediate', 'icon' => 'bi-bar-chart-line-fill'],
-            ['nama' => 'Conversation', 'icon' => 'bi-chat-dots-fill'],
-        ];
+        $kelasBerjalanList = $kelasBerjalan ?? collect();
+        $programFilters = $kelasBerjalanList
+            ->pluck('jenis_kelas')
+            ->filter()
+            ->unique()
+            ->values();
     @endphp
 
-    <div class="ik-section-title">Pilihan Program IEC</div>
-    <div class="row g-3 mb-4">
-        @foreach($programs as $program)
-            <div class="col-md-6">
-                <div class="ik-program-card">
-                    <div class="ik-program-left">
-                        <div class="ik-program-icon" aria-hidden="true">
-                            <i class="bi {{ $program['icon'] }}"></i>
-                        </div>
-                        <div>
-                            <div class="ik-program-name">{{ $program['nama'] }}</div>
-                            <div class="ik-program-levels">Level 1 &amp; Level 2</div>
-                        </div>
-                    </div>
-                    <span class="ik-quota-pill">
-                        <i class="bi bi-people-fill" aria-hidden="true"></i>
-                        <span>Maks. 13 siswa</span>
-                    </span>
-                </div>
-            </div>
-        @endforeach
+    <!-- 1. Header Ringkas -->
+    <div class="ik-page-head">
+        <h1>Informasi Kelas</h1>
+        <p>Status kelasmu dan daftar kelas IEC yang sedang berjalan saat ini.</p>
     </div>
 
-    <!-- 5. Catatan Ketentuan Kenaikan Level -->
-    <div class="ik-note-box">
-        <span class="ik-note-icon" aria-hidden="true">
-            <i class="bi bi-mortarboard-fill"></i>
-        </span>
+    <!-- 2. Status Kelas Kamu -->
+    <div class="ik-my-card {{ ($isPlaced && $penempatanDetail) ? '' : 'tone-amber' }}">
+        <div class="ik-my-top">
+            <span class="ik-my-kicker">Kelas Kamu</span>
+            @if($isPlaced && $penempatanDetail)
+                @include('partials.status-badge', ['status' => 'Sudah ditentukan', 'tone' => 'green', 'size' => 'sm'])
+            @else
+                @include('partials.status-badge', ['status' => 'Belum ditentukan', 'tone' => 'yellow', 'size' => 'sm'])
+            @endif
+        </div>
+
+        @if($isPlaced && $penempatanDetail)
+            <h2 class="ik-my-title">{{ $penempatanDetail['jenis_kelas'] }} {{ $penempatanDetail['level_kelas'] }}</h2>
+            <p class="ik-my-desc">Kamu sudah ditempatkan di kelas berikut. Periksa jadwal belajarmu di bawah ini.</p>
+
+            <div class="ik-my-grid">
+                <div>
+                    <div class="ik-my-label">Program</div>
+                    <div class="ik-my-val">{{ $penempatanDetail['jenis_kelas'] }}</div>
+                </div>
+                <div>
+                    <div class="ik-my-label">Level</div>
+                    <div class="ik-my-val">{{ $penempatanDetail['level_kelas'] }}</div>
+                </div>
+                <div>
+                    <div class="ik-my-label">Hari Belajar</div>
+                    <div class="ik-my-val">{{ $penempatanDetail['hari'] }}</div>
+                </div>
+                <div>
+                    <div class="ik-my-label">Jam Belajar</div>
+                    <div class="ik-my-val">{{ $penempatanDetail['jam'] }}</div>
+                </div>
+            </div>
+        @else
+            <h2 class="ik-my-title">{{ $statusNotice['lead'] ?? 'Menunggu Penentuan Kelas' }}</h2>
+            <p class="ik-my-desc">
+                {{ $statusNotice['body'] ?? 'Program, level, dan jadwal belajarmu akan dikabarkan melalui WhatsApp dan Notifikasi setelah ditentukan oleh Owner IEC.' }}
+            </p>
+        @endif
+    </div>
+
+    <!-- 3. Daftar Kelas yang Sedang Berjalan (Dinamis dari Database) -->
+    <div class="ik-section-bar">
         <div>
-            <strong>Catatan:</strong> Kenaikan dari Level 1 ke Level 2 mensyaratkan lulus ujian Level 1. Ketentuan ini berlaku untuk semua jenis kelas. Siswa yang tidak lulus ujian Level 1 harus mengulang Level 1 terlebih dahulu dan tidak dapat langsung melanjutkan ke Level 2.
+            <h2 class="ik-section-title">Kelas yang Sedang Berjalan</h2>
+            <p class="ik-section-sub">
+                Menampilkan {{ $kelasBerjalanList->count() }} kelas aktif saat ini di IEC.
+            </p>
+        </div>
+
+        @if($programFilters->count() > 1)
+            <div class="ik-filter-bar" role="group" aria-label="Filter program kelas">
+                <button type="button" class="ik-filter-btn is-active" data-ik-filter="all">Semua</button>
+                @foreach($programFilters as $prog)
+                    <button type="button" class="ik-filter-btn" data-ik-filter="{{ mb_strtolower($prog) }}">{{ $prog }}</button>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
+    @if($kelasBerjalanList->isEmpty())
+        <div class="ik-empty-box">
+            <i class="bi bi-calendar-x d-block fs-4 mb-2 text-muted" aria-hidden="true"></i>
+            Belum ada kelas yang sedang berjalan saat ini. Jadwal kelas baru akan muncul setelah dibuka oleh Owner IEC.
+        </div>
+    @else
+        <div class="row g-3 mb-4" id="ikKelasGrid">
+            @foreach($kelasBerjalanList as $kelas)
+                @php
+                    $isOpen = $kelas['status_penerimaan'] === 'Aktif';
+                    $isFull = $kelas['status_penerimaan'] === 'Penuh';
+                    $pillClass = $isOpen ? 'is-open' : ($isFull ? 'is-full' : 'is-closed');
+                    $pillLabel = $isOpen
+                        ? 'Tersedia'
+                        : ($isFull ? 'Penuh' : 'Pendaftaran Ditutup');
+                @endphp
+                <div class="col-md-6 ik-class-col" data-ik-program="{{ mb_strtolower($kelas['jenis_kelas']) }}">
+                    <div class="ik-class-card {{ ($kelas['is_kelas_siswa'] || $kelas['is_sesuai_level']) ? 'is-highlight' : '' }}">
+                        <div>
+                            <div class="ik-class-head">
+                                <div>
+                                    <h3 class="ik-class-name">{{ $kelas['nama_kelas'] }}</h3>
+                                    @if($kelas['is_kelas_siswa'] || $kelas['is_sesuai_level'])
+                                        <div class="ik-class-tags">
+                                            @if($kelas['is_kelas_siswa'])
+                                                <span class="ik-tag-match">
+                                                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i> Kelasmu
+                                                </span>
+                                            @elseif($kelas['is_sesuai_level'])
+                                                <span class="ik-tag-match">
+                                                    <i class="bi bi-star-fill" aria-hidden="true"></i> Sesuai levelmu
+                                                </span>
+                                            @endif
+                                        </div>
+                                    @endif
+                                </div>
+
+                                <span class="ik-status-pill {{ $pillClass }}">
+                                    {{ $pillLabel }}
+                                </span>
+                            </div>
+
+                            <div class="ik-class-meta mt-3">
+                                <div class="ik-class-meta-row">
+                                    <i class="bi bi-calendar-week" aria-hidden="true"></i>
+                                    <span>{{ $kelas['jadwal'] }}</span>
+                                </div>
+                                @if(!empty($kelas['nama_guru']))
+                                    <div class="ik-class-meta-row">
+                                        <i class="bi bi-person-badge" aria-hidden="true"></i>
+                                        <span>Pengajar: {{ $kelas['nama_guru'] }}</span>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+
+                        <div class="ik-class-foot">
+                            <span>
+                                @if($isOpen)
+                                    Sisa {{ $kelas['sisa_tempat'] }} kursi dari {{ $kelas['kapasitas'] }} siswa
+                                @elseif($isFull)
+                                    Kapasitas penuh ({{ $kelas['jumlah_siswa'] }}/{{ $kelas['kapasitas'] }} siswa)
+                                @else
+                                    Kelas sudah berjalan ({{ $kelas['jumlah_siswa'] }}/{{ $kelas['kapasitas'] }} siswa)
+                                @endif
+                            </span>
+                            <span class="fw-semibold text-success">Sedang Berjalan</span>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    @endif
+
+    <!-- 4. Ketentuan Singkat -->
+    <div class="ik-note-box">
+        <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
+        <div>
+            <strong>Ketentuan Level:</strong> Kenaikan dari Level 1 ke Level 2 memerlukan kelulusan ujian Level 1. Jika belum lulus, siswa mengulang Level 1 terlebih dahulu.
         </div>
     </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const buttons = document.querySelectorAll('[data-ik-filter]');
+        const cards = document.querySelectorAll('.ik-class-col');
+        if (!buttons.length || !cards.length) return;
+
+        buttons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                const target = btn.getAttribute('data-ik-filter');
+                buttons.forEach(function (b) { b.classList.remove('is-active'); });
+                btn.classList.add('is-active');
+
+                cards.forEach(function (col) {
+                    const prog = col.getAttribute('data-ik-program');
+                    col.style.display = (target === 'all' || prog === target) ? '' : 'none';
+                });
+            });
+        });
+    });
+</script>
+@endpush

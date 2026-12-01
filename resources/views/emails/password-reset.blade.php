@@ -12,8 +12,12 @@
         </div>
         <div style="padding:26px 28px;line-height:1.65;font-size:14px;">
             <p style="margin-top:0;">Halo <strong>{{ $user->name }}</strong>,</p>
-            <p>Kami menerima permintaan untuk mengatur ulang kata sandi akun IEC Anda (username: <strong>{{ $user->username }}</strong>).</p>
-            <p>Klik tombol di bawah ini untuk membuat kata sandi baru. Tautan ini hanya berlaku selama <strong>{{ $expiresMinutes }} menit</strong> dan hanya dapat digunakan <strong>satu kali</strong>:</p>
+            <p>Kami menerima permintaan pemulihan akun IEC yang terhubung dengan alamat email ini. Berikut informasi username terdaftar Anda:</p>
+            <div style="background:#f4faf6;border:1px solid #b7dfc8;border-radius:10px;padding:14px 18px;margin:16px 0;">
+                <div style="font-size:12px;color:#475569;text-transform:uppercase;letter-spacing:0.04em;">Username Akun Anda</div>
+                <div style="font-size:20px;font-weight:700;color:#15294b;margin-top:4px;">{{ $user->username }}</div>
+            </div>
+            <p>Jika Anda juga perlu mengatur ulang kata sandi, klik tombol di bawah ini untuk membuat kata sandi baru. Tautan ini berlaku selama <strong>{{ $expiresMinutes }} menit</strong> dan hanya dapat digunakan <strong>satu kali</strong>:</p>
             <p style="margin:22px 0;">
                 <a href="{{ $resetUrl }}" style="display:inline-block;background:#0f6b3a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:700;">Atur Ulang Kata Sandi</a>
             </p>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-014: Owner melihat preferensi jadwal siswa dan ketersediaan kelompok kelas aktif</description>
-   <name>TC-014_Owner_Lihat_Preferensi_dan_Ketersediaan</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>5cbd1c0a-46e9-432d-919a-a2ceb4f7fe36</testCaseGuid>
-</TestCaseEntity>

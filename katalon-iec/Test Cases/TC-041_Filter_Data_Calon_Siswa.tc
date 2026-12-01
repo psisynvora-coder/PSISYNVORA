@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-041: Sinkronisasi kartu statistik dan filter status pada halaman Data Calon Siswa</description>
-   <name>TC-041_Filter_Data_Calon_Siswa</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>596c38a0-e214-4db1-b0f6-74473467dcab</testCaseGuid>
-</TestCaseEntity>

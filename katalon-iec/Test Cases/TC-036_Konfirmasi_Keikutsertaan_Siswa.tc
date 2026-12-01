@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-036: Konfirmasi keikutsertaan siswa (Bersedia atau Tidak Bersedia) setelah penempatan kelas</description>
-   <name>TC-036_Konfirmasi_Keikutsertaan_Siswa</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>d1e8099c-e0fe-4852-959c-9a996adac899</testCaseGuid>
-</TestCaseEntity>

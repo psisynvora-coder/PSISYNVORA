@@ -31,6 +31,9 @@ class AdminDashboardController extends Controller
             'kelas.jadwal',
         ])
             ->where('status', 'Menunggu')
+            ->when(Schema::hasColumn('waiting_lists', 'waiting_list_type'), function ($q) {
+                $q->where('waiting_list_type', WaitingList::TYPE_PENEMPATAN);
+            })
             ->whereHas('pendaftaran', function ($q) use ($hasEligibilityCols) {
                 if ($hasEligibilityCols) {
                     $q->where('penempatan_oleh_owner', true)
@@ -336,12 +339,33 @@ class AdminDashboardController extends Controller
         // 5. Pending Owner placement decisions (single source of truth shared with calonSiswa)
         $menungguProsesPenempatanCount = $this->pendingOwnerPlacementQuery($hasEligibilityCols)->count();
 
+        // 6. Tugas dinamis lain & Notifikasi kelas baru dibuka oleh Owner
+        $siapSawCount = (clone $officialWlQuery)->whereNull('ranking')->count();
+        $siapPenempatanCount = (clone $officialWlQuery)->whereNotNull('ranking')->count();
+        $dpKedaluwarsaCount = Schema::hasColumn('pendaftarans', 'status_alur')
+            ? Pendaftaran::where('status_alur', Pendaftaran::STATUS_ALUR_KEDALUWARSA)
+                ->where('sumber_dp_pembukaan_kelas', true)
+                ->count()
+            : 0;
+        $notifikasiKelasDibuka = Schema::hasTable('notifikasi_admins')
+            ? \App\Models\NotifikasiAdmin::with(['kelas.level', 'kelas.jadwal'])
+                ->where('user_id', Auth::id())
+                ->orderByDesc('tanggal_kirim')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get()
+            : collect();
+
         return view('admin.dashboard', compact(
             'calonSiswaCount',
             'menungguVerifikasiCount',
             'waitingListCount',
             'kelompokKelasAktifCount',
             'menungguProsesPenempatanCount',
+            'siapSawCount',
+            'siapPenempatanCount',
+            'dpKedaluwarsaCount',
+            'notifikasiKelasDibuka',
             'waitingListTerbaru',
             'kelasAktifList'
         ));
@@ -430,13 +454,42 @@ class AdminDashboardController extends Controller
         }
 
         $waitingLists = $query->get();
+
+        // Jalur 1 — Waiting List Pembukaan Kelas (Tanpa DP, dipisahkan ketat dari Jalur 2 SAW)
+        $openingQuery = WaitingList::with(['pendaftaran.siswa', 'level', 'jadwal'])
+            ->when(Schema::hasColumn('waiting_lists', 'waiting_list_type'), function ($q) {
+                $q->where('waiting_list_type', WaitingList::TYPE_PEMBUKAAN_KELAS);
+            })
+            ->whereIn('status', ['Menunggu Pembukaan Kelas', 'Menunggu Konfirmasi Keikutsertaan', 'Menunggu Pembayaran'])
+            ->orderBy('tgl_masuk', 'asc')
+            ->orderBy('id', 'asc');
+
+        if ($levelFilter && Schema::hasColumn('waiting_lists', 'level_id')) {
+            $openingQuery->where('level_id', $levelFilter);
+        }
+        if ($jadwalFilter && Schema::hasColumn('waiting_lists', 'jadwal_id')) {
+            $openingQuery->where('jadwal_id', $jadwalFilter);
+        }
+
+        $openingWaitingLists = $openingQuery->get();
+
         $levels = Level::orderByRaw("CASE jenis_kelas WHEN 'Children' THEN 1 WHEN 'Elementary' THEN 2 WHEN 'Intermediate' THEN 3 WHEN 'Conversation' THEN 4 ELSE 5 END ASC")
             ->orderBy('nama_level')
             ->get();
         $jadwals = Jadwal::orderBy('id')->get();
 
+        $peminatKedaluwarsa = Schema::hasColumn('pendaftarans', 'status_alur')
+            ? Pendaftaran::with(['siswa', 'kelas.level', 'kelas.jadwal', 'level', 'jadwal'])
+                ->where('status_alur', Pendaftaran::STATUS_ALUR_KEDALUWARSA)
+                ->where('sumber_dp_pembukaan_kelas', true)
+                ->orderByDesc('updated_at')
+                ->get()
+            : collect();
+
         return view('admin.waiting-list', compact(
             'waitingLists',
+            'openingWaitingLists',
+            'peminatKedaluwarsa',
             'levels',
             'jadwals',
             'levelFilter',
@@ -745,6 +798,24 @@ class AdminDashboardController extends Controller
             && Schema::hasColumn('pendaftarans', 'nominal_dp');
 
         $pendaftarans = Pendaftaran::with(['siswa', 'level', 'jadwal', 'kelas.level', 'kelas.jadwal', 'verifier'])
+            ->whereNotIn('status', [
+                'Menunggu Pembukaan Kelas',
+                'Menunggu Keputusan Siswa',
+                'Menunggu Konfirmasi Keikutsertaan',
+                'Dibatalkan oleh Siswa',
+                'Dibatalkan',
+            ])
+            ->whereDoesntHave('waitingList', function ($q) {
+                if (Schema::hasColumn('waiting_lists', 'waiting_list_type')) {
+                    $q->where('waiting_list_type', WaitingList::TYPE_PEMBUKAAN_KELAS)
+                        ->whereIn('status', [
+                            'Menunggu Pembukaan Kelas',
+                            'Menunggu Keputusan Siswa',
+                            'Menunggu Konfirmasi Keikutsertaan',
+                            'Dibatalkan',
+                        ]);
+                }
+            })
             ->when($hasEligibilityCols, function ($q) {
                 $q->orderByRaw("CASE WHEN status_pembayaran = 'Menunggu Verifikasi' THEN 0 WHEN status_pembayaran = 'Perlu Perbaikan' THEN 1 WHEN status_pembayaran = 'Menunggu Bukti Pembayaran' THEN 2 WHEN status_pembayaran = 'Belum Bayar' THEN 3 ELSE 4 END ASC");
             })
@@ -1015,5 +1086,16 @@ class AdminDashboardController extends Controller
         }
 
         return Storage::disk('public')->response($setting->image_path);
+    }
+
+    public function kirimUlangNotifikasiDp(Pendaftaran $pendaftaran, \App\Services\AturanPembukaanService $aturanService)
+    {
+        try {
+            $aturanService->resendExpiredDpNotificationByAdmin($pendaftaran);
+        } catch (InvalidArgumentException $e) {
+            return redirect()->back()->withErrors(['waiting_list' => $e->getMessage()]);
+        }
+
+        return redirect()->back()->with('success', 'Notifikasi pembayaran DP berhasil dikirim ulang. Status siswa kembali ke Menunggu DP dengan batas waktu baru.');
     }
 }

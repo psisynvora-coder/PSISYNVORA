@@ -166,4 +166,30 @@ class OwnerMonitoringPageTest extends TestCase
         $filtered->assertViewHas('ujianTerlaksanaCount', 1);
         $filtered->assertViewHas('perluTindakLanjutCount', 0);
     }
+
+    public function test_evaluasi_page_lists_all_eight_class_categories_and_runs_evaluation(): void
+    {
+        $owner = $this->createOwner();
+
+        foreach (['Children', 'Elementary', 'Intermediate', 'Conversation'] as $jenis) {
+            foreach (['Level 1', 'Level 2'] as $lvl) {
+                Level::create([
+                    'jenis_kelas' => $jenis,
+                    'nama_level' => $lvl,
+                ]);
+            }
+        }
+
+        $resp = $this->actingAs($owner)->get(route('owner.evaluasi'));
+        $resp->assertOk();
+        foreach (['Children', 'Elementary', 'Intermediate', 'Conversation'] as $jenis) {
+            foreach (['Level 1', 'Level 2'] as $lvl) {
+                $resp->assertSee($jenis . ' ' . $lvl);
+            }
+        }
+
+        $this->actingAs($owner)->post(route('owner.evaluasi.run'))
+            ->assertRedirect(route('owner.evaluasi'))
+            ->assertSessionHas('success');
+    }
 }

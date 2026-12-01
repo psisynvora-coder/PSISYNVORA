@@ -346,48 +346,103 @@
         </div>
     </div>
 
-    <!-- 3. Kartu Gabungan "Perlu Tindakan" -->
+    <!-- 3. Kartu Gabungan "Perlu Dikerjakan" (hanya tampilkan tugas dengan jumlah > 0) -->
+    @php
+        $tugasAdmin = array_values(array_filter([
+            $menungguVerifikasiCount > 0 ? [
+                'icon' => 'bi-credit-card',
+                'label' => 'Pembayaran menunggu verifikasi',
+                'count' => $menungguVerifikasiCount,
+                'tone' => 'amber',
+                'btn_label' => 'Verifikasi Pembayaran',
+                'btn_class' => 'btn-iec',
+                'url' => route('admin.verifikasi-pembayaran'),
+            ] : null,
+            $menungguProsesPenempatanCount > 0 ? [
+                'icon' => 'bi-people',
+                'label' => 'Calon siswa menunggu keputusan Penempatan Owner',
+                'count' => $menungguProsesPenempatanCount,
+                'tone' => 'blue',
+                'btn_label' => 'Lihat Daftar',
+                'btn_class' => 'btn-iec-outline',
+                'url' => route('admin.calon-siswa', ['filter' => 'menunggu_owner']),
+            ] : null,
+            ($siapSawCount ?? 0) > 0 ? [
+                'icon' => 'bi-bar-chart',
+                'label' => 'Perbarui peringkat prioritas Waiting List',
+                'count' => $siapSawCount,
+                'tone' => 'blue',
+                'btn_label' => 'Buka Pengurutan Prioritas',
+                'btn_class' => 'btn-iec-outline',
+                'url' => route('admin.proses-saw'),
+            ] : null,
+            ($siapPenempatanCount ?? 0) > 0 ? [
+                'icon' => 'bi-mortarboard',
+                'label' => 'Tempatkan siswa sesuai urutan prioritas',
+                'count' => $siapPenempatanCount,
+                'tone' => 'blue',
+                'btn_label' => 'Buka Penempatan Siswa',
+                'btn_class' => 'btn-iec-outline',
+                'url' => route('admin.penempatan-siswa'),
+            ] : null,
+            ($dpKedaluwarsaCount ?? 0) > 0 ? [
+                'icon' => 'bi-clock-history',
+                'label' => 'Peminat pembukaan kelas kedaluwarsa bayar DP (dapat dikirim ulang)',
+                'count' => $dpKedaluwarsaCount,
+                'tone' => 'amber',
+                'btn_label' => 'Buka Waiting List',
+                'btn_class' => 'btn-iec-outline',
+                'url' => route('admin.waiting-list'),
+            ] : null,
+        ]));
+    @endphp
     <div class="iec-card mb-4">
         <div class="adm-card-head">
             <i class="bi bi-clipboard-check" aria-hidden="true"></i>
-            <span>Perlu Tindakan</span>
+            <span>Perlu Dikerjakan</span>
         </div>
-        <div class="adm-task-list">
-            <div class="adm-task-row flex-wrap">
-                <span class="adm-task-left">
-                    <i class="bi bi-credit-card" aria-hidden="true"></i>
-                    <span>Pembayaran menunggu verifikasi</span>
-                    <span class="adm-count-pill amber">{{ $menungguVerifikasiCount }}</span>
-                </span>
-                <a href="{{ route('admin.verifikasi-pembayaran') }}" class="btn btn-sm btn-iec">Verifikasi Pembayaran</a>
+        @if(empty($tugasAdmin))
+            <div class="text-iec-muted py-3 text-center" style="font-size: 0.9rem;">
+                Tidak ada tugas saat ini
             </div>
-
-            <div class="adm-task-row flex-wrap">
-                <span class="adm-task-left">
-                    <i class="bi bi-people" aria-hidden="true"></i>
-                    <span>Calon siswa menunggu keputusan Penempatan Owner</span>
-                    <span class="adm-count-pill blue">{{ $menungguProsesPenempatanCount }}</span>
-                </span>
-                <a href="{{ route('admin.calon-siswa', ['filter' => 'menunggu_owner']) }}" class="btn btn-sm btn-iec-outline">Lihat Daftar</a>
+        @else
+            <div class="adm-task-list">
+                @foreach($tugasAdmin as $t)
+                    <div class="adm-task-row flex-wrap">
+                        <span class="adm-task-left">
+                            <i class="bi {{ $t['icon'] }}" aria-hidden="true"></i>
+                            <span>{{ $t['label'] }}</span>
+                            <span class="adm-count-pill {{ $t['tone'] }}">{{ $t['count'] }}</span>
+                        </span>
+                        <a href="{{ $t['url'] }}" class="btn btn-sm {{ $t['btn_class'] }}">{{ $t['btn_label'] }}</a>
+                    </div>
+                @endforeach
             </div>
-
-            <div class="adm-task-row flex-wrap">
-                <span class="adm-task-left">
-                    <i class="bi bi-bar-chart" aria-hidden="true"></i>
-                    <span>Perbarui peringkat prioritas Waiting List</span>
-                </span>
-                <a href="{{ route('admin.proses-saw') }}" class="btn btn-sm btn-iec-outline">Buka Pengurutan Prioritas</a>
-            </div>
-
-            <div class="adm-task-row flex-wrap">
-                <span class="adm-task-left">
-                    <i class="bi bi-mortarboard" aria-hidden="true"></i>
-                    <span>Tempatkan siswa sesuai urutan prioritas</span>
-                </span>
-                <a href="{{ route('admin.penempatan-siswa') }}" class="btn btn-sm btn-iec-outline">Buka Penempatan Siswa</a>
-            </div>
-        </div>
+        @endif
     </div>
+
+    <!-- 3b. Notifikasi Kelas Baru Dibuka oleh Owner -->
+    @if(isset($notifikasiKelasDibuka) && $notifikasiKelasDibuka->isNotEmpty())
+        <div class="iec-card mb-4" style="border-left: 4px solid #097A4A;">
+            <div class="adm-card-head">
+                <i class="bi bi-bell-fill" aria-hidden="true"></i>
+                <span>Kelas Baru Dibuka oleh Owner</span>
+            </div>
+            <div class="d-flex flex-column gap-2">
+                @foreach($notifikasiKelasDibuka as $nAdm)
+                    <div class="p-3 rounded-3 border bg-white d-flex flex-wrap justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="fw-bold text-dark" style="font-size: 0.9rem;">{{ $nAdm->judul }}</div>
+                            <div class="text-iec-muted mt-1" style="font-size: 0.84rem;">{{ $nAdm->pesan }}</div>
+                        </div>
+                        <span class="text-iec-muted" style="font-size: 0.76rem; white-space: nowrap;">
+                            {{ $nAdm->tanggal_kirim ? $nAdm->tanggal_kirim->format('d M Y, H.i') . ' WITA' : '' }}
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     <!-- 4. Waiting List Terbaru & Data Kelompok Kelas -->
     <div class="row g-3">

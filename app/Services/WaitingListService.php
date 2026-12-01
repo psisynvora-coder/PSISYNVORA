@@ -412,6 +412,9 @@ class WaitingListService
 
         $candidates = WaitingList::with(['pendaftaran.siswa', 'pendaftaran.jadwal', 'kelas.jadwal'])
             ->where('status', 'Menunggu')
+            ->when(Schema::hasColumn('waiting_lists', 'waiting_list_type'), function ($q) {
+                $q->where('waiting_list_type', WaitingList::TYPE_PENEMPATAN);
+            })
             ->where('kelas_id', $kelasId)
             ->whereNotIn('id', $placedWlIds)
             ->whereHas('pendaftaran', function ($q) use ($hasEligibilityCols, $kelasId) {
@@ -436,12 +439,15 @@ class WaitingListService
                 ->where('waiting_list_id', $wl->id)
                 ->pluck('nilai', 'kriteria_saw_id');
 
-            // C1: Lama Menunggu
+            // C1: Lama Menunggu — dihitung dari TANGGAL PENDAFTARAN (tgl_daftar), bukan tanggal bayar DP
+            $tglDaftar = $wl->pendaftaran?->tgl_daftar;
             $c1 = $storedValues->has($kriteriaList['C1']->id)
                 ? (float) $storedValues[$kriteriaList['C1']->id]
-                : ($wl->lama_menunggu > 0
-                    ? (float) $wl->lama_menunggu
-                    : ($wl->tgl_masuk ? (float) max(1, Carbon::parse($wl->tgl_masuk)->diffInDays(now()) + 1) : null));
+                : ($tglDaftar
+                    ? (float) max(1, Carbon::parse($tglDaftar)->startOfDay()->diffInDays(now()->startOfDay()) + 1)
+                    : ($wl->lama_menunggu > 0
+                        ? (float) $wl->lama_menunggu
+                        : ($wl->tgl_masuk ? (float) max(1, Carbon::parse($wl->tgl_masuk)->diffInDays(now()) + 1) : null)));
 
             // C2: Kecocokan Jadwal
             $c2 = $storedValues->has($kriteriaList['C2']->id)
@@ -611,7 +617,11 @@ class WaitingListService
         ]);
 
         $waitingList->update(['status' => 'Ditempatkan']);
-        $pendaftaran->update(['status' => 'Ditempatkan']);
+        $pUpdate = ['status' => 'Ditempatkan'];
+        if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+            $pUpdate['status_alur'] = Pendaftaran::STATUS_ALUR_DITEMPATKAN;
+        }
+        $pendaftaran->update($pUpdate);
 
         $newCount = (int) $kelas->jumlah_siswa + 1;
         $maxKuota = min((int) ($kelas->kuota ?? 13), 13);
@@ -674,10 +684,20 @@ class WaitingListService
         $paymentStatus = mb_strtolower((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar'));
         if ($paymentStatus === '' || $paymentStatus === 'belum bayar') {
             $pendaftaran->status = 'Menunggu Pembayaran';
+            if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
+                $pendaftaran->batas_waktu_pilihan_at = null;
+            }
         } elseif ($paymentStatus === 'menunggu verifikasi') {
             $pendaftaran->status = 'Menunggu Verifikasi Pembayaran';
+            if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_VERIFIKASI_DP;
+            }
         } elseif ($paymentStatus === 'perlu perbaikan') {
             $pendaftaran->status = 'Perlu Perbaikan Pembayaran';
+            if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
+            }
         }
 
         $pendaftaran->save();
@@ -776,6 +796,14 @@ class WaitingListService
                 $pendaftaran->nominal_dp = $this->resolveNominalDp($jenisKelas, $kelas->level ? $kelas->level->nama_level : null);
             }
             $pendaftaran->status = PenawaranJadwal::STATUS_MENUNGGU_RESPONS;
+            if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_PENAWARAN_DIKIRIM;
+                $batasJam = (int) (DB::table('aturan_pembukaan_kelas')
+                    ->where('kode_aturan', 'BATAS_WAKTU_PILIHAN_JAM')
+                    ->value('nilai_kondisi') ?? 48);
+                $pendaftaran->batas_waktu_pilihan_at = now()->addHours(max(1, $batasJam));
+                $pendaftaran->pengingat_pilihan_sent_at = null;
+            }
             $pendaftaran->save();
 
             $this->createNotificationOnce(
@@ -897,6 +925,10 @@ class WaitingListService
                     $pendaftaran->nominal_dp = $this->resolveNominalDp($kelas->level->jenis_kelas, $kelas->level->nama_level);
                 }
                 $pendaftaran->status = 'Menunggu Pembayaran DP';
+                if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                    $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
+                    $pendaftaran->batas_waktu_pilihan_at = null;
+                }
                 $pendaftaran->save();
             }
 
@@ -1026,10 +1058,31 @@ class WaitingListService
             }
         }
 
+        if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+            if ($pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_KEDALUWARSA) {
+                throw new InvalidArgumentException('Batas waktu pembayaran DP telah habis (kedaluwarsa). Hubungi Admin IEC untuk pengiriman ulang notifikasi.');
+            }
+            if ($pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA) {
+                throw new InvalidArgumentException('Pendaftaran ini sudah dibatalkan oleh siswa sehingga pembayaran DP tidak dapat dilakukan.');
+            }
+            if ($pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS) {
+                throw new InvalidArgumentException('Kelas pilihan Anda belum dibuka sehingga Anda belum perlu membayar DP.');
+            }
+        }
+
         if ($pendaftaran->kelas_id) {
             $kelas = Kelas::with(['level', 'jadwal'])->find($pendaftaran->kelas_id);
             if (!$kelas || !$kelas->jadwal_id || !$kelas->level_id) {
                 throw new InvalidArgumentException('Data kelas atau jadwal yang disetujui sudah tidak valid. Hubungi Admin/Owner IEC.');
+            }
+
+            // Kasus tepi: kelompok dibuka lalu ditutup kembali sebelum siswa sempat membayar DP
+            $isAlreadyVerifiedDp = $this->isPaymentVerified($pendaftaran);
+            if (
+                !$isAlreadyVerifiedDp
+                && ($this->resolveAdmissionStatus($kelas) === 'Ditutup' || $this->resolveClassStatus($kelas) === 'Selesai')
+            ) {
+                throw new InvalidArgumentException('Kelompok kelas tujuan sudah ditutup kembali sebelum pembayaran DP diterima. Hubungi Admin IEC atau pilih jadwal aktif lain.');
             }
         }
     }
@@ -1242,6 +1295,10 @@ class WaitingListService
             $pendaftaran->catatan_pembayaran = null;
             if (!$summary['has_verified_dp']) {
                 $pendaftaran->status_pembayaran = 'Menunggu Verifikasi';
+                if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                    $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_VERIFIKASI_DP;
+                    $pendaftaran->batas_waktu_dp_at = null;
+                }
             }
             $pendaftaran->status = $jenisPembayaran === PembayaranTransaksi::JENIS_DP
                 ? 'Menunggu Verifikasi DP'
@@ -1303,6 +1360,9 @@ class WaitingListService
                     $pendaftaran->status_pembayaran = 'Perlu Perbaikan';
                     $pendaftaran->verified_at = null;
                     $pendaftaran->status = 'Perlu Perbaikan Pembayaran';
+                    if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                        $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
+                    }
                 }
                 $pendaftaran->save();
 
@@ -1380,24 +1440,51 @@ class WaitingListService
                 ->where('jadwal_id', $pendaftaran->jadwal_id)
                 ->value('id');
 
+        $wlCreatePayload = [
+            'kelas_id' => $resolvedKelasId,
+            'tgl_masuk' => now(),
+            'lama_menunggu' => 0,
+            'kesediaan_kelas_berjalan' => 'Bersedia',
+            'status' => 'Menunggu',
+        ];
+        if (Schema::hasColumn('waiting_lists', 'waiting_list_type')) {
+            $wlCreatePayload['waiting_list_type'] = WaitingList::TYPE_PENEMPATAN;
+        }
+        if (Schema::hasColumn('waiting_lists', 'level_id') && Schema::hasColumn('waiting_lists', 'jadwal_id')) {
+            $wlCreatePayload['level_id'] = $pendaftaran->level_id;
+            $wlCreatePayload['jadwal_id'] = $pendaftaran->jadwal_id;
+        }
+
         $waitingList = WaitingList::firstOrCreate(
             ['pendaftaran_id' => $pendaftaran->id],
-            [
-                'kelas_id' => $resolvedKelasId,
-                'tgl_masuk' => now(),
-                'lama_menunggu' => 0,
-                'kesediaan_kelas_berjalan' => 'Bersedia',
-                'status' => 'Menunggu',
-            ]
+            $wlCreatePayload
         );
 
+        $dirty = false;
         if ($resolvedKelasId && $waitingList->kelas_id !== $resolvedKelasId) {
             $waitingList->kelas_id = $resolvedKelasId;
+            $dirty = true;
+        }
+        if (Schema::hasColumn('waiting_lists', 'waiting_list_type') && $waitingList->waiting_list_type !== WaitingList::TYPE_PENEMPATAN) {
+            $waitingList->waiting_list_type = WaitingList::TYPE_PENEMPATAN;
+            $dirty = true;
+        }
+        if ($waitingList->status !== 'Ditempatkan' && $waitingList->status !== 'Menunggu') {
+            $waitingList->status = 'Menunggu';
+            $dirty = true;
+        }
+        if ($dirty) {
             $waitingList->save();
         }
 
         if ($pendaftaran->status !== 'Ditempatkan') {
             $pendaftaran->status = 'Menunggu dalam Waiting List';
+            if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_WAITING_LIST;
+                $pendaftaran->batas_waktu_dp_at = null;
+                $pendaftaran->batas_waktu_pilihan_at = null;
+                $pendaftaran->sumber_dp_pembukaan_kelas = false;
+            }
             $pendaftaran->save();
         }
 

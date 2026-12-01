@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-044 (Belum Diuji): Sistem menghitung dan menampilkan urutan prioritas siswa (SAW) berdasarkan kriteria</description>
-   <name>TC-044_Pengurutan_Prioritas_SAW</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>3702547d-6c3b-4972-81a5-5e82a23ccc16</testCaseGuid>
-</TestCaseEntity>

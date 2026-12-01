@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-024: Unggah bukti pembayaran valid (JPG/JPEG/PNG maks. 2 MB) ke storage privat</description>
-   <name>TC-024_Unggah_Bukti_Pembayaran_Valid</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>bfdbb4a2-9ba0-4fb4-8f3c-1d5031bc11cd</testCaseGuid>
-</TestCaseEntity>

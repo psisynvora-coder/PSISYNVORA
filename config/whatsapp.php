@@ -3,6 +3,13 @@
 return [
     /*
     |--------------------------------------------------------------------------
+    | Fonnte WhatsApp Gateway Configuration
+    |--------------------------------------------------------------------------
+    */
+    'fonnte_token' => env('FONNTE_TOKEN'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Meta WhatsApp Business Platform Cloud API Configuration
     |--------------------------------------------------------------------------
     | Seluruh kredensial wajib disimpan pada environment (.env) dan tidak

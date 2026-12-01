@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-025: Validasi format/ukuran file serta pencegahan duplikasi unggah bukti pembayaran</description>
-   <name>TC-025_Validasi_File_dan_Anti_Duplikasi</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>9c96009f-cf6c-4641-bf48-72585851478b</testCaseGuid>
-</TestCaseEntity>

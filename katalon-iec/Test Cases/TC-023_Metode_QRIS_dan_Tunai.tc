@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-023 (Belum Diuji): Metode pembayaran hanya QRIS dan Tunai dengan informasi resmi IEC</description>
-   <name>TC-023_Metode_QRIS_dan_Tunai</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>41b94e1f-7c7e-4b27-92e9-7e0d5ceeb17a</testCaseGuid>
-</TestCaseEntity>

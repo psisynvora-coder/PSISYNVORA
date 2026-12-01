@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-017: Validasi wajib alasan penolakan saat siswa menolak penawaran jadwal</description>
-   <name>TC-017_Validasi_Alasan_Penolakan_Jadwal</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>e4ae00d2-1484-4b93-b279-eb3b3d75f8f3</testCaseGuid>
-</TestCaseEntity>

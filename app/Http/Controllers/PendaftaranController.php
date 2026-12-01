@@ -16,6 +16,7 @@ class PendaftaranController extends Controller
         $validated = $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:255'],
             'no_whatsapp' => ['required', 'string', 'regex:/^08[0-9]{8,13}$/'],
+            'email' => ['nullable', 'string', 'email:rfc', 'max:255'],
             'jenjang_pendidikan' => ['required', 'in:SD,SMP,SMA,SMK,Umum'],
             'riwayat_kursus' => ['required', 'in:Belum pernah,Pernah'],
             'tempat_kursus_sebelumnya' => ['nullable', 'required_if:riwayat_kursus,Pernah', 'string', 'max:255'],
@@ -24,10 +25,19 @@ class PendaftaranController extends Controller
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
             'no_whatsapp.regex' => 'Nomor WhatsApp harus diawali 08 dan berisi 10–15 digit angka.',
+            'email.email' => 'Format alamat email tidak valid.',
             'jenjang_pendidikan.required' => 'Jenjang pendidikan wajib dipilih.',
             'riwayat_kursus.required' => 'Riwayat kursus bahasa Inggris wajib dipilih.',
             'tempat_kursus_sebelumnya.required_if' => 'Nama tempat kursus sebelumnya wajib diisi jika pernah kursus.',
         ]);
+
+        $normalizedEmail = !empty($validated['email']) ? mb_strtolower(trim((string) $validated['email'])) : null;
+        if ($normalizedEmail && !Auth::check()) {
+            $emailExists = \App\Models\User::whereRaw('LOWER(email) = ?', [$normalizedEmail])->exists();
+            if ($emailExists) {
+                return back()->withInput()->withErrors(['email' => 'Alamat email ini sudah digunakan oleh akun lain.']);
+            }
+        }
 
         // Map student's day & time preference to matching jadwal record (preference only, NOT final placement)
         $hariCompact = str_replace(' ', '', $validated['pilihan_hari']);
@@ -105,7 +115,10 @@ class PendaftaranController extends Controller
                 ->with('success', 'Pendaftaran berhasil dicatat! Data Anda kini menunggu evaluasi dan penawaran jadwal dari Owner IEC.');
         }
 
-        session(['registered_siswa_id' => $siswa->id]);
+        session([
+            'registered_siswa_id' => $siswa->id,
+            'registered_siswa_email' => $normalizedEmail,
+        ]);
 
         return redirect()->route('buat-akun')
             ->with('success', 'Pendaftaran berhasil dicatat! Silakan buat akun siswa untuk memantau status pendaftaran dan penempatan kelas.');

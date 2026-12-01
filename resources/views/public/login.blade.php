@@ -4,286 +4,205 @@
 
 @push('styles')
 <style>
-    .iec-login-stage {
-        position: relative;
-        border-radius: 28px;
-        background:
-            radial-gradient(circle at 8% 12%, rgba(15, 107, 58, 0.10) 0%, transparent 42%),
-            radial-gradient(circle at 92% 88%, rgba(21, 41, 75, 0.10) 0%, transparent 44%),
-            linear-gradient(135deg, #fbf9f3 0%, #f4f8f5 52%, #eef3f8 100%);
-        border: 1px solid rgba(21, 41, 75, 0.08);
-        padding: clamp(1.5rem, 3.2vw, 2.75rem);
-        overflow: hidden;
+    .iec-topbar {
+        display: none !important;
     }
 
-    .iec-login-stage::before {
-        content: "";
-        position: absolute;
-        top: -90px;
-        right: -90px;
-        width: 240px;
-        height: 240px;
-        border-radius: 50%;
-        background: radial-gradient(circle, rgba(15, 107, 58, 0.08) 0%, transparent 70%);
-        pointer-events: none;
+    body {
+        background: linear-gradient(180deg, #f5f9f6 0%, #eef5f0 100%);
     }
 
-    .iec-login-kicker {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        padding: 0.38rem 0.85rem;
-        border-radius: 999px;
-        background: rgba(21, 41, 75, 0.08);
-        color: #15294b;
-        font-size: 0.78rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+    .iec-auth-wrap {
+        max-width: 460px;
+        margin: 0 auto;
     }
 
-    .iec-login-kicker-dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #0f6b3a;
-    }
-
-    .iec-login-title {
-        color: #15294b;
-        font-weight: 800;
-        font-size: clamp(1.65rem, 2.8vw, 2.25rem);
-        line-height: 1.2;
-        letter-spacing: -0.02em;
-    }
-
-    .iec-login-tagline {
-        color: #0f6b3a;
-        font-weight: 700;
-        font-size: clamp(1rem, 1.45vw, 1.15rem);
-        line-height: 1.45;
-    }
-
-    .iec-login-desc {
-        color: #475569;
-        font-size: 0.93rem;
-        line-height: 1.65;
-        max-width: 540px;
-    }
-
-    .iec-login-photo-frame {
+    .iec-auth-card {
         background: #ffffff;
-        border-radius: 22px;
-        padding: 12px;
-        border: 1px solid rgba(21, 41, 75, 0.09);
-        box-shadow:
-            0 20px 44px rgba(21, 41, 75, 0.13),
-            0 4px 12px rgba(15, 107, 58, 0.07);
-        max-width: 490px;
-    }
-
-    .iec-login-photo-inner {
-        background: #f8f6f0;
-        border-radius: 14px;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .iec-login-photo-img {
-        display: block;
-        width: 100%;
-        height: auto;
-        max-height: 410px;
-        object-fit: contain;
-        border-radius: 14px;
-    }
-
-    .iec-login-photo-caption {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
-        padding: 0.7rem 0.4rem 0.15rem;
-        font-size: 0.8rem;
-        color: #475569;
-    }
-
-    .iec-login-photo-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.35rem;
-        color: #15294b;
-        font-weight: 600;
-    }
-
-    .iec-login-card {
-        position: relative;
-        background: #ffffff;
-        border-radius: 22px;
-        border: 1px solid rgba(21, 41, 75, 0.09);
-        box-shadow:
-            0 22px 48px rgba(21, 41, 75, 0.10),
-            0 4px 14px rgba(15, 107, 58, 0.05);
+        border-radius: 20px;
+        border: 1px solid #dce8e1;
+        box-shadow: 0 14px 36px rgba(10, 56, 33, 0.08);
         overflow: hidden;
     }
 
-    .iec-login-card-accent {
+    .iec-auth-accent {
         height: 5px;
-        background: linear-gradient(90deg, #0f6b3a 0%, #198754 55%, #15294b 100%);
+        background: linear-gradient(90deg, #0f6b3a 0%, #198754 60%, #15294b 100%);
     }
 
-    .iec-login-role-strip {
-        background: #faf8f2;
-        border: 1px solid rgba(15, 107, 58, 0.12);
+    .iec-auth-body {
+        padding: clamp(1.5rem, 4vw, 2.25rem);
+    }
+
+    .iec-auth-input,
+    .iec-auth-select {
+        min-height: 46px;
+        font-size: 0.96rem;
+        border-radius: 10px;
+    }
+
+    .iec-show-pw-btn {
+        border: 1px solid #cedbd3;
+        border-left: 0;
+        background: #f8fbf9;
+        color: #0f6b3a;
+        font-size: 0.84rem;
+        font-weight: 700;
+        padding: 0 14px;
+        border-radius: 0 10px 10px 0 !important;
+        white-space: nowrap;
+    }
+
+    .iec-show-pw-btn:hover {
+        background: #eaf5ee;
+        color: #085a34;
+    }
+
+    .iec-bottom-info-bar {
+        margin-top: 1.25rem;
+        padding: 0.75rem 1rem;
         border-radius: 12px;
-        padding: 0.7rem 0.9rem;
-        font-size: 0.79rem;
-        color: #475569;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid #e1ece5;
+        font-size: 0.8rem;
+        color: #4b5d53;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.45rem 1.1rem;
+        text-align: center;
     }
 
-    .iec-login-role-strip strong {
-        color: #15294b;
-    }
-
-    @media (max-width: 991.98px) {
-        .iec-login-photo-frame {
-            max-width: 100%;
-        }
-
-        .iec-login-photo-img {
-            max-height: 360px;
-        }
+    .iec-bottom-info-bar a {
+        color: #0f6b3a;
+        font-weight: 600;
+        text-decoration: none;
     }
 </style>
 @endpush
 
 @section('content')
-<div class="container py-2 py-lg-3">
-    <div class="iec-login-stage">
-        <div class="row g-4 g-xl-5 align-items-center position-relative">
-            <!-- Left Welcome Section & Main Visual -->
-            <div class="col-lg-6 col-xl-7">
-                <div class="iec-login-kicker mb-3">
-                    <span class="iec-login-kicker-dot" aria-hidden="true"></span>
-                    <span>Portal Akademik &amp; Pendaftaran IEC</span>
+<div class="container py-3 py-lg-4">
+    <div class="iec-auth-wrap">
+        <div class="iec-auth-card">
+            <div class="iec-auth-accent" aria-hidden="true"></div>
+            <div class="iec-auth-body">
+                <div class="text-center mb-4">
+                    <img src="{{ asset('images/logo-iec.png') }}" alt="Logo IEC" style="width: 52px; height: 52px; object-fit: contain;" class="mb-2">
+                    <h1 class="fw-bold mb-1" style="font-size: 1.5rem; color: #15294b;">Masuk ke Akun IEC</h1>
+                    <p class="text-iec-muted mb-0" style="font-size: 0.9rem;">International English Course Parepare</p>
                 </div>
 
-                <h1 class="iec-login-title mb-2">
-                    Welcome to International English Course
-                </h1>
+                @include('partials.flash-alerts')
 
-                <p class="iec-login-tagline mb-2">
-                    Belajar Bahasa Inggris, Membuka Peluang Masa Depan.
-                </p>
+                <form action="{{ route('iec.login.submit') }}" method="POST" class="mt-3">
+                    @csrf
+                    @php
+                        $selectedRole = old('role', 'siswa');
+                    @endphp
 
-                <p class="iec-login-desc mb-4">
-                    Temukan pengalaman belajar bahasa Inggris yang menyenangkan bersama International English Course.
-                </p>
+                    <div class="mb-3">
+                        <label for="role" class="form-label iec-label">Peran pengguna</label>
+                        <select id="role" name="role" class="form-select iec-select iec-auth-select @error('role') is-invalid @enderror">
+                            <option value="siswa" {{ $selectedRole === 'siswa' ? 'selected' : '' }}>Siswa</option>
+                            <option value="admin" {{ $selectedRole === 'admin' ? 'selected' : '' }}>Admin</option>
+                            <option value="owner" {{ $selectedRole === 'owner' ? 'selected' : '' }}>Owner</option>
+                        </select>
+                        @error('role')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
 
-                <!-- Gambar Utama Dokumentasi Gowa Discovery Park -->
-                <div class="iec-login-photo-frame">
-                    <div class="iec-login-photo-inner">
-                        <img
-                            src="{{ asset('images/login-gowa-discovery-park.jpg') }}"
-                            alt="Dokumentasi Kegiatan International English Course di Gowa Discovery Park"
-                            class="iec-login-photo-img"
+                    <div class="mb-3">
+                        <label for="username" class="form-label iec-label">Nama pengguna</label>
+                        <input
+                            type="text"
+                            id="username"
+                            name="username"
+                            value="{{ old('username') }}"
+                            class="form-control iec-input iec-auth-input @error('username') is-invalid @enderror"
+                            placeholder="Masukkan username Anda"
+                            required
+                            autocomplete="username"
                         >
+                        @error('username')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
-                    <div class="iec-login-photo-caption">
-                        <span class="iec-login-photo-badge">
-                            <i class="bi bi-camera-fill text-iec" aria-hidden="true"></i>
-                            <span>Dokumentasi Kegiatan IEC &bull; Gowa Discovery Park</span>
-                        </span>
-                        <span class="text-iec fw-semibold d-none d-sm-inline">IEC Parepare</span>
-                    </div>
-                </div>
-            </div>
 
-            <!-- Right Login Form -->
-            <div class="col-lg-6 col-xl-5">
-                <div class="iec-login-card">
-                    <div class="iec-login-card-accent" aria-hidden="true"></div>
-                    <div class="p-4 p-sm-5">
-                        <div class="d-flex align-items-center gap-2 mb-2">
-                            <img src="{{ asset('images/logo-iec.png') }}" alt="Logo IEC" style="width: 34px; height: 34px; object-fit: contain;">
-                            <div>
-                                <h2 class="fw-bold mb-0" style="font-size: 1.45rem; color: #15294b;">Login</h2>
-                                <p class="text-iec-muted mb-0" style="font-size: 0.85rem;">Masuk ke akun IEC Anda sesuai peran.</p>
-                            </div>
-                        </div>
-
-                        <div class="mt-3">
-                            @include('partials.flash-alerts')
-                        </div>
-
-                        <form action="{{ route('iec.login.submit') }}" method="POST" class="mt-3">
-                            @csrf
-                            <div class="mb-3">
-                                <label for="role" class="form-label iec-label">Peran pengguna <span class="text-danger">*</span></label>
-                                <select id="role" name="role" class="form-select iec-select @error('role') is-invalid @enderror">
-                                    <option value="siswa" {{ old('role') === 'siswa' ? 'selected' : '' }}>Siswa</option>
-                                    <option value="admin" {{ old('role') === 'admin' ? 'selected' : '' }}>Admin</option>
-                                    <option value="owner" {{ old('role') === 'owner' ? 'selected' : '' }}>Owner</option>
-                                </select>
-                                <div class="form-text">Pilih peran sesuai akun IEC Anda.</div>
-                                @error('role')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="username" class="form-label iec-label">Nama pengguna <span class="text-danger">*</span></label>
-                                <input type="text" id="username" name="username" value="{{ old('username') }}" class="form-control iec-input @error('username') is-invalid @enderror" placeholder="Masukkan nama pengguna" required>
-                                <div class="form-text">Masukkan username yang digunakan saat mendaftar.</div>
-                                @error('username')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="mb-3">
-                                <label for="password" class="form-label iec-label">Kata sandi <span class="text-danger">*</span></label>
-                                <div class="input-group">
-                                    <input type="password" id="password" name="password" class="form-control iec-input @error('password') is-invalid @enderror" placeholder="Masukkan kata sandi" required>
-                                    <button type="button" class="btn iec-pw-toggle js-toggle-password" data-target="password" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">
-                                        <i class="bi bi-eye" aria-hidden="true"></i>
-                                    </button>
-                                </div>
-                                @error('password')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-                                <div class="form-check mb-0">
-                                    <input class="form-check-input" type="checkbox" id="remember" name="remember">
-                                    <label class="form-check-label text-iec-muted" for="remember" style="font-size: 0.86rem;">Ingat saya</label>
-                                </div>
-                                <a href="{{ route('account.recovery') }}" class="text-iec fw-semibold text-decoration-none" style="font-size: 0.85rem;">
-                                    Lupa Username / Password?
-                                </a>
-                            </div>
-
-                            <button type="submit" class="btn btn-iec w-100 py-2 fw-semibold mb-3" style="border-radius: 10px;">
-                                Masuk
+                    <div class="mb-3">
+                        <label for="password" class="form-label iec-label">Kata sandi</label>
+                        <div class="input-group">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                class="form-control iec-input iec-auth-input @error('password') is-invalid @enderror"
+                                placeholder="Masukkan kata sandi"
+                                required
+                                autocomplete="current-password"
+                            >
+                            <button type="button" id="toggleLoginPassword" class="btn iec-show-pw-btn" aria-label="Tampilkan kata sandi">
+                                Tampilkan
                             </button>
-
-                            <div class="text-center mb-3" style="font-size: 0.85rem;">
-                                <span class="text-iec-muted">Belum terdaftar?</span>
-                                <a href="{{ route('pendaftaran') }}" class="text-iec fw-bold text-decoration-none ms-1">Daftar calon siswa baru</a>
-                            </div>
-
-                            <div class="iec-login-role-strip">
-                                <div><strong>Siswa:</strong> status pendaftaran, pembayaran &amp; antrean.</div>
-                                <div><strong>Admin:</strong> data kelas, verifikasi, SAW &amp; penempatan.</div>
-                                <div><strong>Owner:</strong> penawaran jadwal, monitoring &amp; evaluasi.</div>
-                            </div>
-                        </form>
+                        </div>
+                        @error('password')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
-                </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                            <label class="form-check-label text-iec-muted" for="remember" style="font-size: 0.88rem;">Ingat saya</label>
+                        </div>
+                        <a href="{{ route('account.recovery') }}" class="text-iec fw-semibold text-decoration-none" style="font-size: 0.88rem;">
+                            Lupa Username / Password?
+                        </a>
+                    </div>
+
+                    <button type="submit" class="btn btn-iec w-100 py-2 fw-bold mb-3" style="min-height: 46px; border-radius: 10px; font-size: 0.98rem;">
+                        Masuk
+                    </button>
+
+                    <div class="position-relative text-center my-3">
+                        <hr class="m-0" style="border-color: #e2ece6;">
+                        <span class="position-absolute top-50 start-50 translate-middle px-3 bg-white text-iec-muted" style="font-size: 0.82rem;">
+                            Belum punya akun?
+                        </span>
+                    </div>
+
+                    <a href="{{ route('pendaftaran') }}" class="btn btn-iec-outline w-100 py-2 fw-bold d-inline-flex align-items-center justify-content-center gap-2" style="min-height: 46px; border-radius: 10px; font-size: 0.95rem;">
+                        <i class="bi bi-person-plus-fill" aria-hidden="true"></i>
+                        <span>Daftar Calon Siswa Baru</span>
+                    </a>
+                </form>
             </div>
+        </div>
+
+        <div class="iec-bottom-info-bar">
+            <span><i class="bi bi-geo-alt-fill text-iec me-1" aria-hidden="true"></i>Jln. H. Agussalim No. 150, Parepare</span>
+            <span><i class="bi bi-clock text-iec me-1" aria-hidden="true"></i>14.30–20.30 WITA</span>
+            <a href="https://wa.me/6282293259049" target="_blank" rel="noopener">
+                <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>+62 822-9325-9049
+            </a>
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        const pwInput = document.getElementById('password');
+        const toggleBtn = document.getElementById('toggleLoginPassword');
+        if (pwInput && toggleBtn) {
+            toggleBtn.addEventListener('click', function () {
+                const isHidden = pwInput.type === 'password';
+                pwInput.type = isHidden ? 'text' : 'password';
+                toggleBtn.textContent = isHidden ? 'Sembunyikan' : 'Tampilkan';
+            });
+        }
+    })();
+</script>
+@endpush

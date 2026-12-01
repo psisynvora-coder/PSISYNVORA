@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
+use App\Jobs\SendAdminWhatsAppNotificationJob;
 use App\Jobs\SendWhatsAppNotificationJob;
+use App\Models\NotifikasiAdmin;
 use App\Models\Pendaftaran;
+use App\Models\User;
 use App\Models\WhatsappNotification;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -15,7 +18,12 @@ class WhatsAppService
 {
     public function isConfigured(): bool
     {
-        return !empty(env('FONNTE_TOKEN'));
+        $token = config('whatsapp.fonnte_token');
+        if ($token === null || $token === '') {
+            $token = env('FONNTE_TOKEN');
+        }
+
+        return !empty($token);
     }
 
     public function integrationStatusLabel(): string
@@ -267,7 +275,7 @@ class WhatsAppService
             'keterangan_kesalahan' => null,
         ]);
 
-        $fonnteToken = (string) env('FONNTE_TOKEN', '');
+        $fonnteToken = (string) (config('whatsapp.fonnte_token') ?: env('FONNTE_TOKEN', ''));
         if ($fonnteToken === '') {
             $record->update([
                 'status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
@@ -354,6 +362,343 @@ class WhatsAppService
         ]);
 
         SendWhatsAppNotificationJob::dispatch($record->id);
+
+        return $record->fresh();
+    }
+
+    /**
+     * Notification: Hasil Tes & Jadwal Alternatif (ONLY when Owner confirms test and preferred schedule is unavailable).
+     * Idempotent per TesPenempatan; respects student consent and never claims delivery without API response.
+     */
+    public function queueAlternativeScheduleOfferNotification(Pendaftaran $pendaftaran, \App\Models\TesPenempatan $tes): ?WhatsappNotification
+    {
+        if (!Schema::hasTable('whatsapp_notifications')) {
+            return null;
+        }
+
+        $pendaftaran->loadMissing(['siswa', 'jadwal']);
+        $tes->loadMissing(['level', 'jadwalAwal']);
+        $siswa = $pendaftaran->siswa;
+
+        if (!$siswa) {
+            return null;
+        }
+
+        $idempotencyKey = 'penawaran_alternatif:tes:' . $tes->id;
+        $existing = WhatsappNotification::where('idempotency_key', $idempotencyKey)->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        $jenisKelas = $tes->level ? $tes->level->jenis_kelas : '-';
+        $namaLevel = $tes->level ? $tes->level->nama_level : '-';
+        $jadwalAwal = $tes->jadwalAwal
+            ? $tes->jadwalAwal->deskripsi
+            : ($pendaftaran->jadwal ? $pendaftaran->jadwal->deskripsi : '-');
+        $nilaiText = $tes->total_nilai !== null ? number_format((float) $tes->total_nilai, 0) : '-';
+        $linkPenawaran = route('siswa.penawaran-jadwal');
+
+        $pesan = "Halo {$siswa->nama},\n\n"
+            . "Hasil tes penempatan Anda telah dikonfirmasi oleh Owner IEC:\n"
+            . "• Nilai Tes: {$nilaiText}\n"
+            . "• Kategori Kelas: {$jenisKelas}\n"
+            . "• Level: {$namaLevel}\n\n"
+            . "Jadwal pilihan awal Anda ({$jadwalAwal}) saat ini {$tes->status_jadwal_awal}.\n"
+            . "Silakan buka halaman Penawaran Jadwal untuk memilih jadwal alternatif yang tersedia, menunggu pembukaan kelas, atau membatalkan pendaftaran:\n"
+            . "{$linkPenawaran}\n\n"
+            . "Terima kasih.";
+
+        return $this->dispatchLoggedNotification($siswa, $pendaftaran, $idempotencyKey, WhatsappNotification::TYPE_PENEMPATAN, $pesan);
+    }
+
+    /**
+     * Notification: Jadwal Waiting List Dibuka (when Owner officially opens a class matching waiting list students).
+     * Strictly idempotent per (kelas_id, pendaftaran_id) unless $customKeySuffix is supplied (e.g. Admin resend).
+     */
+    public function queueClassOpenedNotification(
+        Pendaftaran $pendaftaran,
+        \App\Models\Kelas $kelas,
+        ?string $customKeySuffix = null
+    ): ?WhatsappNotification {
+        if (!Schema::hasTable('whatsapp_notifications')) {
+            return null;
+        }
+
+        $pendaftaran->loadMissing('siswa');
+        $kelas->loadMissing(['level', 'jadwal']);
+        $siswa = $pendaftaran->siswa;
+
+        if (!$siswa) {
+            return null;
+        }
+
+        $idempotencyKey = 'kelas_dibuka:kelas:' . $kelas->id . ':pendaftaran:' . $pendaftaran->id
+            . ($customKeySuffix ? ':' . $customKeySuffix : '');
+        $existing = WhatsappNotification::where('idempotency_key', $idempotencyKey)->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        $jenisKelas = $kelas->level ? $kelas->level->jenis_kelas : '-';
+        $namaLevel = $kelas->level ? $kelas->level->nama_level : '-';
+        $hari = $kelas->jadwal ? $kelas->jadwal->hari : '-';
+        $jam = $kelas->jadwal
+            ? substr((string) $kelas->jadwal->jam_mulai, 0, 5) . '–' . substr((string) $kelas->jadwal->jam_selesai, 0, 5) . ' WITA'
+            : '-';
+        $linkPembayaran = route('siswa.pembayaran');
+        $batasText = $pendaftaran->batas_waktu_dp_at
+            ? "\n• Batas waktu bayar DP: " . $pendaftaran->batas_waktu_dp_at->format('d M Y, H.i') . ' WITA'
+            : '';
+
+        $pesan = "Halo {$siswa->nama},\n\n"
+            . "Kabar baik! Kelas yang Anda tunggu telah resmi dibuka di IEC:\n"
+            . "• Kelas: {$jenisKelas} {$namaLevel}\n"
+            . "• Hari: {$hari}\n"
+            . "• Jam: {$jam}{$batasText}\n\n"
+            . "Silakan login ke akun IEC Anda dan lakukan pembayaran DP agar segera masuk antrean penempatan kelas:\n"
+            . "{$linkPembayaran}\n\n"
+            . "Terima kasih.";
+
+        return $this->dispatchLoggedNotification($siswa, $pendaftaran, $idempotencyKey, WhatsappNotification::TYPE_KONFIRMASI, $pesan);
+    }
+
+    /**
+     * Pengingat WhatsApp sebelum batas waktu memilih opsi A/B/C habis (<= 12 jam).
+     * Idempotent per pendaftaran sehingga hanya dikirim 1 kali.
+     */
+    public function queueChoiceDeadlineReminderNotification(Pendaftaran $pendaftaran): ?WhatsappNotification
+    {
+        if (!Schema::hasTable('whatsapp_notifications')) {
+            return null;
+        }
+
+        $pendaftaran->loadMissing(['siswa', 'level', 'jadwal']);
+        $siswa = $pendaftaran->siswa;
+        if (!$siswa) {
+            return null;
+        }
+
+        $idempotencyKey = 'pengingat_pilihan:pendaftaran:' . $pendaftaran->id;
+        $existing = WhatsappNotification::where('idempotency_key', $idempotencyKey)->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        $namaKelas = $pendaftaran->level ? trim($pendaftaran->level->jenis_kelas . ' ' . $pendaftaran->level->nama_level) : 'Kelas IEC';
+        $batasText = $pendaftaran->batas_waktu_pilihan_at
+            ? $pendaftaran->batas_waktu_pilihan_at->format('d M Y, H.i') . ' WITA'
+            : 'segera';
+        $linkPenawaran = route('siswa.penawaran-jadwal');
+
+        $pesan = "Halo {$siswa->nama},\n\n"
+            . "Pengingat: batas waktu memilih opsi jadwal untuk {$namaKelas} akan habis pada {$batasText}.\n\n"
+            . "Silakan buka halaman Penawaran Jadwal untuk memilih jadwal aktif lain, menunggu kelas dibuka, atau membatalkan pendaftaran:\n"
+            . "{$linkPenawaran}\n\n"
+            . "Terima kasih.";
+
+        return $this->dispatchLoggedNotification($siswa, $pendaftaran, $idempotencyKey, WhatsappNotification::TYPE_PENEMPATAN, $pesan);
+    }
+
+    /**
+     * Notifikasi untuk Admin (in-app + WhatsApp via queue jika nomor Admin tersedia)
+     * saat Owner membuka kelompok kelas. Idempotent per (kelas_id, admin_user_id).
+     */
+    public function notifyAdminsClassOpened(\App\Models\Kelas $kelas, array $peminatNames = []): int
+    {
+        if (!Schema::hasTable('notifikasi_admins')) {
+            return 0;
+        }
+
+        $kelas->loadMissing(['level', 'jadwal']);
+        $namaKelas = $kelas->level ? trim($kelas->level->jenis_kelas . ' ' . $kelas->level->nama_level) : 'Kelas #' . $kelas->id;
+        $jadwalText = $kelas->jadwal ? $kelas->jadwal->deskripsi : '-';
+        $jumlahPeminat = count($peminatNames);
+        $daftarText = $jumlahPeminat > 0 ? implode(', ', $peminatNames) : 'Belum ada peminat tercatat';
+
+        $judul = "Kelas {$namaKelas} {$jadwalText} sudah dibuka oleh Owner";
+        $pesan = "Kelas {$namaKelas} ({$jadwalText}) sudah dibuka oleh Owner IEC. "
+            . "Jumlah peminat: {$jumlahPeminat} siswa ({$daftarText}).";
+
+        $admins = User::role('Admin')->get();
+        $created = 0;
+
+        foreach ($admins as $admin) {
+            $idempotencyKey = 'admin_kelas_dibuka:kelas:' . $kelas->id . ':admin:' . $admin->id;
+            if (NotifikasiAdmin::where('idempotency_key', $idempotencyKey)->exists()) {
+                continue;
+            }
+
+            $normalizedAdminPhone = $this->normalizeIndonesianPhone($admin->no_whatsapp);
+            $waStatus = $normalizedAdminPhone
+                ? ($this->isConfigured() ? WhatsappNotification::STATUS_ANTREAN : WhatsappNotification::STATUS_GAGAL)
+                : WhatsappNotification::STATUS_DILEWATI;
+            $waError = !$normalizedAdminPhone
+                ? 'Nomor WhatsApp Admin belum diisi atau tidak valid.'
+                : ($this->isConfigured() ? null : 'Konfigurasi gateway WhatsApp belum diatur.');
+
+            $notif = NotifikasiAdmin::create([
+                'user_id' => $admin->id,
+                'kelas_id' => $kelas->id,
+                'idempotency_key' => $idempotencyKey,
+                'jenis_notifikasi' => 'pembukaan_kelas',
+                'judul' => $judul,
+                'pesan' => $pesan,
+                'jumlah_peminat' => $jumlahPeminat,
+                'daftar_siswa_json' => json_encode(array_values($peminatNames), JSON_UNESCAPED_UNICODE),
+                'status_baca' => false,
+                'tanggal_kirim' => now(),
+                'wa_nomor_tujuan' => $normalizedAdminPhone,
+                'wa_status_pengiriman' => $waStatus,
+                'wa_keterangan_kesalahan' => $waError,
+            ]);
+
+            if ($normalizedAdminPhone && $this->isConfigured()) {
+                try {
+                    SendAdminWhatsAppNotificationJob::dispatch($notif->id);
+                } catch (Throwable $e) {
+                    $notif->update([
+                        'wa_status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
+                        'wa_keterangan_kesalahan' => mb_substr('Gagal menjadwalkan WA Admin: ' . $e->getMessage(), 0, 500),
+                    ]);
+                }
+            }
+
+            $created++;
+        }
+
+        return $created;
+    }
+
+    public function deliverAdminNotification(NotifikasiAdmin $record): NotifikasiAdmin
+    {
+        if (in_array($record->wa_status_pengiriman, [
+            WhatsappNotification::STATUS_TERKIRIM,
+            WhatsappNotification::STATUS_DILEWATI,
+        ], true)) {
+            return $record;
+        }
+
+        $normalizedPhone = $this->normalizeIndonesianPhone($record->wa_nomor_tujuan);
+        if (!$normalizedPhone) {
+            $record->update([
+                'wa_status_pengiriman' => WhatsappNotification::STATUS_DILEWATI,
+                'wa_keterangan_kesalahan' => 'Nomor WhatsApp Admin belum diisi atau tidak valid.',
+            ]);
+
+            return $record->fresh();
+        }
+
+        $fonnteToken = (string) (config('whatsapp.fonnte_token') ?: env('FONNTE_TOKEN', ''));
+        if ($fonnteToken === '') {
+            $record->update([
+                'wa_status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
+                'wa_keterangan_kesalahan' => 'Integrasi Fonnte belum dikonfigurasi (FONNTE_TOKEN kosong).',
+            ]);
+
+            return $record->fresh();
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => $fonnteToken,
+            ])
+                ->asForm()
+                ->timeout((int) config('whatsapp.timeout', 15))
+                ->post('https://api.fonnte.com/send', [
+                    'target' => $normalizedPhone,
+                    'message' => $record->pesan,
+                ]);
+
+            $responseData = $response->json() ?? [];
+            $isSent = $response->successful() && (data_get($responseData, 'status') !== false);
+
+            if ($isSent) {
+                $record->update([
+                    'wa_status_pengiriman' => WhatsappNotification::STATUS_TERKIRIM,
+                    'wa_keterangan_kesalahan' => null,
+                    'wa_sent_at' => now(),
+                ]);
+
+                return $record->fresh();
+            }
+
+            $apiError = data_get($responseData, 'reason')
+                ?: data_get($responseData, 'message')
+                ?: ('Fonnte API HTTP ' . $response->status());
+
+            $record->update([
+                'wa_status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
+                'wa_keterangan_kesalahan' => mb_substr((string) $apiError, 0, 500),
+            ]);
+        } catch (Throwable $e) {
+            $record->update([
+                'wa_status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
+                'wa_keterangan_kesalahan' => mb_substr('Gagal terhubung ke Fonnte API: ' . $e->getMessage(), 0, 500),
+            ]);
+        }
+
+        return $record->fresh();
+    }
+
+    private function dispatchLoggedNotification(\App\Models\Siswa $siswa, Pendaftaran $pendaftaran, string $idempotencyKey, string $jenisNotifikasi, string $pesan): WhatsappNotification
+    {
+        $nomorTujuan = $this->normalizeIndonesianPhone($siswa->no_whatsapp);
+
+        if (!$siswa->hasActiveWhatsappConsent()) {
+            $alasan = $siswa->whatsapp_consent_revoked_at
+                ? 'Dilewati karena siswa telah mencabut persetujuan notifikasi WhatsApp.'
+                : 'Dilewati karena siswa belum memberikan persetujuan notifikasi WhatsApp.';
+
+            return WhatsappNotification::create([
+                'siswa_id' => $siswa->id,
+                'pendaftaran_id' => $pendaftaran->id,
+                'idempotency_key' => $idempotencyKey,
+                'nomor_tujuan' => $nomorTujuan ?: (string) ($siswa->no_whatsapp ?? '-'),
+                'jenis_notifikasi' => $jenisNotifikasi,
+                'isi_pesan' => $pesan,
+                'status_pengiriman' => WhatsappNotification::STATUS_DILEWATI,
+                'keterangan_kesalahan' => $alasan,
+            ]);
+        }
+
+        if (!$nomorTujuan) {
+            return WhatsappNotification::create([
+                'siswa_id' => $siswa->id,
+                'pendaftaran_id' => $pendaftaran->id,
+                'idempotency_key' => $idempotencyKey,
+                'nomor_tujuan' => (string) ($siswa->no_whatsapp ?? '-'),
+                'jenis_notifikasi' => $jenisNotifikasi,
+                'isi_pesan' => $pesan,
+                'status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
+                'keterangan_kesalahan' => 'Format nomor WhatsApp tidak valid.',
+            ]);
+        }
+
+        $record = WhatsappNotification::create([
+            'siswa_id' => $siswa->id,
+            'pendaftaran_id' => $pendaftaran->id,
+            'idempotency_key' => $idempotencyKey,
+            'nomor_tujuan' => $nomorTujuan,
+            'jenis_notifikasi' => $jenisNotifikasi,
+            'isi_pesan' => $pesan,
+            'status_pengiriman' => WhatsappNotification::STATUS_ANTREAN,
+        ]);
+
+        if ($this->isConfigured()) {
+            try {
+                SendWhatsAppNotificationJob::dispatch($record->id);
+            } catch (Throwable $e) {
+                $record->update([
+                    'status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
+                    'keterangan_kesalahan' => mb_substr('Gagal menjadwalkan pengiriman WhatsApp: ' . $e->getMessage(), 0, 500),
+                ]);
+            }
+        } else {
+            $record->update([
+                'status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
+                'keterangan_kesalahan' => 'Konfigurasi gateway WhatsApp belum diatur. Pengiriman tidak diklaim berhasil.',
+            ]);
+        }
 
         return $record->fresh();
     }

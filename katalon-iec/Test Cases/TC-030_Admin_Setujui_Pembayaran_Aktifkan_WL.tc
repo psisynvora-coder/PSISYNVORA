@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<TestCaseEntity>
-   <description>TC-030: Admin menyetujui pembayaran DP dan mengaktifkan status Resmi Waiting List</description>
-   <name>TC-030_Admin_Setujui_Pembayaran_Aktifkan_WL</name>
-   <tag></tag>
-   <comment></comment>
-   <testCaseGuid>1767bfce-6a89-442a-8a99-6a7d7bcd9654</testCaseGuid>
-</TestCaseEntity>

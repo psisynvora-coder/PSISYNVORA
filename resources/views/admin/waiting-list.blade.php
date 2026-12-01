@@ -123,6 +123,87 @@
         </div>
     </div>
 
+    <!-- Jalur 1: Waiting List Pembukaan Kelas (Tanpa DP — Terpisah dari SAW) -->
+    <div class="iec-card mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="iec-card-title mb-0">Waiting List Pembukaan Kelas — Tanpa DP ({{ ($openingWaitingLists ?? collect())->count() }} siswa)</div>
+            <span class="badge bg-warning-subtle text-warning-emphasis border">Jalur 1 &bull; Non-SAW</span>
+        </div>
+        <div class="table-responsive iec-table-wrap">
+            <table class="iec-table">
+                <thead>
+                    <tr>
+                        <th>Nama Calon Siswa</th>
+                        <th>Kategori &amp; Level</th>
+                        <th>Jadwal Pilihan Awal</th>
+                        <th>Tanggal Masuk</th>
+                        <th>Status Jalur 1</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($openingWaitingLists ?? collect() as $owl)
+                        <tr>
+                            <td class="fw-semibold">{{ $owl->pendaftaran && $owl->pendaftaran->siswa ? $owl->pendaftaran->siswa->nama : '-' }}</td>
+                            <td>{{ $owl->level ? trim($owl->level->jenis_kelas . ' ' . $owl->level->nama_level) : '-' }}</td>
+                            <td>{{ $owl->jadwal ? $owl->jadwal->deskripsi : '-' }}</td>
+                            <td style="white-space: nowrap;">{{ $owl->tgl_masuk ? \Carbon\Carbon::parse($owl->tgl_masuk)->format('d M Y') : '-' }}</td>
+                            <td>@include('partials.status-badge', ['status' => $owl->status, 'tone' => 'yellow', 'size' => 'sm'])</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center text-iec-muted py-3">Belum ada siswa pada Waiting List Pembukaan Kelas untuk filter ini.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Daftar Peminat Pembukaan Kelas yang Kedaluwarsa Bayar DP (Admin dapat Kirim Ulang Notifikasi) -->
+    @if(isset($peminatKedaluwarsa) && $peminatKedaluwarsa->isNotEmpty())
+        <div class="iec-card mb-4" style="border-left: 4px solid #D97706;">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="iec-card-title mb-0">Peminat Kedaluwarsa Bayar DP ({{ $peminatKedaluwarsa->count() }})</div>
+                <span class="text-iec-muted" style="font-size: 0.8rem;">Tidak dihitung ke syarat minimal 5 sampai Admin mengirim ulang notifikasi.</span>
+            </div>
+            <div class="table-responsive iec-table-wrap">
+                <table class="iec-table">
+                    <thead>
+                        <tr>
+                            <th>Nama Siswa</th>
+                            <th>Kelompok Kelas</th>
+                            <th>Jadwal</th>
+                            <th>Status</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($peminatKedaluwarsa as $pk)
+                            @php
+                                $pkLvl = ($pk->kelas && $pk->kelas->level) ? $pk->kelas->level : $pk->level;
+                                $pkJdw = ($pk->kelas && $pk->kelas->jadwal) ? $pk->kelas->jadwal : $pk->jadwal;
+                            @endphp
+                            <tr>
+                                <td class="fw-semibold">{{ $pk->siswa ? $pk->siswa->nama : '-' }}</td>
+                                <td>{{ $pkLvl ? trim($pkLvl->jenis_kelas . ' ' . $pkLvl->nama_level) : '-' }}</td>
+                                <td>{{ $pkJdw ? $pkJdw->deskripsi : '-' }}</td>
+                                <td>@include('partials.status-badge', ['status' => 'Kedaluwarsa', 'tone' => 'red', 'size' => 'sm'])</td>
+                                <td class="text-end">
+                                    <form action="{{ route('admin.waiting-list.kirim-ulang-dp', $pk->id) }}" method="POST" class="m-0">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-iec">
+                                            <i class="bi bi-send me-1" aria-hidden="true"></i>Kirim Ulang Notifikasi
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
+
     <div class="d-flex flex-wrap gap-3">
         <a href="{{ route('admin.proses-saw') }}" class="btn btn-iec px-4">Buka Pengurutan Prioritas</a>
         <a href="{{ route('admin.penempatan-siswa') }}" class="btn btn-iec-outline px-4">Buka Penempatan Siswa</a>
