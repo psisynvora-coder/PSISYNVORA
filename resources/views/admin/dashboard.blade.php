@@ -9,46 +9,42 @@
 
 @push('styles')
 <style>
-    .adm-banner {
-        background: linear-gradient(135deg, #097A4A 0%, #07613B 100%);
-        color: #FFFFFF;
-        border-radius: 14px;
-        padding: 24px 28px;
-        margin-bottom: 18px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
+    /* Header Judul Minimalis dengan Aksen Vertikal Hijau IEC */
+    .adm-page-head {
+        border-left: 4px solid #097A4A;
+        padding-left: 14px;
+        margin-bottom: 20px;
     }
 
-    .adm-banner h1 {
-        font-size: 1.65rem;
+    .adm-page-head h1 {
+        font-size: clamp(1.35rem, 2.2vw, 1.6rem);
         font-weight: 800;
-        margin: 0 0 5px 0;
+        color: #132A1F;
+        margin: 0 0 3px 0;
         letter-spacing: -0.02em;
     }
 
-    .adm-banner p {
+    .adm-page-head p {
         margin: 0;
-        font-size: 0.9rem;
-        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.87rem;
+        color: #5C6B63;
     }
 
-    .adm-banner-art {
-        width: 78px;
-        height: 58px;
-        flex-shrink: 0;
-    }
-
-    /* 4 Tinted Summary Cards */
+    /* 4 Kartu Statistik Pastel Bersih */
     .adm-stat-card {
         border-radius: 14px;
         padding: 18px 20px;
         height: 100%;
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         gap: 14px;
         border: 1px solid transparent;
+        transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .adm-stat-card:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(10, 56, 33, 0.06);
     }
 
     .adm-stat-card.tone-green {
@@ -71,75 +67,83 @@
         border-color: #D4E4F5;
     }
 
-    .adm-stat-icon {
-        font-size: 1.55rem;
-        line-height: 1;
-        margin-top: 2px;
+    .adm-stat-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.35rem;
         flex-shrink: 0;
     }
 
-    .adm-stat-card.tone-green .adm-stat-icon,
-    .adm-stat-card.tone-mint .adm-stat-icon {
+    .adm-stat-card.tone-green .adm-stat-icon-box,
+    .adm-stat-card.tone-mint .adm-stat-icon-box {
+        background-color: rgba(9, 122, 74, 0.12);
         color: #097A4A;
     }
 
-    .adm-stat-card.tone-amber .adm-stat-icon {
-        color: #B7791F;
+    .adm-stat-card.tone-amber .adm-stat-icon-box {
+        background-color: rgba(183, 121, 31, 0.13);
+        color: #B4690E;
     }
 
-    .adm-stat-card.tone-blue .adm-stat-icon {
+    .adm-stat-card.tone-blue .adm-stat-icon-box {
+        background-color: rgba(29, 95, 167, 0.12);
         color: #1D5FA7;
     }
 
     .adm-stat-title {
-        font-size: 0.84rem;
+        font-size: 0.82rem;
         font-weight: 700;
-        color: #162E24;
-        margin-bottom: 4px;
+        color: #365043;
+        margin-bottom: 2px;
     }
 
     .adm-stat-num {
-        font-size: 1.8rem;
+        font-size: 1.65rem;
         font-weight: 800;
         line-height: 1.1;
-        margin-bottom: 4px;
+        color: #132A1F;
     }
 
-    .adm-stat-card.tone-green .adm-stat-num,
-    .adm-stat-card.tone-mint .adm-stat-num {
-        color: #085A34;
-    }
-
-    .adm-stat-card.tone-amber .adm-stat-num {
-        color: #B4690E;
-    }
-
-    .adm-stat-card.tone-blue .adm-stat-num {
-        color: #184E8A;
-    }
-
-    .adm-stat-sub {
-        font-size: 0.77rem;
-        color: #5C6B63;
-    }
-
-    /* Card Section Header */
+    /* Section Card Header */
     .adm-card-head {
         display: flex;
         align-items: center;
-        gap: 9px;
-        font-size: 1rem;
-        font-weight: 800;
-        color: #162E24;
+        justify-content: space-between;
+        gap: 10px;
         margin-bottom: 14px;
     }
 
-    .adm-card-head i {
+    .adm-card-head-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 0.98rem;
+        font-weight: 800;
+        color: #132A1F;
+    }
+
+    .adm-card-head-title i {
         color: #097A4A;
         font-size: 1.05rem;
     }
 
-    /* Pending Work Rows */
+    .adm-card-link {
+        font-size: 0.81rem;
+        font-weight: 700;
+        color: #097A4A;
+        text-decoration: none;
+    }
+
+    .adm-card-link:hover {
+        color: #064E3B;
+        text-decoration: underline;
+    }
+
+    /* Perlu Dikerjakan */
     .adm-task-list {
         border: 1px solid #E4EDE8;
         border-radius: 12px;
@@ -151,45 +155,39 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 13px 16px;
+        padding: 12px 16px;
         background-color: #FFFFFF;
-        text-decoration: none;
-        color: #162E24;
-        transition: background-color 0.15s ease;
+        border-bottom: 1px solid #EDF3EF;
     }
 
-    .adm-task-row + .adm-task-row {
-        border-top: 1px solid #E9F0EC;
-    }
-
-    .adm-task-row:hover {
-        background-color: #F6FBF8;
-        color: #085A34;
+    .adm-task-row:last-child {
+        border-bottom: none;
     }
 
     .adm-task-left {
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 11px;
-        font-size: 0.9rem;
+        gap: 10px;
+        font-size: 0.88rem;
         font-weight: 600;
+        color: #162E24;
     }
 
     .adm-task-left i {
         color: #097A4A;
-        font-size: 1.05rem;
+        font-size: 1rem;
     }
 
     .adm-count-pill {
-        min-width: 34px;
-        height: 26px;
-        padding: 0 10px;
-        border-radius: 999px;
-        font-size: 0.8rem;
-        font-weight: 800;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        min-width: 24px;
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 800;
     }
 
     .adm-count-pill.amber {
@@ -198,109 +196,99 @@
     }
 
     .adm-count-pill.blue {
-        background-color: #DBEAFE;
-        color: #1E40AF;
+        background-color: #E0EEFC;
+        color: #184E8A;
     }
 
-    /* Quick Action Buttons */
-    .adm-quick-link {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 12px 16px;
-        border-radius: 10px;
-        background-color: #EBF6F0;
-        color: #132A1F;
-        font-size: 0.9rem;
-        font-weight: 700;
-        text-decoration: none;
-        transition: background-color 0.15s ease;
-    }
-
-    .adm-quick-link:hover {
-        background-color: #DCF0E5;
-        color: #085A34;
-    }
-
-    .adm-quick-link-left {
-        display: flex;
-        align-items: center;
-        gap: 11px;
-    }
-
-    .adm-quick-link-left i {
+    /* Avatar Ringkas Pendaftaran Terbaru */
+    .adm-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background-color: #EDF7F1;
         color: #097A4A;
-        font-size: 1.05rem;
-    }
-
-    /* Rank & Status Pills */
-    .adm-rank-pill {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-width: 28px;
-        height: 24px;
-        padding: 0 8px;
-        border-radius: 999px;
-        background-color: #FEF3C7;
-        color: #92400E;
-        font-size: 0.78rem;
-        font-weight: 800;
+        font-size: 0.85rem;
+        flex-shrink: 0;
     }
 
-    .adm-status-pill {
-        display: inline-flex;
+    /* Daftar Kelompok Kelas Aktif (Kanan) */
+    .adm-kelas-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .adm-kelas-item {
+        display: flex;
         align-items: center;
-        padding: 4px 11px;
-        border-radius: 999px;
-        background-color: #EBF6F0;
-        color: #097A4A;
-        font-size: 0.78rem;
-        font-weight: 700;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #EAF1ED;
+        background-color: #FAFDFB;
     }
 
-    .adm-lock-badge {
-        display: inline-block;
-        background-color: #FEE4E2;
-        color: #B42318;
-        font-size: 0.7rem;
+    .adm-kelas-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .adm-kelas-name {
+        font-size: 0.87rem;
         font-weight: 700;
-        padding: 2px 8px;
-        border-radius: 999px;
-        margin-left: 4px;
+        color: #132A1F;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .adm-kelas-sub {
+        font-size: 0.75rem;
+        color: #5C6B63;
+    }
+
+    .adm-kelas-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+
+    .adm-kelas-cap {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #365043;
+        white-space: nowrap;
     }
 </style>
 @endpush
 
 @section('content')
-    <!-- 1. Banner Dashboard Admin -->
-    <div class="adm-banner">
-        <div>
-            <h1>Dashboard Admin</h1>
-            <p>Kelola pendaftaran, verifikasi pembayaran, waiting list, dan penempatan siswa IEC.</p>
-        </div>
-        <svg class="adm-banner-art d-none d-sm-block" viewBox="0 0 96 72" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M16 46L48 35L82 44L50 57L16 46Z" fill="#34D399"/>
-            <path d="M16 46V54L50 66L82 52V44L50 57L16 46Z" fill="#047857"/>
-            <path d="M50 57L80 45.5V51.5L50 63.5V57Z" fill="#ECFDF5"/>
-            <path d="M30 26V36C30 40 38 44 49 44C60 44 68 40 68 36V26L49 33L30 26Z" fill="#1E293B"/>
-            <path d="M18 22L49 11L80 22L49 33L18 22Z" fill="#334155"/>
-            <path d="M49 22L65 27V39" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round"/>
-            <circle cx="65" cy="40" r="2.8" fill="#FBBF24"/>
-        </svg>
+    <!-- 1. Header Judul Bersih (Tanpa Banner Foto Besar) -->
+    <div class="adm-page-head">
+        <h1>Dashboard Admin</h1>
+        <p>Kelola pendaftaran, verifikasi pembayaran, waiting list, dan penempatan siswa IEC.</p>
     </div>
 
-    <!-- 2. Empat Kartu Ringkasan (Klik langsung ke halaman terkait) -->
+    @include('partials.flash-alerts')
+
+    <!-- 2. Empat Kartu Statistik Pastel -->
     <div class="row g-3 mb-4">
         <div class="col-sm-6 col-xl-3">
             <a href="{{ route('admin.calon-siswa') }}" class="iec-stat-link">
                 <div class="adm-stat-card tone-green">
-                    <i class="bi bi-people-fill adm-stat-icon" aria-hidden="true"></i>
+                    <span class="adm-stat-icon-box" aria-hidden="true">
+                        <i class="bi bi-people"></i>
+                    </span>
                     <div>
                         <div class="adm-stat-title">Calon Siswa Baru</div>
                         <div class="adm-stat-num">{{ $calonSiswaCount }}</div>
-                        <div class="adm-stat-sub">Data pendaftaran masuk</div>
                     </div>
                 </div>
             </a>
@@ -309,11 +297,12 @@
         <div class="col-sm-6 col-xl-3">
             <a href="{{ route('admin.verifikasi-pembayaran') }}" class="iec-stat-link">
                 <div class="adm-stat-card tone-amber">
-                    <i class="bi bi-credit-card-2-front-fill adm-stat-icon" aria-hidden="true"></i>
+                    <span class="adm-stat-icon-box" aria-hidden="true">
+                        <i class="bi bi-credit-card-2-front"></i>
+                    </span>
                     <div>
                         <div class="adm-stat-title">Menunggu Verifikasi</div>
                         <div class="adm-stat-num">{{ $menungguVerifikasiCount }}</div>
-                        <div class="adm-stat-sub">Pembayaran belum diperiksa</div>
                     </div>
                 </div>
             </a>
@@ -322,11 +311,12 @@
         <div class="col-sm-6 col-xl-3">
             <a href="{{ route('admin.waiting-list') }}" class="iec-stat-link">
                 <div class="adm-stat-card tone-mint">
-                    <i class="bi bi-list-ul adm-stat-icon" aria-hidden="true"></i>
+                    <span class="adm-stat-icon-box" aria-hidden="true">
+                        <i class="bi bi-hourglass-split"></i>
+                    </span>
                     <div>
                         <div class="adm-stat-title">Waiting List</div>
                         <div class="adm-stat-num">{{ $waitingListCount }}</div>
-                        <div class="adm-stat-sub">Siswa resmi dalam Waiting List</div>
                     </div>
                 </div>
             </a>
@@ -335,18 +325,19 @@
         <div class="col-sm-6 col-xl-3">
             <a href="{{ route('admin.data-kelas') }}" class="iec-stat-link">
                 <div class="adm-stat-card tone-blue">
-                    <i class="bi bi-collection adm-stat-icon" aria-hidden="true"></i>
+                    <span class="adm-stat-icon-box" aria-hidden="true">
+                        <i class="bi bi-layers"></i>
+                    </span>
                     <div>
                         <div class="adm-stat-title">Kelompok Kelas Aktif</div>
                         <div class="adm-stat-num">{{ $kelompokKelasAktifCount }}</div>
-                        <div class="adm-stat-sub">Maks. 13 siswa per kelompok</div>
                     </div>
                 </div>
             </a>
         </div>
     </div>
 
-    <!-- 3. Kartu Gabungan "Perlu Dikerjakan" (hanya tampilkan tugas dengan jumlah > 0) -->
+    <!-- 3. Kartu "Perlu Dikerjakan" (hanya tampilkan tugas > 0; jika 0 tampilkan "Tidak ada tugas saat ini") -->
     @php
         $tugasAdmin = array_values(array_filter([
             $menungguVerifikasiCount > 0 ? [
@@ -398,11 +389,13 @@
     @endphp
     <div class="iec-card mb-4">
         <div class="adm-card-head">
-            <i class="bi bi-clipboard-check" aria-hidden="true"></i>
-            <span>Perlu Dikerjakan</span>
+            <span class="adm-card-head-title">
+                <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+                <span>Perlu Dikerjakan</span>
+            </span>
         </div>
         @if(empty($tugasAdmin))
-            <div class="text-iec-muted py-3 text-center" style="font-size: 0.9rem;">
+            <div class="text-iec-muted py-2 text-center" style="font-size: 0.88rem;">
                 Tidak ada tugas saat ini
             </div>
         @else
@@ -425,17 +418,19 @@
     @if(isset($notifikasiKelasDibuka) && $notifikasiKelasDibuka->isNotEmpty())
         <div class="iec-card mb-4" style="border-left: 4px solid #097A4A;">
             <div class="adm-card-head">
-                <i class="bi bi-bell-fill" aria-hidden="true"></i>
-                <span>Kelas Baru Dibuka oleh Owner</span>
+                <span class="adm-card-head-title">
+                    <i class="bi bi-bell-fill" aria-hidden="true"></i>
+                    <span>Kelas Baru Dibuka oleh Owner</span>
+                </span>
             </div>
             <div class="d-flex flex-column gap-2">
                 @foreach($notifikasiKelasDibuka as $nAdm)
                     <div class="p-3 rounded-3 border bg-white d-flex flex-wrap justify-content-between align-items-start gap-2">
                         <div>
-                            <div class="fw-bold text-dark" style="font-size: 0.9rem;">{{ $nAdm->judul }}</div>
-                            <div class="text-iec-muted mt-1" style="font-size: 0.84rem;">{{ $nAdm->pesan }}</div>
+                            <div class="fw-bold text-dark" style="font-size: 0.89rem;">{{ $nAdm->judul }}</div>
+                            <div class="text-iec-muted mt-1" style="font-size: 0.83rem;">{{ $nAdm->pesan }}</div>
                         </div>
-                        <span class="text-iec-muted" style="font-size: 0.76rem; white-space: nowrap;">
+                        <span class="text-iec-muted" style="font-size: 0.75rem; white-space: nowrap;">
                             {{ $nAdm->tanggal_kirim ? $nAdm->tanggal_kirim->format('d M Y, H.i') . ' WITA' : '' }}
                         </span>
                     </div>
@@ -444,60 +439,52 @@
         </div>
     @endif
 
-    <!-- 4. Waiting List Terbaru & Data Kelompok Kelas -->
+    <!-- 4. Dua Panel Bawah: Pendaftaran Terbaru & Kelompok Kelas Aktif -->
     <div class="row g-3">
         <div class="col-lg-7">
             <div class="iec-card h-100">
                 <div class="adm-card-head">
-                    <i class="bi bi-list-ul" aria-hidden="true"></i>
-                    <span>Waiting List Terbaru</span>
+                    <span class="adm-card-head-title">
+                        <i class="bi bi-list-ul" aria-hidden="true"></i>
+                        <span>Pendaftaran Terbaru</span>
+                    </span>
+                    <a href="{{ route('admin.calon-siswa') }}" class="adm-card-link">Lihat Semua &rarr;</a>
                 </div>
                 <div class="table-responsive iec-table-wrap">
                     <table class="iec-table">
                         <thead>
                             <tr>
                                 <th>Nama Calon Siswa</th>
-                                <th>Kelompok Tujuan</th>
+                                <th>Kelas &amp; Level</th>
                                 <th>Jadwal</th>
-                                <th>Peringkat SAW</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($waitingListTerbaru as $wl)
+                            @forelse($pendaftaranTerbaru ?? collect() as $p)
                                 @php
-                                    $nama = $wl->pendaftaran && $wl->pendaftaran->siswa
-                                        ? $wl->pendaftaran->siswa->nama
-                                        : '-';
-                                    $lvl = $wl->kelas && $wl->kelas->level
-                                        ? $wl->kelas->level
-                                        : ($wl->pendaftaran ? $wl->pendaftaran->level : null);
-                                    $kelompok = $lvl ? trim($lvl->jenis_kelas . ' ' . $lvl->nama_level) : '-';
-                                    $jdw = $wl->kelas && $wl->kelas->jadwal
-                                        ? $wl->kelas->jadwal->deskripsi
-                                        : ($wl->pendaftaran && $wl->pendaftaran->jadwal ? $wl->pendaftaran->jadwal->deskripsi : '-');
+                                    $namaSiswa = $p->siswa ? $p->siswa->nama : '-';
+                                    $lvl = ($p->kelas && $p->kelas->level) ? $p->kelas->level : $p->level;
+                                    $kelasLabel = $lvl ? trim($lvl->jenis_kelas . ' ' . $lvl->nama_level) : 'Belum ditentukan';
+                                    $jdw = ($p->kelas && $p->kelas->jadwal) ? $p->kelas->jadwal : $p->jadwal;
+                                    $jadwalLabel = $jdw ? $jdw->deskripsi : '-';
+                                    $statusLabel = \App\Models\Pendaftaran::legacyStatusForAlur((string) ($p->status_alur ?? '')) ?: ($p->status ?? 'Menunggu');
                                 @endphp
                                 <tr>
-                                    <td class="fw-semibold">{{ $nama }}</td>
-                                    <td>{{ $kelompok }}</td>
-                                    <td>{{ $jdw }}</td>
                                     <td>
-                                        @if($wl->ranking !== null)
-                                            <span class="adm-rank-pill">{{ $wl->ranking }}</span>
-                                        @else
-                                            <span class="text-iec-muted" style="font-size: 0.78rem;">Belum dihitung</span>
-                                        @endif
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="adm-avatar" aria-hidden="true"><i class="bi bi-person"></i></span>
+                                            <span class="fw-semibold text-dark">{{ $namaSiswa }}</span>
+                                        </div>
                                     </td>
-                                    <td>@include('partials.status-badge', ['status' => $wl->status, 'size' => 'sm'])</td>
+                                    <td>{{ $kelasLabel }}</td>
+                                    <td style="font-size: 0.82rem;">{{ $jadwalLabel }}</td>
+                                    <td>@include('partials.status-badge', ['status' => $statusLabel, 'size' => 'sm'])</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5">
-                                        <div class="iec-empty-state">
-                                            <i class="bi bi-people" aria-hidden="true"></i>
-                                            <p>Belum ada siswa yang resmi masuk Waiting List (memerlukan Penempatan Owner &amp; verifikasi pembayaran Admin).</p>
-                                            <a href="{{ route('admin.verifikasi-pembayaran') }}" class="btn btn-sm btn-iec-outline">Periksa Verifikasi Pembayaran</a>
-                                        </div>
+                                    <td colspan="4" class="text-center text-iec-muted py-4">
+                                        Belum ada data pendaftaran siswa.
                                     </td>
                                 </tr>
                             @endforelse
@@ -510,49 +497,36 @@
         <div class="col-lg-5">
             <div class="iec-card h-100">
                 <div class="adm-card-head">
-                    <i class="bi bi-layers" aria-hidden="true"></i>
-                    <span>Data Kelompok Kelas</span>
+                    <span class="adm-card-head-title">
+                        <i class="bi bi-layers" aria-hidden="true"></i>
+                        <span>Kelompok Kelas Aktif</span>
+                    </span>
+                    <a href="{{ route('admin.data-kelas') }}" class="adm-card-link">Lihat Semua &rarr;</a>
                 </div>
-                <div class="table-responsive iec-table-wrap">
-                    <table class="iec-table">
-                        <thead>
-                            <tr>
-                                <th>Kelompok (8 Kategori)</th>
-                                <th>Siswa</th>
-                                <th>Sisa Slot</th>
-                                <th>Penerimaan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($kelasAktifList as $k)
-                                <tr>
-                                    <td>
-                                        <div class="fw-semibold">{{ $k['nama'] }}</div>
-                                        <div class="text-iec-muted" style="font-size: 0.74rem;">
-                                            {{ $k['jadwal'] }} &bull; Maks. {{ $k['kapasitas'] }}
-                                        </div>
-                                    </td>
-                                    <td>{{ $k['jumlah_siswa'] }}</td>
-                                    <td class="fw-bold {{ $k['sisa_slot'] > 0 ? 'text-iec' : 'text-iec-danger' }}">{{ $k['sisa_slot'] }}</td>
-                                    <td>
-                                        @if($k['status_kelompok'] === 'Aktif')
-                                            @include('partials.status-badge', ['status' => 'Aktif', 'tone' => 'green', 'size' => 'sm'])
-                                        @elseif($k['status_kelompok'] === 'Belum memiliki jadwal')
-                                            @include('partials.status-badge', ['status' => 'Belum memiliki jadwal', 'tone' => 'gray', 'size' => 'sm'])
-                                        @else
-                                            @include('partials.status-badge', ['status' => $k['status_penerimaan'], 'tone' => 'red', 'size' => 'sm'])
-                                        @endif
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="4" class="text-center text-iec-muted py-4">
-                                        Belum ada kategori kelas terdaftar.
-                                    </td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                <div class="adm-kelas-list">
+                    @forelse($kelasAktifList->take(6) as $k)
+                        @php
+                            $st = $k['status_kelompok'] ?? 'Belum dibuka';
+                            $tone = $st === 'Aktif' ? 'green' : ($st === 'Penuh' ? 'yellow' : 'gray');
+                        @endphp
+                        <div class="adm-kelas-item">
+                            <div class="adm-kelas-left">
+                                <span class="adm-avatar" aria-hidden="true"><i class="bi bi-book"></i></span>
+                                <div class="min-w-0">
+                                    <div class="adm-kelas-name">{{ $k['nama'] }}</div>
+                                    <div class="adm-kelas-sub text-truncate">{{ $k['jadwal'] }}</div>
+                                </div>
+                            </div>
+                            <div class="adm-kelas-right">
+                                <span class="adm-kelas-cap">{{ $k['jumlah_siswa'] }} / {{ $k['kapasitas'] }} siswa</span>
+                                @include('partials.status-badge', ['status' => $st, 'tone' => $tone, 'size' => 'sm'])
+                            </div>
+                        </div>
+                    @empty
+                        <div class="text-center text-iec-muted py-4" style="font-size: 0.86rem;">
+                            Belum ada data kelompok kelas.
+                        </div>
+                    @endforelse
                 </div>
             </div>
         </div>

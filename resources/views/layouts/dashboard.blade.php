@@ -9,9 +9,107 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('css/iec.css') }}">
+    @if(Auth::check() && Auth::user()->hasRole('Admin'))
+        <style>
+            body.iec-admin-theme .iec-sidebar,
+            body.iec-admin-theme #mobileSidebar {
+                background-color: #064E3B;
+                border-right-color: #053E2F;
+            }
+            body.iec-admin-theme .iec-sidebar-group {
+                color: rgba(209, 250, 229, 0.72);
+            }
+            body.iec-admin-theme .iec-sidebar-link {
+                color: rgba(236, 253, 245, 0.92);
+            }
+            body.iec-admin-theme .iec-sidebar-link i {
+                color: rgba(167, 243, 208, 0.9);
+            }
+            body.iec-admin-theme .iec-sidebar-link:hover {
+                background-color: rgba(255, 255, 255, 0.11);
+                color: #FFFFFF;
+            }
+            body.iec-admin-theme .iec-sidebar-link.active {
+                background-color: #ECFDF5;
+                color: #064E3B;
+                font-weight: 700;
+            }
+            body.iec-admin-theme .iec-sidebar-link.active i {
+                color: #064E3B;
+            }
+            body.iec-admin-theme .iec-sidebar-badge {
+                background-color: #F59E0B;
+                color: #132A1F;
+            }
+            body.iec-admin-theme .iec-sidebar hr,
+            body.iec-admin-theme #mobileSidebar hr {
+                border-color: rgba(255, 255, 255, 0.16) !important;
+            }
+            body.iec-admin-theme .iec-sidebar-link.text-danger {
+                color: #FECACA !important;
+            }
+            body.iec-admin-theme .iec-sidebar-link.text-danger i {
+                color: #FCA5A5 !important;
+            }
+            body.iec-admin-theme .iec-sidebar-link.text-danger:hover {
+                background-color: rgba(239, 68, 68, 0.18);
+                color: #FFFFFF !important;
+            }
+            body.iec-admin-theme #mobileSidebar .offcanvas-header {
+                border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+                color: #FFFFFF;
+            }
+            body.iec-admin-theme #mobileSidebar .btn-close {
+                filter: invert(1) grayscale(100%) brightness(200%);
+            }
+            .iec-admin-search {
+                position: relative;
+                width: 320px;
+                max-width: 100%;
+            }
+            .iec-admin-search input {
+                width: 100%;
+                border: 1px solid #DCE8E1;
+                border-radius: 10px;
+                padding: 0.42rem 3.5rem 0.42rem 2.2rem;
+                font-size: 0.84rem;
+                background-color: #F8FBF9;
+                color: #132A1F;
+            }
+            .iec-admin-search input:focus {
+                outline: none;
+                border-color: #097A4A;
+                background-color: #FFFFFF;
+                box-shadow: 0 0 0 3px rgba(9, 122, 74, 0.1);
+            }
+            .iec-admin-search .bi-search {
+                position: absolute;
+                left: 0.75rem;
+                top: 50%;
+                transform: translateY(-50%);
+                color: #64748B;
+                font-size: 0.85rem;
+                pointer-events: none;
+            }
+            .iec-admin-search-kbd {
+                position: absolute;
+                right: 0.55rem;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 0.68rem;
+                font-weight: 700;
+                color: #64748B;
+                background: #FFFFFF;
+                border: 1px solid #DCE8E1;
+                border-radius: 6px;
+                padding: 1px 6px;
+                pointer-events: none;
+            }
+        </style>
+    @endif
     @stack('styles')
 </head>
-<body>
+<body class="{{ Auth::check() && Auth::user()->hasRole('Admin') ? 'iec-admin-theme' : '' }}">
     <a href="#iec-main-content" class="iec-skip-link">Lewati ke konten utama</a>
     <nav class="navbar iec-navbar px-2 px-sm-3 px-lg-4">
         <div class="container-fluid px-0 flex-nowrap gap-2">
@@ -34,6 +132,20 @@
             @endphp
 
             <div class="d-flex align-items-center gap-2">
+                @if(Auth::check() && Auth::user()->hasRole('Admin'))
+                    <form action="{{ route('admin.calon-siswa') }}" method="GET" class="iec-admin-search d-none d-md-block m-0">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input
+                            type="search"
+                            id="iecAdminQuickSearch"
+                            name="search"
+                            value="{{ request()->routeIs('admin.calon-siswa') ? request('search') : '' }}"
+                            placeholder="Cari siswa, WA, atau kelas..."
+                            aria-label="Cari calon siswa"
+                        >
+                        <span class="iec-admin-search-kbd">Ctrl+K</span>
+                    </form>
+                @endif
                 <!-- Ikon Lonceng Notifikasi di Bagian Atas -->
                 <div class="dropdown">
                     <button
@@ -375,6 +487,17 @@
             }
 
             // 4. Spinner & nonaktifkan tombol saat form POST dikirim (cegah klik ganda)
+            // Shortcut Ctrl+K untuk fokus ke pencarian cepat Admin
+            document.addEventListener('keydown', function (e) {
+                if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                    const searchInput = document.getElementById('iecAdminQuickSearch');
+                    if (searchInput) {
+                        e.preventDefault();
+                        searchInput.focus();
+                        searchInput.select();
+                    }
+                }
+            });
             document.addEventListener('submit', function (e) {
                 const form = e.target;
                 if (!form || form.method.toUpperCase() !== 'POST' || form.id === 'iec-logout-form') return;

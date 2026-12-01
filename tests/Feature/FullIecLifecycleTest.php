@@ -92,8 +92,8 @@ class FullIecLifecycleTest extends TestCase
         $this->actingAs($studentUser)->get('/siswa/dashboard')
             ->assertOk()
             ->assertSee('Halo, Salsabila Rahman!')
-            ->assertSee('Menunggu Penempatan Owner')
-            ->assertSee('Belum tersedia');
+            ->assertSee('Menunggu Penentuan Kelas')
+            ->assertSee('Belum ditentukan');
 
         $this->actingAs($admin)->get('/admin/dashboard')
             ->assertOk()

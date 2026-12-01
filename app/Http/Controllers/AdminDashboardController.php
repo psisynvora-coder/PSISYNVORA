@@ -356,6 +356,11 @@ class AdminDashboardController extends Controller
                 ->get()
             : collect();
 
+        $pendaftaranTerbaru = Pendaftaran::with(['siswa', 'level', 'jadwal', 'kelas.level', 'kelas.jadwal'])
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get();
+
         return view('admin.dashboard', compact(
             'calonSiswaCount',
             'menungguVerifikasiCount',
@@ -366,6 +371,7 @@ class AdminDashboardController extends Controller
             'siapPenempatanCount',
             'dpKedaluwarsaCount',
             'notifikasiKelasDibuka',
+            'pendaftaranTerbaru',
             'waitingListTerbaru',
             'kelasAktifList'
         ));
