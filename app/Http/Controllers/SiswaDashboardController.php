@@ -239,17 +239,22 @@ class SiswaDashboardController extends Controller
 
         $keputusanLocked = $tesPenempatan && $tesPenempatan->keputusan_siswa_at !== null;
         $latestOffer = $state['latestOffer'] ?? null;
+        $isCancelledByStudent = $pendaftaran !== null && (
+            (Schema::hasColumn('pendaftarans', 'status_alur') && $pendaftaran->status_alur === \App\Models\Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA)
+            || in_array(mb_strtolower((string) $pendaftaran->status), ['dibatalkan', 'dibatalkan oleh siswa', 'dibatalkan siswa'], true)
+        );
         $canSelfSelectSchedule = $pendaftaran !== null
             && $resolvedLevel !== null
             && !$keputusanLocked
             && !$state['isPlaced']
             && !$state['hasVerifiedDp']
-            && !in_array(mb_strtolower((string) $pendaftaran->status), ['dibatalkan', 'dibatalkan oleh siswa'], true)
+            && !$isCancelledByStudent
             && (!$latestOffer || $latestOffer->status_penawaran !== PenawaranJadwal::STATUS_DITERIMA);
 
         $state['resolvedLevel'] = $resolvedLevel;
         $state['availableClassesForLevel'] = $availableClassesForLevel;
         $state['canSelfSelectSchedule'] = $canSelfSelectSchedule;
+        $state['isCancelledByStudent'] = $isCancelledByStudent;
         $state['isPriorCourseStudent'] = $pendaftaran ? $aturanService->isPriorCourseStudent($pendaftaran) : false;
         $state['tesPenempatan'] = $tesPenempatan;
         $state['jadwalAwal'] = $jadwalAwal;
@@ -647,9 +652,27 @@ class SiswaDashboardController extends Controller
                 PenawaranJadwal::STATUS_DITUTUP,
             ], true);
 
-        $isCancelledByStudent = in_array($lowerStatus, ['dibatalkan', 'dibatalkan oleh siswa'], true);
+        $isCancelledByStudent = in_array($lowerStatus, ['dibatalkan', 'dibatalkan oleh siswa', 'dibatalkan siswa'], true)
+            || ($pendaftaran && Schema::hasColumn('pendaftarans', 'status_alur') && $pendaftaran->status_alur === \App\Models\Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA);
         $isWaitingClassOpening = ($lowerStatus === 'menunggu pembukaan kelas' || $lowerWlStatus === 'menunggu pembukaan kelas') && !$isCancelledByStudent && !$isPlaced;
-        $isWaitingStudentChoice = ($lowerStatus === 'menunggu keputusan siswa') && !$isCancelledByStudent && !$isPlaced;
+        $isWaitingStudentChoice = ($lowerStatus === 'menunggu keputusan siswa'
+            || ($pendaftaran && Schema::hasColumn('pendaftarans', 'status_alur') && $pendaftaran->status_alur === \App\Models\Pendaftaran::STATUS_ALUR_PENAWARAN_DIKIRIM))
+            && !$isCancelledByStudent && !$isPlaced && !$isWaitingClassOpening;
+
+        $riwayatLower = $pendaftaran ? mb_strtolower(trim((string) $pendaftaran->riwayat_kursus)) : '';
+        $isPriorCourse = str_contains($riwayatLower, 'pernah') && !str_contains($riwayatLower, 'belum');
+        $isAutoLevelBeginner = $pendaftaran !== null && !$isPriorCourse && $pendaftaran->level_id !== null;
+        $tesPenempatan = ($pendaftaran && Schema::hasTable('tes_penempatans'))
+            ? \App\Models\TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->first()
+            : null;
+
+        $isAwaitingOwnerConfirmation = $pendaftaran !== null
+            && !$hasOwnerPlacement
+            && !$isCancelledByStudent
+            && !$isPlaced
+            && !$isWaitingStudentChoice
+            && !$isWaitingClassOpening
+            && ($lowerStatus === 'menunggu konfirmasi owner' || ($isAutoLevelBeginner && $pendaftaran->kelas_id !== null));
 
         // Canonical state key matching all business conditions from database (strictly per logged-in student)
         if (!$pendaftaran) {
@@ -676,6 +699,8 @@ class SiswaDashboardController extends Controller
             $stateKey = 'menunggu_penempatan_owner';
         } elseif ($hasOwnerPlacement && $isUnpaidDp && !$offerBlocksPayment) {
             $stateKey = 'menunggu_pembayaran';
+        } elseif ($isAwaitingOwnerConfirmation) {
+            $stateKey = 'menunggu_konfirmasi_owner';
         } elseif (!$hasOwnerPlacement && $isPaymentVerified) {
             $stateKey = 'menunggu_penempatan';
         } elseif (!$hasOwnerPlacement && in_array($lowerStatus, ['menunggu penempatan owner', 'menunggu keputusan owner', 'pendaftaran berhasil'], true)) {
@@ -712,6 +737,13 @@ class SiswaDashboardController extends Controller
                 'tone' => 'amber',
                 'wl_status' => 'Menunggu Keputusan Siswa',
                 'wl_desc' => 'Hasil tes Anda sudah tersedia. Silakan tentukan pilihan jadwal Anda pada menu Penawaran Jadwal.',
+            ],
+            'menunggu_konfirmasi_owner' => [
+                'card' => 'Menunggu Konfirmasi Owner',
+                'sub' => 'Kelas & Level 1 sudah ditentukan sistem — menunggu konfirmasi Owner',
+                'tone' => 'amber',
+                'wl_status' => 'Menunggu Konfirmasi Owner',
+                'wl_desc' => 'Jenis kelas dan Level 1 Anda sudah ditentukan otomatis oleh sistem dan jadwal pilihan Anda tersedia. Owner IEC akan segera mengonfirmasi kelas agar Anda dapat melanjutkan ke pembayaran DP.',
             ],
             'menunggu_penempatan_owner' => [
                 'card' => 'Menunggu Keputusan Owner',
@@ -857,7 +889,7 @@ class SiswaDashboardController extends Controller
             }
         }
 
-        // Class & Schedule details (shown once Owner/test has determined placement, or when waiting for class opening)
+        // Class & Schedule details (shown once Owner/test has determined placement, auto-determined for beginners, or when waiting for class opening/choice)
         $assignedKelas = $kelasPenempatan
             ?: ($waitingList && $waitingList->kelas ? $waitingList->kelas : ($pendaftaran ? $pendaftaran->kelas : null));
 
@@ -867,7 +899,7 @@ class SiswaDashboardController extends Controller
 
         $assignedJadwal = ($assignedKelas && $assignedKelas->jadwal)
             ? $assignedKelas->jadwal
-            : ($pendaftaran && ($hasOwnerPlacement || $isWaitingClassOpening || $isWaitingStudentChoice) ? $pendaftaran->jadwal : null);
+            : ($pendaftaran && ($hasOwnerPlacement || $isWaitingClassOpening || $isWaitingStudentChoice || $isAwaitingOwnerConfirmation || $isAutoLevelBeginner) ? $pendaftaran->jadwal : null);
 
         $kelompokKelas = 'Belum ditentukan';
         $kelompokKelasSub = 'Menunggu penentuan Owner IEC';
@@ -880,13 +912,15 @@ class SiswaDashboardController extends Controller
         $jadwalPembelajaran = 'Belum ditentukan';
         $penempatanDetail = null;
 
-        if (($hasOwnerPlacement || $isPlaced || $isWaitingClassOpening || $isWaitingStudentChoice) && $assignedLevel) {
+        if (($hasOwnerPlacement || $isPlaced || $isWaitingClassOpening || $isWaitingStudentChoice || $isAwaitingOwnerConfirmation || $isAutoLevelBeginner) && $assignedLevel) {
             $jenisKelas = $assignedLevel->jenis_kelas;
             $levelKelas = $assignedLevel->nama_level;
             $kelompokKelas = trim($jenisKelas . ' ' . $levelKelas);
             $kelompokKelasSub = $isPlaced
                 ? 'Kelompok kelas penempatan Anda'
-                : ($isWaitingClassOpening ? 'Menunggu pembukaan kelompok kelas' : 'Kelompok tujuan hasil penempatan');
+                : ($isWaitingClassOpening
+                    ? 'Menunggu pembukaan kelompok kelas'
+                    : ($isAutoLevelBeginner && !$hasOwnerPlacement ? 'Ditentukan otomatis oleh sistem (Level 1)' : 'Kelompok tujuan hasil penempatan'));
             $kelompokKelasTone = 'green';
 
             if ($assignedJadwal) {
@@ -1143,7 +1177,10 @@ class SiswaDashboardController extends Controller
             'offerBlocksPayment',
             'preferensiJadwalAwal',
             'previousRegistrationsOffers',
-            'qrisAvailable'
+            'qrisAvailable',
+            'isPriorCourse',
+            'isAutoLevelBeginner',
+            'tesPenempatan'
         );
     }
 
@@ -1155,6 +1192,12 @@ class SiswaDashboardController extends Controller
                     'tone' => 'amber',
                     'judul' => 'Belum terdaftar pada waiting list',
                     'pesan' => 'Akun Anda sudah aktif, namun data pendaftaran belum ditemukan. Silakan lengkapi formulir pendaftaran terlebih dahulu.',
+                ]];
+            case 'menunggu_konfirmasi_owner':
+                return [[
+                    'tone' => 'green',
+                    'judul' => 'Menunggu Konfirmasi Owner',
+                    'pesan' => 'Jenis kelas dan Level 1 Anda sudah ditentukan otomatis oleh sistem dan jadwal pilihan Anda tersedia. Menunggu konfirmasi Owner IEC.',
                 ]];
             case 'menunggu_penempatan_owner':
             case 'pendaftaran_berhasil':
@@ -1323,6 +1366,7 @@ class SiswaDashboardController extends Controller
                 return ['current', 'pending', 'pending', 'pending'];
             case 'dibatalkan_oleh_siswa':
                 return ['done', 'pending', 'pending', 'pending'];
+            case 'menunggu_konfirmasi_owner':
             case 'menunggu_penempatan_owner':
             case 'pendaftaran_berhasil':
             case 'menunggu_penempatan':

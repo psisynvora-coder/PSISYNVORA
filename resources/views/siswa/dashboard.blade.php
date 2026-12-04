@@ -357,15 +357,29 @@
             ];
             $infoSingkat = 'Pastikan nomor WhatsApp dan email yang kamu masukkan aktif agar kabar dari IEC selalu sampai tepat waktu.';
         } elseif ($isWaitingChoice) {
+            $kelasAutoNote = (!empty($isAutoLevelBeginner) && $kelompokKelas !== 'Belum ditentukan')
+                ? 'Sistem telah menempatkanmu di ' . $kelompokKelas . ', namun jadwal pilihan awalmu belum dapat dibuka. '
+                : 'Jadwal awalmu belum dibuka. ';
             $statusBox = [
                 'tone' => 'yellow',
                 'badge' => 'Menunggu Pilihan Jadwal',
-                'judul' => 'Pilihan jadwal belajarmu sudah tersedia',
-                'pesan' => 'Jadwal awalmu belum dibuka. Silakan buka halaman Penawaran Jadwal untuk memilih jadwal aktif lain, menunggu kelas dibuka, atau membatalkan pendaftaran.' . $batasPilihanLabel,
+                'judul' => 'Jadwal pilihanmu belum tersedia — pilih Opsi A, B, atau C',
+                'pesan' => $kelasAutoNote . 'Silakan buka halaman Penawaran Jadwal untuk memilih jadwal aktif lain (Opsi A), menunggu kelas dibuka tanpa DP (Opsi B), atau membatalkan pendaftaran (Opsi C).' . $batasPilihanLabel,
                 'cta_label' => 'Pilih Jadwal',
                 'cta_url' => route('siswa.penawaran-jadwal'),
             ];
             $infoSingkat = 'Tentukan pilihanmu sebelum batas waktu berakhir agar pendaftaran tidak menjadi kedaluwarsa.';
+        } elseif ($stateKey === 'menunggu_konfirmasi_owner' || (!empty($isAutoLevelBeginner) && !$hasOwnerPlacement && !$isWaitingOpenStrict && !$isWaitingChoice && !$isCancelled && !$isKedaluwarsa && !$isPlaced)) {
+            // Siswa baru (Belum pernah kursus): JANGAN tampilkan "Menunggu Penentuan Kelas"
+            $statusBox = [
+                'tone' => 'green',
+                'badge' => 'Menunggu Konfirmasi Owner',
+                'judul' => 'Kelas & Level 1 sudah ditentukan sistem — menunggu konfirmasi Owner',
+                'pesan' => 'Karena kamu belum pernah kursus sebelumnya, sistem otomatis menetapkan kelas ' . ($kelompokKelas !== 'Belum ditentukan' ? $kelompokKelas : 'Level 1') . ' sesuai jenjang pendidikanmu. Jadwal pilihanmu tersedia dan sedang menunggu konfirmasi Owner IEC sebelum pembayaran DP.',
+                'cta_label' => null,
+                'cta_url' => null,
+            ];
+            $infoSingkat = 'Level 1 sudah ditetapkan otomatis oleh sistem. Owner IEC hanya mengonfirmasi kelas & jadwalmu, lalu kamu akan mendapat kabar lewat WhatsApp dan Notifikasi untuk pembayaran DP.';
         } elseif ($isWaitingOpenStrict) {
             // Sudah memilih opsi B -> tampilkan info menunggu pembukaan kelas, JANGAN tampilkan tombol penawaran berulang
             $statusBox = [
@@ -438,15 +452,27 @@
             ];
             $infoSingkat = 'Jika masih ada sisa pelunasan biaya kursus, kamu dapat mengeceknya sewaktu-waktu di menu Pembayaran DP.';
         } else {
-            $statusBox = [
-                'tone' => 'yellow',
-                'badge' => 'Menunggu Penentuan Kelas',
-                'judul' => 'Owner sedang menentukan kelas dan levelmu',
-                'pesan' => 'Kabar akan datang lewat WhatsApp dan Notifikasi, jadi kamu tidak perlu melakukan apa-apa dulu.',
-                'cta_label' => null,
-                'cta_url' => null,
-            ];
-            $infoSingkat = 'Untuk siswa yang pernah kursus sebelumnya, penentuan level mengikuti hasil tes penempatan dari Owner IEC.';
+            if (!empty($isPriorCourse)) {
+                $statusBox = [
+                    'tone' => 'yellow',
+                    'badge' => 'Menunggu Tes Penempatan & Keputusan Owner',
+                    'judul' => 'Proses tes penempatan offline & keputusan Owner',
+                    'pesan' => 'Karena kamu pernah mengikuti kursus bahasa Inggris sebelumnya, ikuti tes penempatan secara offline. Owner IEC akan mengevaluasi hasil tesmu untuk menentukan kategori kelas dan level yang sesuai.',
+                    'cta_label' => null,
+                    'cta_url' => null,
+                ];
+                $infoSingkat = 'Siswa yang pernah kursus tidak otomatis ditempatkan di Level 1. Hasil penentuan kelas oleh Owner akan tampil di halaman ini dan dikirim melalui notifikasi.';
+            } else {
+                $statusBox = [
+                    'tone' => 'yellow',
+                    'badge' => 'Menunggu Konfirmasi Owner',
+                    'judul' => 'Pendaftaranmu sedang diproses oleh Owner IEC',
+                    'pesan' => 'Kabar akan datang lewat WhatsApp dan Notifikasi, jadi kamu tidak perlu melakukan apa-apa dulu.',
+                    'cta_label' => null,
+                    'cta_url' => null,
+                ];
+                $infoSingkat = 'Setelah Owner mengonfirmasi kelas dan jadwalmu, langkah berikutnya akan otomatis muncul pada dashboard ini.';
+            }
         }
 
         // 2. Data Kartu Kelas yang Dipilih (Jenis Kelas, Level, Jadwal — 100% dinamis dari DB)
@@ -550,13 +576,17 @@
                 <i class="bi bi-book" aria-hidden="true"></i>
                 <span>{{ $isJadwalFinal ? 'Kelas yang Ditetapkan' : 'Kelas yang Dipilih' }}</span>
             </h3>
-            @if(!$isJadwalFinal && $jadwalTampil !== 'Belum ditentukan')
-                <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold" style="font-size: 0.75rem;">
-                    Jadwal pilihan awal
-                </span>
-            @elseif($isJadwalFinal)
+            @if($isJadwalFinal)
                 <span class="badge bg-success-subtle text-success fw-semibold" style="font-size: 0.75rem;">
                     Jadwal aktif
+                </span>
+            @elseif(!empty($isAutoLevelBeginner))
+                <span class="badge bg-success-subtle text-success fw-semibold" style="font-size: 0.75rem;">
+                    Level 1 otomatis sistem
+                </span>
+            @elseif($jadwalTampil !== 'Belum ditentukan')
+                <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold" style="font-size: 0.75rem;">
+                    Jadwal pilihan awal
                 </span>
             @endif
         </div>

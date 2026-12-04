@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'public.beranda')->name('beranda');
 Route::view('/informasi-kelas', 'public.informasi-kelas')->name('informasi-kelas');
 Route::view('/tentang-kami', 'public.tentang-kami')->name('tentang-kami');
-Route::view('/pendaftaran', 'public.pendaftaran')->name('pendaftaran');
+Route::get('/pendaftaran', [PendaftaranController::class, 'create'])->name('pendaftaran');
 Route::post('/pendaftaran', [PendaftaranController::class, 'store'])->name('pendaftaran.submit');
 
 Route::view('/buat-akun', 'public.buat-akun')->name('buat-akun');
@@ -129,6 +129,8 @@ Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->grou
 */
 Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::get('/dashboard', [OwnerDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/tes-penempatan', [OwnerDashboardController::class, 'tesPenempatan'])->name('tes-penempatan');
+    Route::post('/tes-penempatan/{pendaftaran}', [OwnerDashboardController::class, 'simpanEvaluasiTesPenempatan'])->name('tes-penempatan.simpan');
     Route::post('/penempatan/{pendaftaran}', [OwnerDashboardController::class, 'tetapkanPenempatan'])->name('penempatan.tetapkan');
     Route::post('/penawaran/{pendaftaran}', [OwnerDashboardController::class, 'kirimPenawaranPertama'])->name('penawaran.kirim');
     Route::post('/penawaran/{offer}/batalkan', [OwnerDashboardController::class, 'batalkanPenawaran'])->name('penawaran.batalkan');

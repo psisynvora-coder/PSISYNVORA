@@ -5,6 +5,9 @@
         <span class="iec-sidebar-badge">{{ $sidebarBadges['owner_pending'] }}</span>
     @endif
 </a>
+<a href="{{ route('owner.tes-penempatan') }}" class="iec-sidebar-link {{ request()->routeIs('owner.tes-penempatan*') ? 'active' : '' }}" @if(request()->routeIs('owner.tes-penempatan*')) aria-current="page" @endif>
+    <span class="iec-sidebar-link-main"><i class="bi bi-clipboard-check"></i><span>Tes &amp; Penempatan Siswa</span></span>
+</a>
 
 <div class="iec-sidebar-group">Kelas &amp; Antrean</div>
 <a href="{{ route('owner.monitoring') }}" class="iec-sidebar-link {{ request()->routeIs('owner.monitoring') ? 'active' : '' }}" @if(request()->routeIs('owner.monitoring')) aria-current="page" @endif>

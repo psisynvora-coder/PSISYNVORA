@@ -148,6 +148,14 @@
                 </thead>
                 <tbody>
                     @forelse($pendingOwnerCandidates as $p)
+                        @php
+                            $isPriorCandidate = str_contains(mb_strtolower((string) $p->riwayat_kursus), 'pernah')
+                                && !str_contains(mb_strtolower((string) $p->riwayat_kursus), 'belum');
+                            $isAutoBeginnerWithClass = !$isPriorCandidate && $p->level_id !== null && $p->kelas_id !== null && $p->kelas !== null;
+                            $candidateEligibleKelas = (!$isPriorCandidate && $p->level_id !== null)
+                                ? $eligibleKelasList->where('level_id', (int) $p->level_id)->values()
+                                : $eligibleKelasList;
+                        @endphp
                         <tr>
                             <td>
                                 <div class="fw-semibold">{{ $p->siswa ? $p->siswa->nama : '-' }}</div>
@@ -157,22 +165,43 @@
                                 <div>{{ $p->jenjang_pendidikan }}</div>
                                 <div class="text-iec-muted" style="font-size: 0.75rem;">
                                     {{ $p->riwayat_kursus }}
-                                    @if(str_contains(mb_strtolower((string) $p->riwayat_kursus), 'pernah') && !str_contains(mb_strtolower((string) $p->riwayat_kursus), 'belum'))
-                                        <span class="text-iec-amber fw-semibold">(Wajib Tes Owner)</span>
+                                    @if($isPriorCandidate)
+                                        <span class="text-iec-amber fw-semibold">(Wajib Tes Penempatan Offline)</span>
+                                    @elseif($p->level)
+                                        <span class="badge bg-success-subtle text-success fw-semibold ms-1">
+                                            Otomatis: {{ $p->level->jenis_kelas }} {{ $p->level->nama_level }}
+                                        </span>
                                     @endif
                                 </div>
                             </td>
                             <td>
                                 <div>{{ $p->jadwal ? $p->jadwal->deskripsi : '-' }}</div>
-                                <div class="text-iec-muted" style="font-size: 0.72rem;">Preferensi ketersediaan</div>
+                                <div class="text-iec-muted" style="font-size: 0.72rem;">
+                                    {{ $isAutoBeginnerWithClass ? 'Jadwal tersedia — siap dikonfirmasi' : 'Preferensi ketersediaan' }}
+                                </div>
                             </td>
                             <td>
-                                @if($eligibleKelasList->isNotEmpty())
+                                @if($isPriorCandidate && !$p->level_id)
+                                    <a href="{{ route('owner.tes-penempatan') }}" class="btn btn-sm btn-iec-outline">
+                                        <i class="bi bi-clipboard2-check me-1" aria-hidden="true"></i>Evaluasi Tes &amp; Tentukan Level
+                                    </a>
+                                @elseif($isAutoBeginnerWithClass)
+                                    <form action="{{ route('owner.penempatan.tetapkan', $p->id) }}" method="POST" class="d-flex flex-wrap align-items-center gap-2">
+                                        @csrf
+                                        <input type="hidden" name="kelas_id" value="{{ $p->kelas_id }}">
+                                        <span class="small fw-semibold text-iec">
+                                            {{ $p->level ? $p->level->jenis_kelas . ' ' . $p->level->nama_level : 'Level 1' }}
+                                        </span>
+                                        <button type="submit" class="btn btn-sm btn-iec">
+                                            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Konfirmasi Kelas
+                                        </button>
+                                    </form>
+                                @elseif($candidateEligibleKelas->isNotEmpty())
                                     <form action="{{ route('owner.penawaran.kirim', $p->id) }}" method="POST" class="d-flex flex-wrap gap-2">
                                         @csrf
                                         <select name="kelas_id" class="form-select form-select-sm flex-grow-1" style="min-width: 150px;" required>
                                             <option value="" disabled selected>Pilih kelompok kelas aktif</option>
-                                            @foreach($eligibleKelasList as $k)
+                                            @foreach($candidateEligibleKelas as $k)
                                                 <option value="{{ $k->id }}">
                                                     {{ $k->level ? $k->level->jenis_kelas . ' ' . $k->level->nama_level : 'Kelas #' . $k->id }}
                                                     &mdash; {{ $k->jadwal ? $k->jadwal->deskripsi : '-' }}
@@ -183,7 +212,7 @@
                                         <button type="submit" class="btn btn-sm btn-iec">Kirim Penawaran</button>
                                     </form>
                                 @else
-                                    <span class="text-iec-muted small">Belum ada kelompok kelas aktif.</span>
+                                    <span class="text-iec-muted small">Belum ada kelompok kelas aktif untuk level ini.</span>
                                 @endif
                             </td>
                         </tr>

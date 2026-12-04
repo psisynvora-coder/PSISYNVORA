@@ -181,6 +181,48 @@ class AturanPembukaanService
             ->first();
     }
 
+    /**
+     * Evaluates whether a target (level_id, jadwal_id) group can currently accept a new student
+     * based on all IEC business rules:
+     * - Maximum quota 13 students
+     * - Schedule availability
+     * - Class status (Aktif, not Selesai/Ditutup/Penuh)
+     * - 2-month running lock (classes running >= 2 months do not accept new students)
+     *
+     * @return array{can_open: bool, kelas: ?Kelas, status_jadwal: string}
+     */
+    public function evaluateScheduleAvailability(Level $level, int $jadwalId): array
+    {
+        $matchingClasses = Kelas::with(['level', 'jadwal'])
+            ->where('level_id', $level->id)
+            ->where('jadwal_id', $jadwalId)
+            ->orderByDesc('id')
+            ->get();
+
+        $acceptingClass = $matchingClasses->first(
+            fn (Kelas $k) => $this->waitingListService->isClassAcceptingStudents($k)
+        );
+
+        if ($acceptingClass) {
+            return [
+                'can_open' => true,
+                'kelas' => $acceptingClass,
+                'status_jadwal' => 'Tersedia',
+            ];
+        }
+
+        $latestClass = $matchingClasses->first();
+        $statusJadwal = $latestClass
+            ? $this->waitingListService->resolveAdmissionStatus($latestClass)
+            : 'Belum Dibuka';
+
+        return [
+            'can_open' => false,
+            'kelas' => null,
+            'status_jadwal' => $statusJadwal,
+        ];
+    }
+
     public function isPriorCourseStudent(Pendaftaran $pendaftaran): bool
     {
         $raw = mb_strtolower(trim((string) $pendaftaran->riwayat_kursus));
@@ -488,21 +530,36 @@ class AturanPembukaanService
             }
         }
 
-        if ($totalNilai === null && isset($data['total_nilai']) && $data['total_nilai'] !== '' && $data['total_nilai'] !== null) {
-            $totalNilai = round((float) $data['total_nilai'], 2);
-        }
-
-        // Automatically determine target class & level from jenjang_pendidikan + score
-        $autoLevel = $totalNilai !== null
-            ? $this->resolveLevelByPlacementScore((string) $pendaftaran->jenjang_pendidikan, $totalNilai)
+        $existingTesRow = Schema::hasTable('tes_penempatans')
+            ? TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->first()
             : null;
 
-        $levelId = $autoLevel
-            ? $autoLevel->id
-            : (!empty($data['level_id']) ? (int) $data['level_id'] : null);
+        if ($totalNilai === null && isset($data['total_nilai']) && $data['total_nilai'] !== '' && $data['total_nilai'] !== null) {
+            $totalNilai = round((float) $data['total_nilai'], 2);
+        } elseif ($totalNilai === null && $existingTesRow && $existingTesRow->total_nilai !== null) {
+            $totalNilai = (float) $existingTesRow->total_nilai;
+        }
+
+        // Jika Owner memilih langsung kategori kelas & level dari halaman Tes & Penempatan Siswa,
+        // hormati pilihan Owner tanpa menimpa dengan rumus otomatis.
+        if (!empty($data['explicit_level_selection'])) {
+            if (!$this->isPriorCourseStudent($pendaftaran)) {
+                throw new InvalidArgumentException('Siswa dengan riwayat kursus Belum Pernah tidak mengikuti tes penempatan dan tetap mengikuti aturan siswa baru.');
+            }
+            $levelId = !empty($data['level_id']) ? (int) $data['level_id'] : null;
+        } else {
+            // Automatically determine target class & level from jenjang_pendidikan + score
+            $autoLevel = $totalNilai !== null
+                ? $this->resolveLevelByPlacementScore((string) $pendaftaran->jenjang_pendidikan, $totalNilai)
+                : null;
+
+            $levelId = $autoLevel
+                ? $autoLevel->id
+                : (!empty($data['level_id']) ? (int) $data['level_id'] : null);
+        }
 
         if (!$levelId) {
-            throw new InvalidArgumentException('Kategori kelas tujuan belum tersedia di database untuk nilai tes tersebut.');
+            throw new InvalidArgumentException('Kategori kelas dan level tujuan wajib dipilih.');
         }
 
         $jadwalAwalId = (int) ($pendaftaran->jadwal_id ?: $jadwalId);

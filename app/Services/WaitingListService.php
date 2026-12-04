@@ -661,6 +661,16 @@ class WaitingListService
         }
 
         $kelas->loadMissing(['level', 'jadwal']);
+        if (!$this->isClassAcceptingStudents($kelas)) {
+            throw new InvalidArgumentException('Kelompok kelas yang dipilih tidak menerima siswa baru (penuh, ditutup, atau sudah berjalan >= 2 bulan).');
+        }
+
+        $riwayatLower = mb_strtolower(trim((string) $pendaftaran->riwayat_kursus));
+        $isPriorCourse = str_contains($riwayatLower, 'pernah') && !str_contains($riwayatLower, 'belum');
+        if (!$isPriorCourse && $pendaftaran->level_id && (int) $kelas->level_id !== (int) $pendaftaran->level_id) {
+            throw new InvalidArgumentException('Siswa yang belum pernah kursus sudah ditetapkan otomatis pada Level 1 sesuai jenjang pendidikan; pilih jadwal yang sesuai dengan Level 1 tersebut.');
+        }
+
         $jenisKelas = $kelas->level ? $kelas->level->jenis_kelas : null;
         $namaKelas = $kelas->level ? trim($kelas->level->jenis_kelas . ' ' . $kelas->level->nama_level) : 'Kelompok Kelas';
         $namaJadwal = $kelas->jadwal ? $kelas->jadwal->deskripsi : '-';

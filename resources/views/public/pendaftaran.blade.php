@@ -314,7 +314,7 @@
                                 name="nama_lengkap"
                                 class="form-control reg-input @error('nama_lengkap') is-invalid @enderror"
                                 placeholder="Masukkan nama lengkap calon siswa"
-                                value="{{ old('nama_lengkap') }}"
+                                value="{{ old('nama_lengkap', isset($loggedInSiswa) && $loggedInSiswa ? $loggedInSiswa->nama : (Auth::check() ? Auth::user()->name : '')) }}"
                                 required
                             >
                             <div class="reg-helper">Sesuai nama resmi calon siswa.</div>
@@ -329,7 +329,7 @@
                                 name="no_whatsapp"
                                 class="form-control reg-input @error('no_whatsapp') is-invalid @enderror"
                                 placeholder="Contoh: 081234567890"
-                                value="{{ old('no_whatsapp') }}"
+                                value="{{ old('no_whatsapp', isset($loggedInSiswa) && $loggedInSiswa ? $loggedInSiswa->no_whatsapp : (Auth::check() ? Auth::user()->no_whatsapp : '')) }}"
                                 inputmode="numeric"
                                 required
                             >
@@ -414,6 +414,34 @@
                             @error('riwayat_kursus')<div class="invalid-feedback d-block mt-2">{{ $message }}</div>@enderror
                         </div>
 
+                        <div id="autoLevelPreviewStep2" class="d-none mb-3 p-3 rounded-3 border" style="background: #edf8f1; border-color: #b7dfc8 !important;">
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="bi bi-mortarboard-fill text-iec fs-5 mt-1" aria-hidden="true"></i>
+                                <div>
+                                    <div class="fw-bold" style="color: #085a34; font-size: 0.92rem;">
+                                        Kelas &amp; Level Ditentukan Otomatis: <span id="autoLevelTextStep2">Elementary Level 1</span>
+                                    </div>
+                                    <div style="font-size: 0.83rem; color: #2f4d3d;">
+                                        Karena Anda belum pernah mengikuti kursus bahasa Inggris, sistem otomatis menempatkan Anda pada Level 1 sesuai jenjang pendidikan (tanpa tes penempatan). Anda cukup memilih jadwal pada langkah berikutnya.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="priorCoursePreviewStep2" class="d-none mb-3 p-3 rounded-3 border" style="background: #fffbeb; border-color: #f3dfa2 !important;">
+                            <div class="d-flex align-items-start gap-2">
+                                <i class="bi bi-clipboard2-check-fill text-warning fs-5 mt-1" aria-hidden="true"></i>
+                                <div>
+                                    <div class="fw-bold" style="color: #6b4e09; font-size: 0.92rem;">
+                                        Alur Siswa Pernah Kursus — Tes Penempatan Offline
+                                    </div>
+                                    <div style="font-size: 0.83rem; color: #6b4e09;">
+                                        Anda tidak otomatis ditempatkan di Level 1. Setelah mendaftar, Anda akan mengikuti tes penempatan secara offline dan Owner IEC akan menentukan kategori kelas serta level yang paling sesuai.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <div id="tempatKursusWrapper" class="mb-4 d-none">
                             <label for="tempat_kursus_sebelumnya" class="reg-label">Nama Tempat Kursus Sebelumnya <span class="text-danger">*</span></label>
                             <input
@@ -439,6 +467,19 @@
 
                     <!-- LANGKAH 3: JADWAL & KONFIRMASI -->
                     <div class="reg-step-pane d-none" data-step-pane="3">
+                        <div id="autoLevelPreviewStep3" class="d-none mb-3 p-3 rounded-3 border" style="background: #edf8f1; border-color: #b7dfc8 !important;">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #0f6b3a;">Kelas yang Ditentukan Otomatis</div>
+                                    <div class="fw-bold" style="color: #085a34; font-size: 1rem;" id="autoLevelTextStep3">Elementary Level 1</div>
+                                </div>
+                                <span class="badge bg-success-subtle text-success fw-semibold">Otomatis Sistem (Level 1)</span>
+                            </div>
+                            <div id="scheduleSlotStatusHint" class="mt-2" style="font-size: 0.82rem; color: #2f4d3d;">
+                                Pilih hari dan jam belajar di bawah ini. Sistem akan langsung memeriksa ketersediaan kuota (maks. 13 siswa) dan status kelas.
+                            </div>
+                        </div>
+
                         <div class="mb-3">
                             <label class="reg-label mb-2">Pilih Hari Belajar <span class="text-danger">*</span></label>
                             <div class="reg-choice-grid cols-2">
@@ -550,6 +591,51 @@
         const waInput = document.getElementById('no_whatsapp');
         const jadwalCombined = document.getElementById('jadwal_combined');
         const form = document.getElementById('iecRegistrationForm');
+        const jenjangSelect = document.getElementById('jenjang_pendidikan');
+        const autoPreview2 = document.getElementById('autoLevelPreviewStep2');
+        const autoPreview3 = document.getElementById('autoLevelPreviewStep3');
+        const priorPreview2 = document.getElementById('priorCoursePreviewStep2');
+        const autoText2 = document.getElementById('autoLevelTextStep2');
+        const autoText3 = document.getElementById('autoLevelTextStep3');
+        const slotHint = document.getElementById('scheduleSlotStatusHint');
+        const scheduleAvailability = @json($scheduleAvailability ?? ['Children' => [], 'Elementary' => []]);
+
+        function resolveAutoClassInfo() {
+            const jenjang = jenjangSelect ? jenjangSelect.value : '';
+            const jenis = jenjang === 'SD' ? 'Children' : 'Elementary';
+            return { jenis: jenis, label: jenis + ' Level 1' };
+        }
+
+        function updateAutoClassPreview() {
+            const info = resolveAutoClassInfo();
+            if (autoText2) autoText2.textContent = info.label;
+            if (autoText3) autoText3.textContent = info.label;
+
+            const isBelum = radioBelum && radioBelum.checked;
+            const isPernah = radioPernah && radioPernah.checked;
+
+            if (autoPreview2) autoPreview2.classList.toggle('d-none', !isBelum);
+            if (autoPreview3) autoPreview3.classList.toggle('d-none', !isBelum);
+            if (priorPreview2) priorPreview2.classList.toggle('d-none', !isPernah);
+
+            if (isBelum && slotHint) {
+                const h = document.querySelector('input[name="pilihan_hari"]:checked');
+                const w = document.querySelector('input[name="pilihan_waktu"]:checked');
+                if (h && w) {
+                    const key = h.value.replace(/\s+/g, '').toLowerCase() + '|' + w.value.replace('.', ':').slice(0, 5);
+                    const slotMap = scheduleAvailability[info.jenis] || {};
+                    const slot = slotMap[key];
+                    if (slot && slot.accepting) {
+                        slotHint.innerHTML = 'Status jadwal pilihan untuk <strong>' + info.label + '</strong>: <span class="badge bg-success-subtle text-success">Tersedia</span> — memenuhi ketentuan untuk dilanjutkan ke konfirmasi Owner.';
+                    } else {
+                        const statusText = slot && slot.status ? slot.status : 'Belum Dibuka';
+                        slotHint.innerHTML = 'Status jadwal pilihan untuk <strong>' + info.label + '</strong>: <span class="badge bg-warning-subtle text-warning-emphasis">' + statusText + '</span> — setelah mendaftar, Anda dapat memilih Opsi A (jadwal lain), Opsi B (tunggu kelas dibuka tanpa DP), atau Opsi C (batalkan).';
+                    }
+                } else {
+                    slotHint.textContent = 'Pilih hari dan jam belajar di bawah ini. Sistem akan langsung memeriksa ketersediaan kuota (maks. 13 siswa) dan status kelas.';
+                }
+            }
+        }
 
         function showAlert(msg) {
             if (!alertBox) return;
@@ -641,10 +727,11 @@
             });
         });
 
-        if (radioPernah) radioPernah.addEventListener('change', toggleTempatKursus);
-        if (radioBelum) radioBelum.addEventListener('change', toggleTempatKursus);
+        if (radioPernah) radioPernah.addEventListener('change', function () { toggleTempatKursus(); updateAutoClassPreview(); });
+        if (radioBelum) radioBelum.addEventListener('change', function () { toggleTempatKursus(); updateAutoClassPreview(); });
+        if (jenjangSelect) jenjangSelect.addEventListener('change', updateAutoClassPreview);
         document.querySelectorAll('input[name="pilihan_hari"], input[name="pilihan_waktu"]').forEach(function (el) {
-            el.addEventListener('change', syncJadwal);
+            el.addEventListener('change', function () { syncJadwal(); updateAutoClassPreview(); });
         });
 
         if (waInput) {
@@ -663,6 +750,7 @@
 
         toggleTempatKursus();
         syncJadwal();
+        updateAutoClassPreview();
         goToStep(currentStep);
     })();
 </script>

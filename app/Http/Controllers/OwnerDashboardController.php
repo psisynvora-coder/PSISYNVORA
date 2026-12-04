@@ -79,10 +79,22 @@ class OwnerDashboardController extends Controller
             ];
         });
 
-        // Candidates waiting for Owner's initial placement decision
+        // Candidates waiting for Owner's confirmation or placement decision
         $placedWlIds = DB::table('penempatan_kelas')->pluck('waiting_list_id');
-        $pendingOwnerCandidates = Pendaftaran::with(['siswa', 'jadwal'])
-            ->where('status', '!=', 'Ditempatkan')
+        $hasAlurCol = Schema::hasColumn('pendaftarans', 'status_alur');
+        $pendingOwnerCandidates = Pendaftaran::with(['siswa', 'jadwal', 'level', 'kelas.level', 'kelas.jadwal'])
+            ->whereNotIn('status', ['Ditempatkan', 'Dibatalkan', 'Dibatalkan oleh Siswa', 'Dibatalkan Siswa', 'Menunggu Pembukaan Kelas', 'Menunggu Keputusan Siswa', 'Kedaluwarsa'])
+            ->when($hasAlurCol, function ($q) {
+                $q->where(function ($sub) {
+                    $sub->whereNull('status_alur')
+                        ->orWhereNotIn('status_alur', [
+                            Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA,
+                            Pendaftaran::STATUS_ALUR_KEDALUWARSA,
+                            Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS,
+                            Pendaftaran::STATUS_ALUR_PENAWARAN_DIKIRIM,
+                        ]);
+                });
+            })
             ->where(function ($q) use ($hasEligibilityCols) {
                 if ($hasEligibilityCols) {
                     $q->where('penempatan_oleh_owner', false)
@@ -862,5 +874,111 @@ class OwnerDashboardController extends Controller
             : "Nilai tersimpan. Sistem otomatis menetapkan kelas {$kelasLabel}. Karena kelompok belum dibuka/penuh, siswa masuk antrean Menunggu Pembukaan Kelas.";
 
         return redirect()->route('owner.aturan')->with('success', $msg);
+    }
+
+    public function tesPenempatan(Request $request)
+    {
+        $levels = Level::orderByRaw("CASE jenis_kelas WHEN 'Children' THEN 1 WHEN 'Elementary' THEN 2 WHEN 'Intermediate' THEN 3 WHEN 'Conversation' THEN 4 ELSE 5 END ASC")
+            ->orderBy('nama_level')
+            ->get();
+
+        $existingTestsByPendaftaran = Schema::hasTable('tes_penempatans')
+            ? TesPenempatan::with(['level', 'jadwal', 'kelas', 'owner'])
+                ->get()
+                ->keyBy('pendaftaran_id')
+            : collect();
+
+        // Hanya calon siswa dengan riwayat_kursus = Pernah (Belum Pernah tidak mengikuti tes penempatan)
+        $allPriorStudents = Pendaftaran::with(['siswa', 'level', 'jadwal', 'kelas.level', 'kelas.jadwal'])
+            ->whereRaw("LOWER(riwayat_kursus) LIKE '%pernah%'")
+            ->whereRaw("LOWER(riwayat_kursus) NOT LIKE '%belum%'")
+            ->orderByDesc('id')
+            ->get()
+            ->map(function (Pendaftaran $p) use ($existingTestsByPendaftaran) {
+                $tes = $existingTestsByPendaftaran->get($p->id);
+                $isEvaluated = $tes !== null
+                    && $tes->dinilai_at !== null
+                    && $tes->level_id !== null
+                    && in_array($tes->status_hasil, [
+                        TesPenempatan::STATUS_SUDAH_DINILAI,
+                        TesPenempatan::STATUS_SELESAI_PENEMPATAN,
+                    ], true);
+
+                return [
+                    'pendaftaran' => $p,
+                    'tes' => $tes,
+                    'is_evaluated' => $isEvaluated,
+                    'status_evaluasi' => $isEvaluated ? $tes->status_hasil : TesPenempatan::STATUS_BELUM_DINILAI,
+                ];
+            });
+
+        $pendingCandidates = $allPriorStudents->where('is_evaluated', false)->values();
+        $evaluatedCandidates = $allPriorStudents->where('is_evaluated', true)->values();
+
+        $selectedId = $request->query('pendaftaran_id') ? (int) $request->query('pendaftaran_id') : null;
+        $selectedItem = $selectedId
+            ? $allPriorStudents->first(fn (array $item) => (int) $item['pendaftaran']->id === $selectedId)
+            : $pendingCandidates->first();
+
+        return view('owner.tes-penempatan', compact(
+            'levels',
+            'pendingCandidates',
+            'evaluatedCandidates',
+            'selectedItem'
+        ));
+    }
+
+    public function simpanEvaluasiTesPenempatan(Request $request, Pendaftaran $pendaftaran, AturanPembukaanService $aturanService)
+    {
+        if (!$aturanService->isPriorCourseStudent($pendaftaran)) {
+            return redirect()->route('owner.tes-penempatan')
+                ->withErrors(['tes' => 'Siswa dengan riwayat kursus Belum Pernah tidak mengikuti tes penempatan dan tetap mengikuti aturan siswa baru.']);
+        }
+
+        $validated = $request->validate([
+            'jenis_kelas' => ['required', 'string', 'max:50'],
+            'nama_level' => ['required', 'string', 'max:30'],
+            'total_nilai' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'catatan_owner' => ['nullable', 'string', 'max:500'],
+        ], [
+            'jenis_kelas.required' => 'Pilih kategori kelas terlebih dahulu.',
+            'nama_level.required' => 'Pilih level kelas terlebih dahulu.',
+            'total_nilai.numeric' => 'Nilai tes harus berupa angka.',
+        ]);
+
+        $targetLevel = Level::where('jenis_kelas', $validated['jenis_kelas'])
+            ->where('nama_level', $validated['nama_level'])
+            ->first();
+
+        if (!$targetLevel) {
+            return redirect()->route('owner.tes-penempatan', ['pendaftaran_id' => $pendaftaran->id])
+                ->withInput()
+                ->withErrors(['tes' => 'Kombinasi kategori kelas dan level tidak ditemukan di database.']);
+        }
+
+        if (!$pendaftaran->jadwal_id) {
+            return redirect()->route('owner.tes-penempatan', ['pendaftaran_id' => $pendaftaran->id])
+                ->withErrors(['tes' => 'Siswa belum memiliki preferensi jadwal pilihan awal.']);
+        }
+
+        try {
+            $tes = $aturanService->saveOwnerPlacementTest($pendaftaran, [
+                'explicit_level_selection' => true,
+                'level_id' => $targetLevel->id,
+                'jadwal_id' => (int) $pendaftaran->jadwal_id,
+                'total_nilai' => $validated['total_nilai'] ?? null,
+                'catatan_owner' => $validated['catatan_owner'] ?? null,
+            ], (int) Auth::id());
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('owner.tes-penempatan', ['pendaftaran_id' => $pendaftaran->id])
+                ->withInput()
+                ->withErrors(['tes' => $e->getMessage()]);
+        }
+
+        $siswaNama = $pendaftaran->siswa ? $pendaftaran->siswa->nama : 'Siswa #' . $pendaftaran->siswa_id;
+        $levelNama = $tes->level ? trim($tes->level->jenis_kelas . ' ' . $tes->level->nama_level) : trim($targetLevel->jenis_kelas . ' ' . $targetLevel->nama_level);
+
+        return redirect()->route('owner.tes-penempatan')
+            ->with('success', "Keputusan penempatan untuk {$siswaNama} ({$levelNama}) berhasil disimpan dan status penempatan telah diperbarui.");
     }
 }

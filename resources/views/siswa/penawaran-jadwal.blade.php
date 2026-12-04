@@ -122,6 +122,24 @@
                     </form>
                 </div>
             </div>
+        @elseif(!empty($isCancelledByStudent))
+            <!-- Pendaftaran Dibatalkan oleh Siswa (Opsi C) -> Tampilkan Tombol Daftar Baru -->
+            <div class="iec-card mb-4" style="border-left: 4px solid #DC2626; background: #FFF9F9;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div style="font-size: 0.88rem;">
+                        <div class="fw-bold text-dark">Pendaftaran Dibatalkan oleh Siswa</div>
+                        <div class="text-iec-muted mt-1" style="font-size: 0.82rem;">
+                            @if(!empty($tesPenempatan) && $tesPenempatan->keputusan_siswa_at)
+                                Dibatalkan pada {{ $tesPenempatan->keputusan_siswa_at->format('d M Y, H:i') }} WITA.
+                            @endif
+                            Data pendaftaran sebelumnya tetap tersimpan sebagai riwayat. Anda dapat memulai pendaftaran baru kapan saja.
+                        </div>
+                    </div>
+                    <a href="{{ route('pendaftaran') }}" class="btn btn-iec fw-semibold px-4" style="border-radius: 10px; white-space: nowrap;">
+                        <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Daftar Baru
+                    </a>
+                </div>
+            </div>
         @elseif(!empty($keputusanLocked) && !empty($tesPenempatan))
             <!-- Ringkasan Keputusan Tercatat -->
             <div class="iec-card mb-4" style="border-left: 4px solid #0f6b3a;">
