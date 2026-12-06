@@ -166,7 +166,17 @@ class AdminWaitingListPageTest extends TestCase
             'level_id' => $this->levelEl1->id,
         ]));
         $wlPage->assertOk();
-        $wlPage->assertSeeInOrder(['#1', 'Dummy Prioritas Utama', '#2', 'Dummy Prioritas Kedua']);
+        $wlPage->assertSeeInOrder(['#1', 'Dummy Prioritas Utama', '#2', 'Dummy Prioritas Kedua'])
+            ->assertSee('Waiting List Resmi')
+            ->assertSee('Menunggu Pembayaran DP')
+            ->assertSee('Daftar Minat')
+            ->assertSee('Kelas Terbuka')
+            ->assertSee('Catatan Prioritas SAW')
+            ->assertSee('Hitung SAW');
+
+        // Tab Daftar Minat & Menunggu Pembayaran DP dapat dibuka tanpa error
+        $this->actingAs($this->admin)->get(route('admin.waiting-list', ['tab' => 'menunggu_dp']))->assertOk();
+        $this->actingAs($this->admin)->get(route('admin.waiting-list', ['tab' => 'daftar_minat']))->assertOk();
 
         // 6. Sinkronisasi hasil ranking dengan halaman Penempatan Siswa
         $placePage = $this->actingAs($this->admin)->get(route('admin.penempatan-siswa', [

@@ -172,7 +172,7 @@ class PendaftaranController extends Controller
                 $siswa = Siswa::create($siswaData);
             }
 
-            if (empty($loggedInSiswaUser->no_whatsapp)) {
+            if (Schema::hasColumn('users', 'no_whatsapp')) {
                 $loggedInSiswaUser->update(['no_whatsapp' => $validated['no_whatsapp']]);
             }
         } else {

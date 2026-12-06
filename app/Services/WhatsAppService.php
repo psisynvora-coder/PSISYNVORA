@@ -144,7 +144,17 @@ class WhatsAppService
         }
 
         if (!$nomorTujuan) {
-            return null;
+            return WhatsappNotification::create([
+                'siswa_id' => $siswa->id,
+                'pendaftaran_id' => $pendaftaran->id,
+                'idempotency_key' => $idempotencyKey,
+                'nomor_tujuan' => (string) ($siswa->no_whatsapp ?? '-'),
+                'jenis_notifikasi' => WhatsappNotification::TYPE_PENEMPATAN,
+                'template_name' => $templateName,
+                'isi_pesan' => $pesan,
+                'status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
+                'keterangan_kesalahan' => 'Format nomor WhatsApp siswa tidak valid.',
+            ])->fresh();
         }
 
         $record = WhatsappNotification::create([
@@ -259,7 +269,9 @@ class WhatsAppService
             return $record->fresh();
         }
 
-        $normalizedPhone = $this->normalizeIndonesianPhone($record->nomor_tujuan);
+        // Selalu ambil nomor WhatsApp terbaru dari tabel siswas agar perubahan nomor langsung berlaku
+        $latestPhoneRaw = !empty($record->siswa->no_whatsapp) ? $record->siswa->no_whatsapp : $record->nomor_tujuan;
+        $normalizedPhone = $this->normalizeIndonesianPhone($latestPhoneRaw);
         if (!$normalizedPhone) {
             $record->update([
                 'status_pengiriman' => WhatsappNotification::STATUS_GAGAL,
@@ -356,7 +368,13 @@ class WhatsAppService
             throw new InvalidArgumentException('Siswa tidak memiliki persetujuan aktif untuk menerima notifikasi WhatsApp.');
         }
 
+        $latestNormalized = $this->normalizeIndonesianPhone($record->siswa->no_whatsapp);
+        if (!$latestNormalized) {
+            throw new InvalidArgumentException('Format nomor WhatsApp siswa saat ini tidak valid. Minta siswa memperbarui nomor terlebih dahulu.');
+        }
+
         $record->update([
+            'nomor_tujuan' => $latestNormalized,
             'status_pengiriman' => WhatsappNotification::STATUS_ANTREAN,
             'keterangan_kesalahan' => null,
         ]);

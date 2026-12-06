@@ -21,6 +21,9 @@
 </a>
 
 <div class="iec-sidebar-group">Pengelolaan &amp; Laporan</div>
+<a href="{{ route('owner.pengaturan-qris') }}" class="iec-sidebar-link {{ request()->routeIs('owner.pengaturan-qris*') ? 'active' : '' }}" @if(request()->routeIs('owner.pengaturan-qris*')) aria-current="page" @endif>
+    <span class="iec-sidebar-link-main"><i class="bi bi-qr-code"></i><span>Pengaturan QRIS</span></span>
+</a>
 <a href="{{ route('owner.admins.index') }}" class="iec-sidebar-link {{ request()->routeIs('owner.admins.*') ? 'active' : '' }}" @if(request()->routeIs('owner.admins.*')) aria-current="page" @endif>
     <span class="iec-sidebar-link-main"><i class="bi bi-person-gear"></i><span>Kelola Akun Admin</span></span>
 </a>

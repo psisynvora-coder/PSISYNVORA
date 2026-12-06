@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Pengaturan Akun & Email — International English Course')
+@section('title', 'Pengaturan Akun, Email & WhatsApp — International English Course')
 @section('role_label', $roleLabel)
 
 @section('sidebar')
@@ -15,8 +15,8 @@
 
 @section('content')
     <div class="iec-banner mb-4">
-        <h1>Pengaturan Akun &amp; Email</h1>
-        <p>Kelola dan verifikasi alamat email resmi akun Anda untuk keperluan keamanan dan pemulihan username maupun kata sandi.</p>
+        <h1>Pengaturan Akun, Email &amp; WhatsApp</h1>
+        <p>Kelola nomor WhatsApp aktif serta verifikasi alamat email resmi akun Anda untuk notifikasi dan pemulihan akun.</p>
     </div>
 
     @include('partials.flash-alerts')
@@ -78,6 +78,10 @@
                         <div>@include('partials.status-badge', ['status' => $roleLabel, 'tone' => 'green', 'size' => 'sm'])</div>
                     </div>
                     <div>
+                        <div class="text-iec-muted" style="font-size: 0.78rem;">Nomor WhatsApp Aktif</div>
+                        <div class="fw-semibold">{{ $currentWhatsapp ?: 'Belum dilengkapi' }}</div>
+                    </div>
+                    <div>
                         <div class="text-iec-muted" style="font-size: 0.78rem;">Email Aktif</div>
                         <div class="fw-semibold">{{ $user->email ?: 'Belum dilengkapi' }}</div>
                         <div class="mt-1">
@@ -94,8 +98,42 @@
             </div>
         </div>
 
-        <div class="col-lg-7">
-            <div class="iec-card h-100">
+        <div class="col-lg-7 d-flex flex-column gap-4">
+            <div class="iec-card">
+                <div class="iec-card-title mb-2">Perbarui Nomor WhatsApp</div>
+                <p class="text-iec-muted mb-3" style="font-size: 0.84rem;">
+                    Apabila nomor WhatsApp salah ketik atau berganti, Anda dapat memperbaruinya langsung di sini tanpa perlu membuat akun baru.
+                </p>
+
+                <form action="{{ route('account.settings.whatsapp.update') }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                        <label for="no_whatsapp" class="form-label iec-label">Nomor WhatsApp Aktif <span class="text-danger">*</span></label>
+                        <input
+                            type="text"
+                            id="no_whatsapp"
+                            name="no_whatsapp"
+                            value="{{ old('no_whatsapp', $currentWhatsapp) }}"
+                            class="form-control iec-input @error('no_whatsapp') is-invalid @enderror"
+                            placeholder="Contoh: 081234567890"
+                            inputmode="tel"
+                            required
+                        >
+                        <div class="text-iec-muted mt-1" style="font-size: 0.78rem;">
+                            Gunakan nomor Indonesia aktif (diawali 08 atau 628). Notifikasi berikutnya otomatis menggunakan nomor terbaru ini.
+                        </div>
+                        @error('no_whatsapp')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <button type="submit" class="btn btn-iec px-4">
+                        <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Simpan Nomor WhatsApp
+                    </button>
+                </form>
+            </div>
+
+            <div class="iec-card">
                 <div class="iec-card-title mb-2">
                     {{ empty($user->email) ? 'Lengkapi Alamat Email' : 'Perbarui Alamat Email' }}
                 </div>

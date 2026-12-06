@@ -363,8 +363,8 @@
 <div class="container">
     <!-- Header -->
     <div class="mb-4">
-        <div class="kelas-page-kicker">PROGRAM &amp; TARIF KURSUS</div>
-        <h1 class="kelas-page-title">Informasi Kelas &amp; Biaya IEC</h1>
+        <div class="kelas-page-kicker">PROGRAM KURSUS</div>
+        <h1 class="kelas-page-title">Informasi Kelas IEC</h1>
         <p class="kelas-page-sub">
             Setiap program terdiri dari Level 1 dan Level 2 dengan kelompok jadwal dan kuota masing-masing (maksimal 13 siswa per kelompok).
         </p>
@@ -382,41 +382,6 @@
         })->values()->all();
     @endphp
 
-    <!-- Ringkasan Tabel Biaya (Mudah Dibandingkan di HP & Desktop) -->
-    <div class="iec-card mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div>
-                <div class="iec-card-title mb-0">Ringkasan Biaya Program IEC</div>
-                <div class="text-iec-muted" style="font-size: 13.5px;">Tarif resmi biaya pendaftaran (DP) dan biaya kursus bulanan.</div>
-            </div>
-            <a href="{{ route('pendaftaran') }}" class="btn btn-iec-amber">
-                <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Daftar Sekarang
-            </a>
-        </div>
-        <div class="table-responsive iec-table-wrap">
-            <table class="iec-table">
-                <thead>
-                    <tr>
-                        <th>Program</th>
-                        <th>Level</th>
-                        <th class="iec-num">Biaya Pendaftaran (DP)</th>
-                        <th class="iec-num">Biaya Kursus / Bulan</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($kelasList as $k)
-                        <tr>
-                            <td class="fw-bold">{{ $k['nama'] }}</td>
-                            <td>Level 1 &amp; 2</td>
-                            <td class="iec-num fw-bold text-iec">{{ $k['daftar'] }}</td>
-                            <td class="iec-num fw-semibold">{{ $k['kursus'] }}</td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    </div>
-
     <!-- 2-Column Program Grid -->
     <div class="row g-4 mb-4">
         @foreach($kelasList as $k)
@@ -432,17 +397,6 @@
                                 <div class="kelas-header-name">{{ $k['nama'] }}</div>
                                 <span class="kelas-level-pill">Level 1 &amp; 2</span>
                             </div>
-                        </div>
-
-                        <div class="kelas-fee-stack">
-                            <span class="kelas-fee-badge">
-                                <i class="bi bi-calendar-check-fill kelas-fee-icon-dp"></i>
-                                <span>Pendaftaran (DP): <strong>{{ $k['daftar'] }}</strong></span>
-                            </span>
-                            <span class="kelas-fee-badge">
-                                <i class="bi bi-calendar2-week kelas-fee-icon-kursus"></i>
-                                <span>Kursus: <strong>{{ $k['kursus'] }}</strong></span>
-                            </span>
                         </div>
                     </div>
 

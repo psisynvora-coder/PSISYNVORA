@@ -65,6 +65,7 @@ Route::middleware(['auth'])->prefix('akun')->name('account.')->group(function ()
     Route::post('/pengaturan/email/kirim-ulang', [AccountSettingsController::class, 'resendVerification'])
         ->middleware('throttle:5,1')
         ->name('settings.email.resend');
+    Route::post('/pengaturan/whatsapp', [AccountSettingsController::class, 'updateWhatsapp'])->name('settings.whatsapp.update');
 });
 
 /*
@@ -107,7 +108,7 @@ Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/verifikasi-pembayaran/{pendaftaran}/bukti', [AdminDashboardController::class, 'lihatBuktiPembayaran'])->name('verifikasi-pembayaran.bukti');
     Route::get('/verifikasi-pembayaran/transaksi/{transaksi}/bukti', [AdminDashboardController::class, 'lihatBuktiTransaksi'])->name('verifikasi-pembayaran.transaksi.bukti');
     Route::post('/verifikasi-pembayaran/{pendaftaran}', [AdminDashboardController::class, 'prosesVerifikasiPembayaran'])->name('verifikasi-pembayaran.proses');
-    Route::get('/pengaturan-qris', [AdminDashboardController::class, 'pengaturanQris'])->name('pengaturan-qris');
+    Route::get('/pengaturan-qris', [AdminDashboardController::class, 'pengaturanQris'])->middleware('owner.qris')->name('pengaturan-qris');
     Route::post('/pengaturan-qris', [AdminDashboardController::class, 'uploadQris'])->name('pengaturan-qris.upload');
     Route::post('/pengaturan-qris/toggle', [AdminDashboardController::class, 'toggleQris'])->name('pengaturan-qris.toggle');
     Route::get('/waiting-list', [AdminDashboardController::class, 'waitingList'])->name('waiting-list');
@@ -150,4 +151,20 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::get('/evaluasi', [OwnerDashboardController::class, 'evaluasi'])->name('evaluasi');
     Route::post('/evaluasi/hitung', [OwnerDashboardController::class, 'jalankanEvaluasi'])->name('evaluasi.run');
     Route::view('/laporan', 'owner.laporan')->name('laporan');
+
+    // Wewenang Keuangan & Verifikasi Pembayaran (Eksklusif Owner)
+    Route::get('/verifikasi-pembayaran', [OwnerDashboardController::class, 'verifikasiPembayaran'])->name('verifikasi-pembayaran');
+    Route::post('/verifikasi-pembayaran/{pendaftaran}', [OwnerDashboardController::class, 'prosesVerifikasiPembayaran'])->name('verifikasi-pembayaran.proses');
+    Route::get('/verifikasi-pembayaran/{pendaftaran}/bukti', [OwnerDashboardController::class, 'lihatBuktiPembayaran'])->name('verifikasi-pembayaran.bukti');
+    Route::get('/verifikasi-pembayaran/transaksi/{transaksi}/bukti', [OwnerDashboardController::class, 'lihatBuktiTransaksi'])->name('verifikasi-pembayaran.transaksi.bukti');
+    Route::get('/keuangan/rekening', [OwnerDashboardController::class, 'kelolaRekening'])->name('keuangan.rekening');
+    Route::post('/keuangan/rekening', [OwnerDashboardController::class, 'simpanRekening'])->name('keuangan.rekening.simpan');
+    Route::get('/keuangan/riwayat', [OwnerDashboardController::class, 'riwayatKeuangan'])->name('keuangan.riwayat');
+    Route::post('/pengaturan-qris', [OwnerDashboardController::class, 'uploadQris'])->name('pengaturan-qris.upload');
+    Route::post('/pengaturan-qris/toggle', [OwnerDashboardController::class, 'toggleQris'])->name('pengaturan-qris.toggle');
 });
+
+// Pengaturan QRIS (RBAC khusus Owner; Admin yang mengakses URL langsung diarahkan kembali ke Dashboard Admin)
+Route::middleware(['auth', 'owner.qris'])
+    ->get('/owner/pengaturan-qris', [OwnerDashboardController::class, 'pengaturanQris'])
+    ->name('owner.pengaturan-qris');

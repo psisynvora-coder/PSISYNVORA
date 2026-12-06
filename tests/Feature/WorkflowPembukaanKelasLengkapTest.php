@@ -214,6 +214,7 @@ class WorkflowPembukaanKelasLengkapTest extends TestCase
         Http::fake(['https://api.fonnte.com/send' => Http::response(['status' => false, 'reason' => 'Gateway error'], 500)]);
 
         $aturanService = app(AturanPembukaanService::class);
+        $aturanService->saveRules(['min_siswa' => 5, 'max_siswa' => 13]);
         $students = [];
         for ($i = 1; $i <= 4; $i++) {
             [$u, $s, $p] = $this->createStudent("peminat_{$i}", "Peminat {$i}");

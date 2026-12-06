@@ -184,16 +184,19 @@ class AccountRecoveryService
     public function requestPasswordReset(string $email, Request $request, int $expiresMinutes = self::PASSWORD_RESET_TTL_MINUTES): array
     {
         $normalized = $this->normalizeEmail($email);
-        $genericMessage = 'Jika alamat email tersebut terdaftar dan telah terverifikasi pada sistem IEC, informasi username dan tautan reset kata sandi telah dikirimkan ke email Anda.';
 
         $user = User::whereRaw('LOWER(email) = ?', [$normalized])
             ->where('status', 'aktif')
-            ->whereNotNull('email_verified_at')
             ->first();
 
         if (!$user) {
-            $this->recordLog(null, $normalized, 'forgot_password', 'ignored', $request, 'Email tidak ditemukan atau belum terverifikasi.');
-            return ['ok' => true, 'mail_failed' => false, 'message' => $genericMessage];
+            $this->recordLog(null, $normalized, 'forgot_password', 'ignored', $request, 'Email tidak ditemukan atau akun tidak aktif.');
+            return [
+                'ok' => false,
+                'mail_failed' => false,
+                'not_found' => true,
+                'message' => 'Alamat email tidak ditemukan atau akun tidak aktif pada sistem IEC. Periksa kembali alamat email Anda.',
+            ];
         }
 
         // Invalidate previous unused password reset tokens for this user
@@ -221,9 +224,13 @@ class AccountRecoveryService
                 $expiresMinutes
             ));
 
-            $this->recordLog($user->id, $user->email, 'forgot_password', 'success', $request, 'Tautan reset password dikirim ke email terverifikasi.');
+            $this->recordLog($user->id, $user->email, 'forgot_password', 'success', $request, 'Tautan reset password dikirim ke email terdaftar.');
 
-            return ['ok' => true, 'mail_failed' => false, 'message' => $genericMessage];
+            return [
+                'ok' => true,
+                'mail_failed' => false,
+                'message' => 'Tautan reset kata sandi telah dikirim ke email ' . $user->email . '. Tautan berlaku selama ' . $expiresMinutes . ' menit.',
+            ];
         } catch (Throwable $e) {
             Log::warning('Gagal mengirim email reset password IEC', [
                 'user_id' => $user->id,
@@ -231,12 +238,12 @@ class AccountRecoveryService
                 'error' => $e->getMessage(),
             ]);
 
-            $this->recordLog($user->id, $user->email, 'forgot_password', 'failed', $request, 'Pengiriman email reset gagal.');
+            $this->recordLog($user->id, $user->email, 'forgot_password', 'failed', $request, 'Pengiriman email reset gagal: ' . $e->getMessage());
 
             return [
                 'ok' => false,
                 'mail_failed' => true,
-                'message' => 'Layanan pengiriman email sedang mengalami gangguan. Silakan coba beberapa saat lagi atau hubungi pengelola IEC.',
+                'message' => 'Pengiriman email pemulihan kata sandi gagal. Silakan periksa konfigurasi email atau coba beberapa saat lagi.',
             ];
         }
     }
@@ -253,7 +260,7 @@ class AccountRecoveryService
             return null;
         }
 
-        if ($token->user->status !== 'aktif' || !$token->user->hasVerifiedRecoveryEmail()) {
+        if ($token->user->status !== 'aktif' || empty($token->user->email)) {
             return null;
         }
 

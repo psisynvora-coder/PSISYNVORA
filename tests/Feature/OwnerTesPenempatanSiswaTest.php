@@ -165,7 +165,7 @@ class OwnerTesPenempatanSiswaTest extends TestCase
             ->assertOk()
             ->assertSee('Intermediate')
             ->assertSee('Level 2')
-            ->assertSee('Menunggu Pembayaran DP');
+            ->assertSee('Menunggu Pembayaran');
 
         // 6. Status penempatan langsung terpantau di halaman Admin (read-only)
         $this->actingAs($this->admin)->get(route('admin.calon-siswa'))

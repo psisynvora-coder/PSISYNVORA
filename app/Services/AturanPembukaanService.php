@@ -267,16 +267,48 @@ class AturanPembukaanService
         $isCurrentlyWaitingOpen = Schema::hasColumn('pendaftarans', 'status_alur')
             && $pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS;
 
+        // Proteksi mutlak: setelah siswa mengunggah bukti pembayaran atau pembayaran diverifikasi,
+        // perubahan keputusan tidak boleh dilakukan secara otomatis (harus melalui Admin & persetujuan Owner).
+        $hasPaymentTransactions = Schema::hasTable('pembayaran_transaksis')
+            && \App\Models\PembayaranTransaksi::where('pendaftaran_id', $pendaftaran->id)->exists();
+        $hasSubmittedOrVerifiedPayment = $hasPaymentTransactions
+            || !empty($pendaftaran->bukti_pembayaran)
+            || in_array(mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? ''))), [
+                'menunggu verifikasi',
+                'menunggu pemeriksaan admin',
+                'menunggu konfirmasi owner',
+                'terverifikasi',
+                'perlu perbaikan',
+            ], true)
+            || (Schema::hasColumn('pendaftarans', 'status_alur') && in_array($pendaftaran->status_alur, [
+                Pendaftaran::STATUS_ALUR_MENUNGGU_VERIFIKASI_DP,
+                Pendaftaran::STATUS_ALUR_WAITING_LIST,
+                Pendaftaran::STATUS_ALUR_DITEMPATKAN,
+                Pendaftaran::STATUS_ALUR_DIKONFIRMASI,
+            ], true));
+
+        if ($hasSubmittedOrVerifiedPayment) {
+            throw new InvalidArgumentException('Perubahan keputusan tidak dapat dilakukan secara otomatis setelah bukti pembayaran dikirim atau diverifikasi. Silakan hubungi Admin IEC untuk pengajuan perubahan yang memerlukan persetujuan Owner.');
+        }
+
         // Enforce one-time decision lock if student already finalized a schedule choice,
-        // EXCEPT when currently in menunggu_pembukaan_kelas and switching to an active schedule (pilih_kelas) or cancelling.
+        // EXCEPT when:
+        // (1) currently in menunggu_pembukaan_kelas and switching to an active schedule (pilih_kelas) or cancelling, OR
+        // (2) currently in Opsi A (menunggu_dp / KEPUTUSAN_PILIH_ALTERNATIF) BEFORE uploading any payment proof.
         $existingTes = Schema::hasTable('tes_penempatans')
             ? TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->first()
             : null;
+
+        $isOptionABeforePayment = (
+            (Schema::hasColumn('pendaftarans', 'status_alur') && $pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_MENUNGGU_DP)
+            || ($existingTes && $existingTes->keputusan_siswa === TesPenempatan::KEPUTUSAN_PILIH_ALTERNATIF)
+        ) && !$hasSubmittedOrVerifiedPayment;
 
         if (
             $existingTes
             && $existingTes->keputusan_siswa_at !== null
             && !($isCurrentlyWaitingOpen && in_array($action, ['pilih_kelas', 'batalkan'], true))
+            && !($isOptionABeforePayment && in_array($action, ['pilih_kelas', 'tunggu_kelas', 'batalkan'], true))
         ) {
             throw new InvalidArgumentException('Keputusan jadwal Anda sudah tercatat sebelumnya (' . $existingTes->keputusan_siswa . '). Siswa hanya diberikan satu kali kesempatan memilih; hubungi Admin IEC jika memerlukan koreksi.');
         }
@@ -312,6 +344,8 @@ class AturanPembukaanService
                 $pUpdate = ['status' => 'Dibatalkan oleh Siswa'];
                 if ($hasEligibilityCols) {
                     $pUpdate['kelas_id'] = null;
+                    $pUpdate['penempatan_oleh_owner'] = false;
+                    $pUpdate['status_pembayaran'] = 'Belum Bayar';
                 }
                 if ($hasAlurCols) {
                     $pUpdate['status_alur'] = Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA;
@@ -358,7 +392,8 @@ class AturanPembukaanService
                 ];
                 if ($hasEligibilityCols) {
                     $pUpdate['kelas_id'] = null;
-                    $pUpdate['penempatan_oleh_owner'] = true;
+                    $pUpdate['penempatan_oleh_owner'] = false;
+                    $pUpdate['status_pembayaran'] = 'Belum Bayar';
                 }
                 if ($hasAlurCols) {
                     $pUpdate['status_alur'] = Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS;
@@ -540,22 +575,22 @@ class AturanPembukaanService
             $totalNilai = (float) $existingTesRow->total_nilai;
         }
 
-        // Jika Owner memilih langsung kategori kelas & level dari halaman Tes & Penempatan Siswa,
-        // hormati pilihan Owner tanpa menimpa dengan rumus otomatis.
+        // Jika Owner memilih langsung kategori kelas & level (explicit_level_selection atau level_id diisi),
+        // hormati pilihan Owner tanpa menimpa dengan rumus/default Elementary.
         if (!empty($data['explicit_level_selection'])) {
             if (!$this->isPriorCourseStudent($pendaftaran)) {
                 throw new InvalidArgumentException('Siswa dengan riwayat kursus Belum Pernah tidak mengikuti tes penempatan dan tetap mengikuti aturan siswa baru.');
             }
             $levelId = !empty($data['level_id']) ? (int) $data['level_id'] : null;
+        } elseif (!empty($data['level_id'])) {
+            $levelId = (int) $data['level_id'];
         } else {
-            // Automatically determine target class & level from jenjang_pendidikan + score
+            // Hanya gunakan resolusi otomatis dari skor apabila Owner tidak memilih level_id secara eksplisit
             $autoLevel = $totalNilai !== null
                 ? $this->resolveLevelByPlacementScore((string) $pendaftaran->jenjang_pendidikan, $totalNilai)
                 : null;
 
-            $levelId = $autoLevel
-                ? $autoLevel->id
-                : (!empty($data['level_id']) ? (int) $data['level_id'] : null);
+            $levelId = $autoLevel ? $autoLevel->id : null;
         }
 
         if (!$levelId) {
@@ -684,6 +719,22 @@ class AturanPembukaanService
             }
             $pendaftaran->update($pUpdate);
 
+            // Sinkronkan waiting_list yang masih aktif (belum ditempatkan) agar level_id/kelas_id lama (misal Elementary) tidak tertinggal
+            $existingWl = WaitingList::where('pendaftaran_id', $pendaftaran->id)
+                ->where('status', '!=', 'Ditempatkan')
+                ->first();
+            if ($existingWl) {
+                $wlSync = [
+                    'kelas_id' => $kelasId,
+                    'status' => $wlStatus,
+                ];
+                if ($hasWlGroupCols) {
+                    $wlSync['level_id'] = $levelId;
+                    $wlSync['jadwal_id'] = $jadwalId;
+                }
+                $existingWl->update($wlSync);
+            }
+
             // Condition 1: auto-create accepted schedule offer so student can proceed directly to DP/Lunas payment
             if ($acceptingClass && Schema::hasTable('penawaran_jadwals')) {
                 $nextOrder = ((int) PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)->max('urutan_penawaran')) + 1;
@@ -766,7 +817,29 @@ class AturanPembukaanService
         $batasDpAt = now()->addHours($rules['batas_waktu_dp_jam']);
         $hasAlurCols = Schema::hasColumn('pendaftarans', 'status_alur');
 
-        $waitingRows = WaitingList::with(['pendaftaran.siswa'])
+        $newClass->loadMissing(['level', 'jadwal']);
+        if (!$this->waitingListService->isClassAcceptingStudents($newClass)) {
+            return 0;
+        }
+
+        // Hitung sisa slot efektif (maksimal 13) dikurangi siswa aktif & siswa yang sedang diproses DP/waiting list di kelas ini
+        $maxKuota = min((int) ($newClass->kuota ?? 13), 13);
+        $reservedCount = $hasAlurCols
+            ? Pendaftaran::where('kelas_id', $newClass->id)
+                ->whereIn('status_alur', [
+                    Pendaftaran::STATUS_ALUR_MENUNGGU_DP,
+                    Pendaftaran::STATUS_ALUR_MENUNGGU_VERIFIKASI_DP,
+                    Pendaftaran::STATUS_ALUR_WAITING_LIST,
+                ])
+                ->count()
+            : 0;
+        $sisaSlot = max(0, $maxKuota - (int) ($newClass->jumlah_siswa ?? 0) - $reservedCount);
+
+        if ($sisaSlot <= 0) {
+            return 0;
+        }
+
+        $waitingRows = WaitingList::with(['pendaftaran.siswa', 'pendaftaran.jadwal'])
             ->whereNull('kelas_id')
             ->where('level_id', $newClass->level_id)
             ->where('jadwal_id', $newClass->jadwal_id)
@@ -779,14 +852,63 @@ class AturanPembukaanService
                     $q->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS);
                 }
             })
+            ->orderBy('id')
             ->get();
 
+        if ($waitingRows->isEmpty()) {
+            return 0;
+        }
+
+        // Hitung peringkat SAW (C1 Lama Menunggu dari tgl_daftar 40% + C2 Kecocokan Jadwal 35% + C3 Ketersediaan Guru 25%)
+        // agar hanya kandidat dengan nilai SAW tertinggi sejumlah $sisaSlot yang dipanggil bayar DP & dikirimi WA.
+        $sawInputs = [];
+        $wlById = [];
+        foreach ($waitingRows as $wl) {
+            $wlById[$wl->id] = $wl;
+            $tglBasis = ($wl->pendaftaran && $wl->pendaftaran->tgl_daftar)
+                ? \Carbon\Carbon::parse($wl->pendaftaran->tgl_daftar)
+                : ($wl->tgl_masuk ? \Carbon\Carbon::parse($wl->tgl_masuk) : now());
+            $c1 = max(1, (int) $tglBasis->diffInDays(now()) + 1);
+            $c2 = ($wl->pendaftaran && (int) $wl->pendaftaran->jadwal_id === (int) $newClass->jadwal_id) ? 3.0 : 2.0;
+            $c3 = $this->waitingListService->resolveTeacherAvailabilityScore($wl, $newClass);
+
+            $sawInputs[] = [
+                'wl_id' => $wl->id,
+                'c1' => $c1,
+                'c2' => $c2,
+                'c3' => $c3,
+            ];
+        }
+
+        $kriteriaWeights = \Illuminate\Support\Facades\DB::table('kriteria_saws')->pluck('bobot', 'kode');
+        $weights = [
+            'C1' => isset($kriteriaWeights['C1']) ? (float) $kriteriaWeights['C1'] : 0.40,
+            'C2' => isset($kriteriaWeights['C2']) ? (float) $kriteriaWeights['C2'] : 0.35,
+            'C3' => isset($kriteriaWeights['C3']) ? (float) $kriteriaWeights['C3'] : 0.25,
+        ];
+
+        $breakdown = $this->waitingListService->buildSawBreakdown($sawInputs, $weights);
+        $orderedWaitingRows = collect();
+        foreach ($breakdown['rows'] as $row) {
+            $wl = $wlById[$row['wl_id']] ?? null;
+            if (!$wl) {
+                continue;
+            }
+            $wl->update([
+                'skor_saw' => $row['vi'],
+                'ranking' => $row['ranking'],
+            ]);
+            $orderedWaitingRows->push($wl);
+        }
+
+        // Ambil HANYA sejumlah $sisaSlot dengan peringkat SAW tertinggi (sisanya tetap Menunggu Pembukaan Kelas)
+        $selectedRows = $orderedWaitingRows->take($sisaSlot);
+
         $linked = 0;
-        $newClass->loadMissing(['level', 'jadwal']);
         $namaKelas = $newClass->level ? trim($newClass->level->jenis_kelas . ' ' . $newClass->level->nama_level) : 'Kelas IEC';
         $namaJadwal = $newClass->jadwal ? $newClass->jadwal->deskripsi : '-';
 
-        foreach ($waitingRows as $wl) {
+        foreach ($selectedRows as $wl) {
             $wl->update([
                 'kelas_id' => $newClass->id,
                 'status' => 'Menunggu Pembayaran',
