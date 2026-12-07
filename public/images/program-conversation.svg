@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" fill="none">
+  <defs>
+    <linearGradient id="bg-cv" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8F6EE"/>
+      <stop offset="50%" stop-color="#F7FBF9"/>
+      <stop offset="100%" stop-color="#FFF5E6"/>
+    </linearGradient>
+    <linearGradient id="green-cv" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#118E53"/>
+      <stop offset="100%" stop-color="#075631"/>
+    </linearGradient>
+    <linearGradient id="amber-cv" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#D97706"/>
+    </linearGradient>
+    <filter id="sh-cv" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#085A34" flood-opacity="0.11"/>
+    </filter>
+  </defs>
+
+  <rect width="640" height="300" fill="url(#bg-cv)"/>
+  <circle cx="110" cy="80" r="88" fill="#D1EDE0" opacity="0.55"/>
+  <circle cx="528" cy="222" r="96" fill="#FDE68A" opacity="0.38"/>
+
+  <!-- Left Large Speech Bubble -->
+  <g filter="url(#sh-cv)" transform="translate(106, 54)">
+    <rect width="234" height="118" rx="24" fill="url(#green-cv)"/>
+    <path d="M52 116 L34 142 L84 116 Z" fill="#085F36"/>
+    <text x="28" y="46" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="18" fill="#FFFFFF">"Let's speak English</text>
+    <text x="28" y="72" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="18" fill="#86EFAC">with confidence!"</text>
+    <!-- Audio Waveform -->
+    <g transform="translate(28, 86)" fill="#FFFFFF" opacity="0.88">
+      <rect x="0" y="6" width="5" height="10" rx="2.5"/>
+      <rect x="10" y="2" width="5" height="18" rx="2.5"/>
+      <rect x="20" y="0" width="5" height="22" rx="2.5"/>
+      <rect x="30" y="5" width="5" height="12" rx="2.5"/>
+      <rect x="40" y="1" width="5" height="20" rx="2.5"/>
+      <rect x="50" y="6" width="5" height="10" rx="2.5"/>
+      <rect x="60" y="3" width="5" height="16" rx="2.5"/>
+      <rect x="70" y="7" width="5" height="8" rx="2.5"/>
+    </g>
+  </g>
+
+  <!-- Right Reply Speech Bubble -->
+  <g filter="url(#sh-cv)" transform="translate(302, 134)">
+    <rect width="236" height="108" rx="24" fill="#FFFFFF" stroke="#CBE7D8" stroke-width="2"/>
+    <path d="M184 106 L204 130 L156 106 Z" fill="#FFFFFF"/>
+    <circle cx="42" cy="54" r="22" fill="#EBF6F0"/>
+    <!-- Mic Icon -->
+    <rect x="36" y="39" width="12" height="20" rx="6" fill="#097A4A"/>
+    <path d="M31 53 C31 60 36 65 42 65 C48 65 53 60 53 53" stroke="#097A4A" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="42" y1="65" x2="42" y2="71" stroke="#097A4A" stroke-width="2.5" stroke-linecap="round"/>
+
+    <text x="76" y="45" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="14.5" fill="#132A1F">Active Speaking</text>
+    <rect x="76" y="56" width="128" height="7" rx="3.5" fill="#CBE7D8"/>
+    <rect x="76" y="70" width="96" height="6" rx="3" fill="#E2EFE8"/>
+  </g>
+
+  <!-- Top Right Accent Pill -->
+  <g filter="url(#sh-cv)" transform="translate(394, 48)">
+    <rect width="144" height="54" rx="27" fill="url(#amber-cv)"/>
+    <circle cx="28" cy="27" r="14" fill="#FFFFFF" opacity="0.25"/>
+    <path d="M23 27 L27 31 L34 23" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="52" y="32" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="14" fill="#FFFFFF">100% Praktik</text>
+  </g>
+
+  <!-- Bottom Left Accent Dots -->
+  <g fill="#097A4A" opacity="0.18">
+    <circle cx="116" cy="224" r="4"/><circle cx="134" cy="224" r="4"/><circle cx="152" cy="224" r="4"/>
+    <circle cx="116" cy="242" r="4"/><circle cx="134" cy="242" r="4"/><circle cx="152" cy="242" r="4"/>
+  </g>
+</svg>

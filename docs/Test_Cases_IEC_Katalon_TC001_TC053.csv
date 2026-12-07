@@ -1,0 +1,208 @@
+Story,TC_ID,Test Summary,Action Step,Expected Result,Actual Result,Status
+Halaman Publik & Informasi IEC,TC-001,"Verifikasi Hero Beranda, tombol Daftar / Masuk, tombol Chat WhatsApp, dan tombol WhatsApp mengambang","1. Buka halaman Beranda (/).
+2. Periksa hero: judul, deskripsi, tombol ""Daftar / Masuk"" dan tombol ""Chat WhatsApp"".
+3. Klik tombol ""Daftar / Masuk"", periksa URL tujuan, lalu kembali ke Beranda.
+4. Klik tombol ""Chat WhatsApp"", periksa URL tujuan (wa.me) dan teks pesan otomatis.
+5. Periksa tombol WhatsApp bulat mengambang di pojok kanan bawah, lalu klik tombol tersebut.","1. Hero tampil utuh dan responsif; tombol ""Daftar / Masuk"" dan ""Chat WhatsApp"" sejajar dan proporsional.
+2. ""Daftar / Masuk"" mengarah ke halaman Pendaftaran (/pendaftaran).
+3. ""Chat WhatsApp"" membuka tab baru ke https://wa.me/ dengan nomor resmi IEC dari config/iec_payment.php (6282293259049) dan pesan otomatis informasi kursus.
+4. Tombol WhatsApp mengambang di pojok kanan bawah mengarah ke tautan WhatsApp yang sama.",Halaman Beranda tampil sesuai desain; tautan Chat WhatsApp dan tombol mengambang terhubung ke nomor resmi IEC.,Pass
+Halaman Publik & Informasi IEC,TC-002,Verifikasi Halaman Informasi Kelas & Biaya menampilkan 4 program dan tarif resmi,"1. Klik menu ""Informasi Kelas & Biaya"" pada navigasi (/informasi-kelas).
+2. Periksa tabel ""Ringkasan Biaya Program IEC"" dan kartu 4 program (Children, Elementary, Intermediate, Conversation).
+3. Bandingkan nilai tarif pada halaman dengan config/iec_payment.php.","1. Halaman Informasi Kelas & Biaya IEC terbuka dan menu berstatus aktif.
+2. Keempat program tampil lengkap dengan tarif konsisten: Children (DP Rp265.000 / Kursus Rp205.000), Elementary (Rp270.000 / Rp210.000), Intermediate (Rp275.000 / Rp215.000), Conversation (Rp295.000 / Rp220.000).
+3. Setiap kartu menampilkan Level 1 & 2, kapasitas maksimal 13 siswa, dan syarat lulus ujian Level 1.",Seluruh program dan tarif tampil akurat bersumber dari config/iec_payment.php.,Pass
+Halaman Publik & Informasi IEC,TC-003,"Verifikasi Halaman Tentang Kami menampilkan profil, visi dan misi, serta program pembelajaran","1. Klik menu ""Tentang Kami"" (/tentang-kami).
+2. Periksa hero beserta foto lokal (images/tentang-kami-hero.jpg).
+3. Gulir ke bagian Profil IEC, Visi dan Misi, dan Program Pembelajaran.
+4. Uji tampilan pada lebar layar mobile (375 px).","1. Halaman Tentang Kami terbuka dan menu ditandai aktif.
+2. Foto hero termuat baik; Profil, Visi & Misi, dan 4 program tampil lengkap.
+3. Tata letak responsif di layar mobile tanpa konten terpotong atau tumpang tindih.",Halaman Tentang Kami tampil lengkap dan responsif di desktop maupun mobile.,Pass
+Halaman Publik & Informasi IEC,TC-004,Verifikasi konsistensi navigasi utama dan footer di seluruh halaman publik,"1. Buka Beranda (/), Informasi Kelas & Biaya (/informasi-kelas), Tentang Kami (/tentang-kami), Pendaftaran (/pendaftaran), dan Login (/login) secara berurutan.
+2. Periksa konsistensi header navigasi, bar info ringkas di bawah, dan footer.","1. Seluruh halaman publik terbuka tanpa error.
+2. Menu navigasi, tombol daftar/login, dan footer tampil konsisten serta responsif di seluruh halaman.",Navigasi dan footer konsisten di seluruh halaman publik.,Pass
+Registrasi Calon Siswa & Pembuatan Akun,TC-005,Pendaftaran calon siswa baru 3 langkah (Stepper 1-2-3) dengan email wajib dan preferensi jadwal,"1. Buka halaman Pendaftaran (/pendaftaran).
+2. Langkah 1 (Data Diri): isi Nama Lengkap = Andi Pratama, Email = andi.pratama@gmail.com, Nomor WhatsApp = 081234567890, Jenjang Pendidikan = SMA/SMK, lalu klik Lanjut.
+3. Langkah 2 (Riwayat Kursus): pilih radio ""Belum pernah"", lalu klik Lanjut.
+4. Langkah 3 (Jadwal): pilih kartu hari ""Senin / Rabu / Jumat"" dan jam ""15.00–16.30"", biarkan checkbox persetujuan WA tidak dicentang, lalu klik ""Daftar Sekarang"".","1. Indikator langkah 1-2-3 bergerak sesuai tahapan.
+2. Data siswa dan pendaftaran tersimpan di database dengan status_alur = menunggu_penentuan_owner, status = ""Menunggu Penempatan Owner"", dan status_pembayaran = ""Belum Bayar"".
+3. Pengguna diarahkan ke halaman Buat Akun (/buat-akun) dengan pesan sukses pendaftaran.",Pendaftaran 3 langkah berhasil menyimpan data dengan status awal menunggu_penentuan_owner.,Pass
+Registrasi Calon Siswa & Pembuatan Akun,TC-006,"Validasi input wajib, format email unik, dan format nomor WhatsApp pada form pendaftaran","1. Buka halaman Pendaftaran (/pendaftaran).
+2. Coba lanjut dengan Nama Lengkap kosong atau format Email tidak valid / sudah terdaftar.
+3. Isi Nomor WhatsApp = 12345 (tidak diawali 08) dan 0812345 (kurang dari 10 digit).
+4. Periksa pesan error validasi.","1. Pengajuan tidak valid ditolak pada langkah terkait dengan pesan error yang jelas (nama wajib, email valid & unik, nomor WA harus diawali 08 dan 10-15 digit).
+2. Tidak ada data tidak valid yang tersimpan ke database.",Validasi server dan form menahan seluruh input tidak valid.,Pass
+Registrasi Calon Siswa & Pembuatan Akun,TC-007,"Kolom kondisional nama tempat kursus sebelumnya saat memilih radio ""Pernah""","1. Buka Langkah 2 pada halaman Pendaftaran (/pendaftaran).
+2. Pilih radio ""Belum pernah"" dan pastikan kolom nama tempat kursus tersembunyi.
+3. Ubah pilihan menjadi ""Pernah"" dan coba lanjut tanpa mengisi nama tempat kursus.
+4. Isi nama tempat kursus = English First Parepare, selesaikan pendaftaran hingga /buat-akun.","1. Kolom ""Nama tempat kursus sebelumnya"" hanya muncul saat memilih ""Pernah"".
+2. Pengiriman kosong ditolak dengan pesan wajib diisi jika pernah kursus.
+3. Pengiriman terisi berhasil, siswa tercatat dengan riwayat_kursus = ""Pernah"" dan muncul pada daftar kandidat Tes Penempatan Owner.",Validasi kolom kondisional riwayat kursus berjalan sesuai aturan.,Pass
+Registrasi Calon Siswa & Pembuatan Akun,TC-008,Checkbox persetujuan notifikasi WhatsApp (opt-in) default tidak tercentang,"1. Buka Langkah 3 halaman Pendaftaran (/pendaftaran) dan periksa kondisi awal checkbox persetujuan WhatsApp.
+2. Daftarkan Siswa A tanpa mencentang checkbox dan Siswa B dengan mencentang checkbox.
+3. Login masing-masing akun, buka ikon lonceng di header -> ""Lihat Semua Notifikasi & Pengaturan WhatsApp"" (/siswa/notifikasi).","1. Checkbox opt-in WhatsApp pada kondisi awal tidak tercentang.
+2. Siswa A memiliki status persetujuan ""Tidak Aktif"" dengan tombol ""Aktifkan Persetujuan"".
+3. Siswa B memiliki status persetujuan ""Aktif"" beserta timestamp dan tombol ""Cabut Persetujuan"".",Status opt-in dan timestamp persetujuan WhatsApp tersimpan sesuai pilihan siswa.,Pass
+Registrasi Calon Siswa & Pembuatan Akun,TC-009,Pembuatan akun siswa pasca registrasi terhubung ke data calon siswa dan menampilkan sapaan baru,"1. Setelah pendaftaran berhasil di /buat-akun, isi Username = andi.pratama, Password = Siswa@123, Konfirmasi Password = Siswa@123.
+2. Klik tombol ""Buat Akun"".
+3. Periksa halaman Dashboard Siswa (/siswa/dashboard).","1. Akun User baru terbentuk dengan role Siswa, email terverifikasi/tersimpan, dan terhubung ke siswas.user_id.
+2. Pengguna otomatis login ke /siswa/dashboard dengan sapaan ""Halo, Andi Pratama!"" (1 baris bersih, bukan banner besar).","Akun siswa berhasil dibuat, terhubung ke data pendaftaran, dan langsung masuk Dashboard Siswa.",Pass
+Autentikasi (Login & Logout),TC-010,"Login (berhasil dan gagal) untuk peran Siswa, Admin, dan Owner, dilanjutkan Logout","1. Buka halaman Login (/login) dan pastikan dropdown Peran pengguna defaultnya adalah ""Siswa"".
+2. Klik tombol ""Tampilkan"" pada kolom kata sandi untuk memeriksa fungsi lihat/sembunyikan password.
+3. Login gagal: masukkan password salah, lalu username tidak terdaftar, lalu pilih peran Owner dengan kredensial Admin (admin01 / Admin@123).
+4. Login berhasil sebagai Siswa (siswa01 / Siswa@123), klik profil header -> ""Keluar"" -> konfirmasi pada dialog ""Konfirmasi Keluar"". Ulangi login dan logout untuk Admin (admin01 / Admin@123) dan Owner (owner01 / Owner@123).
+5. Setelah logout, buka /siswa/dashboard secara langsung.","1. Dropdown peran default ke ""Siswa"" dan tombol ""Tampilkan"" berfungsi.
+2. Kredensial salah ditolak dengan pesan ""Username atau password salah.""; peran tidak sesuai ditolak dengan pesan ""Peran yang dipilih tidak sesuai dengan hak akses akun Anda."" dan sesi tidak dibuat.
+3. Login berhasil: Siswa diarahkan ke /siswa/dashboard, Admin ke /admin/dashboard, dan Owner ke /owner/dashboard.
+4. Logout mengakhiri sesi dan pengguna dialihkan ke /login dengan pesan sukses logout.
+5. Membuka /siswa/dashboard tanpa login dialihkan ke /login.","Belum dijalankan ulang di Katalon setelah revisi sesuai komentar dosen.",Belum Diuji
+Evaluasi & Penentuan Kelas Owner,TC-012,Owner melihat preferensi jadwal siswa dan ketersediaan kelompok kelas aktif,"1. Login sebagai Owner (/owner/dashboard).
+2. Periksa kartu ringkasan, tabel calon siswa menunggu penentuan, dan tabel ketersediaan kelompok kelas aktif.","1. Kartu ringkasan menampilkan jumlah aktual dari database.
+2. Preferensi hari dan jam pilihan awal siswa tampil jelas.
+3. Tabel ketersediaan hanya menampilkan kelas aktif yang masih menerima siswa (maks. 13 siswa, belum berjalan >= 2 bulan).",Dashboard Owner menampilkan preferensi siswa dan ketersediaan kelas secara dinamis.,Pass
+Evaluasi & Penentuan Kelas Owner,TC-013,Alur A: Kelompok tujuan sudah dibuka -> Owner menetapkan kelas -> siswa langsung ke menunggu_dp,"1. Siapkan kelompok kelas yang sudah dibuka/aktif (atau penuh) pada level & jadwal tujuan.
+2. Login Owner dan tetapkan penempatan siswa ke kelompok tersebut.
+3. Periksa status_alur siswa dan halaman /siswa/dashboard.","1. Siswa langsung masuk status_alur = menunggu_dp tanpa melewati layar pilihan A/B/C.
+2. Tidak ada error SQL; kelas_id, level_id, dan jadwal_id tersimpan valid.
+3. Siswa dapat langsung melanjutkan ke halaman Pembayaran DP (/siswa/pembayaran).",Alur A langsung mengarahkan siswa ke menunggu_dp.,Pass
+Evaluasi & Penentuan Kelas Owner,TC-014,Opsi A: Kelompok awal belum dibuka -> siswa memilih jadwal aktif lain di level sama -> menunggu_dp,"1. Siapkan siswa dengan jadwal pilihan awal yang belum dibuka, namun tersedia jadwal aktif lain di level yang sama.
+2. Login sebagai Siswa, buka menu ""Penawaran Jadwal"" (/siswa/penawaran-jadwal).
+3. Pilih salah satu jadwal aktif lain dan klik ""Konfirmasi Pilihan Jadwal"".","1. Opsi A (pilih jadwal aktif lain) hanya muncul jika tersedia jadwal aktif lain di level yang sesuai, tanpa istilah teknis kuota.
+2. Status siswa berubah menjadi menunggu_dp untuk jadwal alternatif tersebut dan diarahkan ke /siswa/pembayaran.",Pemilihan jadwal alternatif pada Opsi A mengarahkan siswa ke menunggu_dp.,Pass
+Evaluasi & Penentuan Kelas Owner,TC-015,Opsi C: Siswa membatalkan pendaftaran dengan konfirmasi dan alasan opsional -> dibatalkan_siswa,"1. Login sebagai Siswa pada status penawaran_dikirim di halaman Penawaran Jadwal.
+2. Klik ""Batalkan Pendaftaran"", biarkan kolom ""Alasan pembatalan (boleh kosong)"" kosong, klik konfirmasi (dialog ""Yakin batalkan?"").","1. Muncul dialog konfirmasi ""Yakin batalkan?"".
+2. Pengiriman dengan alasan kosong tetap diterima; status_alur menjadi dibatalkan_siswa dan data tersimpan sebagai riwayat.",Pembatalan dengan alasan opsional bekerja sesuai aturan Opsi C.,Pass
+Evaluasi & Penentuan Kelas Owner,TC-016,Opsi B: Siswa memilih menunggu pembukaan kelas -> menunggu_pembukaan_kelas tanpa kewajiban bayar DP,"1. Siapkan siswa dengan jadwal pilihan awal yang belum dibuka (status penawaran_dikirim).
+2. Login sebagai Siswa, buka menu ""Penawaran Jadwal"" (/siswa/penawaran-jadwal).
+3. Klik tombol ""Tunggu Kelas Pilihanku Dibuka"".
+4. Buka Dashboard Siswa (/siswa/dashboard) dan periksa sidebar serta kartu status.","1. Status siswa berubah menjadi status_alur = menunggu_pembukaan_kelas dan tercatat sebagai peminat kelompok tersebut.
+2. Siswa tidak diwajibkan membayar DP, tidak masuk waiting list resmi, serta menu ""Pembayaran DP"" dan ""Posisi Antrean"" disembunyikan di sidebar.
+3. Dashboard menampilkan teks: ""Kelas pilihanmu belum dibuka. Kamu belum perlu bayar DP. Kami akan mengabari lewat WhatsApp dan Notifikasi."" tanpa penawaran berulang.",Belum diuji ulang di Katalon setelah perubahan ke skenario Opsi B.,Belum Diuji
+Evaluasi & Penentuan Kelas Owner,TC-017,Batas waktu memilih Opsi A/B/C (48 jam) tampil jelas pada halaman Penawaran Jadwal dan Dashboard Siswa,"1. Siapkan siswa pada status penawaran_dikirim yang memiliki batas waktu memilih (48 jam).
+2. Login sebagai Siswa, periksa kotak status di /siswa/dashboard dan informasi batas waktu di /siswa/penawaran-jadwal.","1. Informasi tanggal dan jam batas waktu memilih Opsi A/B/C tampil jelas pada Dashboard Siswa dan halaman Penawaran Jadwal.
+2. Siswa dapat memilih salah satu dari Opsi A, B, atau C sebelum batas waktu berakhir.",Belum diuji ulang di Katalon setelah penyesuaian ke alur Opsi A/B/C.,Belum Diuji
+Evaluasi & Penentuan Kelas Owner,TC-018,Siswa yang membatalkan pendaftaran (Opsi C) dapat mendaftar kembali melalui tombol Daftar Baru dengan menjaga riwayat lama,"1. Login sebagai Siswa berstatus dibatalkan_siswa (hasil Opsi C).
+2. Buka Dashboard Siswa (/siswa/dashboard) dan periksa status serta tombol ""Daftar Baru"".
+3. Klik tombol ""Daftar Baru"" dan periksa halaman tujuan (/pendaftaran).","1. Dashboard menampilkan status ""Dibatalkan oleh Siswa"" dan tombol ""Daftar Baru"".
+2. Klik ""Daftar Baru"" mengarahkan siswa ke formulir pendaftaran (/pendaftaran) sementara riwayat pendaftaran lama tetap tersimpan.",Belum diuji ulang di Katalon setelah penyesuaian ke alur Opsi C.,Belum Diuji
+Pembayaran DP/Lunas Manual Siswa & QRIS,TC-019,Metode pembayaran QRIS menampilkan foto QRIS resmi IEC secara utuh,"1. Pastikan QRIS berstatus Aktif di Admin > Pengaturan QRIS.
+2. Login Siswa -> buka /siswa/pembayaran -> pilih metode ""QRIS Resmi IEC"".","1. Panel langkah pembayaran QRIS tampil rapi.
+2. Gambar papan QRIS resmi IEC tampil utuh dan proporsional tanpa terpotong.",Gambar QRIS tampil utuh pada halaman pembayaran siswa.,Pass
+Pembayaran DP/Lunas Manual Siswa & QRIS,TC-020,Metode pembayaran QRIS dan Tunai menampilkan informasi resmi IEC,"1. Login Siswa pada status menunggu_dp -> buka /siswa/pembayaran.
+2. Pilih metode ""QRIS Resmi IEC"" lalu ubah ke ""Tunai (Kantor IEC)"".","1. Panel QRIS menampilkan langkah scan QRIS resmi IEC.
+2. Panel Tunai menampilkan alamat kantor IEC Parepare, jam layanan, nominal, dan instruksi unggah foto kuitansi.",Kedua metode pembayaran QRIS dan Tunai tampil sesuai konfigurasi resmi.,Pass
+Pembayaran DP/Lunas Manual Siswa & QRIS,TC-021,Unggah bukti pembayaran valid (JPG/JPEG/PNG maks. 2 MB) ke storage privat,"1. Login Siswa -> buka /siswa/pembayaran -> pilih Bayar DP (atau Bayar Lunas) dan metode QRIS/Tunai.
+2. Unggah foto JPG/PNG <= 2 MB -> klik ""Kirim Bukti Pembayaran"".","1. File tersimpan pada storage privat Laravel (bukan public).
+2. status_alur berubah menjadi menunggu_verifikasi_dp dan status_pembayaran = ""Menunggu Verifikasi"".
+3. Bukti hanya bisa dibuka lewat endpoint terotorisasi /siswa/pembayaran/bukti.",Unggah bukti valid mengubah status ke menunggu_verifikasi_dp.,Pass
+Pembayaran DP/Lunas Manual Siswa & QRIS,TC-022,Validasi format/ukuran file serta pencegahan duplikasi unggah bukti pembayaran,"1. Coba unggah file PDF dan file JPG > 2 MB di /siswa/pembayaran.
+2. Unggah file JPG valid (<= 2 MB) lalu klik ""Kirim Bukti Pembayaran"".
+3. Muat ulang halaman /siswa/pembayaran saat status ""Menunggu Verifikasi"" dan periksa apakah form unggah masih tampil.","1. File non-gambar dan file > 2 MB ditolak dengan pesan validasi jelas.
+2. Saat status ""Menunggu Verifikasi"", form unggah bukti pembayaran tidak ditampilkan lagi sehingga siswa tidak dapat mengunggah ganda.",Validasi file dan pencegahan duplikasi unggah berfungsi normal.,Pass
+Pembayaran DP/Lunas Manual Siswa & QRIS,TC-023,Siswa dapat mengunggah ulang bukti pembayaran jika Admin meminta perbaikan,"1. Admin menolak bukti dengan catatan >= 5 karakter (""Perlu Perbaikan"").
+2. Login Siswa -> buka /siswa/pembayaran -> periksa catatan Admin -> unggah ulang bukti valid.","1. status_alur kembali ke menunggu_dp dan catatan revisi Admin tampil jelas.
+2. Setelah unggah ulang, status kembali ke menunggu_verifikasi_dp.",Alur revisi dan unggah ulang bukti pembayaran berfungsi.,Pass
+Pengelolaan QRIS & Verifikasi Admin,TC-024,"Admin mengunggah, pratinjau, mengganti, dan toggle aktif/nonaktif QRIS resmi IEC","1. Login Admin -> buka ""Pengaturan QRIS"" (/admin/pengaturan-qris).
+2. Unggah gambar QRIS, ganti gambar, lalu klik ""Nonaktifkan QRIS"" dan ""Aktifkan QRIS"".","1. Pratinjau tampil sebelum simpan; gambar tersimpan di storage/app/public/qris.
+2. Toggle status langsung memengaruhi ketersediaan QRIS di halaman pembayaran siswa.",Manajemen QRIS Admin berfungsi normal.,Pass
+Pengelolaan QRIS & Verifikasi Admin,TC-025,QRIS dinonaktifkan Admin: siswa tidak dapat membayar via QRIS dan tetap bisa memakai Tunai,"1. Admin menonaktifkan QRIS di /admin/pengaturan-qris.
+2. Login Siswa -> buka /siswa/pembayaran -> coba pilih QRIS vs Tunai, lalu akses /qris/gambar.","1. Metode QRIS tidak menampilkan gambar dan menolak unggah bukti QRIS; metode Tunai tetap berjalan.
+2. Akses /qris/gambar oleh Siswa menghasilkan 404.",Pembatasan metode QRIS saat nonaktif berfungsi sesuai aturan.,Belum Diuji
+Pengelolaan QRIS & Verifikasi Admin,TC-026,Admin menyetujui pembayaran DP/Lunas dan siswa otomatis masuk status waiting_list,"1. Login Admin -> buka ""Verifikasi Pembayaran"".
+2. Buka bukti pembayaran siswa berstatus Menunggu Verifikasi -> klik ""Verifikasi Pembayaran"" -> konfirmasi.","1. Pembayaran berstatus ""Terverifikasi"" (mencatat verified_at & verified_by).
+2. Siswa OTOMATIS masuk status_alur = waiting_list (waiting_list_type = penempatan), termasuk jika kelompok kelas tujuan sedang penuh.
+3. Siswa menerima notifikasi in-app verifikasi & masuk waiting list.",Verifikasi Admin otomatis memasukkan siswa ke waiting_list resmi.,Pass
+Pengelolaan QRIS & Verifikasi Admin,TC-027,Admin meminta perbaikan bukti pembayaran dengan catatan wajib minimal 5 karakter,"1. Login Admin -> ""Verifikasi Pembayaran"" -> klik ""Minta Perbaikan"" dengan catatan kosong atau < 5 karakter.
+2. Isi catatan >= 5 karakter lalu konfirmasi.","1. Catatan kosong / < 5 karakter ditolak.
+2. Dengan catatan valid, status pembayaran menjadi ""Perlu Perbaikan"" dan siswa belum masuk waiting_list.",Validasi catatan revisi Admin bekerja sesuai aturan.,Pass
+Portal Siswa & Waiting List Resmi,TC-028,"Dashboard Siswa menampilkan 5 bagian bersih (Sapaan, Status, Kelas Dipilih, Progress 6 Tahap, Info Singkat)","1. Login sebagai beberapa akun Siswa pada status berbeda (belum daftar, menunggu penentuan, penawaran_dikirim, menunggu_pembukaan_kelas, menunggu_dp, waiting_list, ditempatkan, dikonfirmasi, dibatalkan, kedaluwarsa).
+2. Buka /siswa/dashboard pada desktop dan mobile.","1. Tampil sapaan ""Halo, [Nama Siswa]!"", 1 Kartu Status Pendaftaran, Kartu Kelas yang Dipilih (Jenis Kelas, Level, Jadwal), Progress 6 Tahap (Daftar -> Penentuan Kelas -> Pembayaran -> Waiting List -> Penempatan -> Konfirmasi), dan Informasi Singkat relevan.
+2. Tidak ada kartu Informasi Waiting List terpisah, tidak ada istilah teknis (SAW/kuota), dan posisi waiting list hanya tampil bila resmi masuk waiting list.
+3. Tombol Pilih Jadwal hanya muncul bila siswa berhak memilih opsi A/B/C (tidak muncul saat sudah pilih Opsi B atau sudah di waiting list).",Dashboard Siswa dinamis dan bersih di seluruh status.,Pass
+Portal Siswa & Waiting List Resmi,TC-029,Siswa tanpa DP terverifikasi tidak masuk waiting list resmi dan posisi antrean disembunyikan,"1. Login sebagai Siswa yang belum bayar DP / menunggu verifikasi / menunggu pembukaan kelas.
+2. Periksa sidebar, /siswa/dashboard, /siswa/status-waiting-list, dan /siswa/posisi-antrean.","1. Siswa belum tercatat di waiting list resmi.
+2. Saat status menunggu_pembukaan_kelas, menu ""Pembayaran DP"" dan ""Posisi Antrean"" disembunyikan di sidebar.
+3. Tidak ada angka posisi/peringkat antrean sebelum DP diverifikasi Admin.",Pemisahan ketat antara non-DP dan waiting list resmi berfungsi.,Pass
+Portal Siswa & Waiting List Resmi,TC-030,Siswa resmi waiting list melihat posisi antrean pada Dashboard dan halaman Posisi Antrean,"1. Prasyarat: minimal 2 siswa berstatus waiting_list pada kelompok kelas yang sama dan ranking sudah diproses Admin.
+2. Login masing-masing siswa -> periksa pill posisi di Dashboard dan buka halaman ""Posisi Antrean"".","Posisi antrean tampil dengan format ""n dari m"" (mis. 1 dari 2) di Dashboard dan halaman Posisi Antrean.
+(Kesesuaian angka dengan ranking SAW tidak diuji di Katalon, lihat sheet ""Dialihkan dari Katalon"".)",Belum dijalankan ulang di Katalon setelah revisi sesuai komentar dosen.,Belum Diuji
+Portal Siswa & Waiting List Resmi,TC-031,"Notifikasi siswa diakses melalui ikon lonceng header, terisolasi per akun, tandai dibaca, dan kontrol izin WA","1. Login sebagai Siswa A dan periksa sidebar (tidak ada menu Notifikasi ganda).
+2. Klik ikon lonceng di pojok kanan atas -> periksa notifikasi -> klik ""Tandai dibaca"".
+3. Klik ""Lihat Semua Notifikasi & Pengaturan WhatsApp"" -> uji ""Cabut Persetujuan"" dan ""Aktifkan Persetujuan"".","1. Tidak ada menu Notifikasi ganda di sidebar; seluruh notifikasi tampil di dropdown lonceng header dan terisolasi per akun.
+2. Status baca dan persetujuan WhatsApp tersimpan dengan benar.","Ikon lonceng header, isolasi notifikasi, dan pengaturan izin WA berfungsi.",Pass
+Portal Siswa & Waiting List Resmi,TC-032,Konfirmasi keikutsertaan siswa (Bersedia atau Tidak Bersedia) setelah penempatan kelas,"1. Admin menempatkan kandidat peringkat 1 di ""Penempatan Siswa"".
+2. Login siswa tersebut -> buka ""Konfirmasi Keikutsertaan"" -> klik ""Bersedia Mengikuti Kelas"" (dan uji siswa lain klik ""Tidak Bersedia"").","1. Pilihan Bersedia mengubah status_alur = dikonfirmasi dan dashboard menampilkan ""Sudah dikonfirmasi"".
+2. Pilihan Tidak Bersedia mengubah status_alur = dibatalkan_siswa.
+3. Konfirmasi tidak dapat dikirim ulang.",Konfirmasi keikutsertaan memperbarui status_alur dengan konsisten.,Pass
+Manajemen Data Kelas & Aturan Akademik,TC-033,Konsistensi 8 kategori kelas (4 Program x 2 Level) di seluruh modul sistem,"1. Login Admin -> periksa Data Kelas, Waiting List, Pengurutan Prioritas, dan Dashboard Admin.
+2. Login Owner -> periksa Dashboard Owner dan Evaluasi Pembukaan Kelas (/owner/evaluasi).","Seluruh 8 kategori (Children, Elementary, Intermediate, Conversation x Level 1 & Level 2) konsisten di seluruh modul.",Kedelapan kategori konsisten di seluruh modul.,Pass
+Manajemen Data Kelas & Aturan Akademik,TC-034,"Penambahan jadwal kelas, batas kapasitas maksimal 13 siswa, dan pembukaan kembali penerimaan oleh Owner","1. Login Admin -> Data Kelas -> coba simpan kelas dengan kuota 14 (harus ditolak) lalu simpan kuota 13.
+2. Saat kelas penuh (13/13) lalu 1 siswa mundur, verifikasi status penerimaan tetap Penuh sampai Owner membuka kembali penerimaan.","1. Kapasitas maksimal 13 siswa ditegakkan ketat.
+2. Pengunduran diri siswa tidak otomatis membuka kelas penuh; hanya Owner yang dapat membuka kembali penerimaan (bila belum berjalan >= 2 bulan).",Aturan kapasitas 13 dan kontrol pembukaan kembali Owner berjalan sesuai aturan.,Pass
+Manajemen Data Kelas & Aturan Akademik,TC-035,Penguncian kelas yang telah berjalan >= 2 bulan agar tidak menerima siswa baru,"1. Siapkan kelas dengan periode_mulai >= 2 bulan lalu.
+2. Periksa status penerimaan di Data Kelas, Pengurutan Prioritas, dan opsi reopen Owner.","1. Status penerimaan otomatis menjadi Ditutup (>= 2 bln).
+2. Kelas tidak dapat menerima siswa baru, tidak dapat dibuka kembali, dan tombol hitung ranking pada Pengurutan Prioritas nonaktif.",Aturan penguncian kelas berjalan >= 2 bulan berjalan ketat.,Pass
+Manajemen Data Kelas & Aturan Akademik,TC-036,Aturan syarat kenaikan Level 1 ke Level 2 (wajib lulus ujian Level 1),"1. Buka halaman Informasi Kelas Publik (/informasi-kelas) dan periksa keterangan syarat kenaikan level pada kartu program.
+2. Login sebagai Siswa, buka menu ""Informasi Kelas"" (/siswa/informasi-kelas), lalu periksa kotak ""Ketentuan Level"" di bagian bawah halaman.","1. Halaman Informasi Kelas Publik dan Portal Siswa sama-sama menampilkan keterangan bahwa kenaikan dari Level 1 ke Level 2 memerlukan kelulusan ujian Level 1, dan jika belum lulus wajib mengulang Level 1.",Aturan kenaikan level tampil konsisten pada halaman publik dan portal siswa.,Pass
+Data Calon Siswa & Filter Status,TC-037,Sinkronisasi kartu statistik dan filter status pada halaman Data Calon Siswa,"1. Login Admin -> buka ""Data Calon Siswa"".
+2. Periksa kartu statistik dan uji seluruh pilihan filter status serta tombol ""Terapkan"".",Angka kartu statistik dan hasil filter sinkron dengan status pendaftaran & pembayaran aktual; siswa belum verifikasi DP tidak masuk hitungan Resmi Waiting List.,Statistik dan filter Data Calon Siswa sinkron dengan database.,Pass
+Data Calon Siswa & Filter Status,TC-038,Pencarian nama/WhatsApp dan tab Menunggu Keputusan Owner bersifat read-only bagi Admin,"1. Login Admin -> ""Data Calon Siswa"" -> cari berdasarkan nama dan nomor WhatsApp.
+2. Buka tab ""Menunggu Keputusan Owner"" dan periksa aksi yang tersedia.","1. Hasil pencarian akurat.
+2. Tab ""Menunggu Keputusan Owner"" hanya bersifat pantauan (Admin tidak memiliki tombol penempatan Owner).",Pencarian dan batasan tampilan pantauan Admin bekerja sesuai aturan.,Pass
+Data Calon Siswa & Filter Status,TC-039,Halaman Waiting List Admin memisahkan Jalur 2 (Antrean Resmi) dari Jalur 1 (Peminat Pembukaan Kelas),"1. Login Admin -> buka ""Waiting List"" (/admin/waiting-list).
+2. Periksa tabel Antrean Resmi Waiting List (DP terverifikasi) dan tabel Waiting List Pembukaan Kelas (tanpa DP).
+3. Uji filter kategori, jadwal, dan tombol Reset.","1. Peminat tanpa DP tidak tercampur ke tabel Antrean Resmi.
+2. Filter kategori dan jadwal menyaring data secara akurat.",Pemisahan dua jalur dan filter Waiting List Admin berjalan normal.,Pass
+Proses Prioritas & Penempatan Siswa Admin,TC-040,Admin menjalankan proses SAW di halaman Pengurutan Prioritas dan tabel hasil ranking tampil,"1. Prasyarat: minimal 2 siswa resmi waiting_list pada kelompok kelas yang sama (kelas punya jadwal dan masih ada slot).
+2. Login Admin -> ""Pengurutan Prioritas"" (/admin/proses-saw) -> pilih dan muat kelompok.
+3. Periksa daftar kriteria dan bobot yang tampil.
+4. Klik ""Hitung dan Perbarui Ranking SAW"", lalu muat ulang halaman.","1. Kriteria dan bobot tampil: C1 Lama Menunggu (0,40), C2 Kecocokan Jadwal (0,35), C3 Ketersediaan Guru (0,25).
+2. Setelah tombol diklik muncul pesan sukses dan tabel hasil memuat kolom Peringkat dan Skor yang terisi untuk setiap siswa.
+3. Setelah halaman dimuat ulang, kolom Peringkat dan Skor tetap terisi.
+(Kebenaran nilai skor dan urutan peringkat tidak diuji di Katalon, lihat sheet ""Dialihkan dari Katalon"".)",Belum dijalankan ulang di Katalon setelah revisi sesuai komentar dosen.,Belum Diuji
+Proses Prioritas & Penempatan Siswa Admin,TC-041,"Halaman Pengurutan Prioritas menonaktifkan tombol hitung ranking untuk kelas penuh, kelas berjalan >= 2 bulan, kelas tanpa jadwal, atau tanpa peserta waiting list","1. Login Admin -> ""Pengurutan Prioritas"".
+2. Uji muat kelompok untuk kelas penuh (13/13), kelas berjalan >= 2 bulan, kelompok tanpa jadwal, dan kelas aktif tanpa peserta waiting list.","Pada keempat kondisi tersebut tombol ""Hitung dan Perbarui Ranking SAW"" nonaktif dan muncul pesan penjelas.",Seluruh kondisi tidak valid diblokir sebelum perhitungan dijalankan.,Pass
+Proses Prioritas & Penempatan Siswa Admin,TC-042,Admin menempatkan siswa dari daftar hasil ranking melalui tombol Tempatkan Siswa,"1. Prasyarat: ranking sudah dihitung untuk minimal 2 kandidat waiting_list pada kelompok kelas yang sama.
+2. Login Admin -> ""Penempatan Siswa"" -> pilih kelompok.
+3. Klik ""Tempatkan Siswa"" pada kandidat teratas yang ditampilkan sistem, lalu konfirmasi.","1. Muncul pesan sukses, siswa berstatus Ditempatkan (status_alur = ditempatkan) dan jumlah siswa kelompok bertambah 1.
+2. Tombol penempatan untuk kandidat berikutnya menjadi aktif.
+(Aturan wajib mengikuti urutan peringkat dan penolakan loncat urutan tidak diuji di Katalon, lihat sheet ""Dialihkan dari Katalon"".)",Belum dijalankan ulang di Katalon setelah revisi sesuai komentar dosen.,Belum Diuji
+Notifikasi WhatsApp Otomatis (Fonnte),TC-043,Pengiriman WhatsApp otomatis via Fonnte menghormati opt-in/pencabutan persetujuan siswa,"1. Siapkan Siswa A (opt-in WA aktif) dan Siswa B (opt-in tidak aktif / dicabut).
+2. Picu notifikasi penempatan / pembukaan kelas / konfirmasi.
+3. Buka ikon lonceng header Admin -> ""Riwayat WhatsApp"" (/admin/riwayat-whatsapp).","1. Siswa A dijadwalkan & dikirim via Fonnte API (FONNTE_TOKEN).
+2. Siswa B dicatat berstatus ""Dilewati"" dan tidak dikirim ke API WhatsApp.",Kepatuhan opt-in/revoke pada pengiriman WhatsApp Fonnte berjalan sesuai aturan.,Pass
+Notifikasi WhatsApp Otomatis (Fonnte),TC-044,"Halaman Riwayat WhatsApp Admin menampilkan status integrasi Fonnte, filter, Kirim Ulang, dan tombol gratis Buka WA","1. Login Admin -> klik ikon lonceng header -> ""Riwayat WhatsApp"" (/admin/riwayat-whatsapp).
+2. Periksa status integrasi, filter pencarian/jenis/status/tanggal.
+3. Periksa tombol ""Kirim Ulang"" pada baris Gagal dan tombol ""Buka WA"" (wa.me).","1. Status integrasi Fonnte terbaca konsisten dari config('whatsapp.fonnte_token').
+2. Tombol ""Kirim Ulang"" memproses ulang pengiriman gagal via Fonnte.
+3. Tombol ""Buka WA"" membuka WhatsApp Web/HP dengan nomor siswa dan isi pesan otomatis terisi.","Halaman Riwayat WhatsApp Admin, retry Fonnte, dan tombol Buka WA berfungsi normal.",Pass
+Pembayaran Dual Option (DP & Lunas),TC-045,Pilihan Bayar Lunas langsung dan Bayar DP lalu Pelunasan dengan riwayat transaksi terpisah,"1. Siswa A memilih ""Bayar Lunas"" (QRIS/Tunai) -> Admin verifikasi.
+2. Siswa B memilih ""Bayar DP"" -> Admin verifikasi -> lalu Siswa B unggah ""Pelunasan"" sisa tagihan -> Admin verifikasi.","1. Siswa A langsung berstatus Lunas (sisa tagihan Rp 0) dan masuk waiting_list.
+2. Siswa B memiliki 2 riwayat transaksi terpisah (DP & Pelunasan) dengan total terverifikasi sesuai biaya kursus penuh.","Fitur Bayar DP, Bayar Lunas, dan Pelunasan berjalan utuh.",Pass
+Tes Penempatan & Pemetaan Otomatis Owner,TC-046,Evaluasi Tes & Penempatan Siswa Pernah Kursus pada menu khusus Owner dan pengecualian siswa Belum pernah,"1. Login Owner -> buka menu ""Tes & Penempatan Siswa"" (/owner/tes-penempatan).
+2. Periksa daftar kandidat (pastikan siswa ""Belum pernah"" tidak muncul) dan detail nilai tes siswa ""Pernah"" kursus.
+3. Pilih Kategori Kelas dan Level pada formulir evaluasi lalu klik ""Simpan Keputusan Penempatan"".","1. Siswa ""Belum pernah"" tidak muncul di daftar tes Owner.
+2. Keputusan kategori kelas dan level tersimpan ke database, status penempatan terbarui, dan langsung tampil pada akun Siswa serta pantauan Admin.",Evaluasi Tes & Penempatan Siswa Pernah Kursus berjalan sesuai aturan.,Pass
+Alur B & Kasus Tepi Siswa,TC-047,Kasus tepi: siswa berstatus menunggu_pembukaan_kelas (Opsi B) mengubah pilihan ke jadwal aktif lain,"1. Login Siswa yang sudah memilih Opsi B (menunggu_pembukaan_kelas).
+2. Buka /siswa/penawaran-jadwal saat tersedia jadwal aktif lain di level yang sama.
+3. Pilih jadwal aktif tersebut dan klik ""Pindah ke Jadwal Ini"".","1. Status siswa berpindah dari menunggu_pembukaan_kelas ke menunggu_dp pada jadwal aktif yang dipilih.
+2. Siswa tidak terhitung ganda sebagai peminat pada jadwal lama.",Kasus tepi perubahan jadwal saat menunggu pembukaan kelas berjalan sesuai aturan.,Pass
+Rule-Based & Pembukaan Kelas Owner,TC-048,Evaluasi Rule-Based (peminat + waiting_list): tolak jika < 5 dan buka kelas saat 5-13,"1. Siapkan 4 peminat menunggu_pembukaan_kelas pada 1 kelompok -> login Owner -> buka /owner/evaluasi -> periksa status dan tombol pada kelompok tersebut.
+2. Tambahkan peminat ke-5 (periode & ujian siap) -> muat ulang /owner/evaluasi -> klik tombol ""Buka kelas"" lalu konfirmasi.","1. Saat calon < 5: kelompok berstatus ""Belum layak"" beserta alasan (kurang dari minimal 5 siswa) dan tombol pembukaan dalam kondisi nonaktif (disabled).
+2. Saat calon 5–13: kelompok bertanda ""Layak dibuka""; setelah Owner klik ""Buka kelas"", kelas baru aktif dan seluruh peminat berpindah ke status Menunggu Pembayaran DP.",Rule-Based kelayakan dan pembukaan kelas Owner bekerja akurat.,Pass
+Anti Klik Ganda Pembukaan Kelas,TC-049,Klik ganda tombol Buka kelas oleh Owner tidak mengirim notifikasi dobel,"1. Prasyarat: ada kelompok kelas berstatus ""Layak dibuka"" (peminat 5-13).
+2. Login Owner -> halaman Evaluasi/Dashboard Owner -> klik ""Buka kelas"" dua kali berturut-turut pada kelompok tersebut.
+3. Login Admin lalu periksa Notifikasi; login salah satu peminat lalu periksa Notifikasi.","Klik ganda hanya membuat tepat 1 kelas, 1 notifikasi Admin per akun Admin, dan 1 notifikasi per peminat.",Belum dijalankan ulang di Katalon setelah revisi sesuai komentar dosen.,Belum Diuji
+Notifikasi Admin & Ketahanan Gagal WA,TC-050,Notifikasi Admin saat kelas baru dibuka oleh Owner tampil pada Dashboard Admin dan Riwayat WhatsApp,"1. Prasyarat: Owner baru saja membuka kelompok kelas yang layak (minimal 5 peminat).
+2. Login sebagai Admin, buka Dashboard Admin (/admin/dashboard), dan periksa kotak ""Kelas Baru Dibuka oleh Owner"".
+3. Klik ikon lonceng di header -> buka ""Riwayat WhatsApp"" (/admin/riwayat-whatsapp) dan periksa catatan pengiriman untuk peminat.","1. Dashboard Admin menampilkan kartu ""Kelas Baru Dibuka oleh Owner"" berisi nama kelas, jadwal, jumlah peminat, dan daftar nama siswa terkait.
+2. Halaman Riwayat WhatsApp mencatat log pengiriman notifikasi untuk peminat; jika ada yang berstatus Gagal, tombol ""Kirim Ulang"" dan ""Buka WA"" tersedia.",Notifikasi Admin pada Dashboard dan Riwayat WhatsApp tampil sesuai aturan.,Pass
+Pengaturan Batas Waktu & Kasus Tepi DP,TC-051,Owner mengubah pengaturan batas waktu (48 jam) dan sistem menolak DP jika kelas ditutup kembali,"1. Login Owner -> /owner/aturan -> ubah Batas waktu memilih A/B/C = 24 jam dan Batas waktu bayar DP = 72 jam -> simpan.
+2. Tutup kembali kelas yang baru dibuka (status = Ditutup) sebelum siswa sempat bayar DP -> siswa coba unggah bukti DP.","1. Pengaturan batas waktu tersimpan di aturan_pembukaan_kelas tanpa hardcode.
+2. Upload bukti DP pada kelas yang ditutup kembali ditolak dengan pesan jelas dan status tidak berubah ke menunggu_verifikasi_dp.",Pengaturan batas waktu Owner dan guard kelas ditutup bekerja sesuai aturan.,Pass
+Informasi Kelas Siswa & Dashboard Admin,TC-052,Halaman Informasi Kelas Siswa dinamis (kelas berjalan) dan Dashboard Admin (Perlu Dikerjakan + pencarian cepat),"1. Login Siswa -> buka /siswa/informasi-kelas (dengan kelas Berjalan & Selesai di DB).
+2. Login Admin -> buka /admin/dashboard (uji saat semua tugas = 0), periksa sidebar hijau tua, dan uji pencarian cepat top bar (Ctrl+K).","1. Informasi Kelas hanya menampilkan kelas berstatus Berjalan (status Tersedia/Penuh/Pendaftaran Ditutup + progress bar), tanpa kelas Selesai.
+2. Dashboard Admin menampilkan ""Tidak ada tugas saat ini"" bila semua tugas = 0; pencarian cepat mengarah ke /admin/calon-siswa?search=...",Informasi Kelas Siswa dan Dashboard Admin tampil dinamis sesuai aturan.,Pass
+Pemulihan Akun & Kelola Admin,TC-053,Pemulihan akun (Lupa Username & Reset Password via Email) dan pengelolaan akun Admin oleh Owner,"1. Buka /pemulihan-akun -> ajukan Lupa Username dan Lupa Password memakai email terdaftar -> buka tautan reset dan simpan password baru.
+2. Login Owner -> /owner/kelola-admin -> tambah akun Admin baru dan uji tolak username/email duplikat.","1. Email pemulihan terkirim dan reset password berhasil memperbarui kata sandi.
+2. Owner dapat membuat dan memperbarui email Admin; duplikasi username/email ditolak.",Pemulihan akun dan pengelolaan Admin berjalan sesuai aturan.,Pass

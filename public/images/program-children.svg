@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" fill="none">
+  <defs>
+    <linearGradient id="bg-ch" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E9F7EF"/>
+      <stop offset="55%" stop-color="#F6FBF8"/>
+      <stop offset="100%" stop-color="#FFF8E6"/>
+    </linearGradient>
+    <linearGradient id="green-ch" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14965A"/>
+      <stop offset="100%" stop-color="#085A34"/>
+    </linearGradient>
+    <linearGradient id="amber-ch" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <filter id="sh-ch" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#085A34" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <!-- Soft background -->
+  <rect width="640" height="300" fill="url(#bg-ch)"/>
+  <circle cx="565" cy="52" r="88" fill="#D5EFE0" opacity="0.55"/>
+  <circle cx="72" cy="260" r="96" fill="#FDE68A" opacity="0.32"/>
+  <circle cx="320" cy="160" r="115" fill="#FFFFFF" opacity="0.65"/>
+
+  <!-- Subtle dot pattern -->
+  <g fill="#097A4A" opacity="0.12">
+    <circle cx="42" cy="40" r="3"/><circle cx="60" cy="40" r="3"/><circle cx="78" cy="40" r="3"/>
+    <circle cx="42" cy="58" r="3"/><circle cx="60" cy="58" r="3"/><circle cx="78" cy="58" r="3"/>
+    <circle cx="560" cy="236" r="3"/><circle cx="578" cy="236" r="3"/><circle cx="596" cy="236" r="3"/>
+    <circle cx="560" cy="254" r="3"/><circle cx="578" cy="254" r="3"/><circle cx="596" cy="254" r="3"/>
+  </g>
+
+  <!-- Floating ABC Flashcards -->
+  <g filter="url(#sh-ch)" transform="translate(96, 68) rotate(-8)">
+    <rect width="84" height="96" rx="16" fill="#FFFFFF" stroke="#CBE7D8" stroke-width="2"/>
+    <rect x="10" y="10" width="64" height="44" rx="10" fill="#EBF6F0"/>
+    <text x="42" y="42" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="28" fill="#097A4A">A</text>
+    <rect x="18" y="65" width="48" height="7" rx="3.5" fill="#94D3B2"/>
+    <rect x="26" y="78" width="32" height="5" rx="2.5" fill="#CBE7D8"/>
+  </g>
+
+  <g filter="url(#sh-ch)" transform="translate(466, 78) rotate(9)">
+    <rect width="84" height="96" rx="16" fill="#FFFFFF" stroke="#FDE68A" stroke-width="2"/>
+    <rect x="10" y="10" width="64" height="44" rx="10" fill="#FEF3C7"/>
+    <text x="42" y="42" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="28" fill="#B45309">B</text>
+    <rect x="18" y="65" width="48" height="7" rx="3.5" fill="#FCD34D"/>
+    <rect x="26" y="78" width="32" height="5" rx="2.5" fill="#FDE68A"/>
+  </g>
+
+  <!-- Central Open Illustrated Book -->
+  <g filter="url(#sh-ch)" transform="translate(192, 92)">
+    <!-- Book back cover -->
+    <rect x="0" y="18" width="256" height="148" rx="18" fill="url(#green-ch)"/>
+    <!-- Left Page -->
+    <path d="M14 24 C14 14 24 8 36 8 L124 8 C126 8 128 10 128 12 L128 150 C112 142 30 144 14 150 Z" fill="#FFFFFF"/>
+    <!-- Right Page -->
+    <path d="M242 24 C242 14 232 8 220 8 L132 8 C130 8 128 10 128 12 L128 150 C144 142 226 144 242 150 Z" fill="#FAFFFC"/>
+    <!-- Center fold -->
+    <line x1="128" y1="10" x2="128" y2="150" stroke="#D5E7DD" stroke-width="2"/>
+
+    <!-- Left Page Content: Sun & Rainbow icon + lines -->
+    <rect x="28" y="24" width="84" height="58" rx="10" fill="#FFFBEB"/>
+    <circle cx="54" cy="48" r="12" fill="url(#amber-ch)"/>
+    <path d="M40 72 Q70 46 100 72" stroke="#14965A" stroke-width="5" stroke-linecap="round" fill="none"/>
+    <path d="M52 72 Q70 56 88 72" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <rect x="28" y="94" width="82" height="8" rx="4" fill="#CBE7D8"/>
+    <rect x="28" y="110" width="64" height="7" rx="3.5" fill="#E2EFE8"/>
+    <rect x="28" y="124" width="72" height="7" rx="3.5" fill="#E2EFE8"/>
+
+    <!-- Right Page Content: Playful ABC blocks -->
+    <rect x="144" y="24" width="36" height="36" rx="9" fill="#097A4A"/>
+    <text x="162" y="49" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="18" fill="#FFFFFF">A</text>
+    <rect x="188" y="24" width="36" height="36" rx="9" fill="#F59E0B"/>
+    <text x="206" y="49" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="18" fill="#FFFFFF">B</text>
+    <rect x="166" y="68" width="36" height="36" rx="9" fill="#C81E2B"/>
+    <text x="184" y="93" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="18" fill="#FFFFFF">C</text>
+    <rect x="144" y="114" width="80" height="7" rx="3.5" fill="#CBE7D8"/>
+    <rect x="154" y="128" width="60" height="6" rx="3" fill="#E2EFE8"/>
+  </g>
+
+  <!-- Speech Bubble "Hello!" -->
+  <g filter="url(#sh-ch)" transform="translate(248, 28)">
+    <rect width="144" height="46" rx="23" fill="url(#green-ch)"/>
+    <path d="M56 45 L46 58 L72 45 Z" fill="#0A6F42"/>
+    <text x="72" y="29" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="16" fill="#FFFFFF">Hello Kids!</text>
+  </g>
+
+  <!-- Sparkle Stars -->
+  <path d="M168 46 L172 56 L182 60 L172 64 L168 74 L164 64 L154 60 L164 56 Z" fill="#F59E0B"/>
+  <path d="M446 42 L449 49 L456 52 L449 55 L446 62 L443 55 L436 52 L443 49 Z" fill="#14965A"/>
+  <circle cx="516" cy="212" r="7" fill="#F59E0B" opacity="0.7"/>
+  <circle cx="132" cy="208" r="6" fill="#14965A" opacity="0.55"/>
+</svg>
