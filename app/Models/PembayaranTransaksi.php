@@ -10,17 +10,9 @@ class PembayaranTransaksi extends Model
     public const JENIS_LUNAS = 'Lunas';
     public const JENIS_PELUNASAN = 'Pelunasan';
 
-    public const STATUS_MENUNGGU_PEMERIKSAAN_ADMIN = 'Menunggu Pemeriksaan Admin';
-    public const STATUS_MENUNGGU_KONFIRMASI_OWNER = 'Menunggu Konfirmasi Owner';
     public const STATUS_MENUNGGU_VERIFIKASI = 'Menunggu Verifikasi';
     public const STATUS_TERVERIFIKASI = 'Terverifikasi';
     public const STATUS_PERLU_PERBAIKAN = 'Perlu Perbaikan';
-
-    public const PENDING_STATUSES = [
-        self::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN,
-        self::STATUS_MENUNGGU_KONFIRMASI_OWNER,
-        self::STATUS_MENUNGGU_VERIFIKASI,
-    ];
 
     protected $fillable = [
         'pendaftaran_id',
@@ -30,18 +22,12 @@ class PembayaranTransaksi extends Model
         'bukti_pembayaran',
         'status',
         'catatan',
-        'admin_reviewed_by',
-        'admin_reviewed_at',
-        'admin_review_note',
-        'owner_internal_note',
         'verified_by',
         'verified_at',
     ];
 
     protected $casts = [
         'nominal' => 'integer',
-        'admin_reviewed_by' => 'integer',
-        'admin_reviewed_at' => 'datetime',
         'verified_by' => 'integer',
         'verified_at' => 'datetime',
     ];
@@ -49,11 +35,6 @@ class PembayaranTransaksi extends Model
     public function pendaftaran()
     {
         return $this->belongsTo(Pendaftaran::class);
-    }
-
-    public function adminReviewer()
-    {
-        return $this->belongsTo(User::class, 'admin_reviewed_by');
     }
 
     public function verifier()

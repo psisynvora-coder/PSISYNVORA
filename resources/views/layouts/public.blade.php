@@ -8,7 +8,7 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{{ asset('css/iec.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/iec.css') }}?v={{ filemtime(public_path('css/iec.css')) }}">
     @stack('styles')
 </head>
 <body>
@@ -61,13 +61,13 @@
             <div class="collapse navbar-collapse" id="publicNav">
                 <ul class="navbar-nav mx-auto align-items-lg-center gap-1 mt-3 mt-lg-0">
                     <li class="nav-item">
-                        <a class="nav-link iec-pub-link {{ request()->routeIs('beranda') ? 'active' : '' }}" href="{{ route('beranda') }}">Beranda</a>
+                        <a id="navBerandaLink" class="nav-link iec-pub-link {{ request()->routeIs('beranda') ? 'active' : '' }}" href="{{ route('beranda') }}">Beranda</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link iec-pub-link {{ request()->routeIs('informasi-kelas') ? 'active' : '' }}" href="{{ route('informasi-kelas') }}">Informasi Kelas &amp; Biaya</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link iec-pub-link" href="{{ route('beranda') }}#jadwal-belajar">Jadwal Belajar</a>
+                        <a id="navJadwalLink" class="nav-link iec-pub-link" href="{{ route('beranda') }}#jadwal-belajar">Jadwal Belajar</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link iec-pub-link {{ request()->routeIs('tentang-kami') ? 'active' : '' }}" href="{{ route('tentang-kami') }}">Tentang Kami</a>
@@ -171,6 +171,42 @@
                             if (instance) instance.hide();
                         }
                     });
+                });
+            }
+
+            // Status aktif & smooth scroll untuk menu Beranda <-> Jadwal Belajar
+            const navBeranda = document.getElementById('navBerandaLink');
+            const navJadwal = document.getElementById('navJadwalLink');
+            const jadwalSection = document.getElementById('jadwal-belajar');
+
+            function syncJadwalNavActive() {
+                if (!navBeranda || !navJadwal || !jadwalSection) return;
+                const isJadwalHash = window.location.hash === '#jadwal-belajar';
+                navJadwal.classList.toggle('active', isJadwalHash);
+                navBeranda.classList.toggle('active', !isJadwalHash);
+            }
+
+            if (jadwalSection && navBeranda && navJadwal) {
+                syncJadwalNavActive();
+                window.addEventListener('hashchange', syncJadwalNavActive);
+                window.addEventListener('popstate', syncJadwalNavActive);
+
+                navJadwal.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    if (window.location.hash !== '#jadwal-belajar') {
+                        history.pushState(null, '', '#jadwal-belajar');
+                    }
+                    syncJadwalNavActive();
+                    jadwalSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                });
+
+                navBeranda.addEventListener('click', function (e) {
+                    if (window.location.hash === '#jadwal-belajar') {
+                        e.preventDefault();
+                        history.pushState(null, '', window.location.pathname + window.location.search);
+                        syncJadwalNavActive();
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }
                 });
             }
 

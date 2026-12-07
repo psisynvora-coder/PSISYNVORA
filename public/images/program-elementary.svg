@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" fill="none">
+  <defs>
+    <linearGradient id="bg-el" x1="0" y1="0" x2="640" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7F5EE"/>
+      <stop offset="60%" stop-color="#F5FAF7"/>
+      <stop offset="100%" stop-color="#EDF4FF"/>
+    </linearGradient>
+    <linearGradient id="green-el" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E8852"/>
+      <stop offset="100%" stop-color="#064E2E"/>
+    </linearGradient>
+    <linearGradient id="navy-el" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E3A5F"/>
+      <stop offset="100%" stop-color="#12263F"/>
+    </linearGradient>
+    <filter id="sh-el" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0A3B24" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <rect width="640" height="300" fill="url(#bg-el)"/>
+  <circle cx="96" cy="64" r="82" fill="#CBEAD9" opacity="0.5"/>
+  <circle cx="556" cy="242" r="96" fill="#DBEAFE" opacity="0.65"/>
+
+  <!-- Classroom Whiteboard Card -->
+  <g filter="url(#sh-el)" transform="translate(154, 42)">
+    <rect width="332" height="198" rx="18" fill="#FFFFFF" stroke="#CFE3D8" stroke-width="2"/>
+    <!-- Board Top Bar -->
+    <rect x="0" y="0" width="332" height="36" rx="18" fill="url(#green-el)"/>
+    <rect x="0" y="18" width="332" height="18" fill="url(#green-el)"/>
+    <circle cx="22" cy="18" r="5" fill="#FCD34D"/>
+    <circle cx="38" cy="18" r="5" fill="#86EFAC"/>
+    <circle cx="54" cy="18" r="5" fill="#FFFFFF" opacity="0.55"/>
+    <text x="166" y="23" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-weight="700" font-size="12" fill="#FFFFFF" letter-spacing="1">GRAMMAR &amp; COMMUNICATION</text>
+
+    <!-- Structured Grammar Columns -->
+    <rect x="24" y="54" width="132" height="56" rx="12" fill="#F0F9F4" stroke="#D1E9DC"/>
+    <text x="38" y="76" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="13" fill="#085A34">Subject + Verb</text>
+    <rect x="38" y="86" width="90" height="6" rx="3" fill="#9ED4B7"/>
+    <rect x="38" y="96" width="64" height="5" rx="2.5" fill="#CBE7D8"/>
+
+    <rect x="174" y="54" width="134" height="56" rx="12" fill="#FFFBEB" stroke="#FDE68A"/>
+    <text x="188" y="76" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="13" fill="#92400E">Vocabulary</text>
+    <rect x="188" y="86" width="96" height="6" rx="3" fill="#FCD34D"/>
+    <rect x="188" y="96" width="72" height="5" rx="2.5" fill="#FDE68A"/>
+
+    <!-- Checklist row -->
+    <g transform="translate(24, 126)">
+      <circle cx="10" cy="10" r="9" fill="#097A4A"/>
+      <path d="M6 10 L9 13 L14.5 7.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="28" y="5" width="108" height="9" rx="4.5" fill="#CBE7D8"/>
+
+      <circle cx="10" cy="36" r="9" fill="#097A4A"/>
+      <path d="M6 36 L9 39 L14.5 33.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="28" y="31" width="132" height="9" rx="4.5" fill="#DCEEE4"/>
+
+      <!-- Badge Pill -->
+      <rect x="186" y="10" width="98" height="32" rx="16" fill="#EBF6F0" stroke="#A7D9BE"/>
+      <text x="235" y="31" text-anchor="middle" font-family="Inter, Segoe UI, sans-serif" font-weight="800" font-size="12" fill="#097A4A">SMP • SMA</text>
+    </g>
+  </g>
+
+  <!-- Left Floating Graduation Cap Badge -->
+  <g filter="url(#sh-el)" transform="translate(68, 124)">
+    <rect width="98" height="98" rx="22" fill="url(#navy-el)"/>
+    <path d="M49 28 L80 41 L49 54 L18 41 Z" fill="#FCD34D"/>
+    <path d="M30 48 V61 C30 66 39 70 49 70 C59 70 68 66 68 61 V48 L49 56 Z" fill="#FFFFFF" opacity="0.92"/>
+    <path d="M74 44 V63" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="74" cy="65" r="3.5" fill="#F59E0B"/>
+  </g>
+
+  <!-- Right Floating Notebook & Pencil -->
+  <g filter="url(#sh-el)" transform="translate(476, 114) rotate(6)">
+    <rect width="90" height="108" rx="16" fill="#FFFFFF" stroke="#CBE7D8" stroke-width="2"/>
+    <rect x="14" y="18" width="62" height="9" rx="4.5" fill="#097A4A"/>
+    <rect x="14" y="36" width="54" height="6" rx="3" fill="#B7DEC9"/>
+    <rect x="14" y="50" width="62" height="6" rx="3" fill="#D8ECE1"/>
+    <rect x="14" y="64" width="46" height="6" rx="3" fill="#D8ECE1"/>
+    <!-- Pencil -->
+    <g transform="translate(52, 62) rotate(-32)">
+      <rect x="0" y="0" width="12" height="46" rx="4" fill="#F59E0B"/>
+      <polygon points="0,46 12,46 6,58" fill="#1E3A5F"/>
+    </g>
+  </g>
+</svg>

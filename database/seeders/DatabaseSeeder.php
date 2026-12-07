@@ -20,7 +20,8 @@ class DatabaseSeeder extends Seeder
 {
     public function run()
     {
-        // 1. Buat Roles RBAC (Siswa, Admin, Owner)
+        // 1. Seed Roles & Permissions RBAC lengkap (Siswa, Admin, Owner + pemetaan role_has_permissions)
+        $this->call(RolePermissionSeeder::class);
         $roleSiswa = Role::firstOrCreate(['name' => 'Siswa']);
         $roleAdmin = Role::firstOrCreate(['name' => 'Admin']);
         $roleOwner = Role::firstOrCreate(['name' => 'Owner']);

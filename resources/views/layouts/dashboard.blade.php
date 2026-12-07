@@ -8,87 +8,29 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{{ asset('css/iec.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/iec.css') }}?v={{ filemtime(public_path('css/iec.css')) }}">
     @if(Auth::check() && Auth::user()->hasRole('Admin'))
         <style>
-            body.iec-admin-theme {
-                background-color: #F6FAF7;
-            }
             body.iec-admin-theme .iec-sidebar,
             body.iec-admin-theme #mobileSidebar {
-                background: linear-gradient(180deg, #06523A 0%, #053F2D 70%, #043425 100%);
-                border-right: none;
-                color: #FFFFFF;
-                position: relative;
-                overflow: hidden;
-            }
-            body.iec-admin-theme .iec-sidebar {
-                width: 242px;
-                padding: 20px 14px 16px;
-                min-height: 100vh;
-                position: fixed;
-                top: 0;
-                left: 0;
-                bottom: 0;
-                z-index: 1040;
-                overflow-y: auto;
-            }
-            body.iec-admin-theme .iec-sidebar-brand {
-                display: flex;
-                align-items: center;
-                gap: 11px;
-                padding: 4px 8px 16px;
-                margin-bottom: 6px;
-                text-decoration: none;
-                color: #FFFFFF;
-                position: relative;
-                z-index: 2;
-            }
-            body.iec-admin-theme .iec-sidebar-brand img {
-                width: 42px;
-                height: 42px;
-                border-radius: 50%;
-                background: #FFFFFF;
-                padding: 2px;
-                object-fit: cover;
-                flex-shrink: 0;
-            }
-            body.iec-admin-theme .iec-sidebar-brand-title {
-                font-size: 1.3rem;
-                font-weight: 800;
-                line-height: 1.05;
-                color: #FFFFFF;
-            }
-            body.iec-admin-theme .iec-sidebar-brand-sub {
-                font-size: 0.7rem;
-                font-weight: 500;
-                line-height: 1.25;
-                color: rgba(236, 253, 245, 0.86);
-                margin-top: 2px;
-            }
-            body.iec-admin-theme .iec-sidebar-nav {
-                display: flex;
-                flex-direction: column;
-                gap: 3px;
-                position: relative;
-                z-index: 2;
+                background-color: #064E3B;
+                border-right-color: #053E2F;
             }
             body.iec-admin-theme .iec-sidebar-group {
                 color: rgba(209, 250, 229, 0.72);
             }
             body.iec-admin-theme .iec-sidebar-link {
                 color: rgba(236, 253, 245, 0.92);
-                border-radius: 11px;
             }
             body.iec-admin-theme .iec-sidebar-link i {
-                color: rgba(209, 250, 229, 0.9);
+                color: rgba(167, 243, 208, 0.9);
             }
             body.iec-admin-theme .iec-sidebar-link:hover {
                 background-color: rgba(255, 255, 255, 0.11);
                 color: #FFFFFF;
             }
             body.iec-admin-theme .iec-sidebar-link.active {
-                background-color: #C4E8D0;
+                background-color: #ECFDF5;
                 color: #064E3B;
                 font-weight: 700;
             }
@@ -104,76 +46,21 @@
                 border-color: rgba(255, 255, 255, 0.16) !important;
             }
             body.iec-admin-theme .iec-sidebar-link.text-danger {
-                color: #FB923C !important;
+                color: #FECACA !important;
             }
             body.iec-admin-theme .iec-sidebar-link.text-danger i {
-                color: #FB923C !important;
+                color: #FCA5A5 !important;
             }
             body.iec-admin-theme .iec-sidebar-link.text-danger:hover {
-                background-color: rgba(251, 146, 60, 0.16);
-                color: #FDBA74 !important;
-            }
-            body.iec-admin-theme .iec-admin-london-art {
-                position: absolute;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                pointer-events: none;
-                z-index: 1;
-                opacity: 0.22;
-                line-height: 0;
-            }
-            body.iec-admin-theme .iec-admin-london-art svg {
-                width: 100%;
-                height: auto;
-                display: block;
+                background-color: rgba(239, 68, 68, 0.18);
+                color: #FFFFFF !important;
             }
             body.iec-admin-theme #mobileSidebar .offcanvas-header {
                 border-bottom-color: rgba(255, 255, 255, 0.14) !important;
                 color: #FFFFFF;
-                position: relative;
-                z-index: 2;
-            }
-            body.iec-admin-theme #mobileSidebar .offcanvas-body {
-                position: relative;
-                z-index: 2;
             }
             body.iec-admin-theme #mobileSidebar .btn-close {
                 filter: invert(1) grayscale(100%) brightness(200%);
-            }
-            @media (min-width: 992px) {
-                body.iec-admin-theme .iec-navbar {
-                    margin-left: 242px;
-                    background-color: #F6FAF7;
-                    border-bottom: none;
-                    min-height: 64px;
-                    padding: 0.65rem 1.75rem 0.25rem;
-                    position: sticky;
-                    top: 0;
-                    z-index: 1020;
-                }
-                body.iec-admin-theme .iec-navbar .iec-brand {
-                    display: none;
-                }
-                body.iec-admin-theme .iec-app-shell {
-                    margin-left: 242px;
-                    min-height: calc(100vh - 64px);
-                }
-                body.iec-admin-theme .iec-main {
-                    padding: 12px 30px 44px;
-                    max-width: 1280px;
-                    width: 100%;
-                    margin: 0 auto;
-                }
-            }
-            @media (max-width: 991.98px) {
-                body.iec-admin-theme .iec-sidebar {
-                    display: none;
-                }
-                body.iec-admin-theme .iec-navbar {
-                    background-color: #FFFFFF;
-                    border-bottom: 2px solid #06523A;
-                }
             }
             .iec-admin-search {
                 position: relative;
@@ -183,10 +70,10 @@
             .iec-admin-search input {
                 width: 100%;
                 border: 1px solid #DCE8E1;
-                border-radius: 999px;
-                padding: 0.45rem 3.5rem 0.45rem 2.3rem;
-                font-size: 0.85rem;
-                background-color: #FFFFFF;
+                border-radius: 10px;
+                padding: 0.42rem 3.5rem 0.42rem 2.2rem;
+                font-size: 0.84rem;
+                background-color: #F8FBF9;
                 color: #132A1F;
             }
             .iec-admin-search input:focus {
@@ -197,7 +84,7 @@
             }
             .iec-admin-search .bi-search {
                 position: absolute;
-                left: 0.85rem;
+                left: 0.75rem;
                 top: 50%;
                 transform: translateY(-50%);
                 color: #64748B;
@@ -206,207 +93,23 @@
             }
             .iec-admin-search-kbd {
                 position: absolute;
-                right: 0.7rem;
+                right: 0.55rem;
                 top: 50%;
                 transform: translateY(-50%);
                 font-size: 0.68rem;
                 font-weight: 700;
                 color: #64748B;
-                background: #F4FAF6;
+                background: #FFFFFF;
                 border: 1px solid #DCE8E1;
                 border-radius: 6px;
                 padding: 1px 6px;
                 pointer-events: none;
             }
         </style>
-    @elseif(Auth::check() && Auth::user()->hasRole('Siswa'))
-        <style>
-            body.iec-siswa-theme {
-                background-color: #F6FAF7;
-            }
-            body.iec-siswa-theme .iec-sidebar,
-            body.iec-siswa-theme #mobileSidebar {
-                background: linear-gradient(180deg, #06523A 0%, #053F2D 68%, #043425 100%);
-                border-right: none;
-                color: #FFFFFF;
-                position: relative;
-                overflow: hidden;
-            }
-            body.iec-siswa-theme .iec-sidebar {
-                width: 242px;
-                padding: 20px 14px 16px;
-                min-height: 100vh;
-                position: fixed;
-                top: 0;
-                left: 0;
-                bottom: 0;
-                z-index: 1040;
-                overflow-y: auto;
-            }
-            body.iec-siswa-theme .iec-sidebar-brand {
-                display: flex;
-                align-items: center;
-                gap: 11px;
-                padding: 4px 8px 18px;
-                margin-bottom: 10px;
-                text-decoration: none;
-                color: #FFFFFF;
-                position: relative;
-                z-index: 2;
-            }
-            body.iec-siswa-theme .iec-sidebar-brand img {
-                width: 44px;
-                height: 44px;
-                border-radius: 50%;
-                background: #FFFFFF;
-                padding: 2px;
-                object-fit: cover;
-                flex-shrink: 0;
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
-            }
-            body.iec-siswa-theme .iec-sidebar-brand-title {
-                font-size: 1.35rem;
-                font-weight: 800;
-                line-height: 1.05;
-                letter-spacing: 0.01em;
-                color: #FFFFFF;
-            }
-            body.iec-siswa-theme .iec-sidebar-brand-sub {
-                font-size: 0.72rem;
-                font-weight: 500;
-                line-height: 1.25;
-                color: rgba(236, 253, 245, 0.86);
-                margin-top: 2px;
-            }
-            body.iec-siswa-theme .iec-sidebar-nav {
-                display: flex;
-                flex-direction: column;
-                gap: 6px;
-                position: relative;
-                z-index: 2;
-            }
-            body.iec-siswa-theme .iec-sidebar-link {
-                color: rgba(255, 255, 255, 0.92);
-                border-radius: 12px;
-                padding: 11px 14px;
-                font-size: 0.94rem;
-                font-weight: 500;
-                min-height: 45px;
-            }
-            body.iec-siswa-theme .iec-sidebar-link i {
-                color: rgba(255, 255, 255, 0.9);
-                font-size: 1.12rem;
-            }
-            body.iec-siswa-theme .iec-sidebar-link:hover {
-                background-color: rgba(255, 255, 255, 0.12);
-                color: #FFFFFF;
-            }
-            body.iec-siswa-theme .iec-sidebar-link.active {
-                background-color: #BFE5CC;
-                color: #064E3B;
-                font-weight: 700;
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            }
-            body.iec-siswa-theme .iec-sidebar-link.active i {
-                color: #064E3B;
-            }
-            body.iec-siswa-theme .iec-sidebar-badge {
-                background-color: #F59E0B;
-                color: #132A1F;
-            }
-            body.iec-siswa-theme .iec-sidebar-link.iec-siswa-logout {
-                color: #FB923C;
-                margin-top: 10px;
-            }
-            body.iec-siswa-theme .iec-sidebar-link.iec-siswa-logout i {
-                color: #FB923C;
-            }
-            body.iec-siswa-theme .iec-sidebar-link.iec-siswa-logout:hover {
-                background-color: rgba(251, 146, 60, 0.15);
-                color: #FDBA74;
-            }
-            body.iec-siswa-theme .iec-siswa-london-art {
-                position: absolute;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                pointer-events: none;
-                z-index: 1;
-                opacity: 0.24;
-                line-height: 0;
-            }
-            body.iec-siswa-theme .iec-siswa-london-art svg {
-                width: 100%;
-                height: auto;
-                display: block;
-            }
-            body.iec-siswa-theme #mobileSidebar .offcanvas-header {
-                border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
-                color: #FFFFFF;
-                position: relative;
-                z-index: 2;
-            }
-            body.iec-siswa-theme #mobileSidebar .offcanvas-body {
-                position: relative;
-                z-index: 2;
-                padding: 14px;
-            }
-            body.iec-siswa-theme #mobileSidebar .btn-close {
-                filter: invert(1) grayscale(100%) brightness(200%);
-            }
-            /* Header kanan bersih menyatu dengan kanvas pada desktop */
-            @media (min-width: 992px) {
-                body.iec-siswa-theme .iec-navbar {
-                    margin-left: 242px;
-                    background-color: #F6FAF7;
-                    border-bottom: none;
-                    min-height: 64px;
-                    padding: 0.65rem 1.75rem 0.25rem;
-                    position: sticky;
-                    top: 0;
-                    z-index: 1020;
-                }
-                body.iec-siswa-theme .iec-navbar .iec-brand {
-                    display: none;
-                }
-                body.iec-siswa-theme .iec-app-shell {
-                    margin-left: 242px;
-                    min-height: calc(100vh - 64px);
-                }
-                body.iec-siswa-theme .iec-main {
-                    padding: 12px 32px 44px;
-                    max-width: 1264px;
-                    width: 100%;
-                    margin: 0 auto;
-                }
-            }
-            body.iec-siswa-theme .iec-role-pill {
-                background: #FFFFFF;
-                border: 1px solid #DCE8E1;
-                color: #132A1F;
-                font-weight: 600;
-                padding: 7px 14px;
-                border-radius: 999px;
-                box-shadow: 0 1px 4px rgba(19, 42, 31, 0.04);
-            }
-            body.iec-siswa-theme .iec-role-pill:hover {
-                border-color: #097A4A;
-                color: #097A4A;
-            }
-            @media (max-width: 991.98px) {
-                body.iec-siswa-theme .iec-sidebar {
-                    display: none;
-                }
-                body.iec-siswa-theme .iec-navbar {
-                    background-color: #FFFFFF;
-                    border-bottom: 2px solid #06523A;
-                }
-            }
-        </style>
     @endif
     @stack('styles')
 </head>
-<body class="{{ Auth::check() && Auth::user()->hasRole('Admin') ? 'iec-admin-theme' : (Auth::check() && Auth::user()->hasRole('Siswa') ? 'iec-siswa-theme' : '') }}">
+<body class="{{ Auth::check() && Auth::user()->hasRole('Admin') ? 'iec-admin-theme' : '' }}">
     <a href="#iec-main-content" class="iec-skip-link">Lewati ke konten utama</a>
     <nav class="navbar iec-navbar px-2 px-sm-3 px-lg-4">
         <div class="container-fluid px-0 flex-nowrap gap-2">
@@ -554,13 +257,7 @@
                 <div class="dropdown">
                     <a class="iec-role-pill dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu akun pengguna">
                         <i class="bi bi-person-circle" aria-hidden="true"></i>
-                        <span class="text-truncate" style="max-width: 165px;">
-                            @if($isSiswaRole)
-                                {{ Auth::user()->name ?? 'Siswa' }}
-                            @else
-                                @yield('role_label', 'Pengguna')
-                            @endif
-                        </span>
+                        <span>@yield('role_label', 'Pengguna')</span>
                     </a>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm border" style="border-radius: 12px;">
                         <li>
@@ -572,7 +269,7 @@
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <a class="dropdown-item" href="{{ route('account.settings') }}">
-                                <i class="bi bi-person-gear me-2 text-iec" aria-hidden="true"></i>Pengaturan Akun, Email &amp; WhatsApp
+                                <i class="bi bi-envelope-check me-2 text-iec" aria-hidden="true"></i>Pengaturan Akun &amp; Email
                             </a>
                         </li>
                         @if(Auth::check() && Auth::user()->hasRole('Owner'))
@@ -598,7 +295,7 @@
     </nav>
 
     <!-- Mobile Sidebar Offcanvas -->
-    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: min(280px, 84vw);">
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: 260px;">
         <div class="offcanvas-header border-bottom">
             <div class="d-flex align-items-center gap-2">
                 <img src="{{ asset('images/logo-iec.png') }}" alt="Logo IEC" class="iec-logo-img" style="width: 34px; height: 34px;">
@@ -623,34 +320,20 @@
 
     <!-- Notifikasi dipindahkan ke ikon lonceng di header atas agar tidak menutupi konten bawah -->
 
-    <!-- Modal Konfirmasi Aksi Penting & Logout (Minimalis — Konsisten Owner, Admin, Siswa) -->
+    <!-- Modal Konfirmasi Aksi Penting (Bootstrap) -->
     <div class="modal fade" id="iecConfirmModal" tabindex="-1" aria-labelledby="iecConfirmModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" style="max-width: 390px; margin-left: auto; margin-right: auto;">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; padding: 1.35rem 1.45rem;">
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <h5 class="modal-title fw-bold mb-0" id="iecConfirmModalLabel" style="font-size: 1.1rem; color: #132A1F;">Konfirmasi Keluar</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup" style="font-size: 0.78rem;"></button>
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="border-radius: 14px;">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold text-iec" id="iecConfirmModalLabel">Konfirmasi Tindakan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <div class="mb-4" id="iecConfirmModalBody" style="font-size: 0.94rem; color: #475569; line-height: 1.55;">
-                    Apakah Anda yakin ingin keluar dari akun IEC?
+                <div class="modal-body" id="iecConfirmModalBody" style="font-size: 15px;">
+                    Apakah Anda yakin ingin melanjutkan tindakan ini?
                 </div>
-                <div class="d-flex gap-2">
-                    <button
-                        type="button"
-                        class="btn flex-grow-1 fw-semibold"
-                        data-bs-dismiss="modal"
-                        style="min-height: 44px; border-radius: 10px; background: #FFFFFF; border: 1px solid #CFDAD3; color: #334155; font-size: 0.92rem;"
-                    >
-                        Batal
-                    </button>
-                    <button
-                        type="button"
-                        class="btn btn-iec flex-grow-1 fw-semibold"
-                        id="iecConfirmModalProceed"
-                        style="min-height: 44px; border-radius: 10px; font-size: 0.92rem;"
-                    >
-                        Ya, Keluar
-                    </button>
+                <div class="modal-footer border-top d-flex gap-2">
+                    <button type="button" class="btn btn-iec-outline flex-grow-1" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-iec flex-grow-1" id="iecConfirmModalProceed">Ya, Lanjutkan</button>
                 </div>
             </div>
         </div>
@@ -756,8 +439,7 @@
                     if (logoutLink) {
                         e.preventDefault();
                         if (confirmTitleEl) confirmTitleEl.textContent = 'Konfirmasi Keluar';
-                        confirmBodyEl.textContent = 'Apakah Anda yakin ingin keluar dari akun IEC?';
-                        confirmProceedBtn.textContent = 'Ya, Keluar';
+                        confirmBodyEl.textContent = 'Anda akan keluar dari akun IEC dan perlu masuk kembali untuk mengakses halaman ini.';
                         pendingConfirmAction = function () {
                             const form = document.getElementById('iec-logout-form');
                             if (form) form.submit();
@@ -777,7 +459,6 @@
                             confirmTitleEl.textContent = confirmBtn.getAttribute('data-confirm-title') || 'Konfirmasi Tindakan';
                         }
                         confirmBodyEl.textContent = confirmBtn.getAttribute('data-confirm');
-                        confirmProceedBtn.textContent = confirmBtn.getAttribute('data-confirm-label') || 'Ya, Lanjutkan';
                         pendingConfirmAction = function () {
                             confirmBtn.dataset.confirmed = '1';
                             if (form) {
@@ -805,7 +486,25 @@
                 });
             }
 
-            // 4. Spinner & nonaktifkan tombol saat form POST dikirim (cegah klik ganda)
+            // 4. Toggle tampilkan/sembunyikan kata sandi di halaman dashboard
+            document.addEventListener('click', function (e) {
+                const toggleBtn = e.target.closest('.js-toggle-password');
+                if (!toggleBtn) return;
+                const targetId = toggleBtn.getAttribute('data-target');
+                const input = targetId ? document.getElementById(targetId) : null;
+                if (!input) return;
+
+                const isHidden = input.type === 'password';
+                input.type = isHidden ? 'text' : 'password';
+                toggleBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                toggleBtn.setAttribute('title', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                const icon = toggleBtn.querySelector('i');
+                if (icon) {
+                    icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+                }
+            });
+
+            // 5. Spinner & nonaktifkan tombol saat form POST dikirim (cegah klik ganda)
             // Shortcut Ctrl+K untuk fokus ke pencarian cepat Admin
             document.addEventListener('keydown', function (e) {
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {

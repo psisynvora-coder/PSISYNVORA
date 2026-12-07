@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 220" fill="none">
+  <defs>
+    <linearGradient id="bg-reg" x1="0" y1="0" x2="800" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#085A34"/>
+      <stop offset="60%" stop-color="#0B7443"/>
+      <stop offset="100%" stop-color="#133A5C"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="220" fill="url(#bg-reg)"/>
+  <!-- Soft decorative geometry -->
+  <circle cx="715" cy="34" r="115" fill="#FFFFFF" opacity="0.06"/>
+  <circle cx="755" cy="180" r="80" fill="#4ADE80" opacity="0.09"/>
+  <circle cx="68" cy="196" r="95" fill="#FCD34D" opacity="0.07"/>
+  <!-- Minimalist Open Book & Graduation Graphic on Right -->
+  <g transform="translate(610, 44)" opacity="0.22">
+    <path d="M22 86 L72 68 L126 84 L76 104 Z" fill="#FFFFFF"/>
+    <path d="M22 86 V100 L76 118 L126 98 V84 L76 104 Z" fill="#A7F3D0"/>
+    <path d="M44 46 L74 34 L106 46 L74 58 Z" fill="#FCD34D"/>
+    <path d="M54 52 V65 C54 70 63 74 74 74 C85 74 94 70 94 65 V52 L74 60 Z" fill="#FFFFFF"/>
+  </g>
+  <!-- Subtle Grid Dots -->
+  <g fill="#FFFFFF" opacity="0.14">
+    <circle cx="34" cy="34" r="2.5"/><circle cx="50" cy="34" r="2.5"/><circle cx="66" cy="34" r="2.5"/>
+    <circle cx="34" cy="50" r="2.5"/><circle cx="50" cy="50" r="2.5"/><circle cx="66" cy="50" r="2.5"/>
+    <circle cx="556" cy="176" r="2.5"/><circle cx="572" cy="176" r="2.5"/><circle cx="588" cy="176" r="2.5"/>
+  </g>
+</svg>

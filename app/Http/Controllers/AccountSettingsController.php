@@ -2,11 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Siswa;
 use App\Models\User;
-use App\Models\WhatsappNotification;
 use App\Services\AccountRecoveryService;
-use App\Services\WhatsAppService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -20,59 +17,8 @@ class AccountSettingsController extends Controller
     {
         $user = Auth::user();
         $roleLabel = $service->resolveRoleLabel($user);
-        $siswa = $user->hasRole('Siswa') ? Siswa::where('user_id', $user->id)->first() : null;
-        $currentWhatsapp = ($siswa && !empty($siswa->no_whatsapp)) ? $siswa->no_whatsapp : $user->no_whatsapp;
 
-        return view('account.settings', compact('user', 'roleLabel', 'siswa', 'currentWhatsapp'));
-    }
-
-    public function updateWhatsapp(Request $request, WhatsAppService $waService)
-    {
-        $user = Auth::user();
-
-        $validated = $request->validate([
-            'no_whatsapp' => ['required', 'string', 'max:25'],
-        ], [
-            'no_whatsapp.required' => 'Nomor WhatsApp wajib diisi.',
-        ]);
-
-        $normalized62 = $waService->normalizeIndonesianPhone($validated['no_whatsapp']);
-        if (!$normalized62) {
-            return back()
-                ->withInput()
-                ->withErrors(['no_whatsapp' => 'Format nomor WhatsApp tidak valid. Gunakan nomor Indonesia aktif (contoh: 081234567890 atau 6281234567890).']);
-        }
-
-        // Format standar tampilan lokal 08xxxx, sedangkan WhatsAppService menormalisasi ke 628xxxx saat kirim
-        $localFormat = '0' . substr($normalized62, 2);
-
-        DB::transaction(function () use ($user, $localFormat, $normalized62) {
-            $lockedUser = User::where('id', $user->id)->lockForUpdate()->firstOrFail();
-            if (Schema::hasColumn('users', 'no_whatsapp')) {
-                $lockedUser->no_whatsapp = $localFormat;
-                $lockedUser->save();
-            }
-
-            if ($lockedUser->hasRole('Siswa')) {
-                $siswa = Siswa::where('user_id', $lockedUser->id)->lockForUpdate()->first();
-                if ($siswa) {
-                    $siswa->no_whatsapp = $localFormat;
-                    $siswa->save();
-
-                    // Perbarui nomor tujuan pada antrean/gagal milik siswa ini saja agar pengiriman ulang memakai nomor terbaru
-                    if (Schema::hasTable('whatsapp_notifications')) {
-                        WhatsappNotification::where('siswa_id', $siswa->id)
-                            ->whereIn('status_pengiriman', [
-                                WhatsappNotification::STATUS_ANTREAN,
-                                WhatsappNotification::STATUS_GAGAL,
-                            ])
-                            ->update(['nomor_tujuan' => $normalized62]);
-                    }
-                }
-            }
-        });
-
-        return back()->with('success', 'Nomor WhatsApp berhasil diperbarui menjadi ' . $localFormat . '. Seluruh notifikasi berikutnya akan menggunakan nomor terbaru ini.');
+        return view('account.settings', compact('user', 'roleLabel'));
     }
 
     public function updateEmail(Request $request, AccountRecoveryService $service)
@@ -286,5 +232,73 @@ class AccountSettingsController extends Controller
             : 'Pembaruan email Admin ' . $admin->username . ' dicatat, tetapi pengiriman email verifikasi gagal.';
 
         return redirect()->route('owner.admins.index')->with('success', $msg);
+    }
+
+    /**
+     * Owner-only: activate or deactivate an Admin account without deleting audit history.
+     */
+    public function toggleAdminStatus(Request $request, User $admin, AccountRecoveryService $service)
+    {
+        if (!$admin->hasRole('Admin') || (int) $admin->id === (int) Auth::id()) {
+            abort(403, 'Hanya akun dengan peran Admin yang dapat diubah statusnya melalui menu ini.');
+        }
+
+        $isCurrentlyActive = $admin->status === 'aktif';
+        $admin->status = $isCurrentlyActive ? 'nonaktif' : 'aktif';
+        $admin->save();
+
+        $service->recordLog(
+            Auth::id(),
+            $admin->email,
+            'admin_status_toggled',
+            'success',
+            $request,
+            'Owner mengubah status Admin ' . $admin->username . ' menjadi ' . $admin->status
+        );
+
+        $msg = $admin->status === 'aktif'
+            ? "Akun Admin {$admin->name} ({$admin->username}) berhasil diaktifkan kembali dan dapat login."
+            : "Akun Admin {$admin->name} ({$admin->username}) berhasil dinonaktifkan. Akun tersebut tidak dapat login sampai diaktifkan kembali oleh Owner.";
+
+        return redirect()->route('owner.admins.index')->with('success', $msg);
+    }
+
+    /**
+     * Owner-only: permanently delete an Admin account so former staff can no longer log in.
+     * Verified payment history & audit logs are preserved via nullable foreign keys.
+     */
+    public function destroyAdmin(Request $request, User $admin, AccountRecoveryService $service)
+    {
+        if (!$admin->hasRole('Admin') || $admin->hasRole('Owner') || (int) $admin->id === (int) Auth::id()) {
+            abort(403, 'Hanya akun dengan peran Admin yang dapat dihapus melalui menu ini.');
+        }
+
+        $deletedName = $admin->name;
+        $deletedUsername = $admin->username;
+        $deletedEmail = $admin->email;
+        $adminId = $admin->id;
+
+        DB::transaction(function () use ($admin, $adminId) {
+            if (Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('user_id', $adminId)->delete();
+            }
+
+            $admin->syncRoles([]);
+            $admin->delete();
+        });
+
+        $service->recordLog(
+            Auth::id(),
+            $deletedEmail,
+            'admin_deleted',
+            'success',
+            $request,
+            "Owner menghapus akun Admin permanen: {$deletedName} ({$deletedUsername})"
+        );
+
+        return redirect()->route('owner.admins.index')->with(
+            'success',
+            "Akun Admin {$deletedName} ({$deletedUsername}) berhasil dihapus permanen dan tidak dapat lagi masuk ke sistem. Riwayat verifikasi pembayaran tetap tersimpan aman."
+        );
     }
 }

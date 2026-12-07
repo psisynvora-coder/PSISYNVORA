@@ -34,15 +34,21 @@
     <div class="iec-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
             <h1>Pengaturan QRIS Resmi IEC</h1>
-            <p>Kelola, unggah, ganti, aktifkan, atau nonaktifkan foto QRIS resmi International English Course untuk pembayaran siswa.</p>
+            <p>Kelola foto QRIS resmi milik lembaga/Owner International English Course untuk pembayaran DP &amp; biaya kursus manual.</p>
         </div>
         @include('partials.status-badge', [
-            'status' => 'Status: ' . ($qrisActive ? 'QRIS Aktif' : 'Belum Aktif'),
+            'status' => 'Status: ' . ($qrisActive ? 'QRIS Aktif' : 'Belum Tersedia'),
             'tone' => $qrisActive ? 'green' : 'yellow',
         ])
     </div>
 
     @include('partials.flash-alerts')
+
+    <div class="iec-info-box mb-4" style="font-size: 0.86rem;">
+        <strong>Kendali Keuangan Owner:</strong>
+        Hanya <strong>Owner IEC</strong> yang berwenang mengunggah, mengganti, atau menonaktifkan QRIS resmi tujuan transfer.
+        Staf <strong>Admin</strong> hanya bertugas memeriksa bukti pembayaran dan melakukan konfirmasi verifikasi harian.
+    </div>
 
     <div class="row g-4">
         <!-- Kiri: Gambar QRIS Aktif Saat Ini -->
@@ -63,9 +69,9 @@
                     </div>
 
                     <div class="text-iec-muted mb-3" style="font-size: 0.78rem; line-height: 1.55;">
-                        <strong>Catatan kualitas:</strong> Pastikan seluruh pola titik QR code terlihat jelas serta uji pemindaian menggunakan aplikasi pembayaran sebelum mengandalkan gambar ini.
+                        <strong>Catatan kualitas:</strong> Pastikan seluruh pola titik QR code dan area sekitarnya terlihat jelas serta uji pemindaian menggunakan aplikasi pembayaran sebelum mengandalkan gambar ini.
                         @if($qris->updated_at)
-                            <div class="mt-1">Terakhir diperbarui: {{ $qris->updated_at->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA @if($qris->updater) oleh {{ $qris->updater->name }} @endif</div>
+                            <div class="mt-1">Terakhir diperbarui: {{ $qris->updated_at->format('d M Y, H:i') }} WITA @if($qris->updater) oleh {{ $qris->updater->name }} @endif</div>
                         @endif
                     </div>
 
@@ -77,7 +83,7 @@
                     </form>
                 @else
                     <div class="qris-display-box py-5">
-                        <i class="bi bi-qr-code text-iec-muted" style="font-size: 2.5rem;" aria-hidden="true"></i>
+                        <i class="bi bi-qr-code text-iec-muted" style="font-size: 2.5rem;"></i>
                         <div class="fw-bold mt-2 mb-1">QRIS Belum Tersedia</div>
                         <div class="text-iec-muted small">Unggah foto papan QRIS resmi IEC pada formulir di samping.</div>
                     </div>
@@ -118,11 +124,11 @@
                     </div>
 
                     <div class="iec-info-box mb-3" style="font-size: 0.8rem;">
-                        Pengelolaan QRIS resmi merupakan kewenangan eksklusif Owner IEC. Gambar lama akan diganti secara aman setelah gambar baru disimpan.
+                        QRIS digunakan untuk pembayaran manual (tanpa Payment Gateway / verifikasi otomatis). Gambar lama akan dihapus secara aman setelah gambar baru berhasil disimpan.
                     </div>
 
                     <button type="submit" class="btn btn-iec w-100 py-2">
-                        <i class="bi bi-upload me-1" aria-hidden="true"></i>{{ $qrisHasImage ? 'Simpan & Ganti Gambar QRIS' : 'Simpan & Aktifkan QRIS' }}
+                        <i class="bi bi-upload me-1"></i>{{ $qrisHasImage ? 'Simpan & Ganti Gambar QRIS' : 'Simpan & Aktifkan QRIS' }}
                     </button>
                 </form>
             </div>

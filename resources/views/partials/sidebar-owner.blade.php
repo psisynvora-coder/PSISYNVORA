@@ -20,7 +20,7 @@
     <span class="iec-sidebar-link-main"><i class="bi bi-clipboard2-check"></i><span>Evaluasi Pembukaan Kelas</span></span>
 </a>
 
-<div class="iec-sidebar-group">Pengelolaan &amp; Laporan</div>
+<div class="iec-sidebar-group">Keuangan &amp; Pengelolaan</div>
 <a href="{{ route('owner.pengaturan-qris') }}" class="iec-sidebar-link {{ request()->routeIs('owner.pengaturan-qris*') ? 'active' : '' }}" @if(request()->routeIs('owner.pengaturan-qris*')) aria-current="page" @endif>
     <span class="iec-sidebar-link-main"><i class="bi bi-qr-code"></i><span>Pengaturan QRIS</span></span>
 </a>
@@ -28,7 +28,7 @@
     <span class="iec-sidebar-link-main"><i class="bi bi-person-gear"></i><span>Kelola Akun Admin</span></span>
 </a>
 <a href="{{ route('owner.laporan') }}" class="iec-sidebar-link {{ request()->routeIs('owner.laporan') ? 'active' : '' }}" @if(request()->routeIs('owner.laporan')) aria-current="page" @endif>
-    <span class="iec-sidebar-link-main"><i class="bi bi-file-earmark-bar-graph"></i><span>Laporan Operasional</span></span>
+    <span class="iec-sidebar-link-main"><i class="bi bi-file-earmark-bar-graph"></i><span>Laporan &amp; Keuangan</span></span>
 </a>
 
 <hr class="my-2" style="border-color: #E4ECE7;">

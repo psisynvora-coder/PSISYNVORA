@@ -73,6 +73,7 @@ class PendaftaranController extends Controller
         $validated = $request->validate([
             'nama_lengkap' => ['required', 'string', 'max:255'],
             'no_whatsapp' => ['required', 'string', 'regex:/^08[0-9]{8,13}$/'],
+            'no_whatsapp_confirmation' => ['sometimes', 'required', 'same:no_whatsapp'],
             'email' => ['nullable', 'string', 'email:rfc', 'max:255'],
             'jenjang_pendidikan' => ['required', 'in:SD,SMP,SMA,SMK,Umum'],
             'riwayat_kursus' => ['required', 'in:Belum pernah,Belum Pernah,Pernah'],
@@ -82,6 +83,8 @@ class PendaftaranController extends Controller
         ], [
             'nama_lengkap.required' => 'Nama lengkap wajib diisi.',
             'no_whatsapp.regex' => 'Nomor WhatsApp harus diawali 08 dan berisi 10–15 digit angka.',
+            'no_whatsapp_confirmation.required' => 'Konfirmasi nomor WhatsApp wajib diisi.',
+            'no_whatsapp_confirmation.same' => 'Konfirmasi nomor WhatsApp tidak cocok. Pastikan kedua kolom sama persis.',
             'email.email' => 'Format alamat email tidak valid.',
             'jenjang_pendidikan.required' => 'Jenjang pendidikan wajib dipilih.',
             'riwayat_kursus.required' => 'Riwayat kursus bahasa Inggris wajib dipilih.',
@@ -172,7 +175,7 @@ class PendaftaranController extends Controller
                 $siswa = Siswa::create($siswaData);
             }
 
-            if (Schema::hasColumn('users', 'no_whatsapp')) {
+            if (empty($loggedInSiswaUser->no_whatsapp)) {
                 $loggedInSiswaUser->update(['no_whatsapp' => $validated['no_whatsapp']]);
             }
         } else {

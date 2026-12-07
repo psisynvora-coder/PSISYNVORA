@@ -6,7 +6,6 @@ use App\Models\Kelas;
 use App\Models\KriteriaSaw;
 use App\Models\Level;
 use App\Models\Notifikasi;
-use App\Models\PembayaranStatusHistory;
 use App\Models\PembayaranTransaksi;
 use App\Models\PenawaranJadwal;
 use App\Models\Pendaftaran;
@@ -1124,18 +1123,6 @@ class WaitingListService
             $pendaftaran->status = 'Menunggu Pembayaran DP';
             $pendaftaran->save();
 
-            if (Schema::hasTable('pembayaran_status_histories')) {
-                PembayaranStatusHistory::create([
-                    'pendaftaran_id' => $pendaftaran->id,
-                    'pembayaran_transaksi_id' => $createdTx?->id,
-                    'status_sebelumnya' => $previousPayStatus,
-                    'status_baru' => 'Menunggu Verifikasi',
-                    'catatan' => 'Siswa mengunggah bukti pembayaran ' . $jenisPembayaran . ' (' . $metode . ').',
-                    'changed_by' => auth()->id(),
-                    'changed_at' => now(),
-                ]);
-            }
-
             return $pendaftaran->fresh();
         });
     }
@@ -1180,7 +1167,7 @@ class WaitingListService
 
         $hasTxTable = Schema::hasTable('pembayaran_transaksis');
         $transactions = $hasTxTable
-            ? PembayaranTransaksi::with(['verifier', 'adminReviewer'])
+            ? PembayaranTransaksi::with('verifier')
                 ->where('pendaftaran_id', $pendaftaran->id)
                 ->orderBy('id')
                 ->get()
@@ -1190,7 +1177,7 @@ class WaitingListService
             $verifiedTotal = (int) $transactions
                 ->where('status', PembayaranTransaksi::STATUS_TERVERIFIKASI)
                 ->sum('nominal');
-            $pendingTx = $transactions->first(fn (PembayaranTransaksi $t) => in_array($t->status, PembayaranTransaksi::PENDING_STATUSES, true));
+            $pendingTx = $transactions->firstWhere('status', PembayaranTransaksi::STATUS_MENUNGGU_VERIFIKASI);
             $latestTx = $transactions->last();
             $hasVerifiedDp = $transactions
                 ->where('status', PembayaranTransaksi::STATUS_TERVERIFIKASI)
@@ -1211,21 +1198,17 @@ class WaitingListService
         if ($isLunas) {
             $statusTagihan = 'Lunas';
         } elseif ($pendingTx) {
-            if ($pendingTx->status === PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER) {
-                $statusTagihan = PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER;
-            } else {
-                $statusTagihan = PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN;
-            }
+            $statusTagihan = $pendingTx->jenis_pembayaran === PembayaranTransaksi::JENIS_DP
+                ? 'Menunggu Verifikasi DP'
+                : 'Menunggu Verifikasi Pelunasan';
         } elseif ($latestTx && $latestTx->status === PembayaranTransaksi::STATUS_PERLU_PERBAIKAN) {
             $statusTagihan = 'Perlu Perbaikan';
         } elseif ($hasVerifiedDp && $sisaTagihan > 0) {
             $statusTagihan = 'DP Terverifikasi';
         } else {
             $rawPayLower = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
-            if ($rawPayLower === 'menunggu konfirmasi owner') {
-                $statusTagihan = PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER;
-            } elseif (in_array($rawPayLower, ['menunggu pemeriksaan admin', 'menunggu verifikasi'], true)) {
-                $statusTagihan = PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN;
+            if ($rawPayLower === 'menunggu verifikasi') {
+                $statusTagihan = 'Menunggu Verifikasi DP';
             } elseif ($rawPayLower === 'perlu perbaikan') {
                 $statusTagihan = 'Perlu Perbaikan';
             } else {
@@ -1307,29 +1290,29 @@ class WaitingListService
                 throw new InvalidArgumentException('Nominal pembayaran tidak valid atau melebihi sisa tagihan.');
             }
 
-            $createdTx = null;
             if (Schema::hasTable('pembayaran_transaksis')) {
-                $createdTx = PembayaranTransaksi::create([
+                PembayaranTransaksi::create([
                     'pendaftaran_id' => $pendaftaran->id,
                     'jenis_pembayaran' => $jenisPembayaran,
                     'metode_pembayaran' => $metode,
                     'nominal' => $nominal,
                     'bukti_pembayaran' => $buktiPath,
-                    'status' => PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN,
+                    'status' => PembayaranTransaksi::STATUS_MENUNGGU_VERIFIKASI,
                 ]);
             }
 
-            $previousPayStatus = $pendaftaran->status_pembayaran ?? 'Menunggu Pembayaran';
             $pendaftaran->bukti_pembayaran = $buktiPath;
             $pendaftaran->catatan_pembayaran = null;
             if (!$summary['has_verified_dp']) {
-                $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN;
+                $pendaftaran->status_pembayaran = 'Menunggu Verifikasi';
                 if (Schema::hasColumn('pendaftarans', 'status_alur')) {
                     $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_VERIFIKASI_DP;
                     $pendaftaran->batas_waktu_dp_at = null;
                 }
             }
-            $pendaftaran->status = PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN;
+            $pendaftaran->status = $jenisPembayaran === PembayaranTransaksi::JENIS_DP
+                ? 'Menunggu Verifikasi DP'
+                : 'Menunggu Verifikasi Pelunasan';
 
             if (Schema::hasColumn('pendaftarans', 'metode_pembayaran')) {
                 $pendaftaran->metode_pembayaran = $metode;
@@ -1342,374 +1325,12 @@ class WaitingListService
 
             $pendaftaran->save();
 
-            if (Schema::hasTable('pembayaran_status_histories')) {
-                PembayaranStatusHistory::create([
-                    'pendaftaran_id' => $pendaftaran->id,
-                    'pembayaran_transaksi_id' => $createdTx?->id,
-                    'status_sebelumnya' => $previousPayStatus,
-                    'status_baru' => PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN,
-                    'catatan' => 'Siswa mengunggah bukti pembayaran ' . $jenisPembayaran . ' (' . $metode . ').',
-                    'changed_by' => auth()->id(),
-                    'changed_at' => now(),
-                ]);
-            }
-
             return $pendaftaran->fresh();
         });
     }
 
     /**
-     * TAHAP 2 — Pemeriksaan Administratif oleh Admin:
-     * - $teruskanKeOwner = true  -> status menjadi "Menunggu Konfirmasi Owner" (Admin TIDAK boleh set Terverifikasi!).
-     * - $teruskanKeOwner = false -> status menjadi "Perlu Perbaikan" (WAJIB isi alasan perbaikan).
-     */
-    public function reviewPaymentByAdmin(
-        Pendaftaran $pendaftaran,
-        bool $teruskanKeOwner,
-        ?string $catatan,
-        int $adminUserId,
-        ?int $transaksiId = null
-    ): Pendaftaran {
-        $cleanNote = ($catatan !== null && trim($catatan) !== '') ? trim($catatan) : null;
-        if (!$teruskanKeOwner && ($cleanNote === null || mb_strlen($cleanNote) < 5)) {
-            throw new InvalidArgumentException('Alasan perbaikan wajib diisi (minimal 5 karakter) apabila meminta perbaikan bukti pembayaran.');
-        }
-
-        return DB::transaction(function () use ($pendaftaran, $teruskanKeOwner, $cleanNote, $adminUserId, $transaksiId) {
-            $pendaftaran = Pendaftaran::where('id', $pendaftaran->id)->lockForUpdate()->firstOrFail();
-
-            $targetTx = null;
-            if (Schema::hasTable('pembayaran_transaksis')) {
-                $txQuery = PembayaranTransaksi::where('pendaftaran_id', $pendaftaran->id)->lockForUpdate();
-                $targetTx = $transaksiId
-                    ? (clone $txQuery)->where('id', $transaksiId)->first()
-                    : (clone $txQuery)
-                        ->whereIn('status', [
-                            PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN,
-                            PembayaranTransaksi::STATUS_MENUNGGU_VERIFIKASI,
-                        ])
-                        ->latest('id')
-                        ->first();
-
-                if (!$targetTx) {
-                    throw new InvalidArgumentException('Tidak ada transaksi berstatus Menunggu Pemeriksaan Admin yang dapat diperiksa.');
-                }
-
-                if (!in_array($targetTx->status, [
-                    PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN,
-                    PembayaranTransaksi::STATUS_MENUNGGU_VERIFIKASI,
-                ], true)) {
-                    throw new InvalidArgumentException('Transaksi ini berstatus ' . $targetTx->status . ' dan tidak dapat diperiksa ulang oleh Admin.');
-                }
-            }
-
-            $prevStatus = $targetTx ? $targetTx->status : ($pendaftaran->status_pembayaran ?? 'Menunggu Pemeriksaan Admin');
-            $hasAdminCols = Schema::hasTable('pembayaran_transaksis') && Schema::hasColumn('pembayaran_transaksis', 'admin_reviewed_by');
-
-            if (!$teruskanKeOwner) {
-                if ($targetTx) {
-                    $txUpdate = [
-                        'status' => PembayaranTransaksi::STATUS_PERLU_PERBAIKAN,
-                        'catatan' => $cleanNote,
-                    ];
-                    if ($hasAdminCols) {
-                        $txUpdate['admin_reviewed_by'] = $adminUserId;
-                        $txUpdate['admin_reviewed_at'] = now();
-                        $txUpdate['admin_review_note'] = $cleanNote;
-                    }
-                    $targetTx->update($txUpdate);
-                }
-
-                $summaryAfter = $this->getPaymentSummary($pendaftaran->fresh());
-                $pendaftaran->catatan_pembayaran = $cleanNote;
-                if (!$summaryAfter['has_verified_dp']) {
-                    $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_PERLU_PERBAIKAN;
-                    $pendaftaran->verified_at = null;
-                    $pendaftaran->status = 'Perlu Perbaikan Pembayaran';
-                    if (Schema::hasColumn('pendaftarans', 'status_alur')) {
-                        $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
-                    }
-                }
-                $pendaftaran->save();
-
-                if (Schema::hasTable('pembayaran_status_histories')) {
-                    PembayaranStatusHistory::create([
-                        'pendaftaran_id' => $pendaftaran->id,
-                        'pembayaran_transaksi_id' => $targetTx?->id,
-                        'status_sebelumnya' => $prevStatus,
-                        'status_baru' => PembayaranTransaksi::STATUS_PERLU_PERBAIKAN,
-                        'catatan' => $cleanNote,
-                        'changed_by' => $adminUserId,
-                        'changed_at' => now(),
-                    ]);
-                }
-
-                return $pendaftaran->fresh();
-            }
-
-            // Bukti sesuai -> teruskan kepada Owner (Menunggu Konfirmasi Owner)
-            if ($targetTx) {
-                $txUpdate = [
-                    'status' => PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER,
-                    'catatan' => $cleanNote,
-                ];
-                if ($hasAdminCols) {
-                    $txUpdate['admin_reviewed_by'] = $adminUserId;
-                    $txUpdate['admin_reviewed_at'] = now();
-                    $txUpdate['admin_review_note'] = $cleanNote ?: 'Pemeriksaan administratif Admin selesai, diteruskan ke Owner.';
-                }
-                $targetTx->update($txUpdate);
-            }
-
-            $summaryAfter = $this->getPaymentSummary($pendaftaran->fresh());
-            if (!$summaryAfter['has_verified_dp']) {
-                $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER;
-                $pendaftaran->status = PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER;
-            }
-            $pendaftaran->save();
-
-            if (Schema::hasTable('pembayaran_status_histories')) {
-                PembayaranStatusHistory::create([
-                    'pendaftaran_id' => $pendaftaran->id,
-                    'pembayaran_transaksi_id' => $targetTx?->id,
-                    'status_sebelumnya' => $prevStatus,
-                    'status_baru' => PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER,
-                    'catatan' => $cleanNote ?: 'Lolos pemeriksaan administratif Admin, diteruskan ke Owner untuk konfirmasi dana.',
-                    'changed_by' => $adminUserId,
-                    'changed_at' => now(),
-                ]);
-            }
-
-            return $pendaftaran->fresh();
-        });
-    }
-
-    /**
-     * TAHAP 3 — Konfirmasi Akhir Penerimaan Dana oleh Owner:
-     * - $keputusan = 'konfirmasi'       -> Dana diterima di rekening/merchant resmi -> status Terverifikasi.
-     * - $keputusan = 'tahan'            -> Dana belum diterima -> tahan konfirmasi (tetap Menunggu Konfirmasi Owner + catatan internal wajib).
-     * - $keputusan = 'kembalikan_admin' -> Dana tidak sesuai -> kembalikan ke Admin (Menunggu Pemeriksaan Admin + catatan internal wajib).
-     */
-    public function confirmPaymentByOwner(
-        Pendaftaran $pendaftaran,
-        string $keputusan,
-        ?string $catatanInternal,
-        int $ownerUserId,
-        ?int $transaksiId = null
-    ): Pendaftaran {
-        if (!in_array($keputusan, ['konfirmasi', 'tahan', 'kembalikan_admin', 'tolak'], true)) {
-            throw new InvalidArgumentException('Keputusan konfirmasi Owner tidak valid.');
-        }
-
-        $cleanNote = ($catatanInternal !== null && trim($catatanInternal) !== '') ? trim($catatanInternal) : null;
-        if (in_array($keputusan, ['tahan', 'kembalikan_admin', 'tolak'], true) && ($cleanNote === null || mb_strlen($cleanNote) < 5)) {
-            throw new InvalidArgumentException('Alasan / catatan wajib diisi (minimal 5 karakter) apabila menolak, menahan, atau mengembalikan pembayaran.');
-        }
-
-        return DB::transaction(function () use ($pendaftaran, $keputusan, $cleanNote, $ownerUserId, $transaksiId) {
-            $pendaftaran = Pendaftaran::where('id', $pendaftaran->id)->lockForUpdate()->firstOrFail();
-
-            $targetTx = null;
-            if (Schema::hasTable('pembayaran_transaksis')) {
-                $txQuery = PembayaranTransaksi::where('pendaftaran_id', $pendaftaran->id)->lockForUpdate();
-                $targetTx = $transaksiId
-                    ? (clone $txQuery)->where('id', $transaksiId)->first()
-                    : (clone $txQuery)->where('status', PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER)->latest('id')->first();
-
-                if ($transaksiId && !$targetTx) {
-                    throw new InvalidArgumentException('Transaksi pembayaran tidak ditemukan untuk pendaftaran ini.');
-                }
-
-                if (!$targetTx) {
-                    throw new InvalidArgumentException('Tidak ada transaksi berstatus Menunggu Konfirmasi Owner. Pastikan transaksi telah diperiksa oleh Admin terlebih dahulu.');
-                }
-
-                if ($targetTx->status === PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN) {
-                    throw new InvalidArgumentException('Transaksi ini belum melewati pemeriksaan administratif Admin dan belum dapat dikonfirmasi oleh Owner.');
-                }
-
-                if ($targetTx->status !== PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER) {
-                    throw new InvalidArgumentException('Transaksi ini berstatus ' . $targetTx->status . ' dan tidak dapat diproses ulang.');
-                }
-            }
-
-            $hasOwnerNoteCol = Schema::hasTable('pembayaran_transaksis') && Schema::hasColumn('pembayaran_transaksis', 'owner_internal_note');
-
-            if ($keputusan === 'tahan') {
-                if ($targetTx && $hasOwnerNoteCol) {
-                    $targetTx->update(['owner_internal_note' => $cleanNote]);
-                }
-
-                if (Schema::hasTable('pembayaran_status_histories')) {
-                    PembayaranStatusHistory::create([
-                        'pendaftaran_id' => $pendaftaran->id,
-                        'pembayaran_transaksi_id' => $targetTx?->id,
-                        'status_sebelumnya' => PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER,
-                        'status_baru' => 'Ditahan Owner',
-                        'catatan' => $cleanNote,
-                        'changed_by' => $ownerUserId,
-                        'changed_at' => now(),
-                    ]);
-                }
-
-                return $pendaftaran->fresh();
-            }
-
-            if ($keputusan === 'tolak') {
-                if ($targetTx) {
-                    $txUpdate = [
-                        'status' => PembayaranTransaksi::STATUS_PERLU_PERBAIKAN,
-                        'catatan' => $cleanNote,
-                    ];
-                    if ($hasOwnerNoteCol) {
-                        $txUpdate['owner_internal_note'] = $cleanNote;
-                    }
-                    $targetTx->update($txUpdate);
-                }
-
-                $summaryAfter = $this->getPaymentSummary($pendaftaran->fresh());
-                $pendaftaran->catatan_pembayaran = $cleanNote;
-                if (!$summaryAfter['has_verified_dp']) {
-                    $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_PERLU_PERBAIKAN;
-                    $pendaftaran->verified_at = null;
-                    $pendaftaran->status = 'Perlu Perbaikan Pembayaran';
-                    if (Schema::hasColumn('pendaftarans', 'status_alur')) {
-                        $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
-                    }
-                }
-                $pendaftaran->save();
-
-                if (Schema::hasTable('pembayaran_status_histories')) {
-                    PembayaranStatusHistory::create([
-                        'pendaftaran_id' => $pendaftaran->id,
-                        'pembayaran_transaksi_id' => $targetTx?->id,
-                        'status_sebelumnya' => PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER,
-                        'status_baru' => PembayaranTransaksi::STATUS_PERLU_PERBAIKAN,
-                        'catatan' => 'Ditolak Owner: ' . $cleanNote,
-                        'changed_by' => $ownerUserId,
-                        'changed_at' => now(),
-                    ]);
-                }
-
-                $this->createNotificationOnce(
-                    $pendaftaran->siswa_id,
-                    'Pendaftaran',
-                    'Pembayaran Ditolak — Perlu Perbaikan',
-                    'Pembayaran Anda ditolak oleh Owner IEC dengan alasan: ' . $cleanNote . '. Silakan unggah ulang bukti pembayaran yang sesuai.'
-                );
-
-                return $pendaftaran->fresh();
-            }
-
-            if ($keputusan === 'kembalikan_admin') {
-                if ($targetTx) {
-                    $txUpdate = ['status' => PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN];
-                    if ($hasOwnerNoteCol) {
-                        $txUpdate['owner_internal_note'] = $cleanNote;
-                    }
-                    $targetTx->update($txUpdate);
-                }
-
-                $summaryAfter = $this->getPaymentSummary($pendaftaran->fresh());
-                if (!$summaryAfter['has_verified_dp']) {
-                    $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN;
-                    $pendaftaran->status = PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN;
-                }
-                $pendaftaran->save();
-
-                if (Schema::hasTable('pembayaran_status_histories')) {
-                    PembayaranStatusHistory::create([
-                        'pendaftaran_id' => $pendaftaran->id,
-                        'pembayaran_transaksi_id' => $targetTx?->id,
-                        'status_sebelumnya' => PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER,
-                        'status_baru' => PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN,
-                        'catatan' => 'Dikembalikan Owner ke Admin: ' . $cleanNote,
-                        'changed_by' => $ownerUserId,
-                        'changed_at' => now(),
-                    ]);
-                }
-
-                return $pendaftaran->fresh();
-            }
-
-            // Konfirmasi Akhir Penerimaan Dana -> Terverifikasi
-            if ($targetTx) {
-                $txUpdate = [
-                    'status' => PembayaranTransaksi::STATUS_TERVERIFIKASI,
-                    'verified_by' => $ownerUserId,
-                    'verified_at' => now(),
-                ];
-                if ($hasOwnerNoteCol && $cleanNote !== null) {
-                    $txUpdate['owner_internal_note'] = $cleanNote;
-                }
-                $targetTx->update($txUpdate);
-            }
-
-            $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_TERVERIFIKASI;
-            $pendaftaran->verified_at = now();
-            if (Schema::hasColumn('pendaftarans', 'verified_by')) {
-                $pendaftaran->verified_by = $ownerUserId;
-            }
-
-            $summaryAfterVerify = $this->getPaymentSummary($pendaftaran->fresh());
-
-            if (!$this->hasOwnerPlacement($pendaftaran)) {
-                $pendaftaran->status = 'Pembayaran Terverifikasi';
-            } else {
-                $pendaftaran->status = 'Menunggu dalam Waiting List';
-                if (Schema::hasColumn('pendaftarans', 'status_alur')) {
-                    $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_WAITING_LIST;
-                    $pendaftaran->batas_waktu_dp_at = null;
-                }
-            }
-            $pendaftaran->save();
-
-            if (Schema::hasTable('pembayaran_status_histories')) {
-                PembayaranStatusHistory::create([
-                    'pendaftaran_id' => $pendaftaran->id,
-                    'pembayaran_transaksi_id' => $targetTx?->id,
-                    'status_sebelumnya' => PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER,
-                    'status_baru' => PembayaranTransaksi::STATUS_TERVERIFIKASI,
-                    'catatan' => $cleanNote ?: 'Dana dikonfirmasi diterima oleh Owner IEC.',
-                    'changed_by' => $ownerUserId,
-                    'changed_at' => now(),
-                ]);
-            }
-
-            $verifyMsg = $summaryAfterVerify['is_lunas']
-                ? 'Pembayaran Anda telah dikonfirmasi diterima oleh Owner IEC. Status tagihan Anda kini Lunas.'
-                : 'Pembayaran DP Anda telah dikonfirmasi diterima oleh Owner IEC.';
-
-            $this->createNotificationOnce(
-                $pendaftaran->siswa_id,
-                'Pendaftaran',
-                $summaryAfterVerify['is_lunas'] ? 'Pembayaran Lunas Terverifikasi' : 'Pembayaran DP Terverifikasi',
-                $verifyMsg
-            );
-
-            $this->tryEnrollWaitingList($pendaftaran->fresh());
-
-            return $pendaftaran->fresh();
-        });
-    }
-
-    /**
-     * Owner verifies a payment transaction (DP, Lunas, or Pelunasan) with anti-double-verification lock
-     * and full status history audit logging.
-     */
-    public function verifyPaymentByOwner(
-        Pendaftaran $pendaftaran,
-        bool $isValid,
-        ?string $catatan = null,
-        ?int $verifierUserId = null,
-        ?int $transaksiId = null
-    ): Pendaftaran {
-        return $this->verifyPaymentByAdmin($pendaftaran, $isValid, $catatan, $verifierUserId, $transaksiId);
-    }
-
-    /**
-     * Verifies a payment transaction (DP, Lunas, or Pelunasan) and updates ledger, status history, & waiting list status.
-     * Protected with row locks against double verification and repeated processing.
+     * Admin verifies a payment transaction (DP, Lunas, or Pelunasan) and updates ledger & waiting list status.
      */
     public function verifyPaymentByAdmin(
         Pendaftaran $pendaftaran,
@@ -1719,37 +1340,16 @@ class WaitingListService
         ?int $transaksiId = null
     ): Pendaftaran {
         return DB::transaction(function () use ($pendaftaran, $isValid, $catatan, $adminUserId, $transaksiId) {
-            $pendaftaran = Pendaftaran::where('id', $pendaftaran->id)->lockForUpdate()->firstOrFail();
-            $previousPayStatus = $pendaftaran->status_pembayaran ?? 'Belum Bayar';
-
             $targetTx = null;
             if (Schema::hasTable('pembayaran_transaksis')) {
-                $txQuery = PembayaranTransaksi::where('pendaftaran_id', $pendaftaran->id)->lockForUpdate();
+                $txQuery = PembayaranTransaksi::where('pendaftaran_id', $pendaftaran->id);
                 $targetTx = $transaksiId
                     ? (clone $txQuery)->where('id', $transaksiId)->first()
-                    : (clone $txQuery)->whereIn('status', PembayaranTransaksi::PENDING_STATUSES)->latest('id')->first();
-
-                if ($transaksiId && !$targetTx) {
-                    throw new InvalidArgumentException('Transaksi pembayaran tidak ditemukan untuk pendaftaran ini.');
-                }
-
-                if ($targetTx && !in_array($targetTx->status, PembayaranTransaksi::PENDING_STATUSES, true)) {
-                    throw new InvalidArgumentException('Transaksi pembayaran ini sudah diproses sebelumnya (' . $targetTx->status . ') dan tidak dapat diverifikasi ulang.');
-                }
-
-                if (!$targetTx && PembayaranTransaksi::where('pendaftaran_id', $pendaftaran->id)->exists()) {
-                    throw new InvalidArgumentException('Tidak ada transaksi berstatus Menunggu Verifikasi yang dapat diproses (mencegah verifikasi ganda).');
-                }
-            } else {
-                $lowerPrev = mb_strtolower(trim((string) $previousPayStatus));
-                if (in_array($lowerPrev, ['terverifikasi', 'perlu perbaikan'], true)) {
-                    throw new InvalidArgumentException('Status pembayaran pendaftaran ini sudah diproses sebelumnya (' . $previousPayStatus . ') dan tidak dapat diproses ulang.');
-                }
+                    : (clone $txQuery)->where('status', PembayaranTransaksi::STATUS_MENUNGGU_VERIFIKASI)->latest('id')->first();
             }
 
             if (!$isValid) {
                 $cleanNote = ($catatan !== null && trim($catatan) !== '') ? trim($catatan) : null;
-                $txPrevStatus = $targetTx ? $targetTx->status : $previousPayStatus;
                 if ($targetTx) {
                     $targetTx->update([
                         'status' => PembayaranTransaksi::STATUS_PERLU_PERBAIKAN,
@@ -1776,22 +1376,9 @@ class WaitingListService
                 }
                 $pendaftaran->save();
 
-                if (Schema::hasTable('pembayaran_status_histories')) {
-                    PembayaranStatusHistory::create([
-                        'pendaftaran_id' => $pendaftaran->id,
-                        'pembayaran_transaksi_id' => $targetTx?->id,
-                        'status_sebelumnya' => $txPrevStatus,
-                        'status_baru' => 'Perlu Perbaikan',
-                        'catatan' => $cleanNote,
-                        'changed_by' => $adminUserId,
-                        'changed_at' => now(),
-                    ]);
-                }
-
                 return $pendaftaran->fresh();
             }
 
-            $txPrevStatus = $targetTx ? $targetTx->status : $previousPayStatus;
             if ($targetTx) {
                 $targetTx->update([
                     'status' => PembayaranTransaksi::STATUS_TERVERIFIKASI,
@@ -1806,18 +1393,6 @@ class WaitingListService
             $pendaftaran->verified_at = now();
             if (Schema::hasColumn('pendaftarans', 'verified_by')) {
                 $pendaftaran->verified_by = $adminUserId;
-            }
-
-            if (Schema::hasTable('pembayaran_status_histories')) {
-                PembayaranStatusHistory::create([
-                    'pendaftaran_id' => $pendaftaran->id,
-                    'pembayaran_transaksi_id' => $targetTx?->id,
-                    'status_sebelumnya' => $txPrevStatus,
-                    'status_baru' => 'Terverifikasi',
-                    'catatan' => $catatan,
-                    'changed_by' => $adminUserId,
-                    'changed_at' => now(),
-                ]);
             }
 
             $summaryAfterVerify = $this->getPaymentSummary($pendaftaran->fresh());
@@ -1851,6 +1426,127 @@ class WaitingListService
             );
 
             // Automatically enroll into waiting list only if Owner placement is also ready
+            $this->tryEnrollWaitingList($pendaftaran->fresh());
+
+            return $pendaftaran->fresh();
+        });
+    }
+
+    /**
+     * Admin directly records & immediately verifies a cash (Tunai) payment made in person at the IEC office.
+     * Supports DP, Lunas, or Pelunasan (remaining balance) without requiring the student to upload proof first.
+     */
+    public function recordAndVerifyCashPaymentByAdmin(
+        Pendaftaran $pendaftaran,
+        string $jenisPembayaran,
+        ?string $catatan,
+        int $adminUserId,
+        ?string $proofPath = null
+    ): Pendaftaran {
+        if (!in_array($jenisPembayaran, [PembayaranTransaksi::JENIS_DP, PembayaranTransaksi::JENIS_LUNAS, PembayaranTransaksi::JENIS_PELUNASAN], true)) {
+            throw new InvalidArgumentException('Jenis pembayaran tunai tidak valid. Pilih DP, Lunas, atau Pelunasan.');
+        }
+
+        return DB::transaction(function () use ($pendaftaran, $jenisPembayaran, $catatan, $adminUserId, $proofPath) {
+            $summary = $this->getPaymentSummary($pendaftaran);
+
+            if ($summary['is_lunas']) {
+                throw new InvalidArgumentException('Seluruh biaya kursus siswa ini sudah Lunas.');
+            }
+
+            if ($summary['has_pending_tx']) {
+                throw new InvalidArgumentException('Masih ada bukti pembayaran yang menunggu verifikasi. Selesaikan verifikasi transaksi tersebut terlebih dahulu.');
+            }
+
+            if (!$summary['has_verified_dp']) {
+                $this->assertEligibleForDpPayment($pendaftaran);
+            }
+
+            if ($jenisPembayaran === PembayaranTransaksi::JENIS_PELUNASAN) {
+                if (!$summary['has_verified_dp'] || $summary['sisa_tagihan'] <= 0) {
+                    throw new InvalidArgumentException('Pelunasan tunai hanya berlaku bagi siswa yang DP-nya sudah terverifikasi dan masih memiliki sisa tagihan.');
+                }
+                $nominal = (int) $summary['sisa_tagihan'];
+            } elseif ($jenisPembayaran === PembayaranTransaksi::JENIS_LUNAS) {
+                if ($summary['has_verified_dp']) {
+                    throw new InvalidArgumentException('DP siswa ini sudah terverifikasi. Pilih jenis Pelunasan untuk membayar sisa tagihan.');
+                }
+                $nominal = (int) $summary['total_biaya'];
+            } else {
+                if ($summary['has_verified_dp']) {
+                    throw new InvalidArgumentException('DP siswa ini sudah terverifikasi. Pilih jenis Pelunasan untuk sisa tagihan.');
+                }
+                $nominal = (int) $summary['nominal_dp'];
+            }
+
+            if ($nominal <= 0) {
+                throw new InvalidArgumentException('Nominal tagihan untuk program kelas siswa ini belum tersedia.');
+            }
+
+            $cleanNote = ($catatan !== null && trim($catatan) !== '')
+                ? trim($catatan)
+                : 'Pembayaran tunai diterima dan diverifikasi langsung oleh Admin di kantor IEC.';
+
+            if (Schema::hasTable('pembayaran_transaksis')) {
+                PembayaranTransaksi::create([
+                    'pendaftaran_id' => $pendaftaran->id,
+                    'jenis_pembayaran' => $jenisPembayaran,
+                    'metode_pembayaran' => 'Tunai',
+                    'nominal' => $nominal,
+                    'bukti_pembayaran' => $proofPath,
+                    'status' => PembayaranTransaksi::STATUS_TERVERIFIKASI,
+                    'catatan' => $cleanNote,
+                    'verified_by' => $adminUserId,
+                    'verified_at' => now(),
+                ]);
+            }
+
+            if (Schema::hasColumn('pendaftarans', 'metode_pembayaran')) {
+                $pendaftaran->metode_pembayaran = 'Tunai';
+            }
+            if ($proofPath && Schema::hasColumn('pendaftarans', 'bukti_pembayaran')) {
+                $pendaftaran->bukti_pembayaran = $proofPath;
+            }
+            if (Schema::hasColumn('pendaftarans', 'nominal_dp') && !$pendaftaran->nominal_dp) {
+                $pendaftaran->nominal_dp = $summary['nominal_dp'];
+            }
+
+            $pendaftaran->status_pembayaran = 'Terverifikasi';
+            $pendaftaran->catatan_pembayaran = $cleanNote;
+            $pendaftaran->verified_at = now();
+            if (Schema::hasColumn('pendaftarans', 'verified_by')) {
+                $pendaftaran->verified_by = $adminUserId;
+            }
+
+            $summaryAfter = $this->getPaymentSummary($pendaftaran->fresh());
+            if (!$this->hasOwnerPlacement($pendaftaran)) {
+                $pendaftaran->status = 'Menunggu Penempatan';
+            } elseif ($summaryAfter['is_lunas']) {
+                if ($pendaftaran->status !== 'Ditempatkan') {
+                    $pendaftaran->status = 'Lunas';
+                }
+            } else {
+                if ($pendaftaran->status !== 'Ditempatkan') {
+                    $pendaftaran->status = 'DP Terverifikasi';
+                }
+            }
+
+            $pendaftaran->save();
+
+            $notifTitle = $summaryAfter['is_lunas']
+                ? 'Pembayaran tunai Lunas terverifikasi'
+                : 'Pembayaran DP tunai terverifikasi';
+            $notifBody = $summaryAfter['is_lunas']
+                ? 'Pembayaran tunai Anda sebesar Rp ' . number_format($nominal, 0, ',', '.') . ' telah diterima & diverifikasi Lunas oleh Admin IEC.'
+                : 'Pembayaran DP tunai Anda sebesar Rp ' . number_format($nominal, 0, ',', '.') . ' telah diterima & diverifikasi oleh Admin IEC. Sisa tagihan: Rp ' . number_format($summaryAfter['sisa_tagihan'], 0, ',', '.') . '.';
+
+            $this->createNotificationOnce(
+                $pendaftaran->siswa_id,
+                'Pendaftaran',
+                $notifTitle,
+                $notifBody
+            );
+
             $this->tryEnrollWaitingList($pendaftaran->fresh());
 
             return $pendaftaran->fresh();

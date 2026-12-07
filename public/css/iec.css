@@ -22,12 +22,19 @@
     box-sizing: border-box;
 }
 
+html {
+    overflow-x: clip;
+    max-width: 100%;
+}
+
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     background-color: var(--iec-bg);
     color: var(--iec-text);
     margin: 0;
     min-height: 100vh;
+    overflow-x: clip;
+    max-width: 100%;
     -webkit-font-smoothing: antialiased;
 }
 
@@ -873,30 +880,10 @@ body {
     flex-shrink: 0;
 }
 
-.iec-status-badge--sm,
-.iec-table .iec-status-badge {
-    padding: 3px 8px;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.25;
-    min-height: 22px;
-    gap: 4px;
-    width: fit-content;
-    white-space: nowrap;
-}
-
-.iec-status-badge--sm i,
-.iec-table .iec-status-badge i {
-    font-size: 10.5px;
-    line-height: 1;
-}
-
-.iec-table .badge {
-    font-size: 10.5px;
-    font-weight: 600;
-    padding: 3px 8px;
-    line-height: 1.25;
-    border-radius: 999px;
+.iec-status-badge--sm {
+    padding: 3px 9px;
+    font-size: 0.72rem;
+    gap: 5px;
 }
 
 .iec-status-badge--green {
@@ -1454,66 +1441,18 @@ body {
 }
 
 .iec-main {
-    flex: 1;
+    max-width: 1400px;
+    width: 100%;
     min-width: 0;
-    max-width: 1360px;
-    padding: 26px 32px 44px;
-    overflow-x: clip;
-}
-
-@media (max-width: 1199.98px) {
-    .iec-sidebar {
-        width: 224px;
-    }
-
-    .iec-main {
-        padding: 22px 22px 36px;
-    }
-}
-
-@media (max-width: 991.98px) {
-    .iec-sidebar {
-        display: none;
-    }
-
-    .iec-main {
-        max-width: 100%;
-        padding: 20px 20px 36px;
-    }
-}
-
-@media (max-width: 767.98px) {
-    .iec-main {
-        padding: 16px 14px 32px;
-    }
-}
-
-@media (max-width: 479.98px) {
-    .iec-brand-full {
-        display: none;
-    }
-
-    .iec-brand-short {
-        display: inline !important;
-    }
-
-    .iec-main {
-        padding: 14px 12px 28px;
-    }
-}
-
-@media (max-width: 359.98px) {
-    .iec-role-pill {
-        padding: 6px 8px;
-        font-size: 0.78rem;
-        gap: 4px;
-    }
+    padding: 24px 28px 40px;
 }
 
 .iec-stat-label,
 .iec-stat-label-normal,
 .iec-stat-sub,
 .adm-stat-sub,
+.iec-status-badge,
+.iec-status-badge--sm,
 .iec-flow-desc,
 .iec-detail-label,
 .iec-next-step-kicker {
@@ -1787,6 +1726,76 @@ textarea:focus-visible,
     color: #9BB8A8;
     display: block;
     margin-bottom: 8px;
+}
+
+/* ==================== BAGIAN 8: PENYEMPURNAAN RESPONSIF MOBILE (HP) ==================== */
+.iec-table-wrap {
+    -webkit-overflow-scrolling: touch;
+}
+
+img,
+svg {
+    max-width: 100%;
+}
+
+@media (max-width: 991.98px) {
+    .iec-main {
+        padding: 16px 14px 32px;
+    }
+
+    .iec-public-navbar .iec-brand {
+        min-width: 0;
+        max-width: calc(100% - 56px);
+    }
+
+    .iec-public-navbar .iec-brand > div {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .iec-public-navbar .iec-brand .fw-bold {
+        font-size: 0.94rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .iec-public-navbar .navbar-toggler {
+        flex-shrink: 0;
+    }
+
+    .iec-public-navbar .navbar-collapse {
+        padding-top: 8px;
+    }
+
+    .iec-public-navbar .navbar-collapse .d-flex.flex-wrap.gap-2 > .btn {
+        flex: 1 1 140px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .iec-main {
+        padding: 12px 10px 28px;
+    }
+
+    .iec-wa-help-float {
+        width: 50px;
+        height: 50px;
+        min-width: 50px;
+        min-height: 50px;
+        padding: 0;
+        right: 14px;
+        bottom: 14px;
+    }
+
+    .iec-session-item {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .iec-footer {
+        padding: 36px 0 76px;
+    }
 }
 
 .iec-empty-state p {

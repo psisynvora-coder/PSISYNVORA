@@ -307,4 +307,35 @@ class AccountRecoveryAndEmailTest extends TestCase
         $this->assertTrue($legacyFresh->hasVerifiedRecoveryEmail());
         $this->assertTrue($legacyFresh->hasRole('Siswa'));
     }
+
+    public function test_owner_can_permanently_delete_admin_account_and_block_login(): void
+    {
+        $owner = $this->makeUser('Owner', 'owner_del', 'owner.del@iec.test', true);
+        $admin = $this->makeUser('Admin', 'admin_resign', 'admin.resign@iec.test', true);
+        $siswa = $this->makeUser('Siswa', 'siswa_safe', 'siswa.safe@iec.test', true);
+
+        // Admin tidak boleh menghapus akun Admin lain (403)
+        $this->actingAs($admin)->delete(route('owner.admins.destroy', $admin->id))->assertForbidden();
+
+        // Owner tidak boleh menghapus akun Owner sendiri atau akun Siswa lewat endpoint Admin (403)
+        $this->actingAs($owner)->delete(route('owner.admins.destroy', $owner->id))->assertForbidden();
+        $this->actingAs($owner)->delete(route('owner.admins.destroy', $siswa->id))->assertForbidden();
+
+        // Owner menghapus akun Admin yang sudah tidak bekerja -> berhasil permanen
+        $this->actingAs($owner)
+            ->delete(route('owner.admins.destroy', $admin->id))
+            ->assertRedirect(route('owner.admins.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('users', ['id' => $admin->id]);
+
+        // Mantan admin tidak bisa login lagi sebagai Admin
+        $this->post('/logout');
+        $this->post(route('iec.login.submit'), [
+            'role' => 'admin',
+            'username' => 'admin_resign',
+            'password' => 'Secret@123',
+        ])->assertSessionHasErrors('username');
+        $this->assertGuest();
+    }
 }

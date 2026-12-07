@@ -45,16 +45,34 @@
         box-shadow: 0 10px 26px rgba(13, 46, 30, 0.08);
     }
 
+    .kelas-section-head {
+        margin-bottom: 18px;
+    }
+
+    .kelas-section-title {
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #132A1F;
+        letter-spacing: -0.015em;
+        margin: 0 0 4px 0;
+    }
+
+    .kelas-section-sub {
+        font-size: 0.88rem;
+        color: #52635A;
+        margin: 0;
+    }
+
     /* Green Header */
     .kelas-card-header {
         background: linear-gradient(135deg, #0D7A43 0%, #096637 100%);
         color: #FFFFFF;
-        padding: 18px 20px;
+        padding: 18px 22px;
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        gap: 14px;
+        gap: 12px;
     }
 
     .kelas-header-left {
@@ -66,21 +84,23 @@
     .kelas-header-icon {
         width: 44px;
         height: 44px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.14);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.95rem;
+        font-size: 1.45rem;
         color: #FFFFFF;
         flex-shrink: 0;
         line-height: 1;
     }
 
     .kelas-header-name {
-        font-size: 1.38rem;
+        font-size: 1.32rem;
         font-weight: 800;
         line-height: 1.15;
         letter-spacing: -0.015em;
-        margin-bottom: 6px;
+        margin-bottom: 5px;
     }
 
     .kelas-level-pill {
@@ -89,50 +109,31 @@
         color: #163322;
         font-size: 0.72rem;
         font-weight: 700;
-        padding: 3px 12px;
+        padding: 3px 11px;
         border-radius: 999px;
         line-height: 1.25;
     }
 
-    .kelas-fee-stack {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 7px;
-    }
-
-    .kelas-fee-badge {
-        background-color: #FFFFFF;
-        color: #1D3127;
-        border-radius: 999px;
-        padding: 5px 13px;
-        font-size: 0.76rem;
-        font-weight: 500;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
+    .kelas-fee-compact {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #FFFFFF;
+        border-radius: 10px;
+        padding: 7px 12px;
+        font-size: 0.78rem;
+        line-height: 1.45;
+        text-align: right;
         white-space: nowrap;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     }
 
-    .kelas-fee-badge strong {
+    .kelas-fee-compact strong {
         font-weight: 800;
-        color: #12261C;
-    }
-
-    .kelas-fee-icon-dp {
-        color: #C93B3B;
-        font-size: 0.86rem;
-    }
-
-    .kelas-fee-icon-kursus {
-        color: #0A733E;
-        font-size: 0.86rem;
+        color: #FFFFFF;
     }
 
     /* Card Body */
     .kelas-card-body {
-        padding: 20px 20px 18px;
+        padding: 22px 22px 20px;
         display: flex;
         flex-direction: column;
         flex: 1;
@@ -309,14 +310,9 @@
             padding: 16px;
         }
 
-        .kelas-fee-stack {
-            align-items: flex-start;
+        .kelas-fee-compact {
+            text-align: left;
             width: 100%;
-        }
-
-        .kelas-fee-badge {
-            width: 100%;
-            justify-content: flex-start;
         }
 
         .kelas-card-body {
@@ -363,8 +359,8 @@
 <div class="container">
     <!-- Header -->
     <div class="mb-4">
-        <div class="kelas-page-kicker">PROGRAM KURSUS</div>
-        <h1 class="kelas-page-title">Informasi Kelas IEC</h1>
+        <div class="kelas-page-kicker">PROGRAM &amp; TARIF KURSUS</div>
+        <h1 class="kelas-page-title">Informasi Kelas &amp; Biaya IEC</h1>
         <p class="kelas-page-sub">
             Setiap program terdiri dari Level 1 dan Level 2 dengan kelompok jadwal dan kuota masing-masing (maksimal 13 siswa per kelompok).
         </p>
@@ -382,8 +378,49 @@
         })->values()->all();
     @endphp
 
+    <!-- Ringkasan Tabel Biaya (Mudah Dibandingkan di HP & Desktop) -->
+    <div class="iec-card mb-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+                <div class="iec-card-title mb-0">Ringkasan Biaya Program IEC</div>
+                <div class="text-iec-muted" style="font-size: 13.5px;">Tarif resmi biaya pendaftaran (DP) dan biaya kursus bulanan.</div>
+            </div>
+            <a href="{{ route('pendaftaran') }}" class="btn btn-iec-amber">
+                <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Daftar Sekarang
+            </a>
+        </div>
+        <div class="table-responsive iec-table-wrap">
+            <table class="iec-table">
+                <thead>
+                    <tr>
+                        <th>Program</th>
+                        <th>Level</th>
+                        <th class="iec-num">Biaya Pendaftaran (DP)</th>
+                        <th class="iec-num">Biaya Kursus / Bulan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($kelasList as $k)
+                        <tr>
+                            <td class="fw-bold">{{ $k['nama'] }}</td>
+                            <td>Level 1 &amp; 2</td>
+                            <td class="iec-num fw-bold text-iec">{{ $k['daftar'] }}</td>
+                            <td class="iec-num fw-semibold">{{ $k['kursus'] }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Judul Bagian Detail Program -->
+    <div class="kelas-section-head">
+        <h2 class="kelas-section-title">Detail Program &amp; Tingkatan Level</h2>
+        <p class="kelas-section-sub">Kenali fokus pembelajaran masing-masing program dari tingkat dasar hingga lanjutan.</p>
+    </div>
+
     <!-- 2-Column Program Grid -->
-    <div class="row g-4 mb-4">
+    <div class="row g-4 mb-5">
         @foreach($kelasList as $k)
             <div class="col-lg-6">
                 <div class="kelas-card">
@@ -397,6 +434,11 @@
                                 <div class="kelas-header-name">{{ $k['nama'] }}</div>
                                 <span class="kelas-level-pill">Level 1 &amp; 2</span>
                             </div>
+                        </div>
+
+                        <div class="kelas-fee-compact">
+                            <div>DP <strong>{{ $k['daftar'] }}</strong></div>
+                            <div style="opacity: 0.9;">{{ $k['kursus'] }}</div>
                         </div>
                     </div>
 
@@ -481,16 +523,6 @@
             <span>Daftar Sekarang</span>
             <i class="bi bi-chevron-right" style="font-size: 0.8rem;" aria-hidden="true"></i>
         </a>
-    </div>
-
-    <div class="mt-4">
-        @include('partials.whatsapp-help-button', [
-            'mode' => 'card',
-            'title' => 'Masih Bingung Memilih Program atau Jadwal?',
-            'description' => 'Tanyakan langsung ke Admin IEC melalui WhatsApp sebelum mendaftar.',
-            'buttonLabel' => 'Konsultasi via WhatsApp',
-            'message' => 'Halo Admin IEC, saya ingin berkonsultasi mengenai pilihan kelas dan biaya kursus.',
-        ])
     </div>
 </div>
 @endsection

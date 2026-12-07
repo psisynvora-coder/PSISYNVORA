@@ -1,6 +1,6 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Pembayaran — Siswa IEC')
+@section('title', 'Pembayaran Biaya Kursus — Siswa IEC')
 @section('role_label', 'Siswa')
 
 @section('sidebar')
@@ -9,392 +9,228 @@
 
 @push('styles')
 <style>
-    .pay-wrap {
-        width: 100%;
-        max-width: 1200px;
-        margin: 0 auto;
-        display: flex;
-        flex-direction: column;
-        gap: 1.35rem;
-    }
-
-    /* ==================== BANNER UTAMA (IDENTITAS IEC + LONDON) ==================== */
-    .pay-banner {
-        position: relative;
-        overflow: hidden;
-        width: 100%;
-        border-radius: 20px;
-        background: linear-gradient(112deg, #F5FBF7 0%, #EAF7EE 54%, #DEF2E5 100%);
-        border: 1px solid #D8EBE0;
-        padding: 1.65rem 2rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1.5rem;
-        box-shadow: 0 4px 16px rgba(6, 78, 59, 0.04);
-    }
-
-    .pay-banner-text {
-        position: relative;
-        z-index: 2;
-        min-width: 0;
-    }
-
-    .pay-banner-title {
-        font-size: clamp(1.45rem, 1.8vw + 0.95rem, 2rem);
-        font-weight: 800;
-        color: #132A3A;
-        letter-spacing: -0.02em;
-        line-height: 1.22;
-        margin: 0 0 0.4rem 0;
-    }
-
-    .pay-banner-sub {
-        font-size: clamp(0.92rem, 0.25vw + 0.86rem, 1.02rem);
-        color: #42564C;
-        line-height: 1.5;
-        margin: 0;
-    }
-
-    .pay-banner-art {
-        position: relative;
-        z-index: 1;
-        flex-shrink: 0;
-        width: 390px;
-        max-width: 42%;
-        margin: -1.65rem -2rem -1.65rem 0;
-        align-self: stretch;
-        display: flex;
-        align-items: flex-end;
-        justify-content: flex-end;
-        pointer-events: none;
-    }
-
-    .pay-banner-art svg {
-        width: 100%;
-        height: 100%;
-        min-height: 136px;
-        display: block;
-    }
-
-    /* ==================== KARTU & LAYOUT 2 KOLOM (65% / 35%) ==================== */
-    .pay-card {
-        background: #FFFFFF;
-        border: 1px solid #E1ECE5;
-        border-radius: 18px;
-        padding: 1.55rem 1.75rem;
-        box-shadow: 0 4px 16px rgba(19, 42, 31, 0.04);
-    }
-
-    .pay-section-head {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: clamp(1.08rem, 0.55vw + 0.92rem, 1.24rem);
-        font-weight: 800;
-        color: #132A3A;
-        margin: 0 0 1rem 0;
-    }
-
-    .pay-section-head i {
-        color: #097A4A;
-        font-size: 1.25rem;
-        flex-shrink: 0;
-    }
-
-    .pay-two-col {
-        display: grid;
-        grid-template-columns: minmax(0, 65%) minmax(0, 35%);
-        gap: 1.45rem;
-        align-items: start;
-    }
-
-    .pay-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 1.25rem;
-        min-width: 0;
-    }
-
-    .pay-sidebar-col {
-        position: sticky;
-        top: 80px;
-    }
-
-    /* Pilihan Jenis & Metode */
-    .pay-choice-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1rem;
-    }
-
-    .pay-choice-card {
-        display: flex;
-        align-items: flex-start;
-        gap: 0.85rem;
-        padding: 1.1rem 1.2rem;
-        border-radius: 14px;
-        border: 1.5px solid #DCE8E1;
-        background: #FFFFFF;
-        cursor: pointer;
-        transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
-        margin: 0;
-        min-height: 84px;
-    }
-
-    .pay-choice-card:hover {
-        border-color: #097A4A;
-        background: #F6FBF8;
-    }
-
-    .pay-choice-card:has(input:checked),
-    .pay-choice-card.is-selected {
-        border-color: #097A4A;
-        background: #EEF9F2;
-        box-shadow: 0 0 0 3px rgba(9, 122, 74, 0.11);
-    }
-
-    .pay-choice-card input[type="radio"] {
-        width: 19px;
-        height: 19px;
-        accent-color: #097A4A;
-        margin-top: 3px;
-        flex-shrink: 0;
-    }
-
-    .pay-choice-icon {
-        font-size: 1.35rem;
-        color: #097A4A;
-        line-height: 1;
-        margin-top: 2px;
-        flex-shrink: 0;
-    }
-
-    .pay-choice-title {
-        font-size: 1rem;
-        font-weight: 800;
-        color: #132A3A;
-        line-height: 1.28;
-    }
-
-    .pay-choice-sub {
-        font-size: 0.86rem;
-        color: #4E6157;
-        line-height: 1.42;
-        margin-top: 3px;
-    }
-
-    /* Kartu Ringkasan Nominal & Informasi Kelas (Lebar Penuh Kolom Kiri) */
-    .pay-nominal-box {
-        background: #EFF9F3;
-        border: 1px solid #D5ECE0;
-        border-radius: 18px;
-        padding: 1.45rem 1.65rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1.1rem;
-    }
-
-    .pay-nominal-top {
+    .pay-page-head {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
         justify-content: space-between;
-        gap: 1rem;
-        padding-bottom: 1.05rem;
-        border-bottom: 1px solid #D5EAE0;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 22px;
     }
 
-    .pay-nominal-top-left {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-    }
-
-    .pay-wallet-icon {
-        width: 54px;
-        height: 54px;
-        border-radius: 14px;
-        background: #FFFFFF;
-        border: 1px solid #CBE7D6;
-        color: #097A4A;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.65rem;
-        flex-shrink: 0;
-    }
-
-    .pay-nominal-label {
-        font-size: 0.88rem;
-        font-weight: 700;
-        color: #465B50;
-        margin-bottom: 0.15rem;
-    }
-
-    .pay-nominal-value {
-        font-size: clamp(1.7rem, 2.4vw, 2.2rem);
+    .pay-page-title {
+        font-size: 1.55rem;
         font-weight: 800;
-        color: #097A4A;
+        color: #132A1F;
+        letter-spacing: -0.02em;
+        margin: 0 0 4px 0;
+    }
+
+    .pay-page-sub {
+        font-size: 0.9rem;
+        color: #5C6B63;
+        margin: 0;
+    }
+
+    .pay-card {
+        background: #FFFFFF;
+        border: 1px solid #E5ECE8;
+        border-radius: 16px;
+        padding: 22px 24px;
+        box-shadow: 0 4px 16px rgba(16, 42, 30, 0.04);
+    }
+
+    .pay-step-kicker {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: #087F50;
+        margin-bottom: 10px;
+    }
+
+    .pay-nominal-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .pay-nominal-amount {
+        font-size: clamp(1.75rem, 3vw, 2.15rem);
+        font-weight: 800;
+        color: #132A1F;
         letter-spacing: -0.025em;
         line-height: 1.15;
     }
 
-    .pay-sisa-chip {
+    .pay-nominal-meta {
+        font-size: 0.85rem;
+        color: #5C6B63;
+        margin-top: 6px;
+    }
+
+    .pay-copy-btn {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 0.42rem 0.9rem;
-        border-radius: 999px;
-        background: #FFFFFF;
-        border: 1px solid #CBE7D6;
-        color: #244032;
         font-size: 0.84rem;
         font-weight: 700;
+        padding: 0.52rem 1rem;
+        border-radius: 10px;
+        white-space: nowrap;
     }
 
-    .pay-meta-grid {
+    .pay-method-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.75rem 1.25rem;
-        font-size: 0.94rem;
+        gap: 12px;
     }
 
-    .pay-meta-list {
+    .pay-method-card {
+        position: relative;
         display: flex;
-        flex-direction: column;
-        gap: 0.55rem;
-        font-size: 0.93rem;
-    }
-
-    .pay-meta-row {
-        display: grid;
-        grid-template-columns: 22px 96px 12px minmax(0, 1fr);
-        align-items: baseline;
-        gap: 4px;
-        color: #243A30;
-    }
-
-    .pay-meta-row i {
-        color: #097A4A;
-        font-size: 1rem;
-    }
-
-    .pay-meta-row .pay-meta-val {
-        font-weight: 700;
-        color: #132A3A;
-        overflow-wrap: break-word;
-    }
-
-    /* QRIS Box (Kolom Kanan — Sejajar dengan Formulir) */
-    .pay-qris-box {
-        background: #FFFFFF;
-        border: 1px solid #E1ECE5;
-        border-radius: 18px;
-        padding: 1.45rem 1.5rem;
-        text-align: center;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 4px 16px rgba(19, 42, 31, 0.04);
-    }
-
-    .pay-qris-box img {
-        width: 100%;
-        max-width: 240px;
-        max-height: 240px;
-        object-fit: contain;
+        align-items: flex-start;
+        gap: 12px;
+        border: 1.5px solid #D9E5DF;
         border-radius: 12px;
-        border: 1px solid #E5EFEA;
-        padding: 8px;
-        background: #FFFFFF;
-        margin: 0.65rem auto 0.75rem;
+        padding: 14px 16px;
+        cursor: pointer;
+        background-color: #FFFFFF;
+        transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        margin: 0;
     }
 
-    /* Upload Dropzone */
+    .pay-method-card:hover {
+        border-color: #087F50;
+        background-color: #F7FBF9;
+    }
+
+    .pay-method-card:has(input[type="radio"]:checked),
+    .pay-method-card.is-selected {
+        border-color: #087F50;
+        background-color: #EDF8F2;
+        box-shadow: 0 0 0 3px rgba(8, 127, 80, 0.1);
+    }
+
+    .pay-method-card input[type="radio"] {
+        width: 17px;
+        height: 17px;
+        accent-color: #087F50;
+        margin-top: 3px;
+        flex-shrink: 0;
+    }
+
+    .pay-method-title {
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: #132A1F;
+        line-height: 1.25;
+    }
+
+    .pay-method-sub {
+        font-size: 0.8rem;
+        color: #5C6B63;
+        margin-top: 2px;
+    }
+
     .pay-upload-zone {
-        border: 1.5px dashed #B8D4C4;
-        border-radius: 14px;
+        border: 1.5px dashed #BDD3C7;
+        border-radius: 12px;
         background: #FAFDFB;
-        padding: 1.45rem 1.3rem;
+        padding: 18px 16px;
         text-align: center;
-        transition: border-color 0.16s ease, background-color 0.16s ease;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .pay-upload-zone:hover {
-        border-color: #097A4A;
-        background: #F1FAF5;
+        border-color: #087F50;
+        background: #F2FAF6;
     }
 
-    .pay-upload-preview {
-        border: 1px solid #D3E8DC;
-        border-radius: 12px;
-        background: #FFFFFF;
-        padding: 0.95rem;
-        margin-top: 1rem;
-        text-align: center;
+    .pay-upload-label {
+        display: block;
+        cursor: pointer;
+        margin-bottom: 10px;
     }
 
-    .pay-upload-preview img {
-        max-width: 100%;
-        max-height: 240px;
-        border-radius: 8px;
-        object-fit: contain;
-    }
-
-    .pay-submit-btn {
-        width: 100%;
-        min-height: 52px;
-        border-radius: 12px;
-        background: #097A4A;
-        border: 1px solid #097A4A;
-        color: #FFFFFF;
-        font-size: 1rem;
-        font-weight: 700;
+    .pay-upload-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        background: #E6F4EC;
+        color: #087F50;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 9px;
-        margin-top: 1.15rem;
-        box-shadow: 0 4px 12px rgba(9, 122, 74, 0.22);
-        transition: background-color 0.16s ease, transform 0.16s ease;
+        font-size: 1.2rem;
+        margin-bottom: 8px;
     }
 
-    .pay-submit-btn:hover,
-    .pay-submit-btn:focus-visible {
-        background: #07633C;
-        border-color: #07633C;
-        color: #FFFFFF;
-        transform: translateY(-1px);
+    .pay-preview-box {
+        border: 1.5px dashed #A7CEB8;
+        border-radius: 12px;
+        padding: 14px;
+        background-color: #FAFDFB;
+        text-align: center;
     }
 
-    /* Langkah Pembayaran */
-    .pay-steps-list {
+    .pay-preview-box img {
+        max-width: 100%;
+        max-height: 260px;
+        border-radius: 8px;
+        object-fit: contain;
+        border: 1px solid #E2ECE6;
+        background-color: #FFFFFF;
+    }
+
+    .pay-qris-frame {
+        background: #FAFDFB;
+        border: 1px solid #DCE8E1;
+        border-radius: 14px;
+        padding: 20px 16px;
+        text-align: center;
+        margin-bottom: 18px;
+    }
+
+    .pay-qris-frame img {
+        width: 100%;
+        max-width: 260px;
+        max-height: 280px;
+        height: auto;
+        object-fit: contain;
+        display: block;
+        margin: 0 auto;
+        border-radius: 8px;
+        background: #FFFFFF;
+    }
+
+    .pay-guide-list {
         list-style: none;
         padding: 0;
         margin: 0;
         display: flex;
         flex-direction: column;
-        gap: 0.9rem;
+        gap: 11px;
     }
 
-    .pay-steps-list li {
+    .pay-guide-list li {
         display: flex;
         align-items: flex-start;
-        gap: 0.8rem;
-        font-size: 0.93rem;
-        color: #2B3F35;
-        line-height: 1.5;
+        gap: 10px;
+        font-size: 0.86rem;
+        line-height: 1.55;
+        color: #2D3E35;
     }
 
-    .pay-step-num {
-        width: 28px;
-        height: 28px;
-        border-radius: 999px;
-        background: #E2F4EA;
-        color: #097A4A;
-        font-size: 0.84rem;
+    .pay-guide-num {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #E6F4EC;
+        color: #087F50;
+        font-size: 0.76rem;
         font-weight: 800;
         display: inline-flex;
         align-items: center;
@@ -403,937 +239,522 @@
         margin-top: 1px;
     }
 
-    /* Panel Perlu Perbaikan (Merah Lembut — Persis Referensi #2) */
-    .pay-revision-panel {
-        background: #FFF5F5;
-        border: 1.5px solid #F5C2C2;
-        border-radius: 18px;
-        padding: 1.35rem 1.4rem;
-    }
-
-    .pay-revision-head {
-        display: flex;
-        align-items: center;
-        gap: 9px;
-        color: #B91C1C;
-        font-size: 1.15rem;
-        font-weight: 800;
-        margin-bottom: 0.55rem;
-    }
-
-    .pay-revision-reason-box {
-        background: #FFFBF4;
-        border: 1px solid #F3D8D8;
-        border-radius: 12px;
-        padding: 0.9rem 1rem;
-        margin: 0.9rem 0;
-        font-size: 0.89rem;
-        color: #1F2937;
-        line-height: 1.5;
-    }
-
-    .pay-revision-meta {
-        background: #FFFFFF;
-        border: 1px solid #F3D8D8;
-        border-radius: 12px;
-        padding: 0.8rem 0.95rem;
-        font-size: 0.84rem;
-        color: #374151;
-        display: flex;
-        flex-direction: column;
-        gap: 0.4rem;
-    }
-
-    /* Banner Status (Terverifikasi / Menunggu Verifikasi / Menunggu Owner) */
-    .pay-status-banner {
-        border-radius: 16px;
-        padding: 1.2rem 1.45rem;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1rem;
-    }
-
-    .pay-status-banner--green {
-        background: #EFFAF3;
-        border: 1.5px solid #BDE6CE;
-    }
-
-    .pay-status-banner--amber {
-        background: #FFFBF2;
-        border: 1.5px solid #F2DFB6;
-    }
-
-    .pay-status-banner--blue {
-        background: #F0F6FF;
-        border: 1.5px solid #C8DDFB;
-    }
-
-    .pay-status-icon {
-        width: 46px;
-        height: 46px;
-        border-radius: 999px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.45rem;
-        flex-shrink: 0;
-    }
-
-    .pay-status-icon--green { background: #16A34A; color: #FFFFFF; }
-    .pay-status-icon--amber { background: #F59E0B; color: #FFFFFF; }
-    .pay-status-icon--blue  { background: #1E3A5F; color: #FFFFFF; }
-
-    .pay-detail-grid {
-        display: grid;
-        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-        gap: 1.1rem;
-        align-items: stretch;
-    }
-
-    .pay-info-panel {
-        background: #FFFFFF;
-        border: 1px solid #E1ECE5;
-        border-radius: 16px;
-        padding: 1.25rem 1.35rem;
-    }
-
-    .pay-info-table {
-        display: flex;
-        flex-direction: column;
-        gap: 0.7rem;
-        font-size: 0.9rem;
-    }
-
-    .pay-info-line {
-        display: grid;
-        grid-template-columns: 145px 12px minmax(0, 1fr);
-        align-items: center;
-        padding-bottom: 0.65rem;
-        border-bottom: 1px solid #EEF4F0;
-    }
-
-    .pay-info-line:last-child {
-        padding-bottom: 0;
-        border-bottom: none;
-    }
-
-    /* Kartu Terima Kasih (Persis Referensi #1) */
-    .pay-thankyou-card {
-        background: #EFFAF3;
-        border: 1px solid #D3ECE0;
-        border-radius: 16px;
-        padding: 1.25rem 1.5rem;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 1.25rem;
-    }
-
-    /* Responsive Breakpoints */
-    @media (max-width: 1023.98px) {
-        .pay-two-col,
-        .pay-detail-grid {
+    @media (max-width: 575.98px) {
+        .pay-method-grid {
             grid-template-columns: 1fr;
         }
-
-        .pay-sidebar-col {
-            position: static;
-        }
-    }
-
-    @media (max-width: 767.98px) {
-        .pay-banner {
-            padding: 1.25rem 1.2rem;
-            border-radius: 16px;
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .pay-banner-art {
-            width: calc(100% + 2.4rem);
-            max-width: none;
-            margin: 0.25rem -1.2rem -1.25rem -1.2rem;
-            max-height: 112px;
-            overflow: hidden;
-        }
-
-        .pay-card,
-        .pay-revision-panel,
-        .pay-nominal-box,
-        .pay-qris-box {
-            padding: 1.2rem 1.15rem;
-            border-radius: 16px;
-        }
-
-        .pay-choice-grid,
-        .pay-meta-grid {
-            grid-template-columns: 1fr;
-        }
-
-        .pay-info-line {
-            grid-template-columns: 120px 10px minmax(0, 1fr);
-            font-size: 0.85rem;
-        }
-
-        .pay-thankyou-card {
-            flex-direction: column;
-            align-items: flex-start;
+        .pay-card {
+            padding: 18px 16px;
         }
     }
 </style>
 @endpush
 
 @section('content')
-    @php
-        $kondisi = $paymentCondition ?? 'belum_bayar';
-        $latestTx = $latestPaymentTx ?? ($paymentTransactions->first() ?? null);
-        $verifiedTx = $paymentTransactions->first(fn ($t) => $t->status === \App\Models\PembayaranTransaksi::STATUS_TERVERIFIKASI);
-        $displayTx = $kondisi === 'terverifikasi' ? ($verifiedTx ?? $latestTx) : $latestTx;
+    <!-- Judul Halaman -->
+    <div class="pay-page-head">
+        <div>
+            <h1 class="pay-page-title">Pembayaran Biaya Kursus</h1>
+            <p class="pay-page-sub">Ikuti 3 langkah berikut agar pembayaran Anda dapat diperiksa.</p>
+        </div>
+        @include('partials.status-badge', ['status' => $statusTagihan ?? $statusPembayaran])
+    </div>
 
-        $selectedMethod = old('metode_pembayaran', in_array($metodePembayaran, ['QRIS', 'Tunai'], true) ? $metodePembayaran : ($qrisAvailable ? 'QRIS' : 'Tunai'));
-        $selectedJenis = old('jenis_pembayaran', !empty($canUploadPelunasan) ? 'Pelunasan' : ($latestTx && in_array($latestTx->jenis_pembayaran, ['DP', 'Lunas', 'Pelunasan'], true) ? $latestTx->jenis_pembayaran : 'DP'));
-        $activeNominal = $selectedJenis === 'Lunas'
-            ? ($totalBiaya ?? $nominalDp ?? 0)
-            : ($selectedJenis === 'Pelunasan' ? ($sisaTagihan ?? 0) : ($nominalDp ?? 0));
-        $activeNominalFormatted = $activeNominal > 0 ? 'Rp ' . number_format($activeNominal, 0, ',', '.') : $nominalDpFormatted;
+    @include('partials.flash-alerts')
 
-        $txNominalFormatted = ($displayTx && $displayTx->nominal > 0)
-            ? 'Rp ' . number_format((int) $displayTx->nominal, 0, ',', '.')
-            : $nominalDpFormatted;
-        $txMetode = ($displayTx && $displayTx->metode_pembayaran)
-            ? $displayTx->metode_pembayaran
-            : ($metodePembayaran ?: 'QRIS');
-        $txJenis = ($displayTx && $displayTx->jenis_pembayaran)
-            ? $displayTx->jenis_pembayaran
-            : 'DP';
-        $txTanggal = ($displayTx && ($displayTx->verified_at ?? $displayTx->submitted_at ?? $displayTx->created_at))
-            ? \Carbon\Carbon::parse($displayTx->verified_at ?? $displayTx->submitted_at ?? $displayTx->created_at)->format('d M Y, H.i') . ' WITA'
-            : '-';
-
-        $alasanPerbaikan = ($latestTx && trim((string) $latestTx->catatan_admin) !== '')
-            ? $latestTx->catatan_admin
-            : ($catatanPembayaran ?: 'Bukti pembayaran belum sesuai. Silakan unggah bukti pembayaran yang jelas dan sesuai nominal.');
-        $tanggalPemeriksaan = ($latestTx && ($latestTx->admin_reviewed_at ?? $latestTx->verified_at ?? $latestTx->updated_at))
-            ? \Carbon\Carbon::parse($latestTx->admin_reviewed_at ?? $latestTx->verified_at ?? $latestTx->updated_at)->format('d M Y, H.i') . ' WITA'
-            : '-';
-
-        $hariTampil = ($hariPembelajaran && $hariPembelajaran !== 'Belum ditentukan') ? $hariPembelajaran : $jadwalPembelajaran;
-        $waktuTampil = ($jamPembelajaran && $jamPembelajaran !== 'Belum ditentukan') ? $jamPembelajaran : '-';
-    @endphp
-
-    <div class="pay-wrap">
-        <!-- BANNER UTAMA (KONSISTEN DI SEMUA 5 KONDISI) -->
-        <section class="pay-banner" aria-label="Header Pembayaran">
-            <div class="pay-banner-text">
-                <h1 class="pay-banner-title">Pembayaran Biaya Kursus</h1>
-                <p class="pay-banner-sub">Selesaikan pembayaran untuk mengamankan tempat di kelas.</p>
+    <!-- Kotak Peringatan Catatan Admin jika Status Perlu Perbaikan -->
+    @if($statusPembayaran === 'Perlu Perbaikan')
+        <div class="iec-revision-alert mb-4" role="alert">
+            <div class="d-flex align-items-start gap-3">
+                <i class="bi bi-exclamation-octagon-fill fs-4 flex-shrink-0" style="color: #B42318;" aria-hidden="true"></i>
+                <div class="flex-grow-1">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="fw-bold" style="font-size: 0.98rem;">Bukti Pembayaran Perlu Diperbaiki</span>
+                        @include('partials.status-badge', ['status' => 'Perlu Perbaikan', 'tone' => 'red', 'size' => 'sm'])
+                    </div>
+                    <div class="small mb-2" style="color: #7A271A;">
+                        Admin IEC memberikan catatan berikut untuk bukti pembayaran Anda:
+                    </div>
+                    <div class="p-3 rounded-3 bg-white border" style="border-color: #F6C0BA !important; color: #162E24; font-size: 0.9rem; font-weight: 600;">
+                        {{ $catatanPembayaran ?: 'Silakan unggah ulang foto bukti pembayaran yang jelas, tidak terpotong, dan sesuai nominal DP.' }}
+                    </div>
+                </div>
             </div>
-            <div class="pay-banner-art" aria-hidden="true">
-                <svg viewBox="0 0 380 140" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMax meet">
-                    <path d="M12 140C65 92 142 78 220 98C288 116 336 78 380 44V140H12Z" fill="#CFEAD9" opacity="0.55"/>
-                    <g opacity="0.52">
-                        <path d="M36 140V52L42 36L46 20L50 36L56 52V140H36Z" fill="#6BBF8E"/>
-                        <circle cx="46" cy="64" r="5" fill="#EBF7EF"/>
-                        <path d="M62 140V96H76V84L80 76L84 84V96H94V140H62Z" fill="#89CFA6"/>
-                    </g>
-                    <path d="M30 140C92 120 148 110 206 123C260 135 316 105 380 62V95C318 130 262 145 202 135C148 126 104 129 60 140H30Z" fill="#FFFFFF"/>
-                    <path d="M44 140C102 122 152 114 204 126C260 139 318 110 380 68V82C318 120 262 143 204 132C152 122 108 127 66 140H44Z" fill="#C81E2B"/>
-                    <path d="M84 140C132 128 170 127 210 134C266 144 322 120 380 84V108C322 134 268 145 210 140H84Z" fill="#1E3A5F"/>
-                    <path d="M168 112C152 94 148 74 155 56C171 65 182 82 183 104L168 112Z" fill="#2E9E5B"/>
-                    <line x1="272" y1="106" x2="288" y2="22" stroke="#475569" stroke-width="2.6" stroke-linecap="round"/>
-                    <g transform="translate(288,24) rotate(11)">
-                        <rect x="0" y="0" width="52" height="32" rx="3" fill="#1E3A8A"/>
-                        <path d="M0 0L52 32M52 0L0 32" stroke="#FFFFFF" stroke-width="5.5"/>
-                        <path d="M0 0L52 32M52 0L0 32" stroke="#DC2626" stroke-width="2.2"/>
-                        <path d="M26 0V32M0 16H52" stroke="#FFFFFF" stroke-width="8.5"/>
-                        <path d="M26 0V32M0 16H52" stroke="#DC2626" stroke-width="4.5"/>
-                    </g>
-                    <g transform="translate(256, 76)">
-                        <path d="M8 32C8 15 20 5 34 5C48 5 60 15 60 32" stroke="#1E3A5F" stroke-width="5" stroke-linecap="round"/>
-                        <rect x="2" y="28" width="12" height="20" rx="6" fill="#097A4A"/>
-                        <rect x="54" y="28" width="12" height="20" rx="6" fill="#097A4A"/>
-                    </g>
-                    <rect x="166" y="118" width="104" height="16" rx="4" fill="#164E37"/>
-                    <rect x="172" y="100" width="96" height="18" rx="4" fill="#C81E2B"/>
-                    <g transform="translate(184, 38) rotate(5)">
-                        <rect x="0" y="0" width="72" height="62" rx="6" fill="#1D4378"/>
-                        <text x="36" y="36" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="12" font-weight="700">English</text>
-                    </g>
-                </svg>
+        </div>
+    @endif
+
+    @if(!$pendaftaran || !$hasOwnerPlacement)
+        <!-- Owner belum menentukan penempatan -->
+        <div class="pay-card mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <h2 class="fw-bold mb-0" style="font-size: 1.12rem; color: #8A5300;">Pembayaran DP Belum Tersedia</h2>
+                @include('partials.status-badge', ['status' => 'Menunggu Keputusan Owner', 'tone' => 'yellow', 'size' => 'sm'])
             </div>
-        </section>
+            <p class="text-iec-secondary mb-0" style="font-size: 0.9rem; line-height: 1.65;">
+                Pilihan kelas dan jadwal saat pendaftaran hanya merupakan preferensi awal (belum pasti). Pembayaran DP akan aktif setelah Owner IEC mengirimkan penawaran kelas dan Anda menyetujuinya.
+            </p>
+        </div>
+    @elseif(!empty($offerBlocksPayment))
+        <!-- Penawaran belum disetujui / ditolak / dibatalkan / ditutup -->
+        <div class="pay-card mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <h2 class="fw-bold mb-0" style="font-size: 1.12rem; color: #8A5300;">Pembayaran DP Belum Dapat Dilakukan</h2>
+                @include('partials.status-badge', ['status' => $latestOffer ? $latestOffer->status_penawaran : 'Menunggu Persetujuan Siswa', 'tone' => 'yellow', 'size' => 'sm'])
+            </div>
+            <p class="text-iec-secondary mb-3" style="font-size: 0.9rem; line-height: 1.65;">
+                Anda wajib menyetujui penawaran kelas dan jadwal yang masih berlaku dari Owner IEC terlebih dahulu sebelum dapat memilih metode pembayaran maupun mengunggah bukti DP.
+            </p>
+            <a href="{{ route('siswa.penawaran-jadwal') }}" class="btn btn-iec px-4">
+                <i class="bi bi-calendar2-check me-1" aria-hidden="true"></i>Tinjau &amp; Setujui Penawaran Jadwal
+            </a>
+        </div>
+    @else
+        @php
+            $selectedMethod = old('metode_pembayaran', in_array($metodePembayaran, ['QRIS', 'Tunai'], true) ? $metodePembayaran : ($qrisAvailable ? 'QRIS' : 'Tunai'));
+            $selectedJenis = old('jenis_pembayaran', !empty($canUploadPelunasan) ? 'Pelunasan' : 'DP');
+            $activeNominal = $selectedJenis === 'Lunas'
+                ? ($totalBiaya ?? $nominalDp ?? 0)
+                : ($selectedJenis === 'Pelunasan' ? ($sisaTagihan ?? 0) : ($nominalDp ?? 0));
+            $activeNominalFormatted = $activeNominal > 0 ? 'Rp ' . number_format($activeNominal, 0, ',', '.') : $nominalDpFormatted;
+            $kelasInfoLine = trim($jenisKelas . ($levelKelas !== 'Belum ditentukan' ? ' ' . $levelKelas : ''))
+                . ($jadwalPembelajaran !== 'Belum ditentukan' ? ' • ' . $jadwalPembelajaran : '');
+            $showUploadForm = !empty($canUploadPayment) || !empty($canUploadPelunasan);
+        @endphp
 
-        @include('partials.flash-alerts')
+        <!-- Layout Konten Dua Kolom -->
+        <div class="row g-4 align-items-start">
+            <!-- KOLOM KIRI: Langkah 1, 2, 3 (atau Status Bukti Terkirim) -->
+            <div class="col-lg-7">
+                @if($showUploadForm)
+                    <form action="{{ route('siswa.pembayaran.submit') }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-3">
+                        @csrf
 
-        @if(!$pendaftaran || !$hasOwnerPlacement)
-            <!-- Belum memenuhi syarat pembayaran -->
-            <section class="pay-card">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                    <h2 class="pay-section-head mb-0">
-                        <i class="bi bi-clock-history" aria-hidden="true"></i>
-                        <span>Pembayaran Belum Tersedia</span>
-                    </h2>
-                    @include('partials.status-badge', ['status' => 'Menunggu Keputusan Owner', 'tone' => 'yellow', 'size' => 'sm'])
-                </div>
-                <p class="text-iec-secondary mb-0" style="font-size: 0.92rem; line-height: 1.6;">
-                    Pilihan kelas dan jadwal saat pendaftaran masih dalam proses. Menu Pembayaran akan aktif setelah kelas dan jadwalmu dikonfirmasi.
-                </p>
-            </section>
-        @elseif(!empty($offerBlocksPayment))
-            <section class="pay-card">
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                    <h2 class="pay-section-head mb-0">
-                        <i class="bi bi-calendar2-week" aria-hidden="true"></i>
-                        <span>Pembayaran Belum Dapat Dilakukan</span>
-                    </h2>
-                    @include('partials.status-badge', ['status' => $latestOffer ? $latestOffer->status_penawaran : 'Menunggu Persetujuan Siswa', 'tone' => 'yellow', 'size' => 'sm'])
-                </div>
-                <p class="text-iec-secondary mb-3" style="font-size: 0.92rem; line-height: 1.6;">
-                    Silakan tinjau dan konfirmasi penawaran jadwal terlebih dahulu sebelum melakukan pembayaran.
-                </p>
-                <a href="{{ route('siswa.penawaran-jadwal') }}" class="btn btn-iec rounded-pill px-4 fw-semibold">
-                    <i class="bi bi-calendar2-check me-1" aria-hidden="true"></i>Buka Penawaran Jadwal
-                </a>
-            </section>
+                        <!-- LANGKAH 1 – JENIS & NOMINAL PEMBAYARAN -->
+                        <div class="pay-card">
+                            <div class="pay-step-kicker">
+                                {{ !empty($canUploadPelunasan) ? 'Langkah 1 – Pelunasan Sisa Tagihan' : 'Langkah 1 – Pilih Jenis & Nominal Pembayaran' }}
+                            </div>
 
-        @elseif($kondisi === 'terverifikasi')
-            <!-- ========================================================================= -->
-            <!-- KONDISI 5: PEMBAYARAN TERVERIFIKASI (PERSIS SCREENSHOT REFERENSI #1)      -->
-            <!-- ========================================================================= -->
-            <section class="pay-status-banner pay-status-banner--green" aria-label="Status Pembayaran Terverifikasi">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="pay-status-icon pay-status-icon--green" aria-hidden="true">
-                        <i class="bi bi-check-lg"></i>
-                    </div>
-                    <div>
-                        <h2 class="fw-bold mb-1" style="font-size: 1.18rem; color: #085A34;">Pembayaran Terverifikasi — Pembayaran Berhasil Dikonfirmasi</h2>
-                        <p class="mb-0" style="font-size: 0.9rem; color: #2D4F3E;">Bukti pembayaran Anda telah diperiksa dan dinyatakan sesuai.</p>
-                    </div>
-                </div>
-                <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: #D6F2E1; color: #085A34; font-size: 0.84rem;">
-                    <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>Terverifikasi
-                </span>
-            </section>
+                            @if(!empty($canUploadPelunasan))
+                                <input type="hidden" name="jenis_pembayaran" value="Pelunasan">
+                                <div class="d-flex flex-wrap gap-3 mb-3 p-2 rounded-3" style="background: #F4FAF6; font-size: 0.82rem;">
+                                    <span>Total Biaya: <strong>{{ $totalBiayaFormatted }}</strong></span>
+                                    <span>DP Terverifikasi: <strong class="text-iec">{{ $totalTerverifikasiFormatted }}</strong></span>
+                                    <span>Sisa Tagihan: <strong class="text-danger">{{ $sisaTagihanFormatted }}</strong></span>
+                                </div>
+                            @else
+                                <div class="pay-method-grid mb-3">
+                                    <label class="pay-method-card {{ $selectedJenis === 'DP' ? 'is-selected' : '' }}" for="jenis_dp" id="cardJenisDp">
+                                        <input type="radio" name="jenis_pembayaran" id="jenis_dp" value="DP"
+                                            data-nominal="{{ $nominalDp ?? 0 }}"
+                                            data-formatted="{{ $nominalDpFormatted }}"
+                                            {{ $selectedJenis === 'DP' ? 'checked' : '' }} required>
+                                        <div>
+                                            <div class="pay-method-title">Bayar DP</div>
+                                            <div class="pay-method-sub">{{ $nominalDpFormatted }} • Sisanya dilunasi kemudian</div>
+                                        </div>
+                                    </label>
 
-            <section class="pay-card" aria-label="Detail Pembayaran">
-                <h3 class="pay-section-head">
-                    <i class="bi bi-wallet2" aria-hidden="true"></i>
-                    <span>Detail Pembayaran</span>
-                </h3>
-
-                <div class="pay-detail-grid">
-                    <div class="pay-nominal-box">
-                        <div class="pay-nominal-top">
-                            <div class="pay-wallet-icon" aria-hidden="true"><i class="bi bi-wallet2"></i></div>
-                            <div>
-                                <div class="pay-nominal-label">Nominal Pembayaran</div>
-                                <div class="pay-nominal-value">{{ $txNominalFormatted }}</div>
-                            </div>
-                        </div>
-                        <div class="pay-meta-list">
-                            <div class="pay-meta-row">
-                                <i class="bi bi-book" aria-hidden="true"></i>
-                                <span>Jenis Kelas</span><span>:</span>
-                                <span class="pay-meta-val">{{ $jenisKelas }}</span>
-                            </div>
-                            <div class="pay-meta-row">
-                                <i class="bi bi-bar-chart-line" aria-hidden="true"></i>
-                                <span>Level</span><span>:</span>
-                                <span class="pay-meta-val">{{ $levelKelas }}</span>
-                            </div>
-                            <div class="pay-meta-row">
-                                <i class="bi bi-calendar2-week" aria-hidden="true"></i>
-                                <span>Jadwal</span><span>:</span>
-                                <span class="pay-meta-val">{{ $hariTampil }}</span>
-                            </div>
-                            <div class="pay-meta-row">
-                                <i class="bi bi-clock" aria-hidden="true"></i>
-                                <span>Waktu</span><span>:</span>
-                                <span class="pay-meta-val">{{ $waktuTampil }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="pay-info-panel">
-                        <h4 class="pay-section-head" style="font-size: 1rem;">
-                            <i class="bi bi-calendar2-check" aria-hidden="true"></i>
-                            <span>Informasi Pembayaran</span>
-                        </h4>
-                        <div class="pay-info-table">
-                            <div class="pay-info-line">
-                                <span class="text-iec-muted">Jenis Pembayaran</span><span>:</span>
-                                <span class="fw-bold text-dark">{{ $txJenis }}</span>
-                            </div>
-                            <div class="pay-info-line">
-                                <span class="text-iec-muted">Metode Pembayaran</span><span>:</span>
-                                <span class="fw-bold text-dark">{{ $txMetode }}</span>
-                            </div>
-                            <div class="pay-info-line">
-                                <span class="text-iec-muted">Tanggal Pembayaran</span><span>:</span>
-                                <span class="fw-bold text-dark">{{ $txTanggal }}</span>
-                            </div>
-                            <div class="pay-info-line">
-                                <span class="text-iec-muted">Status Pembayaran</span><span>:</span>
-                                <span>
-                                    <span class="badge rounded-pill px-3 py-1 fw-bold" style="background: #D6F2E1; color: #085A34; font-size: 0.82rem;">Terverifikasi</span>
-                                </span>
-                            </div>
-                            @if(!$isLunas && ($sisaTagihan ?? 0) > 0)
-                                <div class="pay-info-line">
-                                    <span class="text-iec-muted">Sisa Biaya</span><span>:</span>
-                                    <span class="fw-bold text-warning-emphasis">{{ $sisaTagihanFormatted }}</span>
+                                    <label class="pay-method-card {{ $selectedJenis === 'Lunas' ? 'is-selected' : '' }}" for="jenis_lunas" id="cardJenisLunas">
+                                        <input type="radio" name="jenis_pembayaran" id="jenis_lunas" value="Lunas"
+                                            data-nominal="{{ $totalBiaya ?? 0 }}"
+                                            data-formatted="{{ $totalBiayaFormatted }}"
+                                            {{ $selectedJenis === 'Lunas' ? 'checked' : '' }} required>
+                                        <div>
+                                            <div class="pay-method-title">Bayar Lunas</div>
+                                            <div class="pay-method-sub">{{ $totalBiayaFormatted }} • Seluruh biaya sekaligus</div>
+                                        </div>
+                                    </label>
                                 </div>
                             @endif
-                        </div>
-                    </div>
-                </div>
-            </section>
 
-            <!-- Kartu Penutup Terima Kasih -->
-            <section class="pay-thankyou-card" aria-label="Konfirmasi Selesai">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="pay-wallet-icon" style="border-radius: 999px; background: #FFFFFF;" aria-hidden="true">
-                        <i class="bi bi-check-circle"></i>
-                    </div>
-                    <div>
-                        <h3 class="fw-bold mb-1" style="font-size: 1.08rem; color: #085A34;">Terima Kasih!</h3>
-                        <p class="mb-0" style="font-size: 0.9rem; color: #2D4F3E;">
-                            Pembayaran Anda telah dikonfirmasi. Silakan pantau Dashboard untuk informasi selanjutnya.
-                        </p>
-                    </div>
-                </div>
-                <a href="{{ route('siswa.dashboard') }}" class="btn btn-iec rounded-pill px-4 fw-semibold" style="white-space: nowrap;">
-                    Ke Dashboard <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-                </a>
-            </section>
-
-            @if(!empty($canUploadPelunasan))
-                <!-- Akses Opsional Pelunasan Sisa Biaya (khusus siswa yang sebelumnya memilih Bayar DP) -->
-                <section class="pay-card">
-                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                        <div>
-                            <div class="fw-bold text-dark">Pelunasan Sisa Biaya Kursus</div>
-                            <div class="text-iec-muted small">Total biaya: <strong>{{ $totalBiayaFormatted }}</strong> &bull; Terverifikasi: <strong class="text-iec">{{ $totalTerverifikasiFormatted }}</strong> &bull; Sisa: <strong class="text-danger">{{ $sisaTagihanFormatted }}</strong></div>
-                        </div>
-                        <button type="button" class="btn btn-iec-outline rounded-pill px-4 fw-semibold" onclick="document.getElementById('formPelunasanSisa').classList.toggle('d-none')">
-                            Bayar Sisa Pelunasan
-                        </button>
-                    </div>
-
-                    <form id="formPelunasanSisa" action="{{ route('siswa.pembayaran.submit') }}" method="POST" enctype="multipart/form-data" class="mt-3 pt-3 border-top d-none">
-                        @csrf
-                        <input type="hidden" name="jenis_pembayaran" value="Pelunasan">
-                        <div class="row g-3 align-items-end">
-                            <div class="col-md-4">
-                                <label class="form-label iec-label">Metode Pembayaran</label>
-                                <select name="metode_pembayaran" class="form-select iec-select" required>
-                                    @if($qrisAvailable)
-                                        <option value="QRIS">QRIS</option>
-                                    @endif
-                                    <option value="Tunai">Tunai</option>
-                                </select>
+                            <div class="pay-nominal-row">
+                                <div>
+                                    <div class="pay-nominal-amount" id="displayNominalAmount">{{ $activeNominalFormatted }}</div>
+                                    <div class="pay-nominal-meta">
+                                        <i class="bi bi-mortarboard me-1 text-iec" aria-hidden="true"></i>{{ $kelasInfoLine }}
+                                    </div>
+                                </div>
+                                @if($activeNominal > 0)
+                                    <button
+                                        type="button"
+                                        id="btnCopyNominal"
+                                        class="btn btn-iec-outline pay-copy-btn"
+                                        data-copy-value="{{ $activeNominal }}"
+                                        data-default-label="Salin Nominal"
+                                    >
+                                        <i class="bi bi-clipboard" aria-hidden="true"></i>
+                                        <span>Salin Nominal</span>
+                                    </button>
+                                @endif
                             </div>
-                            <div class="col-md-5">
-                                <label class="form-label iec-label">Unggah Bukti Pelunasan ({{ $sisaTagihanFormatted }})</label>
-                                <input type="file" name="bukti_pembayaran" class="form-control iec-input" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
+                        </div>
+
+                        <!-- LANGKAH 2 – PILIH CARA BAYAR -->
+                        <div class="pay-card">
+                            <div class="pay-step-kicker">Langkah 2 – Pilih Cara Bayar</div>
+                            <div class="pay-method-grid">
+                                <label class="pay-method-card {{ $selectedMethod === 'QRIS' ? 'is-selected' : '' }}" for="metode_qris" id="cardMetodeQris">
+                                    <input type="radio" name="metode_pembayaran" id="metode_qris" value="QRIS"
+                                        {{ $selectedMethod === 'QRIS' ? 'checked' : '' }} required>
+                                    <div>
+                                        <div class="pay-method-title">QRIS</div>
+                                        <div class="pay-method-sub">Scan dari HP</div>
+                                    </div>
+                                </label>
+
+                                <label class="pay-method-card {{ $selectedMethod === 'Tunai' ? 'is-selected' : '' }}" for="metode_tunai" id="cardMetodeTunai">
+                                    <input type="radio" name="metode_pembayaran" id="metode_tunai" value="Tunai"
+                                        {{ $selectedMethod === 'Tunai' ? 'checked' : '' }} required>
+                                    <div>
+                                        <div class="pay-method-title">Tunai</div>
+                                        <div class="pay-method-sub">Bayar di kantor IEC</div>
+                                    </div>
+                                </label>
                             </div>
-                            <div class="col-md-3">
-                                <button type="submit" class="btn btn-iec w-100 fw-semibold">Kirim Bukti Pembayaran</button>
+                            @error('metode_pembayaran')
+                                <div class="text-danger small mt-2">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <!-- LANGKAH 3 – UNGGAH BUKTI -->
+                        <div class="pay-card">
+                            <div class="pay-step-kicker">Langkah 3 – Unggah Bukti</div>
+                            <div class="pay-upload-zone mb-3">
+                                <label for="bukti_pembayaran" class="pay-upload-label">
+                                    <div class="pay-upload-icon">
+                                        <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                                    </div>
+                                    <div class="fw-bold" style="font-size: 0.92rem; color: #132A1F;">Pilih foto bukti bayar</div>
+                                    <div class="text-iec-muted mt-1" style="font-size: 0.78rem;">
+                                        Format <strong>JPG, JPEG, atau PNG</strong> • Maksimal <strong>2 MB</strong>
+                                    </div>
+                                </label>
+                                <input
+                                    type="file"
+                                    id="bukti_pembayaran"
+                                    name="bukti_pembayaran"
+                                    class="form-control form-control-sm iec-input"
+                                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                                    required
+                                >
+                            </div>
+
+                            @error('bukti_pembayaran')
+                                <div class="invalid-feedback d-block mb-2">{{ $message }}</div>
+                            @enderror
+                            <div id="previewFileWarning" class="alert alert-danger border-0 mb-3 py-2 px-3 d-none" style="border-radius: 8px; font-size: 0.82rem;"></div>
+
+                            <!-- Pratinjau Gambar Bukti Sebelum Dikirim -->
+                            <div id="previewContainer" class="pay-preview-box mb-3 d-none">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2 text-start">
+                                    <div>
+                                        <div class="small fw-bold text-iec">
+                                            <i class="bi bi-eye me-1" aria-hidden="true"></i>Pratinjau Bukti Pembayaran
+                                        </div>
+                                        <div id="previewFileMeta" class="text-iec-muted" style="font-size: 0.76rem;"></div>
+                                    </div>
+                                    <button type="button" id="btnClearPreview" class="btn btn-sm btn-iec-outline text-danger py-1 px-2" style="font-size: 0.76rem;">
+                                        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Ganti Foto
+                                    </button>
+                                </div>
+                                <img id="previewImage" src="" alt="Pratinjau bukti pembayaran">
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="submit" class="btn btn-iec flex-grow-1 py-2 fw-bold">
+                                    <i class="bi bi-upload me-1" aria-hidden="true"></i>Kirim Bukti Pembayaran
+                                </button>
+                                <button type="submit" formaction="{{ route('siswa.pembayaran.metode') }}" formnovalidate class="btn btn-iec-outline py-2">
+                                    Simpan Metode Saja
+                                </button>
                             </div>
                         </div>
                     </form>
-                </section>
-            @endif
-
-        @elseif($kondisi === 'menunggu_konfirmasi_owner')
-            <!-- ========================================================================= -->
-            <!-- KONDISI 4: MENUNGGU KONFIRMASI AKHIR OWNER                                -->
-            <!-- ========================================================================= -->
-            <section class="pay-status-banner pay-status-banner--blue" aria-label="Menunggu Konfirmasi Owner">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="pay-status-icon pay-status-icon--blue" aria-hidden="true">
-                        <i class="bi bi-shield-check"></i>
+                @else
+                    <!-- Ringkasan Nominal & Status Bukti Sudah Dikirim / Terverifikasi -->
+                    <div class="pay-card mb-3">
+                        <div class="pay-step-kicker">Nominal DP &amp; Kelas</div>
+                        <div class="pay-nominal-amount">{{ $nominalDpFormatted }}</div>
+                        <div class="pay-nominal-meta">{{ $kelasInfoLine }}</div>
                     </div>
-                    <div>
-                        <h2 class="fw-bold mb-1" style="font-size: 1.15rem; color: #1E3A5F;">Pemeriksaan Awal Selesai — Menunggu Konfirmasi Owner</h2>
-                        <p class="mb-0" style="font-size: 0.9rem; color: #334E68;">
-                            Admin IEC telah memeriksa bukti pembayaran Anda dan meneruskannya kepada Owner IEC untuk konfirmasi penerimaan dana secara final.
+
+                    <div class="pay-card">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <div class="fw-bold" style="font-size: 1rem; color: #132A1F;">
+                                {{ $statusPembayaran === 'Terverifikasi' ? 'Pembayaran DP Terverifikasi' : 'Bukti Pembayaran Sedang Diverifikasi' }}
+                            </div>
+                            @include('partials.status-badge', ['status' => $statusPembayaran, 'size' => 'sm'])
+                        </div>
+                        <p class="text-iec-secondary mb-3" style="font-size: 0.88rem; line-height: 1.65;">
+                            @if($statusPembayaran === 'Terverifikasi')
+                                Pembayaran DP Anda melalui metode <strong>{{ $metodePembayaran ?: '-' }}</strong> telah diverifikasi valid oleh Admin IEC.
+                            @else
+                                Bukti pembayaran Anda melalui metode <strong>{{ $metodePembayaran ?: '-' }}</strong> telah dikirim dan sedang diperiksa oleh Admin IEC. Anda tidak perlu mengirim bukti yang sama berulang kali.
+                            @endif
                         </p>
-                    </div>
-                </div>
-                <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: #DBEAFE; color: #1E3A8A; font-size: 0.82rem;">
-                    Menunggu Konfirmasi Owner
-                </span>
-            </section>
 
-            <section class="pay-card" aria-label="Ringkasan Transaksi">
-                <h3 class="pay-section-head">
-                    <i class="bi bi-receipt" aria-hidden="true"></i>
-                    <span>Detail Pembayaran</span>
-                </h3>
-                <div class="pay-detail-grid">
-                    <div class="pay-nominal-box">
-                        <div class="pay-nominal-top">
-                            <div class="pay-wallet-icon" aria-hidden="true"><i class="bi bi-wallet2"></i></div>
-                            <div>
-                                <div class="pay-nominal-label">Nominal Pembayaran</div>
-                                <div class="pay-nominal-value">{{ $txNominalFormatted }}</div>
-                            </div>
-                        </div>
-                        <div class="pay-meta-list">
-                            <div class="pay-meta-row"><i class="bi bi-book" aria-hidden="true"></i><span>Jenis Kelas</span><span>:</span><span class="pay-meta-val">{{ $jenisKelas }}</span></div>
-                            <div class="pay-meta-row"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Level</span><span>:</span><span class="pay-meta-val">{{ $levelKelas }}</span></div>
-                            <div class="pay-meta-row"><i class="bi bi-calendar2-week" aria-hidden="true"></i><span>Jadwal</span><span>:</span><span class="pay-meta-val">{{ $hariTampil }}</span></div>
-                            <div class="pay-meta-row"><i class="bi bi-clock" aria-hidden="true"></i><span>Waktu</span><span>:</span><span class="pay-meta-val">{{ $waktuTampil }}</span></div>
-                        </div>
-                    </div>
-                    <div class="pay-info-panel">
-                        <div class="pay-info-table">
-                            <div class="pay-info-line"><span class="text-iec-muted">Jenis Pembayaran</span><span>:</span><span class="fw-bold">{{ $txJenis }}</span></div>
-                            <div class="pay-info-line"><span class="text-iec-muted">Metode Pembayaran</span><span>:</span><span class="fw-bold">{{ $txMetode }}</span></div>
-                            <div class="pay-info-line"><span class="text-iec-muted">Tanggal Pengiriman</span><span>:</span><span class="fw-bold">{{ $txTanggal }}</span></div>
-                            <div class="pay-info-line"><span class="text-iec-muted">Status Pembayaran</span><span>:</span><span class="badge rounded-pill px-3 py-1 fw-bold" style="background: #DBEAFE; color: #1E3A8A;">Menunggu Konfirmasi Owner</span></div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-        @elseif($kondisi === 'menunggu_verifikasi')
-            <!-- ========================================================================= -->
-            <!-- KONDISI 3: MENUNGGU VERIFIKASI ADMIN                                      -->
-            <!-- ========================================================================= -->
-            <section class="pay-status-banner pay-status-banner--amber" aria-label="Menunggu Verifikasi">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="pay-status-icon pay-status-icon--amber" aria-hidden="true">
-                        <i class="bi bi-hourglass-split"></i>
-                    </div>
-                    <div>
-                        <h2 class="fw-bold mb-1" style="font-size: 1.15rem; color: #92400E;">Bukti pembayaran berhasil dikirim</h2>
-                        <p class="mb-0" style="font-size: 0.9rem; color: #78350F;">
-                            Bukti pembayaran Anda sedang diperiksa oleh Admin IEC. Anda tidak perlu mengirim ulang bukti selama proses pemeriksaan berlangsung.
-                        </p>
-                    </div>
-                </div>
-                <span class="badge rounded-pill px-3 py-2 fw-bold" style="background: #FEF3C7; color: #92400E; font-size: 0.82rem;">
-                    Menunggu Verifikasi
-                </span>
-            </section>
-
-            <section class="pay-card" aria-label="Ringkasan Pembayaran Menunggu Verifikasi">
-                <h3 class="pay-section-head">
-                    <i class="bi bi-receipt" aria-hidden="true"></i>
-                    <span>Detail Pembayaran</span>
-                </h3>
-                <div class="pay-detail-grid">
-                    <div class="pay-nominal-box">
-                        <div class="pay-nominal-top">
-                            <div class="pay-wallet-icon" aria-hidden="true"><i class="bi bi-wallet2"></i></div>
-                            <div>
-                                <div class="pay-nominal-label">Nominal Pembayaran</div>
-                                <div class="pay-nominal-value">{{ $txNominalFormatted }}</div>
-                            </div>
-                        </div>
-                        <div class="pay-meta-list">
-                            <div class="pay-meta-row"><i class="bi bi-book" aria-hidden="true"></i><span>Jenis Kelas</span><span>:</span><span class="pay-meta-val">{{ $jenisKelas }}</span></div>
-                            <div class="pay-meta-row"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Level</span><span>:</span><span class="pay-meta-val">{{ $levelKelas }}</span></div>
-                            <div class="pay-meta-row"><i class="bi bi-calendar2-week" aria-hidden="true"></i><span>Jadwal</span><span>:</span><span class="pay-meta-val">{{ $hariTampil }}</span></div>
-                            <div class="pay-meta-row"><i class="bi bi-clock" aria-hidden="true"></i><span>Waktu</span><span>:</span><span class="pay-meta-val">{{ $waktuTampil }}</span></div>
-                        </div>
-                    </div>
-                    <div class="pay-info-panel">
-                        <div class="pay-info-table">
-                            <div class="pay-info-line"><span class="text-iec-muted">Jenis Pembayaran</span><span>:</span><span class="fw-bold">{{ $txJenis }}</span></div>
-                            <div class="pay-info-line"><span class="text-iec-muted">Metode Pembayaran</span><span>:</span><span class="fw-bold">{{ $txMetode }}</span></div>
-                            <div class="pay-info-line"><span class="text-iec-muted">Tanggal Pengiriman</span><span>:</span><span class="fw-bold">{{ $txTanggal }}</span></div>
-                            <div class="pay-info-line"><span class="text-iec-muted">Status Pembayaran</span><span>:</span><span class="badge rounded-pill px-3 py-1 fw-bold" style="background: #FEF3C7; color: #92400E;">Menunggu Verifikasi</span></div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-        @else
-            <!-- ========================================================================= -->
-            <!-- KONDISI 1 (BELUM BAYAR) & KONDISI 2 (PERLU PERBAIKAN + KIRIM ULANG)       -->
-            <!-- ========================================================================= -->
-            @php $isRevisionMode = $kondisi === 'perlu_perbaikan'; @endphp
-
-            <div class="pay-two-col">
-                <!-- KOLOM KIRI: FORM PEMBAYARAN / KIRIM ULANG -->
-                <form action="{{ route('siswa.pembayaran.submit') }}" method="POST" enctype="multipart/form-data" class="pay-stack" id="payMainForm">
-                    @csrf
-
-                    <!-- 1. Pilih Jenis Pembayaran (DP / Lunas) -->
-                    <section class="pay-card">
-                        <h2 class="pay-section-head">
-                            <i class="bi bi-credit-card" aria-hidden="true"></i>
-                            <span>{{ $isRevisionMode ? 'Pembayaran' : 'Pilih Jenis Pembayaran' }}</span>
-                        </h2>
-
-                        @if(!empty($canUploadPelunasan))
-                            <input type="hidden" name="jenis_pembayaran" value="Pelunasan">
-                            <div class="p-3 rounded-3" style="background: #EFF9F3; font-size: 0.88rem;">
-                                Pelunasan Sisa Biaya: <strong class="text-iec">{{ $sisaTagihanFormatted }}</strong>
-                                (Total {{ $totalBiayaFormatted }}, terverifikasi {{ $totalTerverifikasiFormatted }}).
-                            </div>
-                        @else
-                            <div class="pay-choice-grid">
-                                <label class="pay-choice-card {{ $selectedJenis === 'DP' ? 'is-selected' : '' }}" for="jenis_dp">
-                                    <input type="radio" name="jenis_pembayaran" id="jenis_dp" value="DP"
-                                        data-nominal="{{ $nominalDp ?? 0 }}"
-                                        data-formatted="{{ $nominalDpFormatted }}"
-                                        {{ $selectedJenis === 'DP' ? 'checked' : '' }} required>
-                                    <div>
-                                        <div class="pay-choice-title">Bayar DP</div>
-                                        <div class="pay-choice-sub">Uang muka untuk mengamankan kelas ({{ $nominalDpFormatted }}).</div>
-                                    </div>
-                                </label>
-
-                                <label class="pay-choice-card {{ $selectedJenis === 'Lunas' ? 'is-selected' : '' }}" for="jenis_lunas">
-                                    <input type="radio" name="jenis_pembayaran" id="jenis_lunas" value="Lunas"
-                                        data-nominal="{{ $totalBiaya ?? 0 }}"
-                                        data-formatted="{{ $totalBiayaFormatted }}"
-                                        {{ $selectedJenis === 'Lunas' ? 'checked' : '' }} required>
-                                    <div>
-                                        <div class="pay-choice-title">Bayar Lunas</div>
-                                        <div class="pay-choice-sub">Pelunasan seluruh biaya kursus ({{ $totalBiayaFormatted }}).</div>
-                                    </div>
-                                </label>
+                        @if($hasUploadedProof)
+                            <div class="pay-preview-box">
+                                <div class="small fw-semibold text-iec-muted mb-2">Bukti Pembayaran yang Anda Kirim</div>
+                                <img src="{{ route('siswa.pembayaran.bukti') }}" alt="Bukti pembayaran {{ $namaSiswa }}">
                             </div>
                         @endif
-                    </section>
+                    </div>
+                @endif
+            </div>
 
-                    <!-- 2. Pilih Metode Pembayaran (QRIS / Tunai) -->
-                    <section class="pay-card">
-                        <h2 class="pay-section-head">
-                            <i class="bi bi-wallet2" aria-hidden="true"></i>
-                            <span>Pilih Metode Pembayaran</span>
-                        </h2>
-                        <div class="pay-choice-grid">
-                            <label class="pay-choice-card {{ $selectedMethod === 'QRIS' ? 'is-selected' : '' }}" for="metode_qris">
-                                <input type="radio" name="metode_pembayaran" id="metode_qris" value="QRIS" {{ $selectedMethod === 'QRIS' ? 'checked' : '' }} required>
-                                <i class="bi bi-qr-code-scan pay-choice-icon" aria-hidden="true"></i>
-                                <div>
-                                    <div class="pay-choice-title">Bayar dengan QRIS</div>
-                                    <div class="pay-choice-sub">Scan QRIS resmi IEC.</div>
-                                </div>
-                            </label>
+            <!-- KOLOM KANAN: Kartu Panduan QRIS / Tunai -->
+            <div class="col-lg-5">
+                <!-- Panel QRIS (Default) -->
+                <div id="panelQris" class="pay-card">
+                    <h2 class="fw-bold mb-3" style="font-size: 1.05rem; color: #132A1F;">
+                        Cara bayar dengan QRIS
+                    </h2>
 
-                            <label class="pay-choice-card {{ $selectedMethod === 'Tunai' ? 'is-selected' : '' }}" for="metode_tunai">
-                                <input type="radio" name="metode_pembayaran" id="metode_tunai" value="Tunai" {{ $selectedMethod === 'Tunai' ? 'checked' : '' }} required>
-                                <i class="bi bi-shop pay-choice-icon" aria-hidden="true"></i>
-                                <div>
-                                    <div class="pay-choice-title">Bayar Tunai</div>
-                                    <div class="pay-choice-sub">Bayar langsung di kantor IEC.</div>
-                                </div>
-                            </label>
-                        </div>
-                        @error('metode_pembayaran')
-                            <div class="text-danger small mt-2">{{ $message }}</div>
-                        @enderror
-                    </section>
-
-                    <!-- 3. Ringkasan Nominal & Informasi Kelas (Lebar Penuh Kolom Kiri) -->
-                    @php
-                        $sisaDpCalc = max(0, (int) ($totalBiaya ?? 0) - (int) ($nominalDp ?? 0));
-                        $sisaDpFormatted = 'Rp ' . number_format($sisaDpCalc, 0, ',', '.');
-                    @endphp
-                    <section class="pay-nominal-box" aria-label="Nominal Pembayaran">
-                        <div class="pay-nominal-top">
-                            <div class="pay-nominal-top-left">
-                                <div class="pay-wallet-icon" aria-hidden="true"><i class="bi bi-wallet2"></i></div>
-                                <div>
-                                    <div class="pay-nominal-label">Nominal Pembayaran</div>
-                                    <div class="pay-nominal-value" id="displayNominalAmount">{{ $activeNominalFormatted }}</div>
-                                </div>
-                            </div>
-                            <div class="pay-sisa-chip" id="displaySisaChip" data-sisa-dp="Sisa pembayaran: {{ $sisaDpFormatted }}" data-sisa-lunas="Lunas — tanpa sisa pembayaran">
-                                <i class="bi bi-info-circle text-iec" aria-hidden="true"></i>
-                                <span id="displaySisaText">{{ $selectedJenis === 'Lunas' ? 'Lunas — tanpa sisa pembayaran' : 'Sisa pembayaran: ' . $sisaDpFormatted }}</span>
-                            </div>
-                        </div>
-                        <div class="pay-meta-grid">
-                            <div class="pay-meta-row"><i class="bi bi-book" aria-hidden="true"></i><span>Jenis Kelas</span><span>:</span><span class="pay-meta-val">{{ $jenisKelas }}</span></div>
-                            <div class="pay-meta-row"><i class="bi bi-bar-chart-line" aria-hidden="true"></i><span>Level</span><span>:</span><span class="pay-meta-val">{{ $levelKelas }}</span></div>
-                            <div class="pay-meta-row"><i class="bi bi-calendar2-week" aria-hidden="true"></i><span>Jadwal</span><span>:</span><span class="pay-meta-val">{{ $hariTampil }}</span></div>
-                            <div class="pay-meta-row"><i class="bi bi-clock" aria-hidden="true"></i><span>Waktu</span><span>:</span><span class="pay-meta-val">{{ $waktuTampil }}</span></div>
-                        </div>
-                    </section>
-
-                    <!-- 4. Form Unggah / Kirim Ulang Bukti Pembayaran (khusus metode QRIS) -->
-                    <section class="pay-card" id="panelUploadBukti">
-                        <h2 class="pay-section-head mb-1">
-                            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
-                            <span>{{ $isRevisionMode ? 'Kirim Ulang Bukti Pembayaran' : 'Unggah Bukti Pembayaran' }}</span>
-                        </h2>
-                        <p class="text-iec-muted small mb-3">
-                            {{ $isRevisionMode
-                                ? 'Silakan unggah bukti pembayaran baru yang lebih jelas dan sesuai dengan nominal transaksi.'
-                                : 'Unggah foto atau tangkapan layar bukti transaksi QRIS Anda.' }}
-                        </p>
-
-                        <div class="pay-upload-zone">
-                            <label for="bukti_pembayaran" class="d-block mb-2" style="cursor: pointer;">
-                                <i class="bi bi-cloud-arrow-up fs-2 text-iec d-block mb-1" aria-hidden="true"></i>
-                                <span class="fw-bold text-dark d-block" style="font-size: 0.96rem;">Pilih atau seret file bukti pembayaran di sini</span>
-                                <span class="text-iec-muted small">Format: <strong>JPG, JPEG, PNG</strong> &bull; Maksimal <strong>2 MB</strong></span>
-                            </label>
-                            <input
-                                type="file"
-                                id="bukti_pembayaran"
-                                name="bukti_pembayaran"
-                                class="form-control iec-input"
-                                accept=".jpg,.jpeg,.png,image/jpeg,image/png"
-                                required
+                    @if($qrisAvailable)
+                        <div class="pay-qris-frame">
+                            <img
+                                src="{{ route('qris.gambar') }}?v={{ time() }}"
+                                alt="QRIS Resmi International English Course (IEC)"
                             >
+                            <div class="text-iec-muted mt-2" style="font-size: 0.76rem;">
+                                QRIS Resmi International English Course (IEC)
+                            </div>
                         </div>
 
-                        @error('bukti_pembayaran')
-                            <div class="invalid-feedback d-block mt-2">{{ $message }}</div>
-                        @enderror
-                        <div id="previewFileWarning" class="alert alert-danger border-0 mt-2 mb-0 py-2 px-3 d-none small"></div>
-
-                        <div id="previewContainer" class="pay-upload-preview d-none">
-                            <div class="d-flex justify-content-between align-items-center mb-2 text-start">
-                                <div class="small fw-bold text-iec">
-                                    <i class="bi bi-eye me-1" aria-hidden="true"></i>Pratinjau Bukti Pembayaran
-                                    <span id="previewFileMeta" class="text-iec-muted fw-normal ms-1"></span>
-                                </div>
-                                <button type="button" id="btnClearPreview" class="btn btn-sm btn-outline-danger py-0 px-2" style="font-size: 0.75rem;">Ganti</button>
-                            </div>
-                            <img id="previewImage" src="" alt="Pratinjau bukti pembayaran">
-                        </div>
-
-                        <button type="submit" class="pay-submit-btn">
-                            <i class="bi bi-upload" aria-hidden="true"></i>
-                            <span>{{ $isRevisionMode ? 'Kirim Ulang Bukti Pembayaran' : 'Kirim Bukti Pembayaran' }}</span>
-                        </button>
-                    </section>
-                </form>
-
-                <!-- KOLOM KANAN (~35%): PANEL PERLU PERBAIKAN (JIKA REVISI), QRIS/TUNAI & LANGKAH PEMBAYARAN -->
-                <aside class="pay-stack pay-sidebar-col">
-                    @if($isRevisionMode)
-                        <section class="pay-revision-panel" role="alert" aria-label="Bukti Pembayaran Perlu Diperbaiki">
-                            <div class="pay-revision-head">
-                                <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
-                                <span>Perlu Perbaikan</span>
-                            </div>
-                            <div class="fw-bold text-dark mb-1" style="font-size: 0.98rem;">Bukti pembayaran perlu diperbaiki</div>
-                            <p class="small mb-0" style="color: #7F1D1D; line-height: 1.5;">
-                                Bukti pembayaran yang Anda kirimkan belum sesuai. Silakan periksa alasan dari Admin dan unggah bukti pembayaran yang benar.
-                            </p>
-
-                            <div class="pay-revision-reason-box">
-                                <div class="fw-bold text-dark mb-1">Alasan dari Admin:</div>
-                                <div>{{ $alasanPerbaikan }}</div>
-                            </div>
-
-                            <div class="pay-revision-meta">
-                                <div><i class="bi bi-clock me-1 text-danger" aria-hidden="true"></i><strong>Tanggal Pemeriksaan:</strong> {{ $tanggalPemeriksaan }}</div>
-                                <div><i class="bi bi-cash-coin me-1 text-danger" aria-hidden="true"></i><strong>Nominal Pembayaran:</strong> {{ $txNominalFormatted }}</div>
-                                <div><i class="bi bi-credit-card me-1 text-danger" aria-hidden="true"></i><strong>Metode Pembayaran:</strong> {{ $txMetode }}</div>
-                                <div><i class="bi bi-flag me-1 text-danger" aria-hidden="true"></i><strong>Status Transaksi:</strong> <span class="text-danger fw-bold">Perlu Perbaikan</span></div>
-                            </div>
-                        </section>
-                    @endif
-
-                    <!-- Kartu QRIS Resmi IEC (Sejajar dengan Formulir Pembayaran) -->
-                    <section class="pay-qris-box" id="panelQris" aria-label="QRIS Pembayaran">
-                        <div class="pay-section-head mb-1">
-                            <i class="bi bi-qr-code" aria-hidden="true"></i>
-                            <span>QRIS Pembayaran</span>
-                        </div>
-                        @if($qrisAvailable)
-                            <img src="{{ route('qris.gambar') }}?v={{ time() }}" alt="QRIS Resmi International English Course (IEC)">
-                            <div class="text-iec-muted small fw-semibold">QRIS Resmi International English Course (IEC)</div>
-                        @else
-                            <div class="alert alert-warning border-0 mb-0 mt-2 small text-start">
-                                QRIS belum tersedia. Silakan pilih metode <strong>Bayar Tunai</strong> di kantor IEC.
-                            </div>
-                        @endif
-                    </section>
-
-                    <!-- Kartu Petunjuk Pembayaran Tunai (Muncul saat memilih Tunai) -->
-                    <section class="pay-qris-box d-none text-start align-items-start" id="panelTunai" aria-label="Pembayaran Tunai di Kantor IEC">
-                        <div class="pay-section-head mb-2">
-                            <i class="bi bi-shop" aria-hidden="true"></i>
-                            <span>Pembayaran Tunai di Kantor IEC</span>
-                        </div>
-                        <p class="small text-iec-secondary mb-2" style="line-height: 1.55;">
-                            Lakukan pembayaran langsung sebesar <strong class="text-iec js-guide-nominal">{{ $activeNominalFormatted }}</strong> di kantor IEC:
-                        </p>
-                        <div class="small text-dark fw-semibold mb-1">{{ $officeSettings['address'] ?? 'Jln. H. Agussalim No. 150, Kota Parepare' }}</div>
-                        <div class="small text-iec-muted mb-3">{{ $officeSettings['hours'] ?? 'Senin – Sabtu, 14.30 – 20.30 WITA' }}</div>
-                        <div class="p-3 rounded-3 small w-100" style="background: #EFF9F3; color: #085A34; line-height: 1.5;">
-                            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                            Penerimaan uang tunai dicatat langsung oleh <strong>Admin IEC</strong> dan dikonfirmasi oleh <strong>Owner IEC</strong>. Tidak perlu mengunggah bukti QRIS.
-                        </div>
-                    </section>
-
-                    <section class="pay-card" aria-label="Langkah Pembayaran">
-                        <h3 class="pay-section-head">
-                            <i class="bi bi-chat-square-text" aria-hidden="true"></i>
-                            <span>Langkah Pembayaran</span>
-                        </h3>
-                        <ol class="pay-steps-list">
+                        <ol class="pay-guide-list">
                             <li>
-                                <span class="pay-step-num">1</span>
-                                <div>Pilih jenis pembayaran (<strong>Bayar DP</strong> atau <strong>Bayar Lunas</strong>).</div>
+                                <span class="pay-guide-num">1</span>
+                                <div>Buka aplikasi bank atau e-wallet Anda.</div>
                             </li>
                             <li>
-                                <span class="pay-step-num">2</span>
-                                <div>Pilih metode pembayaran (<strong>QRIS</strong> atau <strong>Tunai</strong>).</div>
+                                <span class="pay-guide-num">2</span>
+                                <div>Pilih menu <strong>Scan QRIS</strong>, lalu pindai gambar di atas.</div>
                             </li>
                             <li>
-                                <span class="pay-step-num">3</span>
-                                <div>Lakukan pembayaran sesuai nominal <strong class="text-iec js-guide-nominal">{{ $activeNominalFormatted }}</strong>.</div>
+                                <span class="pay-guide-num">3</span>
+                                <div>Pastikan nama merchant <strong>IEC</strong>, masukkan nominal <strong class="text-iec js-guide-nominal">{{ $activeNominalFormatted }}</strong>, lalu bayar.</div>
                             </li>
                             <li>
-                                <span class="pay-step-num">4</span>
-                                <div>{{ $isRevisionMode ? 'Unggah ulang bukti pembayaran yang jelas (jika menggunakan QRIS).' : 'Unggah bukti pembayaran (jika menggunakan QRIS).' }}</div>
+                                <span class="pay-guide-num">4</span>
+                                <div>Simpan tangkapan layar bukti bayar dan unggah di <strong>Langkah 3</strong>.</div>
                             </li>
                         </ol>
-                    </section>
-                </aside>
-            </div>
-        @endif
-
-        @if($pendaftaran && $paymentTransactions->isNotEmpty())
-            <!-- RIWAYAT TRANSAKSI SISWA (TERISOLASI PER AKUN, BUKTI LAMA TETAP TERSIMPAN) -->
-            <section class="pay-card" aria-label="Riwayat Pembayaran">
-                <h3 class="pay-section-head">
-                    <i class="bi bi-clock-history" aria-hidden="true"></i>
-                    <span>Riwayat Pembayaran</span>
-                </h3>
-                <div class="iec-table-wrap">
-                    <table class="iec-table">
-                        <thead>
-                            <tr>
-                                <th>Tanggal</th>
-                                <th>Jenis</th>
-                                <th>Metode</th>
-                                <th>Nominal Pembayaran</th>
-                                <th>Status Pembayaran</th>
-                                <th>Catatan</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($paymentTransactions as $tx)
-                                <tr>
-                                    <td>{{ $tx->submitted_at ? \Carbon\Carbon::parse($tx->submitted_at)->format('d M Y, H.i') . ' WITA' : ($tx->created_at ? $tx->created_at->format('d M Y, H.i') . ' WITA' : '-') }}</td>
-                                    <td class="fw-semibold">{{ $tx->jenis_pembayaran }}</td>
-                                    <td>{{ $tx->metode_pembayaran ?: '-' }}</td>
-                                    <td class="fw-bold text-iec">Rp {{ number_format((int) $tx->nominal, 0, ',', '.') }}</td>
-                                    <td>@include('partials.status-badge', ['status' => $tx->status, 'size' => 'sm'])</td>
-                                    <td class="small text-iec-muted">{{ $tx->catatan_admin ?: '—' }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                    @else
+                        <div class="alert alert-warning border-0 mb-0" style="border-radius: 10px; font-size: 0.86rem;">
+                            QRIS belum tersedia. Silakan pilih metode <strong>Tunai</strong> atau hubungi Admin IEC untuk informasi pembayaran.
+                        </div>
+                    @endif
                 </div>
-            </section>
-        @endif
+
+                <!-- Panel Tunai (Muncul saat memilih Tunai) -->
+                <div id="panelTunai" class="pay-card d-none">
+                    <h2 class="fw-bold mb-3" style="font-size: 1.05rem; color: #132A1F;">
+                        Cara bayar Tunai di kantor IEC
+                    </h2>
+                    <ol class="pay-guide-list">
+                        <li>
+                            <span class="pay-guide-num">1</span>
+                            <div>Datang ke kantor IEC di <strong>{{ $officeSettings['address'] ?? 'Jln. H. Agussalim No. 150, Kota Parepare' }}</strong> pada jam layanan <strong>{{ $officeSettings['hours'] ?? 'Senin – Sabtu, 14.30 – 20.30 WITA' }}</strong>.</div>
+                        </li>
+                        <li>
+                            <span class="pay-guide-num">2</span>
+                            <div>Sebutkan nama siswa (<strong>{{ $namaSiswa }}</strong>) dan bayar nominal sebesar <strong class="text-iec js-guide-nominal">{{ $activeNominalFormatted }}</strong> kepada Admin IEC.</div>
+                        </li>
+                        <li>
+                            <span class="pay-guide-num">3</span>
+                            <div>Terima <strong>kuitansi pembayaran resmi</strong> dari Admin IEC.</div>
+                        </li>
+                        <li>
+                            <span class="pay-guide-num">4</span>
+                            <div>Foto kuitansi dengan jelas dan unggah di <strong>Langkah 3</strong>.</div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    <!-- Tombol WhatsApp Bantuan Pembayaran -->
+    <div class="mt-4">
+        @include('partials.whatsapp-help-button', [
+            'mode' => 'card',
+            'title' => 'Butuh Bantuan Pembayaran DP?',
+            'description' => 'Jika mengalami kendala saat memindai QRIS, membayar tunai di kantor, atau mengunggah bukti pembayaran, hubungi Admin IEC.',
+            'buttonLabel' => 'Chat Admin via WhatsApp',
+            'message' => 'Halo Admin IEC, saya ' . $namaSiswa . ' ingin bertanya mengenai pembayaran DP kursus.',
+        ])
     </div>
 @endsection
 
 @push('scripts')
 <script>
     (function () {
-        const jenisRadios = document.querySelectorAll('input[name="jenis_pembayaran"]');
-        const metodeRadios = document.querySelectorAll('input[name="metode_pembayaran"]');
-        const nominalEl = document.getElementById('displayNominalAmount');
-        const guideNominals = document.querySelectorAll('.js-guide-nominal');
+        const qrisRadio = document.getElementById('metode_qris');
+        const tunaiRadio = document.getElementById('metode_tunai');
+        const cardQris = document.getElementById('cardMetodeQris');
+        const cardTunai = document.getElementById('cardMetodeTunai');
         const panelQris = document.getElementById('panelQris');
         const panelTunai = document.getElementById('panelTunai');
-        const panelUpload = document.getElementById('panelUploadBukti');
         const fileInput = document.getElementById('bukti_pembayaran');
         const previewContainer = document.getElementById('previewContainer');
         const previewImage = document.getElementById('previewImage');
-        const previewMeta = document.getElementById('previewFileMeta');
-        const previewWarning = document.getElementById('previewFileWarning');
-        const btnClear = document.getElementById('btnClearPreview');
+        const previewFileMeta = document.getElementById('previewFileMeta');
+        const previewFileWarning = document.getElementById('previewFileWarning');
+        const btnClearPreview = document.getElementById('btnClearPreview');
 
-        function syncJenis() {
-            const checked = document.querySelector('input[name="jenis_pembayaran"]:checked');
-            if (!checked) return;
-            const formatted = checked.getAttribute('data-formatted');
-            if (formatted && nominalEl) {
-                nominalEl.textContent = formatted;
-            }
-            if (formatted) {
-                guideNominals.forEach(el => { el.textContent = formatted; });
-            }
-            const sisaChip = document.getElementById('displaySisaChip');
-            const sisaText = document.getElementById('displaySisaText');
-            if (sisaChip && sisaText) {
-                sisaText.textContent = checked.value === 'Lunas'
-                    ? (sisaChip.getAttribute('data-sisa-lunas') || 'Lunas — tanpa sisa pembayaran')
-                    : (sisaChip.getAttribute('data-sisa-dp') || '');
+        function toggleMethodPanels() {
+            if (!qrisRadio || !tunaiRadio) return;
+            if (panelQris) panelQris.classList.add('d-none');
+            if (panelTunai) panelTunai.classList.add('d-none');
+            if (cardQris) cardQris.classList.remove('is-selected');
+            if (cardTunai) cardTunai.classList.remove('is-selected');
+
+            if (qrisRadio.checked) {
+                if (panelQris) panelQris.classList.remove('d-none');
+                if (cardQris) cardQris.classList.add('is-selected');
+            } else if (tunaiRadio.checked) {
+                if (panelTunai) panelTunai.classList.remove('d-none');
+                if (cardTunai) cardTunai.classList.add('is-selected');
             }
         }
 
-        function syncMetode() {
-            const checked = document.querySelector('input[name="metode_pembayaran"]:checked');
-            if (!checked) return;
-            const isTunai = checked.value === 'Tunai';
-            if (panelQris) panelQris.classList.toggle('d-none', isTunai);
-            if (panelTunai) panelTunai.classList.toggle('d-none', !isTunai);
-            if (panelUpload) panelUpload.classList.toggle('d-none', isTunai);
-            if (fileInput) fileInput.required = !isTunai;
+        if (qrisRadio && tunaiRadio) {
+            qrisRadio.addEventListener('change', toggleMethodPanels);
+            tunaiRadio.addEventListener('change', toggleMethodPanels);
+            toggleMethodPanels();
         }
 
-        jenisRadios.forEach(r => r.addEventListener('change', syncJenis));
-        metodeRadios.forEach(r => r.addEventListener('change', syncMetode));
-        syncJenis();
-        syncMetode();
+        // Toggle Bayar DP vs Bayar Lunas (update nominal & tombol salin dinamis)
+        const jenisDp = document.getElementById('jenis_dp');
+        const jenisLunas = document.getElementById('jenis_lunas');
+        const cardJenisDp = document.getElementById('cardJenisDp');
+        const cardJenisLunas = document.getElementById('cardJenisLunas');
+        const displayNominal = document.getElementById('displayNominalAmount');
+        const btnCopy = document.getElementById('btnCopyNominal');
+        const guideNominals = document.querySelectorAll('.js-guide-nominal');
 
-        if (fileInput) {
-            fileInput.addEventListener('change', function () {
-                if (previewWarning) {
-                    previewWarning.classList.add('d-none');
-                    previewWarning.textContent = '';
-                }
-                const file = this.files && this.files[0];
-                if (!file) {
-                    if (previewContainer) previewContainer.classList.add('d-none');
-                    return;
-                }
-                const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg'];
-                if (!allowedTypes.includes(file.type)) {
-                    if (previewWarning) {
-                        previewWarning.textContent = 'Format file tidak didukung. Gunakan JPG, JPEG, atau PNG.';
-                        previewWarning.classList.remove('d-none');
-                    }
-                    this.value = '';
-                    if (previewContainer) previewContainer.classList.add('d-none');
-                    return;
-                }
-                if (file.size > 2 * 1024 * 1024) {
-                    if (previewWarning) {
-                        previewWarning.textContent = 'Ukuran file melebihi batas maksimal 2 MB.';
-                        previewWarning.classList.remove('d-none');
-                    }
-                    this.value = '';
-                    if (previewContainer) previewContainer.classList.add('d-none');
-                    return;
-                }
-                const reader = new FileReader();
-                reader.onload = function (ev) {
-                    if (previewImage) previewImage.src = ev.target.result;
-                    if (previewMeta) previewMeta.textContent = '(' + file.name + ' • ' + Math.round(file.size / 1024) + ' KB)';
-                    if (previewContainer) previewContainer.classList.remove('d-none');
-                };
-                reader.readAsDataURL(file);
+        function syncJenisPembayaran() {
+            if (!jenisDp || !jenisLunas) return;
+            const active = jenisLunas.checked ? jenisLunas : jenisDp;
+            if (cardJenisDp) cardJenisDp.classList.toggle('is-selected', jenisDp.checked);
+            if (cardJenisLunas) cardJenisLunas.classList.toggle('is-selected', jenisLunas.checked);
+
+            const nom = active.getAttribute('data-nominal') || '';
+            const fmt = active.getAttribute('data-formatted') || '';
+            if (displayNominal && fmt) displayNominal.textContent = fmt;
+            if (btnCopy && nom) btnCopy.setAttribute('data-copy-value', nom);
+            guideNominals.forEach(function (el) {
+                if (fmt) el.textContent = fmt;
             });
         }
 
-        if (btnClear && fileInput) {
-            btnClear.addEventListener('click', function () {
+        if (jenisDp && jenisLunas) {
+            jenisDp.addEventListener('change', syncJenisPembayaran);
+            jenisLunas.addEventListener('change', syncJenisPembayaran);
+            syncJenisPembayaran();
+        }
+
+        // Salin Nominal ke Clipboard
+        function bindCopyButton(btn) {
+            if (!btn) return;
+            btn.addEventListener('click', function () {
+                const value = btn.getAttribute('data-copy-value') || '';
+                const defaultLabel = btn.getAttribute('data-default-label') || 'Salin Nominal';
+                if (!value) return;
+
+                function showCopied() {
+                    btn.innerHTML = '<i class="bi bi-check-lg" aria-hidden="true"></i><span>Tersalin!</span>';
+                    btn.classList.remove('btn-iec-outline');
+                    btn.classList.add('btn-iec');
+                    setTimeout(function () {
+                        btn.innerHTML = '<i class="bi bi-clipboard" aria-hidden="true"></i><span>' + defaultLabel + '</span>';
+                        btn.classList.remove('btn-iec');
+                        btn.classList.add('btn-iec-outline');
+                    }, 2000);
+                }
+
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(value).then(showCopied).catch(function () {
+                        fallbackCopy(value);
+                        showCopied();
+                    });
+                } else {
+                    fallbackCopy(value);
+                    showCopied();
+                }
+            });
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+
+        bindCopyButton(document.getElementById('btnCopyNominal'));
+
+        // Pratinjau Gambar Bukti Pembayaran Sebelum Dikirim
+        function resetPreview() {
+            if (previewContainer) previewContainer.classList.add('d-none');
+            if (previewImage) previewImage.src = '';
+            if (previewFileMeta) previewFileMeta.textContent = '';
+            if (previewFileWarning) {
+                previewFileWarning.classList.add('d-none');
+                previewFileWarning.textContent = '';
+            }
+        }
+
+        if (btnClearPreview && fileInput) {
+            btnClearPreview.addEventListener('click', function () {
                 fileInput.value = '';
-                if (previewContainer) previewContainer.classList.add('d-none');
-                if (previewImage) previewImage.src = '';
+                resetPreview();
+                fileInput.focus();
+            });
+        }
+
+        if (fileInput && previewContainer && previewImage) {
+            fileInput.addEventListener('change', function () {
+                const file = this.files && this.files[0];
+                resetPreview();
+                if (!file) return;
+
+                const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+                const maxBytes = 2 * 1024 * 1024;
+                const sizeKb = file.size / 1024;
+                const sizeLabel = sizeKb >= 1024
+                    ? (sizeKb / 1024).toFixed(2) + ' MB'
+                    : Math.round(sizeKb) + ' KB';
+
+                if (previewFileWarning) {
+                    if (validTypes.indexOf(file.type) === -1) {
+                        previewFileWarning.textContent = 'Format file harus JPG, JPEG, atau PNG. Silakan pilih file foto lain.';
+                        previewFileWarning.classList.remove('d-none');
+                        return;
+                    }
+                    if (file.size > maxBytes) {
+                        previewFileWarning.textContent = 'Ukuran file (' + sizeLabel + ') melebihi batas maksimal 2 MB. Silakan perkecil atau pilih foto lain.';
+                        previewFileWarning.classList.remove('d-none');
+                        return;
+                    }
+                }
+
+                if (previewFileMeta) {
+                    previewFileMeta.textContent = file.name + ' (' + sizeLabel + ')';
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewImage.src = e.target.result;
+                    previewContainer.classList.remove('d-none');
+                };
+                reader.readAsDataURL(file);
             });
         }
     })();

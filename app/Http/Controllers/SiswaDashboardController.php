@@ -28,7 +28,7 @@ class SiswaDashboardController extends Controller
         $state = $this->resolveStudentState(Auth::user());
         $service = new WaitingListService();
 
-        $studentLevelId = $state['resolvedLevelId'] ?? $state['pendaftaran']?->level_id;
+        $studentLevelId = $state['pendaftaran']?->level_id;
         $placedKelasId = $state['penempatanRecord']?->kelas_id;
         $programOrder = [
             'children' => 1,
@@ -226,125 +226,43 @@ class SiswaDashboardController extends Controller
             ? $tesPenempatan->jadwalAwal
             : ($pendaftaran ? $pendaftaran->jadwal : null);
 
-        // Evaluasi real-time ketersediaan jadwal awal berdasarkan 7 kriteria IEC:
-        // kategori/level siswa, jadwal awal, status pembukaan Owner, kuota <= 13, penerimaan Aktif, periode < 2 bulan.
-        $matchedInitialClass = null;
-        $statusJadwalAwal = 'Belum Dibuka';
-        if ($resolvedLevel && $jadwalAwal) {
-            $candidateInitialClasses = Kelas::with(['level', 'jadwal'])
-                ->where('level_id', $resolvedLevel->id)
+        $statusJadwalAwal = $tesPenempatan ? $tesPenempatan->status_jadwal_awal : null;
+        if (!$statusJadwalAwal && $resolvedLevel && $jadwalAwal) {
+            $matchClass = Kelas::where('level_id', $resolvedLevel->id)
                 ->where('jadwal_id', $jadwalAwal->id)
                 ->orderByDesc('id')
-                ->get();
-
-            $matchedInitialClass = $candidateInitialClasses->first(
-                fn (Kelas $k) => $waitingListService->isClassAcceptingStudents($k) && $k->jadwal !== null
-            );
-
-            if ($matchedInitialClass) {
-                $statusJadwalAwal = 'Tersedia';
-            } elseif ($candidateInitialClasses->isNotEmpty()) {
-                $latestMatch = $candidateInitialClasses->first();
-                $statusJadwalAwal = $waitingListService->resolveAdmissionStatus($latestMatch);
-            } else {
-                $statusJadwalAwal = 'Belum Dibuka';
-            }
-        } elseif ($tesPenempatan && $tesPenempatan->status_jadwal_awal) {
-            $statusJadwalAwal = $tesPenempatan->status_jadwal_awal;
+                ->first();
+            $statusJadwalAwal = $matchClass
+                ? ($waitingListService->isClassAcceptingStudents($matchClass) ? 'Tersedia' : $waitingListService->resolveAdmissionStatus($matchClass))
+                : 'Belum Dibuka';
         }
-
-        // Jadwal alternatif = kelas aktif di kategori & level sama, selain jadwal awal
-        $alternativeClassesForLevel = $availableClassesForLevel
-            ->filter(fn (Kelas $k) => !$jadwalAwal || (int) $k->jadwal_id !== (int) $jadwalAwal->id)
-            ->values();
 
         $keputusanLocked = $tesPenempatan && $tesPenempatan->keputusan_siswa_at !== null;
         $latestOffer = $state['latestOffer'] ?? null;
-        $statusAlur = ($pendaftaran && Schema::hasColumn('pendaftarans', 'status_alur'))
-            ? $pendaftaran->status_alur
-            : null;
-
         $isCancelledByStudent = $pendaftaran !== null && (
-            $statusAlur === \App\Models\Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA
+            (Schema::hasColumn('pendaftarans', 'status_alur') && $pendaftaran->status_alur === \App\Models\Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA)
             || in_array(mb_strtolower((string) $pendaftaran->status), ['dibatalkan', 'dibatalkan oleh siswa', 'dibatalkan siswa'], true)
         );
-        $isAlreadyAwaitingDpOrFurther = $pendaftaran !== null && (
-            in_array($statusAlur, [
-                \App\Models\Pendaftaran::STATUS_ALUR_MENUNGGU_DP,
-                \App\Models\Pendaftaran::STATUS_ALUR_MENUNGGU_VERIFIKASI_DP,
-                \App\Models\Pendaftaran::STATUS_ALUR_WAITING_LIST,
-                \App\Models\Pendaftaran::STATUS_ALUR_DITEMPATKAN,
-                \App\Models\Pendaftaran::STATUS_ALUR_DIKONFIRMASI,
-            ], true)
-            || !empty($state['hasUploadedProof'])
-            || !empty($state['hasVerifiedDp'])
-            || !empty($state['isInWaitingList'])
-            || !empty($state['isPlaced'])
-        );
-        $isWaitingOpenClass = $pendaftaran !== null && (
-            $statusAlur === \App\Models\Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS
-            || $pendaftaran->status === 'Menunggu Pembukaan Kelas'
-        );
-
         $canSelfSelectSchedule = $pendaftaran !== null
             && $resolvedLevel !== null
             && !$keputusanLocked
-            && !$isAlreadyAwaitingDpOrFurther
-            && !$isWaitingOpenClass
+            && !$state['isPlaced']
+            && !$state['hasVerifiedDp']
             && !$isCancelledByStudent
             && (!$latestOffer || $latestOffer->status_penawaran !== PenawaranJadwal::STATUS_DITERIMA);
 
-        $awaitingTrackOneConfirmation = $pendaftaran !== null
-            && $pendaftaran->status === 'Menunggu Konfirmasi Keikutsertaan'
-            && $pendaftaran->kelas_id !== null;
-
-        $trackOneClass = $awaitingTrackOneConfirmation
-            ? Kelas::with(['level', 'jadwal'])->find($pendaftaran->kelas_id)
-            : null;
-
-        // Kondisi 2: Jadwal awal tersedia & siap dikonfirmasi siswa (tanpa menampilkan Opsi A/B/C)
-        $isInitialScheduleAvailable = ($canSelfSelectSchedule && $matchedInitialClass !== null)
-            || ($awaitingTrackOneConfirmation && $trackOneClass !== null);
-
-        // Kartu Tindakan Pendaftaran (Bagian 2):
-        // Muncul HANYA jika siswa memilih Opsi A (jadwal alternatif), belum mengirim bukti pembayaran, & belum terverifikasi.
-        $hasAnyPaymentSubmission = !empty($state['hasUploadedProof'])
-            || !empty($state['hasPendingTx'])
-            || !empty($state['hasVerifiedDp'])
-            || ($state['paymentTransactions'] ?? collect())->isNotEmpty();
-
-        $choseAlternativeOptionA = $pendaftaran !== null
-            && $statusAlur === \App\Models\Pendaftaran::STATUS_ALUR_MENUNGGU_DP
-            && $pendaftaran->kelas_id !== null
-            && $jadwalAwal !== null
-            && $pendaftaran->jadwal_id !== null
-            && (int) $pendaftaran->jadwal_id !== (int) $jadwalAwal->id;
-
-        $canShowRegistrationActionCard = $pendaftaran !== null
-            && $choseAlternativeOptionA
-            && $statusAlur === \App\Models\Pendaftaran::STATUS_ALUR_MENUNGGU_DP
-            && !$isWaitingOpenClass
-            && !$isCancelledByStudent
-            && !$hasAnyPaymentSubmission
-            && empty($state['isPlaced']);
-
         $state['resolvedLevel'] = $resolvedLevel;
         $state['availableClassesForLevel'] = $availableClassesForLevel;
-        $state['alternativeClassesForLevel'] = $alternativeClassesForLevel;
-        $state['matchedInitialClass'] = $matchedInitialClass ?? $trackOneClass;
-        $state['isInitialScheduleAvailable'] = $isInitialScheduleAvailable;
-        $state['canShowRegistrationActionCard'] = $canShowRegistrationActionCard;
-        $state['hasAnyPaymentSubmission'] = $hasAnyPaymentSubmission;
         $state['canSelfSelectSchedule'] = $canSelfSelectSchedule;
         $state['isCancelledByStudent'] = $isCancelledByStudent;
-        $state['isWaitingOpenClass'] = $isWaitingOpenClass;
-        $state['isAlreadyAwaitingDpOrFurther'] = $isAlreadyAwaitingDpOrFurther;
         $state['isPriorCourseStudent'] = $pendaftaran ? $aturanService->isPriorCourseStudent($pendaftaran) : false;
         $state['tesPenempatan'] = $tesPenempatan;
         $state['jadwalAwal'] = $jadwalAwal;
         $state['statusJadwalAwal'] = $statusJadwalAwal ?: 'Belum Dibuka';
         $state['keputusanLocked'] = $keputusanLocked;
-        $state['awaitingTrackOneConfirmation'] = $awaitingTrackOneConfirmation;
+        $state['awaitingTrackOneConfirmation'] = $pendaftaran !== null
+            && $pendaftaran->status === 'Menunggu Konfirmasi Keikutsertaan'
+            && $pendaftaran->kelas_id !== null;
 
         return view('siswa.penawaran-jadwal', $state);
     }
@@ -586,10 +504,11 @@ class SiswaDashboardController extends Controller
                 ->withErrors(['pembayaran' => $e->getMessage()]);
         }
 
-        $isResubmission = ($state['statusPembayaran'] ?? '') === 'Perlu Perbaikan'
-            || (($state['latestPaymentTx'] ?? null) && $state['latestPaymentTx']->status === \App\Models\PembayaranTransaksi::STATUS_PERLU_PERBAIKAN);
+        // Hanya hapus file lama jika itu bukti revisi (bukan bukti DP yang sudah terverifikasi)
+        if ($jenisPembayaran !== 'Pelunasan' && !$state['hasVerifiedDp'] && $pendaftaran->bukti_pembayaran && Storage::disk('local')->exists($pendaftaran->bukti_pembayaran)) {
+            Storage::disk('local')->delete($pendaftaran->bukti_pembayaran);
+        }
 
-        // Bukti pembayaran lama TIDAK dihapus agar riwayat setiap unggahan tetap tersimpan permanen di pembayaran_transaksis
         $storedPath = $request->file('bukti_pembayaran')->store('private/bukti-pembayaran', 'local');
 
         try {
@@ -608,15 +527,9 @@ class SiswaDashboardController extends Controller
                 ->withErrors(['pembayaran' => $e->getMessage()]);
         }
 
-        if ($isResubmission) {
-            $statusMsg = 'Bukti pembayaran berhasil dikirim ulang. Status pembayaran Anda kini Menunggu Verifikasi.';
-        } elseif ($jenisPembayaran === 'Lunas') {
-            $statusMsg = 'Bukti pembayaran lunas berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi oleh Admin IEC.';
-        } elseif ($jenisPembayaran === 'Pelunasan') {
-            $statusMsg = 'Bukti pembayaran pelunasan berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi oleh Admin IEC.';
-        } else {
-            $statusMsg = 'Bukti pembayaran berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi oleh Admin IEC.';
-        }
+        $statusMsg = $jenisPembayaran === 'DP'
+            ? 'Bukti pembayaran DP berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi DP oleh Admin IEC.'
+            : 'Bukti pembayaran pelunasan berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi Pelunasan oleh Admin IEC.';
 
         return redirect()->route('siswa.pembayaran')->with('success', $statusMsg);
     }
@@ -690,11 +603,7 @@ class SiswaDashboardController extends Controller
                 && $pendaftaran->level_id !== null;
 
             $isPaymentVerified = $payLower === 'terverifikasi';
-            $isPaymentPending = in_array($payLower, [
-                'menunggu pemeriksaan admin',
-                'menunggu konfirmasi owner',
-                'menunggu verifikasi',
-            ], true);
+            $isPaymentPending = $payLower === 'menunggu verifikasi';
             $isPaymentRevision = $payLower === 'perlu perbaikan';
             $isUnpaidDp = in_array($payLower, ['', 'belum bayar', 'menunggu pembayaran', 'menunggu bukti pembayaran'], true);
         } else {
@@ -754,7 +663,7 @@ class SiswaDashboardController extends Controller
         $isPriorCourse = str_contains($riwayatLower, 'pernah') && !str_contains($riwayatLower, 'belum');
         $isAutoLevelBeginner = $pendaftaran !== null && !$isPriorCourse && $pendaftaran->level_id !== null;
         $tesPenempatan = ($pendaftaran && Schema::hasTable('tes_penempatans'))
-            ? \App\Models\TesPenempatan::with(['level', 'jadwal'])->where('pendaftaran_id', $pendaftaran->id)->first()
+            ? \App\Models\TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->first()
             : null;
 
         $isAwaitingOwnerConfirmation = $pendaftaran !== null
@@ -908,20 +817,16 @@ class SiswaDashboardController extends Controller
         $statusSaatIni = $meta['wl_status'];
         $statusDeskripsi = $meta['wl_desc'];
 
-        // Queue Position & SAW Priority (STRICTLY separated from Daftar Minat / Opsi B)
+        // Queue Position strictly derived from SAW ranking in the same class group
         $posisiAntrean = 'Belum tersedia';
-        $posisiAntreanSub = 'Muncul setelah penempatan Owner dan konfirmasi akhir pembayaran';
+        $posisiAntreanSub = 'Muncul setelah penempatan Owner dan verifikasi pembayaran Admin';
         $posisiAntreanTone = 'muted';
-        $posisiKeterangan = 'Posisi antrean belum tersedia. Posisi akan muncul setelah jadwal dikonfirmasi dan pembayaran dikonfirmasi final oleh Owner IEC.';
+        $posisiKeterangan = 'Posisi antrean belum tersedia. Posisi akan muncul setelah Owner menentukan penempatan dan pembayaran DP Anda diverifikasi oleh Admin.';
         $queuePosition = null;
         $queueTotal = 0;
         $queueAhead = null;
         $queueBehind = null;
         $queueProgressPct = 0;
-        $waitingListQueueNumber = null;
-        $sawRank = null;
-        $hasSawCalculated = false;
-        $waitingListJoinedAt = null;
 
         if ($isPlaced) {
             $posisiAntrean = 'Sudah ditempatkan';
@@ -931,69 +836,70 @@ class SiswaDashboardController extends Controller
             $queueProgressPct = 100;
         } elseif ($isInWaitingList && $waitingList) {
             $groupKelasId = $waitingList->kelas_id ?: ($pendaftaran ? $pendaftaran->kelas_id : null);
-            $waitingListJoinedAt = $waitingList->tgl_masuk ?? $waitingList->created_at;
 
             $queueQuery = WaitingList::where('status', 'Menunggu');
             if ($groupKelasId) {
                 $queueQuery->where('kelas_id', $groupKelasId);
             }
 
-            // 1) Nomor Antrean Waiting List (urutan resmi masuk Waiting List pada kelompok kelas yang sama)
-            $chronologicalRows = (clone $queueQuery)
-                ->orderBy('tgl_masuk', 'asc')
+            // Strictly order by SAW ranking (ranking ASC, skor_saw DESC), NEVER registration timestamp
+            $orderedRows = $queueQuery
+                ->orderByRaw('CASE WHEN ranking IS NULL THEN 1 ELSE 0 END ASC')
+                ->orderBy('ranking', 'asc')
+                ->orderByDesc('skor_saw')
                 ->orderBy('id', 'asc')
-                ->get(['id']);
+                ->get(['id', 'ranking']);
 
-            $chronoIdx = $chronologicalRows->search(fn ($row) => (int) $row->id === (int) $waitingList->id);
-            $total = $chronologicalRows->count();
+            $idx = $orderedRows->search(fn ($row) => (int) $row->id === (int) $waitingList->id);
+            $total = $orderedRows->count();
 
-            // 2) Peringkat Prioritas SAW (HANYA dari database jika sudah dihitung, tidak pernah dibuat-buat)
-            $hasSawCalculated = $waitingList->ranking !== null;
-            $sawRank = $hasSawCalculated ? (int) $waitingList->ranking : null;
-
-            if ($chronoIdx !== false && $total > 0) {
-                $waitingListQueueNumber = $chronoIdx + 1;
-                $queuePosition = $hasSawCalculated ? $sawRank : $waitingListQueueNumber;
+            if ($idx !== false && $total > 0) {
+                $queuePosition = $waitingList->ranking !== null ? (int) $waitingList->ranking : ($idx + 1);
                 $queueTotal = $total;
                 $queueAhead = max(0, $queuePosition - 1);
                 $queueBehind = max(0, $queueTotal - $queuePosition);
                 $queueProgressPct = round(($queuePosition / $queueTotal) * 100, 1);
 
                 $posisiAntrean = $queuePosition . ' dari ' . $queueTotal;
-                $posisiAntreanSub = $hasSawCalculated
-                    ? 'Peringkat prioritas SAW pada kelompok kelas yang sama'
-                    : 'Nomor antrean resmi pada kelompok kelas yang sama';
+                $posisiAntreanSub = 'Berdasarkan urutan antrean pada kelompok yang sama';
                 $posisiAntreanTone = 'green';
-                $posisiKeterangan = 'Anda terdaftar resmi dalam Waiting List pada kelompok kelas ini.';
+                $posisiKeterangan = 'Posisi antrean Anda pada kelompok yang sama.';
             }
-        } elseif ($isWaitingClassOpening) {
-            // Daftar Minat (Opsi B): BUKAN Waiting List — tidak mendapat nomor antrean & tidak masuk SAW
-            $posisiAntrean = 'Daftar Minat';
-            $posisiAntreanSub = 'Menunggu pembukaan kelas tanpa pembayaran DP';
-            $posisiAntreanTone = 'amber';
-            $posisiKeterangan = 'Kamu terdaftar dalam Daftar Minat untuk menunggu pembukaan kelas oleh Owner IEC.';
+        } elseif ($isWaitingClassOpening && $waitingList && Schema::hasColumn('waiting_lists', 'level_id') && Schema::hasColumn('waiting_lists', 'jadwal_id') && $waitingList->level_id && $waitingList->jadwal_id) {
+            $orderedOpeningRows = WaitingList::where('status', 'Menunggu Pembukaan Kelas')
+                ->where('level_id', $waitingList->level_id)
+                ->where('jadwal_id', $waitingList->jadwal_id)
+                ->orderBy('tgl_masuk', 'asc')
+                ->orderBy('id', 'asc')
+                ->get(['id']);
+
+            $idx = $orderedOpeningRows->search(fn ($row) => (int) $row->id === (int) $waitingList->id);
+            $total = $orderedOpeningRows->count();
+            if ($idx !== false && $total > 0) {
+                $queuePosition = $idx + 1;
+                $queueTotal = $total;
+                $queueAhead = max(0, $queuePosition - 1);
+                $queueBehind = max(0, $queueTotal - $queuePosition);
+                $queueProgressPct = round(($queuePosition / $queueTotal) * 100, 1);
+
+                $posisiAntrean = $queuePosition . ' dari ' . $queueTotal;
+                $posisiAntreanSub = 'Antrean pembukaan kelompok pada jadwal yang sama';
+                $posisiAntreanTone = 'amber';
+                $posisiKeterangan = 'Posisi antrean pembukaan kelas Anda pada kelompok dan jadwal yang sama.';
+            }
         }
 
-        // Single Source of Truth untuk Kategori Kelas & Level:
-        // 1. Jika sudah ditempatkan resmi di penempatan_kelas -> level kelas penempatan
-        // 2. Jika pendaftaran sudah punya level_id (keputusan Owner atau otomatis Level 1 siswa baru) -> level pendaftaran
-        // 3. Jika tes_penempatans sudah dinilai Owner -> level hasil tes Owner
-        // 4. Fallback ke kelas terhubung hanya bila level_id pendaftaran kosong (tidak pernah default Elementary untuk siswa Pernah)
+        // Class & Schedule details (shown once Owner/test has determined placement, auto-determined for beginners, or when waiting for class opening/choice)
         $assignedKelas = $kelasPenempatan
-            ?: ($pendaftaran && $pendaftaran->kelas ? $pendaftaran->kelas : ($waitingList && $waitingList->kelas ? $waitingList->kelas : null));
+            ?: ($waitingList && $waitingList->kelas ? $waitingList->kelas : ($pendaftaran ? $pendaftaran->kelas : null));
 
-        $assignedLevel = ($kelasPenempatan && $kelasPenempatan->level)
-            ? $kelasPenempatan->level
-            : (($pendaftaran && $pendaftaran->level)
-                ? $pendaftaran->level
-                : (($tesPenempatan && $tesPenempatan->level)
-                    ? $tesPenempatan->level
-                    : ($assignedKelas && $assignedKelas->level ? $assignedKelas->level : null)));
-        $resolvedLevelId = $assignedLevel ? (int) $assignedLevel->id : null;
+        $assignedLevel = ($assignedKelas && $assignedKelas->level)
+            ? $assignedKelas->level
+            : ($pendaftaran && $pendaftaran->level ? $pendaftaran->level : null);
 
         $assignedJadwal = ($assignedKelas && $assignedKelas->jadwal)
             ? $assignedKelas->jadwal
-            : ($pendaftaran && ($hasOwnerPlacement || $isWaitingClassOpening || $isWaitingStudentChoice || $isAwaitingOwnerConfirmation || $isAutoLevelBeginner || ($tesPenempatan && $tesPenempatan->level_id)) ? $pendaftaran->jadwal : null);
+            : ($pendaftaran && ($hasOwnerPlacement || $isWaitingClassOpening || $isWaitingStudentChoice || $isAwaitingOwnerConfirmation || $isAutoLevelBeginner) ? $pendaftaran->jadwal : null);
 
         $kelompokKelas = 'Belum ditentukan';
         $kelompokKelasSub = 'Menunggu penentuan Owner IEC';
@@ -1006,7 +912,7 @@ class SiswaDashboardController extends Controller
         $jadwalPembelajaran = 'Belum ditentukan';
         $penempatanDetail = null;
 
-        if (($hasOwnerPlacement || $isPlaced || $isWaitingClassOpening || $isWaitingStudentChoice || $isAwaitingOwnerConfirmation || $isAutoLevelBeginner || ($tesPenempatan && $tesPenempatan->level_id)) && $assignedLevel) {
+        if (($hasOwnerPlacement || $isPlaced || $isWaitingClassOpening || $isWaitingStudentChoice || $isAwaitingOwnerConfirmation || $isAutoLevelBeginner) && $assignedLevel) {
             $jenisKelas = $assignedLevel->jenis_kelas;
             $levelKelas = $assignedLevel->nama_level;
             $kelompokKelas = trim($jenisKelas . ' ' . $levelKelas);
@@ -1170,31 +1076,6 @@ class SiswaDashboardController extends Controller
         $statusTagihan = $paymentSummary['status_tagihan'];
         $paymentTransactions = $paymentSummary['transactions'];
         $hasPendingTx = (bool) $paymentSummary['has_pending_tx'];
-        $latestPaymentTx = $paymentSummary['latest_tx'] ?? $paymentTransactions->first();
-        $pendingPaymentTx = $paymentSummary['pending_tx'] ?? null;
-
-        // Penentuan 5 kondisi tampilan halaman Pembayaran secara eksklusif dari database
-        $latestTxStatus = $latestPaymentTx ? (string) $latestPaymentTx->status : '';
-        $pendingTxStatus = $pendingPaymentTx ? (string) $pendingPaymentTx->status : '';
-
-        if (
-            $pendingTxStatus === \App\Models\PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER
-            || $latestTxStatus === \App\Models\PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER
-            || $statusPembayaran === \App\Models\PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER
-        ) {
-            $paymentCondition = 'menunggu_konfirmasi_owner';
-        } elseif ($hasPendingTx) {
-            $paymentCondition = 'menunggu_verifikasi';
-        } elseif (
-            $latestTxStatus === \App\Models\PembayaranTransaksi::STATUS_PERLU_PERBAIKAN
-            || $statusPembayaran === 'Perlu Perbaikan'
-        ) {
-            $paymentCondition = 'perlu_perbaikan';
-        } elseif ($isLunas || $hasVerifiedDp || $statusPembayaran === 'Terverifikasi') {
-            $paymentCondition = 'terverifikasi';
-        } else {
-            $paymentCondition = 'belum_bayar';
-        }
 
         $canUploadPayment = $pendaftaran !== null
             && $hasOwnerPlacement
@@ -1216,14 +1097,7 @@ class SiswaDashboardController extends Controller
             && !empty($pendaftaran->bukti_pembayaran)
             && Storage::disk('local')->exists($pendaftaran->bukti_pembayaran);
 
-        $studentPaymentHistories = ($pendaftaran && Schema::hasTable('pembayaran_status_histories'))
-            ? \App\Models\PembayaranStatusHistory::where('pendaftaran_id', $pendaftaran->id)
-                ->orderByDesc('changed_at')
-                ->orderByDesc('id')
-                ->get()
-            : collect();
-
-        $bankSettings = \App\Models\RekeningResmi::activeBankSettings();
+        $bankSettings = config('iec_payment.bank', []);
         $bankConfigured = !empty($bankSettings['name'])
             && !empty($bankSettings['account_holder'])
             && !empty($bankSettings['account_number']);
@@ -1231,144 +1105,6 @@ class SiswaDashboardController extends Controller
 
         $qrisSetting = QrisSetting::current();
         $qrisAvailable = $qrisSetting !== null && $qrisSetting->isAvailableForStudents();
-
-        // Kondisi Halaman Posisi Antrean (5 Kondisi Dinamis sesuai Aturan Bisnis IEC)
-        if ($isPlaced) {
-            $queueCondition = 'sudah_ditempatkan';
-        } elseif ($isWaitingClassOpening) {
-            $queueCondition = 'menunggu_pembukaan_kelas';
-        } elseif ($isInWaitingList && $waitingList && $hasSawCalculated) {
-            $queueCondition = 'menunggu_keputusan_owner';
-        } elseif ($isInWaitingList && $waitingList) {
-            $queueCondition = 'masuk_waiting_list';
-        } else {
-            $queueCondition = 'belum_masuk_waiting_list';
-        }
-
-        // Progress Perjalanan Pendaftaran Vertikal (disesuaikan dengan jalur aktual siswa)
-        if ($queueCondition === 'menunggu_pembukaan_kelas') {
-            // Jalur Opsi B (Daftar Minat): JANGAN tampilkan tahap Pembayaran atau Waiting List
-            $queueJourneySteps = [
-                [
-                    'title' => 'Pendaftaran Diterima',
-                    'desc' => 'Data pendaftaranmu sudah tercatat di sistem IEC.',
-                    'status' => 'done',
-                    'badge' => 'Selesai',
-                ],
-                [
-                    'title' => 'Penentuan Kategori & Level',
-                    'desc' => $jenisKelas !== 'Belum ditentukan'
-                        ? trim($jenisKelas . ' ' . ($levelKelas !== 'Belum ditentukan' ? $levelKelas : ''))
-                        : 'Penyesuaian kategori dan level kelas.',
-                    'status' => 'done',
-                    'badge' => 'Selesai',
-                ],
-                [
-                    'title' => 'Terdaftar di Daftar Minat (Opsi B)',
-                    'desc' => 'Menunggu kelas pada jadwal pilihan awal dibuka tanpa kewajiban pembayaran DP.',
-                    'status' => 'current',
-                    'badge' => 'Sedang Berlangsung',
-                ],
-                [
-                    'title' => 'Pembukaan Kelas oleh Owner',
-                    'desc' => 'Kamu akan menerima kabar lewat WhatsApp dan Notifikasi begitu kelas resmi dibuka.',
-                    'status' => 'pending',
-                    'badge' => 'Menunggu',
-                ],
-            ];
-        } else {
-            $isCancelledState = $stateKey === 'dibatalkan_oleh_siswa';
-            $isRevPay = $paymentCondition === 'perlu_perbaikan';
-            $isPayDone = $isLunas || $hasVerifiedDp || $isInWaitingList || $isPlaced;
-            $isPayActive = !$isPayDone && !$isCancelledState && ($hasOwnerPlacement || in_array($paymentCondition, ['menunggu_verifikasi', 'menunggu_konfirmasi_owner', 'perlu_perbaikan'], true));
-
-            $stepDaftar = $pendaftaran ? 'done' : 'current';
-            $stepPenempatanAwal = !$pendaftaran
-                ? 'pending'
-                : ($isCancelledState ? 'error' : (($hasOwnerPlacement || $isPlaced) ? 'done' : 'current'));
-            $stepPembayaran = $isPayDone
-                ? 'done'
-                : ($isRevPay ? 'error' : ($isPayActive ? 'current' : 'pending'));
-            $stepWaitingList = $isPlaced
-                ? 'done'
-                : ($isInWaitingList ? 'current' : 'pending');
-            $stepKeputusanOwner = $isPlaced
-                ? 'done'
-                : (($isInWaitingList && $hasSawCalculated) ? 'current' : 'pending');
-            $stepKonfirmasi = ($isPlaced && $konfirmasi)
-                ? 'done'
-                : ($isPlaced ? 'current' : 'pending');
-
-            $badgeFor = static fn (string $st): string => match ($st) {
-                'done' => 'Selesai',
-                'current' => 'Sedang Berlangsung',
-                'error' => 'Perlu Tindakan',
-                default => 'Belum Dimulai',
-            };
-
-            $payStepDesc = match ($paymentCondition) {
-                'terverifikasi' => 'Pembayaran telah dikonfirmasi final oleh Owner IEC.',
-                'menunggu_konfirmasi_owner' => 'Pemeriksaan awal Admin selesai, menunggu konfirmasi akhir Owner IEC.',
-                'menunggu_verifikasi' => 'Bukti pembayaran sedang diperiksa oleh Admin IEC.',
-                'perlu_perbaikan' => 'Bukti pembayaran perlu diperbaiki dan diunggah ulang.',
-                default => 'Selesaikan pembayaran setelah jadwal kelas dikonfirmasi.',
-            };
-
-            $wlStepDesc = $isPlaced
-                ? 'Tahap antrean Waiting List selesai.'
-                : ($isInWaitingList
-                    ? ($hasSawCalculated
-                        ? 'Terdaftar di Waiting List dengan hasil prioritas SAW tercatat.'
-                        : 'Terdaftar di Waiting List; menunggu proses perhitungan prioritas SAW.')
-                    : 'Aktif setelah pembayaran dikonfirmasi final oleh Owner IEC.');
-
-            $queueJourneySteps = [
-                [
-                    'title' => 'Pendaftaran Akun & Formulir',
-                    'desc' => $pendaftaran ? 'Data pendaftaran telah tersimpan di IEC.' : 'Lengkapi formulir pendaftaran terlebih dahulu.',
-                    'status' => $stepDaftar,
-                    'badge' => $badgeFor($stepDaftar),
-                ],
-                [
-                    'title' => 'Penentuan Kelas & Jadwal',
-                    'desc' => $isCancelledState
-                        ? 'Pendaftaran dibatalkan oleh siswa.'
-                        : (($hasOwnerPlacement || $isPlaced)
-                            ? trim($jenisKelas . ' ' . ($levelKelas !== 'Belum ditentukan' ? $levelKelas : ''))
-                            : 'Menunggu penawaran atau penentuan kelas dari IEC.'),
-                    'status' => $stepPenempatanAwal,
-                    'badge' => $badgeFor($stepPenempatanAwal),
-                ],
-                [
-                    'title' => 'Pembayaran & Konfirmasi Owner',
-                    'desc' => $payStepDesc,
-                    'status' => $stepPembayaran,
-                    'badge' => $badgeFor($stepPembayaran),
-                ],
-                [
-                    'title' => 'Masuk Waiting List',
-                    'desc' => $wlStepDesc,
-                    'status' => $stepWaitingList,
-                    'badge' => $badgeFor($stepWaitingList),
-                ],
-                [
-                    'title' => 'Penempatan Kelas oleh Owner',
-                    'desc' => $isPlaced
-                        ? 'Owner IEC telah menetapkan penempatan kelasmu.'
-                        : 'Owner menentukan penempatan berdasarkan prioritas dan ketersediaan kelas.',
-                    'status' => $stepKeputusanOwner,
-                    'badge' => $badgeFor($stepKeputusanOwner),
-                ],
-                [
-                    'title' => 'Konfirmasi Keikutsertaan',
-                    'desc' => ($isPlaced && $konfirmasi)
-                        ? 'Konfirmasi keikutsertaan sudah tercatat.'
-                        : 'Konfirmasikan kesediaanmu mengikuti kelas setelah ditempatkan.',
-                    'status' => $stepKonfirmasi,
-                    'badge' => $badgeFor($stepKonfirmasi),
-                ],
-            ];
-        }
 
         return compact(
             'stateKey',
@@ -1396,12 +1132,6 @@ class SiswaDashboardController extends Controller
             'queueAhead',
             'queueBehind',
             'queueProgressPct',
-            'waitingListQueueNumber',
-            'sawRank',
-            'hasSawCalculated',
-            'waitingListJoinedAt',
-            'queueCondition',
-            'queueJourneySteps',
             'kelompokKelas',
             'kelompokKelasSub',
             'kelompokKelasTone',
@@ -1436,9 +1166,6 @@ class SiswaDashboardController extends Controller
             'statusTagihan',
             'paymentTransactions',
             'hasPendingTx',
-            'latestPaymentTx',
-            'pendingPaymentTx',
-            'paymentCondition',
             'hasUploadedProof',
             'bankSettings',
             'bankConfigured',
@@ -1453,9 +1180,7 @@ class SiswaDashboardController extends Controller
             'qrisAvailable',
             'isPriorCourse',
             'isAutoLevelBeginner',
-            'tesPenempatan',
-            'resolvedLevelId',
-            'studentPaymentHistories'
+            'tesPenempatan'
         );
     }
 

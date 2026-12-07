@@ -5,12 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\Level;
-use App\Models\PembayaranStatusHistory;
 use App\Models\PembayaranTransaksi;
 use App\Models\PenawaranJadwal;
 use App\Models\Pendaftaran;
 use App\Models\QrisSetting;
-use App\Models\RekeningResmi;
 use App\Models\TesPenempatan;
 use App\Models\WaitingList;
 use App\Services\AturanPembukaanService;
@@ -158,20 +156,6 @@ class OwnerDashboardController extends Controller
             })
             ->values();
 
-        $pendingOwnerPayments = Schema::hasTable('pembayaran_transaksis')
-            ? PembayaranTransaksi::with([
-                'pendaftaran.siswa',
-                'pendaftaran.level',
-                'pendaftaran.kelas.level',
-                'pendaftaran.kelas.jadwal',
-                'adminReviewer',
-            ])
-                ->where('status', PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER)
-                ->orderBy('admin_reviewed_at')
-                ->orderBy('id')
-                ->get()
-            : collect();
-
         return view('owner.dashboard', compact(
             'totalPendaftar',
             'waitingListCount',
@@ -184,8 +168,7 @@ class OwnerDashboardController extends Controller
             'activeOffers',
             'levels',
             'jadwals',
-            'reopenableKelas',
-            'pendingOwnerPayments'
+            'reopenableKelas'
         ));
     }
 
@@ -306,25 +289,6 @@ class OwnerDashboardController extends Controller
             'periode_mulai.required' => 'Tanggal mulai kelas wajib diisi.',
             'kuota.max' => 'Kapasitas maksimal kelas adalah 13 siswa.',
         ]);
-
-        $rules = $aturanService->getRules();
-        $eval = $aturanService->evaluateGroupEligibility(
-            (int) $validated['level_id'],
-            (int) $validated['jadwal_id'],
-            $rules
-        );
-
-        if ($eval['jumlah_calon_siswa'] < $rules['min_siswa']) {
-            return redirect()->route('owner.dashboard')->withErrors([
-                'kelas' => "Kelas belum dapat dibuka karena jumlah siswa ({$eval['jumlah_calon_siswa']} orang) belum memenuhi syarat minimal {$rules['min_siswa']} siswa.",
-            ]);
-        }
-
-        if (!$eval['kelas_tersedia']) {
-            return redirect()->route('owner.dashboard')->withErrors([
-                'kelas' => $eval['alasan'],
-            ]);
-        }
 
         $peminatNames = Pendaftaran::with('siswa')
             ->where('level_id', (int) $validated['level_id'])
@@ -1021,217 +985,16 @@ class OwnerDashboardController extends Controller
             ->with('success', "Keputusan penempatan untuk {$siswaNama} ({$levelNama}) berhasil disimpan dan status penempatan telah diperbarui.");
     }
 
-    // =========================================================================
-    // WEWENANG KEUANGAN & VERIFIKASI PEMBAYARAN (EKSKLUSIF OWNER)
-    // =========================================================================
-
-    public function verifikasiPembayaran(WaitingListService $service)
-    {
-        $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'status_pembayaran');
-        $hasDetailCols = Schema::hasColumn('pendaftarans', 'metode_pembayaran')
-            && Schema::hasColumn('pendaftarans', 'nominal_dp');
-
-        $pendaftarans = Pendaftaran::with(['siswa', 'level', 'jadwal', 'kelas.level', 'kelas.jadwal', 'verifier'])
-            ->whereNotIn('status', [
-                'Menunggu Pembukaan Kelas',
-                'Menunggu Keputusan Siswa',
-                'Menunggu Konfirmasi Keikutsertaan',
-                'Dibatalkan oleh Siswa',
-                'Dibatalkan',
-            ])
-            ->when($hasEligibilityCols, function ($q) {
-                $q->orderByRaw("CASE WHEN status_pembayaran = 'Menunggu Verifikasi' THEN 0 WHEN status_pembayaran = 'Perlu Perbaikan' THEN 1 WHEN status_pembayaran = 'Menunggu Bukti Pembayaran' THEN 2 WHEN status_pembayaran = 'Belum Bayar' THEN 3 ELSE 4 END ASC");
-            })
-            ->orderByDesc('id')
-            ->get()
-            ->map(function (Pendaftaran $p) use ($service, $hasDetailCols) {
-                $lvl = ($p->kelas && $p->kelas->level) ? $p->kelas->level : $p->level;
-                $jenis = $lvl ? $lvl->jenis_kelas : null;
-                $nominal = ($hasDetailCols && $p->nominal_dp)
-                    ? (int) $p->nominal_dp
-                    : $service->resolveNominalDp($jenis);
-
-                $summary = $service->getPaymentSummary($p);
-                $p->resolved_nominal_dp = $nominal;
-                $p->payment_summary = $summary;
-                $p->resolved_total_biaya = $summary['total_biaya'];
-                $p->resolved_total_terverifikasi = $summary['total_terverifikasi'];
-                $p->resolved_sisa_tagihan = $summary['sisa_tagihan'];
-                $p->resolved_status_tagihan = $summary['status_tagihan'];
-                $p->pending_tx = $summary['pending_tx'];
-                $p->latest_tx = $summary['latest_tx'];
-                $p->has_proof_file = !empty($p->bukti_pembayaran)
-                    && Storage::disk('local')->exists($p->bukti_pembayaran);
-
-                return $p;
-            });
-
-        $histories = Schema::hasTable('pembayaran_status_histories')
-            ? PembayaranStatusHistory::with(['pendaftaran.siswa', 'transaksi', 'actor'])
-                ->orderByDesc('changed_at')
-                ->orderByDesc('id')
-                ->limit(100)
-                ->get()
-            : collect();
-
-        $menungguKonfirmasiOwner = Schema::hasTable('pembayaran_transaksis')
-            ? PembayaranTransaksi::with(['pendaftaran.siswa', 'pendaftaran.level', 'adminReviewer'])
-                ->where('status', PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER)
-                ->orderBy('admin_reviewed_at')
-                ->orderBy('id')
-                ->get()
-            : collect();
-
-        return response()->json([
-            'pendaftarans' => $pendaftarans,
-            'menunggu_konfirmasi_owner' => $menungguKonfirmasiOwner,
-            'histories' => $histories,
-        ]);
-    }
-
-    public function lihatBuktiPembayaran(Pendaftaran $pendaftaran)
-    {
-        if (!$pendaftaran->bukti_pembayaran || !Storage::disk('local')->exists($pendaftaran->bukti_pembayaran)) {
-            abort(404, 'Bukti pembayaran tidak ditemukan.');
-        }
-
-        return Storage::disk('local')->response($pendaftaran->bukti_pembayaran);
-    }
-
-    public function lihatBuktiTransaksi(PembayaranTransaksi $transaksi)
-    {
-        if (!$transaksi->bukti_pembayaran || !Storage::disk('local')->exists($transaksi->bukti_pembayaran)) {
-            abort(404, 'Bukti pembayaran transaksi tidak ditemukan.');
-        }
-
-        return Storage::disk('local')->response($transaksi->bukti_pembayaran);
-    }
-
-    public function prosesVerifikasiPembayaran(Request $request, Pendaftaran $pendaftaran, WaitingListService $service)
-    {
-        $rawKeputusan = (string) $request->input('keputusan', '');
-        $normalizedKeputusan = $rawKeputusan === 'valid' ? 'konfirmasi' : $rawKeputusan;
-        $needsInternalNote = in_array($normalizedKeputusan, ['tahan', 'kembalikan_admin', 'tolak'], true);
-
-        $request->validate([
-            'keputusan' => ['required', 'in:konfirmasi,valid,tahan,kembalikan_admin,tolak'],
-            'catatan_pembayaran' => $needsInternalNote
-                ? ['required', 'string', 'min:5', 'max:500']
-                : ['nullable', 'string', 'max:500'],
-        ], [
-            'keputusan.required' => 'Silakan pilih keputusan konfirmasi Owner.',
-            'keputusan.in' => 'Keputusan Owner harus konfirmasi, tolak, tahan, atau kembalikan_admin.',
-            'catatan_pembayaran.required' => 'Alasan wajib diisi apabila menolak, menahan, atau mengembalikan pembayaran.',
-            'catatan_pembayaran.min' => 'Alasan minimal berisi 5 karakter.',
-        ]);
-
-        $transaksiId = $request->filled('transaksi_id') ? (int) $request->input('transaksi_id') : null;
-
-        try {
-            $service->confirmPaymentByOwner(
-                $pendaftaran,
-                $normalizedKeputusan,
-                $request->input('catatan_pembayaran'),
-                (int) Auth::id(),
-                $transaksiId
-            );
-        } catch (InvalidArgumentException $e) {
-            return redirect()->route('owner.dashboard')
-                ->withErrors(['verifikasi' => $e->getMessage()]);
-        }
-
-        $summaryAfter = $service->getPaymentSummary($pendaftaran->fresh());
-        if ($normalizedKeputusan === 'konfirmasi') {
-            $msg = $summaryAfter['is_lunas']
-                ? 'Pembayaran disetujui oleh Owner. Status tagihan siswa kini Lunas (Terverifikasi).'
-                : 'Pembayaran disetujui oleh Owner (Terverifikasi).';
-        } elseif ($normalizedKeputusan === 'tolak') {
-            $msg = 'Pembayaran ditolak oleh Owner dengan alasan tercatat. Status berubah menjadi Perlu Perbaikan.';
-        } elseif ($normalizedKeputusan === 'kembalikan_admin') {
-            $msg = 'Konfirmasi ditahan dan transaksi dikembalikan ke Admin untuk pemeriksaan ulang.';
-        } else {
-            $msg = 'Konfirmasi pembayaran ditahan oleh Owner dengan catatan pemeriksaan internal.';
-        }
-
-        return redirect()->route('owner.dashboard')->with('success', $msg);
-    }
-
-    public function kelolaRekening()
-    {
-        $rekening = RekeningResmi::activeBankSettings();
-        $daftarRekening = Schema::hasTable('rekening_resmis')
-            ? RekeningResmi::with('updater')->orderByDesc('id')->get()
-            : collect();
-
-        return response()->json([
-            'active' => $rekening,
-            'history' => $daftarRekening,
-        ]);
-    }
-
-    public function simpanRekening(Request $request)
-    {
-        $validated = $request->validate([
-            'nama_bank' => ['required', 'string', 'max:100'],
-            'nama_pemilik' => ['required', 'string', 'max:150'],
-            'nomor_rekening' => ['required', 'string', 'regex:/^[0-9\-\s]{6,40}$/'],
-        ], [
-            'nama_bank.required' => 'Nama bank resmi wajib diisi.',
-            'nama_pemilik.required' => 'Nama pemilik rekening wajib diisi.',
-            'nomor_rekening.required' => 'Nomor rekening resmi wajib diisi.',
-            'nomor_rekening.regex' => 'Format nomor rekening tidak valid (hanya angka/spasi/strip, minimal 6 karakter).',
-        ]);
-
-        DB::transaction(function () use ($validated) {
-            RekeningResmi::where('is_active', true)->update(['is_active' => false]);
-
-            RekeningResmi::create([
-                'nama_bank' => trim($validated['nama_bank']),
-                'nama_pemilik' => trim($validated['nama_pemilik']),
-                'nomor_rekening' => trim($validated['nomor_rekening']),
-                'is_active' => true,
-                'updated_by' => Auth::id(),
-            ]);
-        });
-
-        return redirect()->route('owner.dashboard')
-            ->with('success', 'Informasi rekening resmi IEC berhasil diperbarui oleh Owner.');
-    }
-
-    public function riwayatKeuangan()
-    {
-        $transaksis = Schema::hasTable('pembayaran_transaksis')
-            ? PembayaranTransaksi::with(['pendaftaran.siswa', 'pendaftaran.level', 'adminReviewer', 'verifier'])
-                ->orderByDesc('id')
-                ->get()
-            : collect();
-
-        $histories = Schema::hasTable('pembayaran_status_histories')
-            ? PembayaranStatusHistory::with(['pendaftaran.siswa', 'transaksi', 'actor'])
-                ->orderByDesc('changed_at')
-                ->orderByDesc('id')
-                ->get()
-            : collect();
-
-        return response()->json([
-            'transaksis' => $transaksis,
-            'histories' => $histories,
-        ]);
-    }
-
-    public function pengaturanQris(Request $request)
+    /*
+    |--------------------------------------------------------------------------
+    | Kendali Keuangan Owner: Pengaturan QRIS & Laporan Operasional/Keuangan
+    |--------------------------------------------------------------------------
+    */
+    public function pengaturanQris()
     {
         $qris = QrisSetting::current();
         $qrisHasImage = $qris && $qris->hasImageFile();
         $qrisActive = $qris && $qris->isAvailableForStudents();
-
-        if ($request->wantsJson()) {
-            return response()->json([
-                'qris' => $qris,
-                'has_image' => $qrisHasImage,
-                'is_active' => $qrisActive,
-            ]);
-        }
 
         return view('owner.pengaturan-qris', compact('qris', 'qrisHasImage', 'qrisActive'));
     }
@@ -1248,6 +1011,7 @@ class OwnerDashboardController extends Controller
 
         $setting = QrisSetting::current() ?: new QrisSetting();
         $oldPath = $setting->image_path;
+
         $newPath = $request->file('qris_image')->store('qris', 'public');
 
         $setting->image_path = $newPath;
@@ -1259,23 +1023,15 @@ class OwnerDashboardController extends Controller
             Storage::disk('public')->delete($oldPath);
         }
 
-        $targetRoute = str_contains((string) url()->previous(), '/owner/pengaturan-qris')
-            ? route('owner.pengaturan-qris')
-            : route('owner.dashboard');
-
-        return redirect($targetRoute)
-            ->with('success', 'Gambar QRIS resmi IEC berhasil disimpan dan diaktifkan oleh Owner.');
+        return redirect()->route('owner.pengaturan-qris')
+            ->with('success', 'Gambar QRIS resmi IEC berhasil disimpan dan diaktifkan.');
     }
 
-    public function toggleQris()
+    public function toggleQris(Request $request)
     {
-        $targetRoute = str_contains((string) url()->previous(), '/owner/pengaturan-qris')
-            ? route('owner.pengaturan-qris')
-            : route('owner.dashboard');
-
         $setting = QrisSetting::current();
         if (!$setting || !$setting->hasImageFile()) {
-            return redirect($targetRoute)
+            return redirect()->route('owner.pengaturan-qris')
                 ->withErrors(['qris' => 'Belum ada gambar QRIS yang diunggah. Unggah foto QRIS resmi IEC terlebih dahulu.']);
         }
 
@@ -1284,9 +1040,157 @@ class OwnerDashboardController extends Controller
         $setting->save();
 
         $msg = $setting->is_active
-            ? 'QRIS resmi IEC berhasil diaktifkan oleh Owner.'
-            : 'QRIS resmi IEC berhasil dinonaktifkan oleh Owner.';
+            ? 'QRIS resmi IEC berhasil diaktifkan untuk halaman pembayaran siswa.'
+            : 'QRIS resmi IEC berhasil dinonaktifkan.';
 
-        return redirect($targetRoute)->with('success', $msg);
+        return redirect()->route('owner.pengaturan-qris')->with('success', $msg);
+    }
+
+    public function tampilkanGambarQris()
+    {
+        $setting = QrisSetting::current();
+        if (!$setting || !$setting->hasImageFile()) {
+            abort(404, 'Gambar QRIS tidak ditemukan.');
+        }
+
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        if (!$setting->is_active && (!$user || !$user->hasRole('Owner'))) {
+            abort(404, 'QRIS sedang tidak aktif.');
+        }
+
+        return Storage::disk('public')->response($setting->image_path);
+    }
+
+    public function laporan(Request $request, WaitingListService $service)
+    {
+        $selectedLevelId = $request->filled('level_id') ? (int) $request->input('level_id') : null;
+        $selectedMetode = trim((string) $request->input('metode', ''));
+
+        $levels = Level::orderBy('jenis_kelas')->orderBy('nama_level')->get();
+
+        $totalCalonSiswa = Pendaftaran::when($selectedLevelId, fn ($q) => $q->where('level_id', $selectedLevelId))->count();
+        $totalWaitingList = WaitingList::where('status', 'Menunggu')
+            ->when($selectedLevelId, function ($q) use ($selectedLevelId) {
+                $q->whereHas('pendaftaran', fn ($pq) => $pq->where('level_id', $selectedLevelId));
+            })
+            ->count();
+        $totalKelompokKelas = Kelas::when($selectedLevelId, fn ($q) => $q->where('level_id', $selectedLevelId))->count();
+        $kapasitasMaksimal = 13;
+
+        $hasTxTable = Schema::hasTable('pembayaran_transaksis');
+        $danaTerverifikasi = 0;
+        $txTerverifikasiCount = 0;
+        $danaMenunggu = 0;
+        $txMenungguCount = 0;
+        $danaPerMetode = collect();
+        $transaksiTerbaru = collect();
+        $siswaLunasCount = 0;
+        $siswaDpCount = 0;
+
+        if ($hasTxTable) {
+            $baseTxQuery = PembayaranTransaksi::query()
+                ->when($selectedLevelId, function ($q) use ($selectedLevelId) {
+                    $q->whereHas('pendaftaran', fn ($pq) => $pq->where('level_id', $selectedLevelId));
+                })
+                ->when($selectedMetode !== '', function ($q) use ($selectedMetode) {
+                    $q->where('metode_pembayaran', $selectedMetode);
+                });
+
+            $verifiedQuery = (clone $baseTxQuery)->where('status', PembayaranTransaksi::STATUS_TERVERIFIKASI);
+            $danaTerverifikasi = (int) (clone $verifiedQuery)->sum('nominal');
+            $txTerverifikasiCount = (int) (clone $verifiedQuery)->count();
+
+            $pendingQuery = (clone $baseTxQuery)->where('status', PembayaranTransaksi::STATUS_MENUNGGU_VERIFIKASI);
+            $danaMenunggu = (int) (clone $pendingQuery)->sum('nominal');
+            $txMenungguCount = (int) (clone $pendingQuery)->count();
+
+            $danaPerMetode = (clone $verifiedQuery)
+                ->select('metode_pembayaran', DB::raw('COUNT(*) as jumlah_transaksi'), DB::raw('SUM(nominal) as total_nominal'))
+                ->groupBy('metode_pembayaran')
+                ->orderByDesc('total_nominal')
+                ->get();
+
+            $transaksiTerbaru = (clone $baseTxQuery)
+                ->with(['pendaftaran.siswa', 'pendaftaran.level', 'pendaftaran.kelas.level', 'verifier'])
+                ->latest()
+                ->limit(15)
+                ->get();
+
+            $summaryCache = [];
+            foreach ($transaksiTerbaru as $tx) {
+                if ($tx->pendaftaran) {
+                    $pid = $tx->pendaftaran->id;
+                    if (!isset($summaryCache[$pid])) {
+                        $summaryCache[$pid] = $service->getPaymentSummary($tx->pendaftaran);
+                    }
+                    $tx->tagihan_summary = $summaryCache[$pid];
+                } else {
+                    $tx->tagihan_summary = null;
+                }
+            }
+
+            $verifiedPendaftaranIds = (clone $verifiedQuery)->distinct()->pluck('pendaftaran_id')->filter();
+            if ($verifiedPendaftaranIds->isNotEmpty()) {
+                $verifiedPendaftarans = Pendaftaran::with(['level', 'kelas.level'])
+                    ->whereIn('id', $verifiedPendaftaranIds)
+                    ->get();
+                foreach ($verifiedPendaftarans as $vp) {
+                    $sum = $summaryCache[$vp->id] ?? $service->getPaymentSummary($vp);
+                    if (!empty($sum['is_lunas'])) {
+                        $siswaLunasCount++;
+                    } elseif (!empty($sum['has_verified_dp'])) {
+                        $siswaDpCount++;
+                    }
+                }
+            }
+        }
+
+        // Ringkasan waiting list per level (dinamis dari database)
+        $wlCountsByLevel = WaitingList::where('waiting_lists.status', 'Menunggu')
+            ->join('pendaftarans', 'pendaftarans.id', '=', 'waiting_lists.pendaftaran_id')
+            ->select('pendaftarans.level_id', DB::raw('COUNT(*) as total'))
+            ->groupBy('pendaftarans.level_id')
+            ->pluck('total', 'level_id');
+
+        $wlSummaryRows = $levels
+            ->when($selectedLevelId, fn ($col) => $col->where('id', $selectedLevelId))
+            ->map(function (Level $lvl) use ($wlCountsByLevel) {
+                $count = (int) ($wlCountsByLevel->get($lvl->id) ?? 0);
+                return [
+                    'nama' => trim($lvl->jenis_kelas . ' ' . $lvl->nama_level),
+                    'count' => $count,
+                ];
+            })
+            ->values();
+
+        $maxWlCount = max(1, (int) $wlSummaryRows->max('count'));
+        $wlSummaryRows = $wlSummaryRows->map(function (array $row) use ($maxWlCount) {
+            $row['pct'] = $row['count'] > 0 ? max(8, (int) round(($row['count'] / $maxWlCount) * 100)) : 0;
+            return $row;
+        });
+
+        $qris = QrisSetting::current();
+        $qrisActive = $qris && $qris->isAvailableForStudents();
+
+        return view('owner.laporan', compact(
+            'levels',
+            'selectedLevelId',
+            'selectedMetode',
+            'totalCalonSiswa',
+            'totalWaitingList',
+            'totalKelompokKelas',
+            'kapasitasMaksimal',
+            'danaTerverifikasi',
+            'txTerverifikasiCount',
+            'danaMenunggu',
+            'txMenungguCount',
+            'danaPerMetode',
+            'transaksiTerbaru',
+            'siswaLunasCount',
+            'siswaDpCount',
+            'wlSummaryRows',
+            'qrisActive'
+        ));
     }
 }

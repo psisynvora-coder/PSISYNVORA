@@ -35,7 +35,7 @@ class QrisSetting extends Model
         }
 
         // Jika belum ada record di database tetapi file QRIS resmi IEC sudah tersedia di storage public,
-        // aktifkan otomatis sebagai QRIS resmi default (tetap bisa diganti/dinonaktifkan Admin).
+        // aktifkan otomatis sebagai QRIS resmi default (tetap bisa diganti/dinonaktifkan Owner).
         if (Storage::disk('public')->exists(self::DEFAULT_IMAGE_PATH)) {
             if ($hasTable) {
                 return static::create([

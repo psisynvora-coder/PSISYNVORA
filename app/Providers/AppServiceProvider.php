@@ -3,13 +3,14 @@
 namespace App\Providers;
 
 use App\Models\Notifikasi;
-use App\Models\PembayaranTransaksi;
 use App\Models\PenawaranJadwal;
 use App\Models\Pendaftaran;
+use App\Support\RbacMatrix;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -30,6 +31,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        Role::created(function (Role $role) {
+            RbacMatrix::syncPermissionsForRole($role);
+        });
+
         View::composer('layouts.dashboard', function ($view) {
             $siswaPlacementToast = null;
             $siswaHeaderNotifications = collect();
@@ -108,9 +113,8 @@ class AppServiceProvider extends ServiceProvider
                         ->count();
                 }
             } elseif ($user->hasRole('Owner')) {
-                $ownerPendingPlacement = 0;
                 if (Schema::hasTable('pendaftarans') && Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {
-                    $ownerPendingPlacement = Pendaftaran::where('status', '!=', 'Ditempatkan')
+                    $sidebarBadges['owner_pending'] = Pendaftaran::where('status', '!=', 'Ditempatkan')
                         ->where(function ($q) {
                             $q->where('penempatan_oleh_owner', false)
                                 ->orWhereNull('kelas_id')
@@ -118,12 +122,6 @@ class AppServiceProvider extends ServiceProvider
                         })
                         ->count();
                 }
-
-                $ownerPendingPayments = Schema::hasTable('pembayaran_transaksis')
-                    ? PembayaranTransaksi::where('status', PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER)->count()
-                    : 0;
-
-                $sidebarBadges['owner_pending'] = $ownerPendingPlacement + $ownerPendingPayments;
             }
 
             $view->with(compact('siswaPlacementToast', 'siswaHeaderNotifications', 'adminPlacementToastCount', 'sidebarBadges'));
