@@ -146,6 +146,7 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::post('/kelola-admin/{admin}/status', [AccountSettingsController::class, 'toggleAdminStatus'])->name('admins.status.toggle');
     Route::delete('/kelola-admin/{admin}', [AccountSettingsController::class, 'destroyAdmin'])->name('admins.destroy');
     Route::get('/monitoring', [OwnerDashboardController::class, 'monitoring'])->name('monitoring');
+    Route::post('/monitoring/{kelas}', [OwnerDashboardController::class, 'perbaruiMonitoring'])->name('monitoring.update');
     Route::get('/aturan', [OwnerDashboardController::class, 'aturan'])->name('aturan');
     Route::post('/aturan', [OwnerDashboardController::class, 'simpanAturan'])->name('aturan.save');
     Route::post('/aturan/tes-penempatan', [OwnerDashboardController::class, 'simpanTesPenempatanLangsung'])->name('aturan.tes.store');

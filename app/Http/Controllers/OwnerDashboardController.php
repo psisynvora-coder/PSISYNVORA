@@ -516,38 +516,79 @@ class OwnerDashboardController extends Controller
 
             $statusUjian = $isUjianTerlaksana ? 'Terlaksana' : 'Belum Terlaksana';
             $statusUjianTone = $isUjianTerlaksana ? 'green' : 'gray';
-            $tglUjian = ($examStat && !empty($examStat->tgl_ujian_terakhir))
-                ? $formatDate($examStat->tgl_ujian_terakhir)
-                : '—';
+
+            $rawTglUjian = null;
+            if (Schema::hasColumn('kelas', 'tgl_ujian') && !empty($k->tgl_ujian)) {
+                $rawTglUjian = \Carbon\Carbon::parse($k->tgl_ujian)->toDateString();
+            } elseif ($examStat && !empty($examStat->tgl_ujian_terakhir)) {
+                $rawTglUjian = \Carbon\Carbon::parse($examStat->tgl_ujian_terakhir)->toDateString();
+            }
+            $tglUjian = $rawTglUjian ? $formatDate($rawTglUjian) : '—';
 
             $perluTindakLanjut = ($statusPeriode !== 'Selesai') || (!$isUjianTerlaksana);
 
             $eval = $evalByKelas->get($k->id);
-            $ringkasanUjian = ($examStat && (int) $examStat->total_peserta > 0)
-                ? ((int) $examStat->total_peserta . ' peserta (' . (int) $examStat->total_lulus . ' lulus, ' . max(0, (int) $examStat->total_peserta - (int) $examStat->total_lulus) . ' tidak lulus)')
-                : 'Belum ada data hasil ujian tercatat.';
+            $hasOwnerExamSummary = Schema::hasColumn('kelas', 'jumlah_lulus')
+                && ($k->jumlah_lulus !== null || $k->jumlah_tidak_lulus !== null);
 
-            $catatanEvaluasi = $eval
-                ? trim(($eval->hasil ? 'Hasil: ' . $eval->hasil : '')
+            if ($hasOwnerExamSummary) {
+                $lulusCount = (int) ($k->jumlah_lulus ?? 0);
+                $tidakLulusCount = (int) ($k->jumlah_tidak_lulus ?? 0);
+                $totalPesertaUjian = $lulusCount + $tidakLulusCount;
+                $ringkasanUjian = $totalPesertaUjian . ' peserta (' . $lulusCount . ' lulus, ' . $tidakLulusCount . ' tidak lulus)';
+            } elseif ($examStat && (int) $examStat->total_peserta > 0) {
+                $ringkasanUjian = (int) $examStat->total_peserta . ' peserta (' . (int) $examStat->total_lulus . ' lulus, ' . max(0, (int) $examStat->total_peserta - (int) $examStat->total_lulus) . ' tidak lulus)';
+            } elseif ($isUjianTerlaksana) {
+                $ringkasanUjian = 'Ujian terlaksana (rekap jumlah lulus belum diinput).';
+            } else {
+                $ringkasanUjian = 'Belum ada data hasil ujian tercatat.';
+            }
+
+            $ownerMonitoringNote = (Schema::hasColumn('kelas', 'catatan_monitoring') && !empty($k->catatan_monitoring))
+                ? trim((string) $k->catatan_monitoring)
+                : '';
+
+            if ($eval && $ownerMonitoringNote !== '') {
+                $catatanEvaluasi = trim(($eval->hasil ? 'Hasil: ' . $eval->hasil : '')
                     . ($eval->status ? ' • Status: ' . $eval->status : '')
                     . (!empty($eval->catatan) ? ' — ' . $eval->catatan : ''))
-                : 'Belum ada catatan evaluasi untuk kelompok kelas ini.';
+                    . ' | Catatan Owner: ' . $ownerMonitoringNote;
+            } elseif ($eval) {
+                $catatanEvaluasi = trim(($eval->hasil ? 'Hasil: ' . $eval->hasil : '')
+                    . ($eval->status ? ' • Status: ' . $eval->status : '')
+                    . (!empty($eval->catatan) ? ' — ' . $eval->catatan : ''));
+            } elseif ($ownerMonitoringNote !== '') {
+                $catatanEvaluasi = $ownerMonitoringNote;
+            } else {
+                $catatanEvaluasi = 'Belum ada catatan evaluasi untuk kelompok kelas ini.';
+            }
 
             return [
                 'id' => $k->id,
                 'nama_kelompok' => $namaKelompok,
                 'jadwal' => $jadwalText,
                 'nama_guru' => $k->nama_guru ?: '—',
+                'raw_nama_guru' => $k->nama_guru ?: '',
                 'jumlah_siswa' => (int) ($k->jumlah_siswa ?? 0),
                 'kapasitas' => min((int) ($k->kuota ?? 13), 13),
                 'status_penerimaan' => $service->resolveAdmissionStatus($k),
                 'tgl_mulai' => $formatDate($k->periode_mulai),
                 'tgl_selesai' => $formatDate($k->periode_selesai),
+                'raw_periode_mulai' => $k->periode_mulai ? \Carbon\Carbon::parse($k->periode_mulai)->toDateString() : '',
+                'raw_periode_selesai' => $k->periode_selesai ? \Carbon\Carbon::parse($k->periode_selesai)->toDateString() : '',
+                'raw_status_periode' => in_array($rawPeriode, ['belum dimulai', 'berjalan', 'selesai'], true)
+                    ? ($rawPeriode === 'selesai' ? 'Selesai' : ($rawPeriode === 'belum dimulai' ? 'Belum Dimulai' : 'Berjalan'))
+                    : 'Berjalan',
                 'status_periode' => $statusPeriode,
                 'status_periode_tone' => $statusPeriodeTone,
                 'tgl_ujian' => $tglUjian,
+                'raw_tgl_ujian' => $rawTglUjian ?: '',
+                'raw_status_ujian' => $isUjianTerlaksana ? 'Terlaksana' : 'Belum',
                 'status_ujian' => $statusUjian,
                 'status_ujian_tone' => $statusUjianTone,
+                'raw_jumlah_lulus' => Schema::hasColumn('kelas', 'jumlah_lulus') ? $k->jumlah_lulus : null,
+                'raw_jumlah_tidak_lulus' => Schema::hasColumn('kelas', 'jumlah_tidak_lulus') ? $k->jumlah_tidak_lulus : null,
+                'raw_catatan_monitoring' => $ownerMonitoringNote,
                 'perlu_tindak_lanjut' => $perluTindakLanjut,
                 'ringkasan_ujian' => $ringkasanUjian,
                 'catatan_evaluasi' => $catatanEvaluasi,
@@ -566,6 +607,72 @@ class OwnerDashboardController extends Controller
             'ujianTerlaksanaCount',
             'perluTindakLanjutCount'
         ));
+    }
+
+    public function perbaruiMonitoring(Request $request, Kelas $kelas)
+    {
+        $validated = $request->validate([
+            'nama_guru' => ['nullable', 'string', 'max:120'],
+            'periode_mulai' => ['nullable', 'date'],
+            'periode_selesai' => ['nullable', 'date', 'after_or_equal:periode_mulai'],
+            'status_periode' => ['required', 'in:Belum Dimulai,Berjalan,Selesai'],
+            'status_ujian' => ['required', 'in:Belum,Terlaksana'],
+            'tgl_ujian' => ['nullable', 'date'],
+            'jumlah_lulus' => ['nullable', 'integer', 'min:0', 'max:13'],
+            'jumlah_tidak_lulus' => ['nullable', 'integer', 'min:0', 'max:13'],
+            'catatan_monitoring' => ['nullable', 'string', 'max:500'],
+        ], [
+            'periode_selesai.after_or_equal' => 'Tanggal selesai periode tidak boleh lebih awal dari tanggal mulai.',
+            'status_periode.required' => 'Status periode wajib dipilih.',
+            'status_ujian.required' => 'Status ujian wajib dipilih.',
+            'jumlah_lulus.max' => 'Jumlah siswa lulus maksimal 13 sesuai kapasitas kelas IEC.',
+            'jumlah_tidak_lulus.max' => 'Jumlah siswa tidak lulus maksimal 13 sesuai kapasitas kelas IEC.',
+        ]);
+
+        $updateData = [
+            'nama_guru' => isset($validated['nama_guru']) && trim((string) $validated['nama_guru']) !== ''
+                ? trim((string) $validated['nama_guru'])
+                : null,
+            'periode_mulai' => $validated['periode_mulai'] ?? $kelas->periode_mulai,
+            'periode_selesai' => $validated['periode_selesai'] ?? null,
+            'status_periode' => $validated['status_periode'],
+            'status_ujian' => $validated['status_ujian'],
+        ];
+
+        if ($validated['status_periode'] === 'Selesai') {
+            $updateData['status'] = 'Ditutup';
+        }
+
+        if (Schema::hasColumn('kelas', 'tgl_ujian')) {
+            $updateData['tgl_ujian'] = $validated['status_ujian'] === 'Terlaksana'
+                ? ($validated['tgl_ujian'] ?: now()->toDateString())
+                : ($validated['tgl_ujian'] ?: null);
+        }
+        if (Schema::hasColumn('kelas', 'jumlah_lulus')) {
+            $updateData['jumlah_lulus'] = $validated['status_ujian'] === 'Terlaksana'
+                ? ($validated['jumlah_lulus'] ?? null)
+                : null;
+        }
+        if (Schema::hasColumn('kelas', 'jumlah_tidak_lulus')) {
+            $updateData['jumlah_tidak_lulus'] = $validated['status_ujian'] === 'Terlaksana'
+                ? ($validated['jumlah_tidak_lulus'] ?? null)
+                : null;
+        }
+        if (Schema::hasColumn('kelas', 'catatan_monitoring')) {
+            $updateData['catatan_monitoring'] = isset($validated['catatan_monitoring']) && trim((string) $validated['catatan_monitoring']) !== ''
+                ? trim((string) $validated['catatan_monitoring'])
+                : null;
+        }
+
+        $kelas->update($updateData);
+
+        $kelas->loadMissing('level');
+        $namaKelompok = $kelas->level
+            ? trim($kelas->level->jenis_kelas . ' ' . $kelas->level->nama_level)
+            : 'Kelompok #' . $kelas->id;
+
+        return redirect()->route('owner.monitoring')
+            ->with('success', "Data periode dan ujian untuk {$namaKelompok} berhasil diperbarui.");
     }
 
     public function evaluasi(Request $request, WaitingListService $service, AturanPembukaanService $aturanService)

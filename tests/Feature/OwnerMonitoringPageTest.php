@@ -192,4 +192,66 @@ class OwnerMonitoringPageTest extends TestCase
             ->assertRedirect(route('owner.evaluasi'))
             ->assertSessionHas('success');
     }
+
+    public function test_owner_can_update_period_and_exam_monitoring_and_non_owner_is_forbidden(): void
+    {
+        $owner = $this->createOwner();
+        Role::firstOrCreate(['name' => 'Admin']);
+        $admin = User::create([
+            'name' => 'Admin Test',
+            'username' => 'admin_mon_test',
+            'email' => 'admin-mon@iec.test',
+            'status' => 'aktif',
+            'password' => bcrypt('password123'),
+        ]);
+        $admin->assignRole('Admin');
+
+        $level = Level::create(['jenis_kelas' => 'Children', 'nama_level' => 'Level 1']);
+        $jadwal = Jadwal::create([
+            'hari' => 'Selasa/Kamis/Sabtu',
+            'jam_mulai' => '16:30:00',
+            'jam_selesai' => '18:00:00',
+            'deskripsi' => 'Sel/Kam/Sab 16.30–18.00',
+        ]);
+        $kelas = Kelas::create([
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'kuota' => 13,
+            'jumlah_siswa' => 10,
+            'periode_mulai' => '2026-09-01',
+            'periode_selesai' => '2026-11-30',
+            'status_periode' => 'Berjalan',
+            'status_ujian' => 'Belum',
+            'status' => 'Dibuka',
+        ]);
+
+        // Admin ditolak 403
+        $this->actingAs($admin)->post(route('owner.monitoring.update', $kelas->id), [
+            'status_periode' => 'Selesai',
+            'status_ujian' => 'Terlaksana',
+        ])->assertForbidden();
+
+        // Owner memperbarui periode, tanggal ujian, & rekap kelulusan
+        $this->actingAs($owner)->post(route('owner.monitoring.update', $kelas->id), [
+            'nama_guru' => 'Miss Diana',
+            'periode_mulai' => '2026-09-01',
+            'periode_selesai' => '2026-11-30',
+            'status_periode' => 'Selesai',
+            'status_ujian' => 'Terlaksana',
+            'tgl_ujian' => '2026-11-28',
+            'jumlah_lulus' => 9,
+            'jumlah_tidak_lulus' => 1,
+            'catatan_monitoring' => '9 siswa lulus ke Children Level 2.',
+        ])->assertRedirect(route('owner.monitoring'))->assertSessionHas('success');
+
+        $resp = $this->actingAs($owner)->get(route('owner.monitoring'));
+        $resp->assertOk();
+        $resp->assertSee('Miss Diana');
+        $resp->assertSee('28 Nov 2026');
+        $resp->assertSee('10 peserta (9 lulus, 1 tidak lulus)');
+        $resp->assertSee('9 siswa lulus ke Children Level 2.');
+        $resp->assertViewHas('periodeSelesaiCount', 1);
+        $resp->assertViewHas('ujianTerlaksanaCount', 1);
+        $resp->assertViewHas('perluTindakLanjutCount', 0);
+    }
 }

@@ -9,8 +9,9 @@ class Kelas extends Model
     protected $table = 'kelas';
     protected $fillable = [
         'level_id', 'jadwal_id', 'nama_guru', 'kuota', 'jumlah_siswa',
-        'periode_mulai', 'periode_selesai', 'status_periode', 'status_ujian', 'status',
-        'owner_approved_reopen', 'opened_notified_at',
+        'periode_mulai', 'periode_selesai', 'status_periode', 'status_ujian',
+        'tgl_ujian', 'jumlah_lulus', 'jumlah_tidak_lulus', 'catatan_monitoring',
+        'status', 'owner_approved_reopen', 'opened_notified_at',
     ];
 
     protected $casts = [

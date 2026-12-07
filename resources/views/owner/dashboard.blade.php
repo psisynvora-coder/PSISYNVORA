@@ -7,494 +7,1044 @@
     @include('partials.sidebar-owner')
 @endsection
 
+@push('styles')
+<style>
+    .own-wrap {
+        width: 100%;
+        max-width: 1220px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+    }
+
+    /* 1. HEADER BANNER SAMBUTAN OWNER */
+    .own-hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 18px;
+        background: linear-gradient(112deg, #F6FBF8 0%, #EDF8F1 56%, #E2F3E8 100%);
+        border: 1px solid #DCECE2;
+        padding: 1.25rem 1.65rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+        box-shadow: 0 4px 14px rgba(19, 42, 31, 0.03);
+    }
+
+    .own-hero-text {
+        position: relative;
+        z-index: 2;
+        border-left: 4px solid #097A4A;
+        padding-left: 1rem;
+        min-width: 0;
+    }
+
+    .own-hero-title {
+        font-size: clamp(1.32rem, 1.5vw + 0.85rem, 1.72rem);
+        font-weight: 800;
+        color: #132A3A;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        margin: 0 0 0.22rem 0;
+    }
+
+    .own-hero-greet {
+        font-size: clamp(0.92rem, 0.35vw + 0.84rem, 1.04rem);
+        font-weight: 700;
+        color: #097A4A;
+        margin: 0 0 0.2rem 0;
+    }
+
+    .own-hero-sub {
+        font-size: clamp(0.82rem, 0.2vw + 0.78rem, 0.9rem);
+        color: #4A5E54;
+        margin: 0;
+        line-height: 1.48;
+        max-width: 660px;
+    }
+
+    .own-hero-art {
+        position: relative;
+        z-index: 1;
+        flex-shrink: 0;
+        width: 310px;
+        max-width: 36%;
+        margin: -1.25rem -1.65rem -1.25rem 0;
+        align-self: stretch;
+        display: flex;
+        align-items: flex-end;
+        justify-content: flex-end;
+        pointer-events: none;
+    }
+
+    .own-hero-art svg {
+        width: 100%;
+        height: 100%;
+        min-height: 108px;
+        display: block;
+    }
+
+    /* 2. EMPAT KARTU STATISTIK PASTEL */
+    .own-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .own-stat-card {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 1.1rem 1.25rem;
+        border-radius: 16px;
+        text-decoration: none;
+        border: 1px solid transparent;
+        box-shadow: 0 3px 10px rgba(19, 42, 31, 0.03);
+        transition: transform 0.16s ease, box-shadow 0.16s ease;
+        min-width: 0;
+    }
+
+    .own-stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(19, 42, 31, 0.065);
+    }
+
+    .own-stat-card--green { background: #EDF9F1; border-color: #D6EFE0; }
+    .own-stat-card--cream { background: #FEF6E6; border-color: #F6E2BA; }
+    .own-stat-card--blue  { background: #EFF2FE; border-color: #DBE2FA; }
+    .own-stat-card--mint  { background: #EEF8F3; border-color: #D5ECE0; }
+
+    .own-stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+
+    .own-stat-card--green .own-stat-icon,
+    .own-stat-card--mint .own-stat-icon  { background: rgba(9, 122, 74, 0.13); color: #097A4A; }
+    .own-stat-card--cream .own-stat-icon { background: rgba(217, 119, 6, 0.14); color: #B45309; }
+    .own-stat-card--blue .own-stat-icon  { background: rgba(67, 56, 202, 0.12); color: #3730A3; }
+
+    .own-stat-label {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #374F43;
+        line-height: 1.25;
+        margin-bottom: 0.2rem;
+    }
+
+    .own-stat-num {
+        font-size: 1.62rem;
+        font-weight: 800;
+        color: #132A3A;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    .own-stat-sub {
+        font-size: 0.72rem;
+        color: #5C7066;
+        margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* 3. KARTU KONTEN MODERN */
+    .own-card {
+        background: #FFFFFF;
+        border: 1px solid #E1ECE5;
+        border-radius: 18px;
+        padding: 1.3rem 1.45rem;
+        box-shadow: 0 4px 14px rgba(19, 42, 31, 0.035);
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .own-card-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 0.9rem;
+    }
+
+    .own-card-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 1rem;
+        font-weight: 800;
+        color: #132A3A;
+        margin: 0;
+        line-height: 1.3;
+    }
+
+    .own-card-title i {
+        color: #097A4A;
+        font-size: 1.08rem;
+        flex-shrink: 0;
+    }
+
+    .own-card-sub {
+        font-size: 0.81rem;
+        color: #5C6E64;
+        margin: 0.25rem 0 0 0;
+        line-height: 1.45;
+    }
+
+    .own-pill-soft {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.3rem 0.78rem;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .own-pill-soft--mint {
+        background: #E8F6EE;
+        color: #085A34;
+        border: 1px solid #CBE7D6;
+    }
+
+    .own-pill-soft--rose {
+        background: #FEE2E2;
+        color: #B91C1C;
+        border: 1px solid #FECACA;
+    }
+
+    .own-pill-soft--blue {
+        background: #DBEAFE;
+        color: #1D4ED8;
+        border: 1px solid #BFDBFE;
+    }
+
+    .own-btn-pill {
+        background-color: #06523A;
+        color: #FFFFFF;
+        border: 1px solid #06523A;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 0.83rem;
+        padding: 0.5rem 1.15rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .own-btn-pill:hover,
+    .own-btn-pill:focus {
+        background-color: #097A4A;
+        border-color: #097A4A;
+        color: #FFFFFF;
+        transform: translateY(-1px);
+    }
+
+    /* 4. GRID 2 KOLOM TENGAH */
+    .own-row-mid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        gap: 1.15rem;
+        align-items: stretch;
+    }
+
+    /* 5. TABEL BERSIH & PROPORSIONAL */
+    .own-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 12px;
+    }
+
+    .own-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 0.84rem;
+        margin: 0;
+    }
+
+    .own-table thead th {
+        background-color: #EFF7F2;
+        color: #1D4433;
+        font-weight: 700;
+        font-size: 0.77rem;
+        letter-spacing: 0.015em;
+        padding: 10px 13px;
+        border-bottom: 1px solid #DCEBE2;
+        white-space: nowrap;
+    }
+
+    .own-table thead th:first-child {
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+    }
+
+    .own-table thead th:last-child {
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
+    }
+
+    .own-table tbody td {
+        padding: 12px 13px;
+        vertical-align: middle;
+        border-bottom: 1px solid #EEF4F0;
+        color: #1E3228;
+    }
+
+    .own-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .own-table tbody tr:hover td {
+        background-color: #F8FCF9;
+    }
+
+    .own-empty-box {
+        text-align: center;
+        padding: 2rem 1rem;
+        color: #6B7D74;
+        font-size: 0.86rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        flex: 1;
+    }
+
+    .own-empty-box i {
+        font-size: 1.75rem;
+        color: #A3C1B1;
+    }
+
+    /* 6. RINGKASAN WAITING LIST (8 KARTU KECIL) */
+    .own-wl-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    .own-wl-tile {
+        background: #F8FBF9;
+        border: 1px solid #E3EFE8;
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .own-wl-tile:hover {
+        border-color: #B9DEC8;
+        background: #F2FAF5;
+    }
+
+    .own-wl-tile-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .own-wl-name {
+        font-size: 0.83rem;
+        font-weight: 700;
+        color: #1F362B;
+        line-height: 1.25;
+    }
+
+    .own-wl-count {
+        font-size: 0.96rem;
+        font-weight: 800;
+        color: #132A3A;
+        min-width: 24px;
+        text-align: right;
+    }
+
+    .own-wl-tile.has-items .own-wl-count {
+        color: #097A4A;
+    }
+
+    .own-wl-bar {
+        height: 4px;
+        width: 100%;
+        border-radius: 999px;
+        background: #E4EFE8;
+        overflow: hidden;
+    }
+
+    .own-wl-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: #097A4A;
+    }
+
+    /* Alert Pemberitahuan Pembayaran */
+    .own-pay-alert {
+        background: #EFF6FF;
+        border: 1px solid #BFDBFE;
+        border-left: 4px solid #2563EB;
+        border-radius: 14px;
+        padding: 0.95rem 1.2rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    /* 7. RESPONSIVE BREAKPOINTS */
+    @media (max-width: 1199.98px) {
+        .own-row-mid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 991.98px) {
+        .own-stats-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .own-wl-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .own-hero-art {
+            width: 220px;
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .own-hero {
+            padding: 1.1rem 1.15rem;
+        }
+
+        .own-hero-art {
+            display: none;
+        }
+
+        .own-card {
+            padding: 1.05rem 1rem;
+            border-radius: 15px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .own-stats-grid {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .own-wl-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
-    <div class="iec-banner">
-        <h1>Dashboard Owner</h1>
-        <p>Monitoring operasional IEC, pemeriksaan ketersediaan kelas, penawaran penempatan, dan tindak lanjut perubahan jadwal siswa.</p>
-    </div>
+    <div class="own-wrap">
+        <!-- 1. HEADER SAMBUTAN OWNER -->
+        <section class="own-hero" aria-label="Sambutan Dashboard Owner">
+            <div class="own-hero-text">
+                <h1 class="own-hero-title">Dashboard Owner</h1>
+                <p class="own-hero-greet">Selamat datang, {{ Auth::user()->name ?? 'Owner IEC' }}</p>
+                <p class="own-hero-sub">
+                    Monitoring operasional IEC, pemeriksaan ketersediaan kelas, penawaran penempatan, dan tindak lanjut perubahan jadwal siswa.
+                </p>
+            </div>
+            <div class="own-hero-art" aria-hidden="true">
+                <svg viewBox="0 0 360 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMax meet">
+                    <path d="M12 120C72 86 152 80 232 98C288 110 330 92 360 76V120H12Z" fill="#097A4A" opacity="0.14"/>
+                    <path d="M118 120V82H134V72L139 62L144 72V82H166V120H118Z" fill="#7AC79A" opacity="0.5"/>
+                    <path d="M236 120V38L244 20L250 6L256 20L264 38V120H236Z" fill="#6BBF8E" opacity="0.78"/>
+                    <rect x="240" y="44" width="20" height="20" rx="2" fill="#06523A" opacity="0.58"/>
+                    <circle cx="250" cy="54" r="6.5" fill="#FEF3C7"/>
+                    <g transform="translate(174, 74)">
+                        <rect x="0" y="6" width="52" height="30" rx="6" fill="#DC2626"/>
+                        <rect x="5" y="10" width="11" height="8" rx="2" fill="#FEE2E2"/>
+                        <rect x="19" y="10" width="11" height="8" rx="2" fill="#FEE2E2"/>
+                        <rect x="33" y="10" width="13" height="8" rx="2" fill="#FEE2E2"/>
+                        <circle cx="12" cy="37" r="4.5" fill="#1E293B"/>
+                        <circle cx="40" cy="37" r="4.5" fill="#1E293B"/>
+                    </g>
+                    <line x1="296" y1="100" x2="306" y2="30" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
+                    <g transform="translate(306, 32) rotate(8)">
+                        <rect x="0" y="0" width="42" height="26" rx="3" fill="#1E3A8A"/>
+                        <path d="M0 0L42 26M42 0L0 26" stroke="#FFFFFF" stroke-width="4.5"/>
+                        <path d="M0 0L42 26M42 0L0 26" stroke="#DC2626" stroke-width="1.8"/>
+                        <path d="M21 0V26M0 13H42" stroke="#FFFFFF" stroke-width="7"/>
+                        <path d="M21 0V26M0 13H42" stroke="#DC2626" stroke-width="3.6"/>
+                    </g>
+                </svg>
+            </div>
+        </section>
 
-    @include('partials.flash-alerts')
+        @include('partials.flash-alerts')
 
-    @if(isset($pendingOwnerPayments) && $pendingOwnerPayments->isNotEmpty())
-        <div class="alert d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 border-0 shadow-sm"
-             role="alert"
-             style="background: #EFF6FF; border-left: 4px solid #2563EB !important; border-radius: 14px; padding: 0.9rem 1.15rem;">
-            <div class="d-flex align-items-center gap-3">
-                <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
-                      style="width: 38px; height: 38px; background: #DBEAFE; color: #1D4ED8; flex-shrink: 0;">
-                    <i class="bi bi-bell-fill" aria-hidden="true"></i>
-                </span>
+        @if(isset($pendingOwnerPayments) && $pendingOwnerPayments->isNotEmpty())
+            <div class="own-pay-alert" role="alert">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle"
+                          style="width: 38px; height: 38px; background: #DBEAFE; color: #1D4ED8; flex-shrink: 0;">
+                        <i class="bi bi-bell-fill" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                        <div class="fw-bold" style="color: #1E3A8A; font-size: 0.92rem;">
+                            Pemberitahuan Pengajuan Pembayaran dari Admin
+                        </div>
+                        <div style="color: #334155; font-size: 0.84rem;">
+                            Terdapat <strong>{{ $pendingOwnerPayments->count() }}</strong> pembayaran yang telah diperiksa Admin dan menunggu keputusan final Owner.
+                        </div>
+                    </div>
+                </div>
+                <a href="#section-konfirmasi-pembayaran" class="btn btn-sm btn-iec fw-semibold">
+                    <i class="bi bi-arrow-down-circle me-1" aria-hidden="true"></i>Periksa Pengajuan
+                </a>
+            </div>
+        @endif
+
+        <!-- 2. EMPAT KARTU STATISTIK -->
+        <section class="own-stats-grid" aria-label="Ringkasan Statistik Owner">
+            <a href="#section-penawaran-pertama" class="own-stat-card own-stat-card--green">
+                <div class="own-stat-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
+                <div class="min-w-0">
+                    <div class="own-stat-label">Calon Siswa</div>
+                    <div class="own-stat-num">{{ $totalPendaftar }}</div>
+                    <div class="own-stat-sub">Total pendaftaran masuk</div>
+                </div>
+            </a>
+
+            <a href="#section-penawaran-pertama" class="own-stat-card own-stat-card--cream">
+                <div class="own-stat-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></div>
+                <div class="min-w-0">
+                    <div class="own-stat-label">Menunggu Penawaran</div>
+                    <div class="own-stat-num">{{ $menungguOwnerCount }}</div>
+                    <div class="own-stat-sub">Belum diberi penawaran</div>
+                </div>
+            </a>
+
+            <a href="#section-ubah-jadwal" class="own-stat-card own-stat-card--blue">
+                <div class="own-stat-icon" aria-hidden="true"><i class="bi bi-calendar2-event"></i></div>
+                <div class="min-w-0">
+                    <div class="own-stat-label">Ubah Jadwal</div>
+                    <div class="own-stat-num">{{ $scheduleChangeRequests->count() }}</div>
+                    <div class="own-stat-sub">Menunggu tindak lanjut</div>
+                </div>
+            </a>
+
+            <a href="{{ route('owner.monitoring') }}" class="own-stat-card own-stat-card--mint">
+                <div class="own-stat-icon" aria-hidden="true"><i class="bi bi-layers"></i></div>
+                <div class="min-w-0">
+                    <div class="own-stat-label">Kelompok Aktif</div>
+                    <div class="own-stat-num">{{ $kelompokAktifCount }}</div>
+                    <div class="own-stat-sub">Menerima siswa (maks. 13)</div>
+                </div>
+            </a>
+        </section>
+
+        <!-- 3. KONFIRMASI PEMBAYARAN DARI ADMIN -->
+        <section id="section-konfirmasi-pembayaran" class="own-card" aria-label="Konfirmasi Pembayaran dari Admin">
+            <div class="own-card-head">
                 <div>
-                    <div class="fw-bold" style="color: #1E3A8A; font-size: 0.92rem;">
-                        Pemberitahuan Pengajuan Pembayaran dari Admin
-                    </div>
-                    <div style="color: #334155; font-size: 0.84rem;">
-                        Terdapat <strong>{{ $pendingOwnerPayments->count() }}</strong> pembayaran yang telah diperiksa Admin dan menunggu keputusan final Owner.
-                    </div>
+                    <h2 class="own-card-title">
+                        <i class="bi bi-credit-card-2-front" aria-hidden="true"></i>
+                        <span>Konfirmasi Pembayaran dari Admin ({{ isset($pendingOwnerPayments) ? $pendingOwnerPayments->count() : 0 }})</span>
+                    </h2>
+                    <p class="own-card-sub">
+                        Daftar pembayaran yang telah diperiksa dan diajukan oleh Admin. Pastikan dana benar-benar diterima sebelum menekan <strong>Setujui Pembayaran</strong>.
+                    </p>
                 </div>
+                <span class="own-pill-soft own-pill-soft--mint">Menunggu Konfirmasi Owner</span>
             </div>
-            <a href="#section-konfirmasi-pembayaran" class="btn btn-sm btn-iec fw-semibold">
-                <i class="bi bi-arrow-down-circle me-1" aria-hidden="true"></i>Periksa Pengajuan
-            </a>
-        </div>
-    @endif
 
-    <!-- 4 Dynamic Stat Cards (Bisa diklik dengan ikon & label singkat) -->
-    <div class="row g-3 mb-4">
-        <div class="col-sm-6 col-xl-3">
-            <a href="#section-penawaran-pertama" class="iec-stat-link">
-                <div class="iec-stat-card d-flex align-items-start gap-3">
-                    <i class="bi bi-people-fill text-iec fs-4 mt-1" aria-hidden="true"></i>
-                    <div>
-                        <div class="iec-stat-label">CALON SISWA</div>
-                        <div class="iec-stat-value">{{ $totalPendaftar }}</div>
-                        <div class="iec-stat-sub">Total pendaftaran masuk</div>
-                    </div>
-                </div>
-            </a>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <a href="#section-penawaran-pertama" class="iec-stat-link">
-                <div class="iec-stat-card d-flex align-items-start gap-3">
-                    <i class="bi bi-hourglass-split text-iec-amber fs-4 mt-1" aria-hidden="true"></i>
-                    <div>
-                        <div class="iec-stat-label">MENUNGGU PENAWARAN</div>
-                        <div class="iec-stat-value amber">{{ $menungguOwnerCount }}</div>
-                        <div class="iec-stat-sub">Belum diberi penawaran</div>
-                    </div>
-                </div>
-            </a>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <a href="#section-ubah-jadwal" class="iec-stat-link">
-                <div class="iec-stat-card d-flex align-items-start gap-3">
-                    <i class="bi bi-calendar2-event text-iec-amber fs-4 mt-1" aria-hidden="true"></i>
-                    <div>
-                        <div class="iec-stat-label">UBAH JADWAL</div>
-                        <div class="iec-stat-value amber">{{ $scheduleChangeRequests->count() }}</div>
-                        <div class="iec-stat-sub">Menunggu tindak lanjut</div>
-                    </div>
-                </div>
-            </a>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <a href="{{ route('owner.monitoring') }}" class="iec-stat-link">
-                <div class="iec-stat-card d-flex align-items-start gap-3">
-                    <i class="bi bi-collection text-iec fs-4 mt-1" aria-hidden="true"></i>
-                    <div>
-                        <div class="iec-stat-label">KELOMPOK AKTIF</div>
-                        <div class="iec-stat-value">{{ $kelompokAktifCount }}</div>
-                        <div class="iec-stat-sub">Menerima siswa (maks. 13)</div>
-                    </div>
-                </div>
-            </a>
-        </div>
-    </div>
-
-    <!-- Pengajuan Pembayaran dari Admin (Menunggu Konfirmasi Owner) -->
-    <div id="section-konfirmasi-pembayaran" class="iec-card mb-4">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-            <div class="iec-card-title mb-0">
-                Konfirmasi Pembayaran dari Admin ({{ isset($pendingOwnerPayments) ? $pendingOwnerPayments->count() : 0 }})
-            </div>
-            @include('partials.status-badge', ['status' => 'Menunggu Konfirmasi Owner', 'tone' => 'blue', 'size' => 'sm'])
-        </div>
-        <p class="text-iec-muted mb-3" style="font-size: 0.84rem;">
-            Daftar pembayaran yang telah diperiksa dan diajukan oleh Admin. Pastikan dana telah benar-benar diterima sebelum menekan <strong>Setujui Pembayaran</strong>.
-        </p>
-        <div class="table-responsive iec-table-wrap">
-            <table class="iec-table">
-                <thead>
-                    <tr>
-                        <th>Siswa &amp; Kelas</th>
-                        <th>Jenis &amp; Metode</th>
-                        <th>Nominal Dibayar</th>
-                        <th>Diajukan oleh Admin</th>
-                        <th>Bukti</th>
-                        <th>Status</th>
-                        <th class="text-end">Tindakan Owner</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse(($pendingOwnerPayments ?? collect()) as $tx)
-                        @php
-                            $pTx = $tx->pendaftaran;
-                            $txNama = ($pTx && $pTx->siswa) ? $pTx->siswa->nama : '-';
-                            $txWa = ($pTx && $pTx->siswa) ? $pTx->siswa->no_whatsapp : '-';
-                            $txLvl = ($pTx && $pTx->kelas && $pTx->kelas->level)
-                                ? $pTx->kelas->level
-                                : ($pTx ? $pTx->level : null);
-                            $txKelasText = $txLvl ? trim($txLvl->jenis_kelas . ' ' . $txLvl->nama_level) : 'Belum Ditentukan';
-                            $txNominalText = 'Rp' . number_format((int) $tx->nominal, 0, ',', '.');
-                            $txAdminName = $tx->adminReviewer ? $tx->adminReviewer->name : 'Admin IEC';
-                            $txAdminAt = $tx->admin_reviewed_at
-                                ? $tx->admin_reviewed_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA'
-                                : '-';
-                            $txAdminNote = trim((string) ($tx->admin_review_note ?: $tx->catatan ?: ''));
-                        @endphp
-                        <tr>
-                            <td>
-                                <div class="fw-semibold">{{ $txNama }}</div>
-                                <div class="text-iec-muted" style="font-size: 0.75rem;">{{ $txKelasText }} &bull; {{ $txWa }}</div>
-                            </td>
-                            <td>
-                                <span class="badge {{ in_array($tx->jenis_pembayaran, ['Lunas', 'Pelunasan'], true) ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary' }}">
-                                    {{ $tx->jenis_pembayaran }}
-                                </span>
-                                <div class="text-iec-muted mt-1" style="font-size: 0.75rem;">{{ $tx->metode_pembayaran }}</div>
-                            </td>
-                            <td class="fw-bold text-iec text-nowrap">{{ $txNominalText }}</td>
-                            <td style="font-size: 0.8rem; max-width: 220px;">
-                                <div class="fw-semibold text-dark">{{ $txAdminName }}</div>
-                                <div class="text-iec-muted" style="font-size: 0.74rem;">{{ $txAdminAt }}</div>
-                                @if($txAdminNote !== '')
-                                    <div class="text-iec-muted mt-1" style="font-size: 0.74rem;">{{ $txAdminNote }}</div>
-                                @endif
-                            </td>
-                            <td>
-                                @if(!empty($tx->bukti_pembayaran))
-                                    <a href="{{ route('owner.verifikasi-pembayaran.transaksi.bukti', $tx->id) }}" target="_blank" class="btn btn-sm btn-iec-outline">
-                                        <i class="bi bi-image me-1" aria-hidden="true"></i>Lihat
-                                    </a>
-                                @else
-                                    <span class="text-iec-muted small">-</span>
-                                @endif
-                            </td>
-                            <td>
-                                @include('partials.status-badge', ['status' => 'Menunggu Konfirmasi Owner', 'tone' => 'blue', 'size' => 'sm'])
-                            </td>
-                            <td class="text-end">
-                                <div class="d-inline-flex flex-wrap justify-content-end gap-1">
-                                    <form method="POST" action="{{ route('owner.verifikasi-pembayaran.proses', $tx->pendaftaran_id) }}" class="d-inline">
-                                        @csrf
-                                        <input type="hidden" name="transaksi_id" value="{{ $tx->id }}">
-                                        <input type="hidden" name="keputusan" value="konfirmasi">
-                                        <button type="submit" class="btn btn-sm btn-iec fw-semibold">
-                                            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Setujui Pembayaran
-                                        </button>
-                                    </form>
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-outline-danger fw-semibold js-open-owner-tolak-modal"
-                                        data-action-url="{{ route('owner.verifikasi-pembayaran.proses', $tx->pendaftaran_id) }}"
-                                        data-transaksi-id="{{ $tx->id }}"
-                                        data-nama="{{ $txNama }}"
-                                        data-nominal="{{ $txNominalText }}"
-                                    >
-                                        <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Tolak Pembayaran
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7">
-                                <div class="iec-empty-state">
-                                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
-                                    <p class="mb-0">Belum ada pengajuan pembayaran dari Admin yang menunggu konfirmasi Owner.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Pengajuan Perubahan Jadwal dari Siswa -->
-    <div id="section-ubah-jadwal" class="iec-card mb-4">
-        <div class="iec-card-title mb-2">Pengajuan Perubahan Jadwal dari Siswa ({{ $scheduleChangeRequests->count() }})</div>
-        <p class="text-iec-muted mb-3" style="font-size: 0.84rem;">
-            Siswa yang menolak penawaran jadwal sebelumnya dan menunggu penawaran jadwal alternatif dari Owner IEC.
-        </p>
-        <div class="table-responsive iec-table-wrap">
-            <table class="iec-table">
-                <thead>
-                    <tr>
-                        <th>Nama Siswa</th>
-                        <th>Kelas &amp; Level</th>
-                        <th>Jadwal Sebelumnya</th>
-                        <th>Alasan &amp; Alternatif Siswa</th>
-                        <th>Tanggal Pengajuan</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($scheduleChangeRequests as $req)
-                        @php
-                            $sNama = $req->pendaftaran && $req->pendaftaran->siswa ? $req->pendaftaran->siswa->nama : '-';
-                            $lvlText = $req->kelas && $req->kelas->level ? $req->kelas->level->jenis_kelas . ' ' . $req->kelas->level->nama_level : '-';
-                            $jdwPrev = $req->kelas && $req->kelas->jadwal ? $req->kelas->jadwal->deskripsi : '-';
-                        @endphp
-                        <tr>
-                            <td class="fw-semibold">{{ $sNama }}</td>
-                            <td>{{ $lvlText }}</td>
-                            <td>{{ $jdwPrev }}</td>
-                            <td style="max-width: 240px; font-size: 0.82rem;">
-                                <div>{{ $req->alasan_penolakan }}</div>
-                                @if($req->alternatif_hari || $req->alternatif_waktu)
-                                    <div class="text-iec mt-1">
-                                        Alternatif: <strong>{{ trim(($req->alternatif_hari ?? '') . ' ' . ($req->alternatif_waktu ?? '')) }}</strong>
-                                    </div>
-                                @endif
-                            </td>
-                            <td style="font-size: 13px; white-space: nowrap;">
-                                {{ $req->responded_at ? $req->responded_at->format('d M Y, H.i') . ' WITA' : '-' }}
-                            </td>
-                            <td>@include('partials.status-badge', ['status' => $req->status_pengajuan, 'size' => 'sm'])</td>
-                            <td>
-                                <a href="{{ route('owner.pengajuan-jadwal.detail', $req->id) }}" class="btn btn-sm btn-iec">
-                                    Tawarkan Jadwal Baru
-                                </a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7">
-                                <div class="iec-empty-state">
-                                    <i class="bi bi-calendar2-check" aria-hidden="true"></i>
-                                    <p>Tidak ada pengajuan perubahan jadwal yang menunggu tindak lanjut.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Penawaran Penempatan Pertama oleh Owner -->
-    <div id="section-penawaran-pertama" class="iec-card mb-4">
-        <div class="iec-card-title mb-2">Evaluasi &amp; Penawaran Penempatan Pertama ({{ $menungguOwnerCount }})</div>
-        <p class="text-iec-muted mb-3" style="font-size: 0.84rem;">
-            Bandingkan preferensi jadwal siswa dengan kelompok kelas aktif yang tersedia. Hanya kelompok aktif (&lt; 13 siswa, belum berjalan 2 bulan) yang dapat ditawarkan.
-        </p>
-        <div class="table-responsive iec-table-wrap">
-            <table class="iec-table">
-                <thead>
-                    <tr>
-                        <th>Nama Calon Siswa</th>
-                        <th>Pendidikan &amp; Riwayat</th>
-                        <th>Preferensi Jadwal Siswa</th>
-                        <th>Kirim Penawaran Kelompok Kelas</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($pendingOwnerCandidates as $p)
-                        @php
-                            $isPriorCandidate = str_contains(mb_strtolower((string) $p->riwayat_kursus), 'pernah')
-                                && !str_contains(mb_strtolower((string) $p->riwayat_kursus), 'belum');
-                            $isAutoBeginnerWithClass = !$isPriorCandidate && $p->level_id !== null && $p->kelas_id !== null && $p->kelas !== null;
-                            $candidateEligibleKelas = (!$isPriorCandidate && $p->level_id !== null)
-                                ? $eligibleKelasList->where('level_id', (int) $p->level_id)->values()
-                                : $eligibleKelasList;
-                        @endphp
-                        <tr>
-                            <td>
-                                <div class="fw-semibold">{{ $p->siswa ? $p->siswa->nama : '-' }}</div>
-                                <div class="text-iec-muted" style="font-size: 0.75rem;">{{ $p->siswa ? $p->siswa->no_whatsapp : '-' }}</div>
-                            </td>
-                            <td>
-                                <div>{{ $p->jenjang_pendidikan }}</div>
-                                <div class="text-iec-muted" style="font-size: 0.75rem;">
-                                    {{ $p->riwayat_kursus }}
-                                    @if($isPriorCandidate)
-                                        <span class="text-iec-amber fw-semibold">(Wajib Tes Penempatan Offline)</span>
-                                    @elseif($p->level)
-                                        <span class="badge bg-success-subtle text-success fw-semibold ms-1">
-                                            Otomatis: {{ $p->level->jenis_kelas }} {{ $p->level->nama_level }}
-                                        </span>
-                                    @endif
-                                </div>
-                            </td>
-                            <td>
-                                <div>{{ $p->jadwal ? $p->jadwal->deskripsi : '-' }}</div>
-                                <div class="text-iec-muted" style="font-size: 0.72rem;">
-                                    {{ $isAutoBeginnerWithClass ? 'Jadwal tersedia — siap dikonfirmasi' : 'Preferensi ketersediaan' }}
-                                </div>
-                            </td>
-                            <td>
-                                @if($isPriorCandidate && !$p->level_id)
-                                    <a href="{{ route('owner.tes-penempatan') }}" class="btn btn-sm btn-iec-outline">
-                                        <i class="bi bi-clipboard2-check me-1" aria-hidden="true"></i>Evaluasi Tes &amp; Tentukan Level
-                                    </a>
-                                @elseif($isAutoBeginnerWithClass)
-                                    <form action="{{ route('owner.penempatan.tetapkan', $p->id) }}" method="POST" class="d-flex flex-wrap align-items-center gap-2">
-                                        @csrf
-                                        <input type="hidden" name="kelas_id" value="{{ $p->kelas_id }}">
-                                        <span class="small fw-semibold text-iec">
-                                            {{ $p->level ? $p->level->jenis_kelas . ' ' . $p->level->nama_level : 'Level 1' }}
-                                        </span>
-                                        <button type="submit" class="btn btn-sm btn-iec">
-                                            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Konfirmasi Kelas
-                                        </button>
-                                    </form>
-                                @elseif($candidateEligibleKelas->isNotEmpty())
-                                    <form action="{{ route('owner.penawaran.kirim', $p->id) }}" method="POST" class="d-flex flex-wrap gap-2">
-                                        @csrf
-                                        <select name="kelas_id" class="form-select form-select-sm flex-grow-1" style="min-width: 150px;" required>
-                                            <option value="" disabled selected>Pilih kelompok kelas aktif</option>
-                                            @foreach($candidateEligibleKelas as $k)
-                                                <option value="{{ $k->id }}">
-                                                    {{ $k->level ? $k->level->jenis_kelas . ' ' . $k->level->nama_level : 'Kelas #' . $k->id }}
-                                                    &mdash; {{ $k->jadwal ? $k->jadwal->deskripsi : '-' }}
-                                                    (Sisa {{ max(0, min((int) ($k->kuota ?? 13), 13) - (int) $k->jumlah_siswa) }})
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <button type="submit" class="btn btn-sm btn-iec">Kirim Penawaran</button>
-                                    </form>
-                                @else
-                                    <span class="text-iec-muted small">Belum ada kelompok kelas aktif untuk level ini.</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4">
-                                <div class="iec-empty-state">
-                                    <i class="bi bi-check-circle" aria-hidden="true"></i>
-                                    <p>Seluruh calon siswa yang terdaftar sudah mendapatkan penawaran penempatan Owner.</p>
-                                    <a href="{{ route('owner.laporan') }}" class="btn btn-sm btn-iec-outline">Lihat Laporan Operasional</a>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Penawaran Kelas Aktif (Menunggu Persetujuan Siswa / Belum Bayar DP) -->
-    @if(isset($activeOffers) && $activeOffers->isNotEmpty())
-        <div id="section-penawaran-aktif" class="iec-card mb-4">
-            <div class="iec-card-title mb-2">Penawaran Kelas Aktif ({{ $activeOffers->count() }})</div>
-            <p class="text-iec-muted mb-3" style="font-size: 0.84rem;">
-                Daftar penawaran kelas yang sedang menunggu persetujuan siswa atau menunggu pembayaran DP. Owner dapat membatalkan penawaran apabila jadwal kelas berubah.
-            </p>
-            <div class="table-responsive iec-table-wrap">
-                <table class="iec-table">
+            <div class="own-table-wrap">
+                <table class="own-table">
                     <thead>
                         <tr>
-                            <th>Nama Siswa</th>
-                            <th>Kelas &amp; Jadwal Ditawarkan</th>
-                            <th>Status Penawaran</th>
-                            <th>Aksi Owner</th>
+                            <th>Siswa &amp; Kelas</th>
+                            <th>Jenis &amp; Metode</th>
+                            <th>Nominal</th>
+                            <th>Diajukan Admin</th>
+                            <th>Bukti</th>
+                            <th>Status</th>
+                            <th class="text-end">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($activeOffers as $ao)
+                        @forelse(($pendingOwnerPayments ?? collect()) as $tx)
+                            @php
+                                $pTx = $tx->pendaftaran;
+                                $txNama = ($pTx && $pTx->siswa) ? $pTx->siswa->nama : '-';
+                                $txWa = ($pTx && $pTx->siswa) ? $pTx->siswa->no_whatsapp : '-';
+                                $txLvl = ($pTx && $pTx->kelas && $pTx->kelas->level)
+                                    ? $pTx->kelas->level
+                                    : ($pTx ? $pTx->level : null);
+                                $txKelasText = $txLvl ? trim($txLvl->jenis_kelas . ' ' . $txLvl->nama_level) : 'Belum Ditentukan';
+                                $txNominalText = 'Rp' . number_format((int) $tx->nominal, 0, ',', '.');
+                                $txAdminName = $tx->adminReviewer ? $tx->adminReviewer->name : 'Admin IEC';
+                                $txAdminAt = $tx->admin_reviewed_at
+                                    ? $tx->admin_reviewed_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA'
+                                    : '-';
+                                $txAdminNote = trim((string) ($tx->admin_review_note ?: $tx->catatan ?: ''));
+                            @endphp
                             <tr>
-                                <td class="fw-bold">{{ $ao->pendaftaran && $ao->pendaftaran->siswa ? $ao->pendaftaran->siswa->nama : '-' }}</td>
                                 <td>
-                                    @if($ao->kelas && $ao->kelas->level)
-                                        <span class="fw-semibold">{{ $ao->kelas->level->jenis_kelas }} {{ $ao->kelas->level->nama_level }}</span>
-                                        <div class="text-iec-muted small">{{ $ao->kelas->jadwal ? $ao->kelas->jadwal->deskripsi : '-' }}</div>
+                                    <div class="fw-semibold">{{ $txNama }}</div>
+                                    <div class="text-iec-muted" style="font-size: 0.75rem;">{{ $txKelasText }} &bull; {{ $txWa }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge {{ in_array($tx->jenis_pembayaran, ['Lunas', 'Pelunasan'], true) ? 'bg-success-subtle text-success' : 'bg-primary-subtle text-primary' }}">
+                                        {{ $tx->jenis_pembayaran }}
+                                    </span>
+                                    <div class="text-iec-muted mt-1" style="font-size: 0.75rem;">{{ $tx->metode_pembayaran }}</div>
+                                </td>
+                                <td class="fw-bold text-iec text-nowrap">{{ $txNominalText }}</td>
+                                <td style="font-size: 0.8rem; max-width: 220px;">
+                                    <div class="fw-semibold text-dark">{{ $txAdminName }}</div>
+                                    <div class="text-iec-muted" style="font-size: 0.74rem;">{{ $txAdminAt }}</div>
+                                    @if($txAdminNote !== '')
+                                        <div class="text-iec-muted mt-1" style="font-size: 0.74rem;">{{ $txAdminNote }}</div>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if(!empty($tx->bukti_pembayaran))
+                                        <a href="{{ route('owner.verifikasi-pembayaran.transaksi.bukti', $tx->id) }}" target="_blank" class="btn btn-sm btn-iec-outline">
+                                            <i class="bi bi-image me-1" aria-hidden="true"></i>Lihat
+                                        </a>
                                     @else
-                                        -
+                                        <span class="text-iec-muted small">-</span>
                                     @endif
                                 </td>
-                                <td>@include('partials.status-badge', ['status' => $ao->status_penawaran, 'size' => 'sm'])</td>
                                 <td>
-                                    <form action="{{ route('owner.penawaran.batalkan', $ao->id) }}" method="POST" onsubmit="return confirm('Batalkan penawaran kelas ini? Siswa tidak akan dapat membayar DP sebelum menerima penawaran baru.');">
-                                        @csrf
-                                        <button type="submit" class="btn btn-sm btn-iec-outline text-danger">Batalkan Penawaran</button>
-                                    </form>
+                                    @include('partials.status-badge', ['status' => 'Menunggu Konfirmasi Owner', 'tone' => 'blue', 'size' => 'sm'])
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                        <form method="POST" action="{{ route('owner.verifikasi-pembayaran.proses', $tx->pendaftaran_id) }}" class="d-inline">
+                                            @csrf
+                                            <input type="hidden" name="transaksi_id" value="{{ $tx->id }}">
+                                            <input type="hidden" name="keputusan" value="konfirmasi">
+                                            <button type="submit" class="btn btn-sm btn-iec fw-semibold">
+                                                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Setujui Pembayaran
+                                            </button>
+                                        </form>
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-outline-danger fw-semibold js-open-owner-tolak-modal"
+                                            data-action-url="{{ route('owner.verifikasi-pembayaran.proses', $tx->pendaftaran_id) }}"
+                                            data-transaksi-id="{{ $tx->id }}"
+                                            data-nama="{{ $txNama }}"
+                                            data-nominal="{{ $txNominalText }}"
+                                        >
+                                            <i class="bi bi-x-circle me-1" aria-hidden="true"></i>Tolak Pembayaran
+                                        </button>
+                                    </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="7">
+                                    <div class="own-empty-box">
+                                        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                                        <span>Belum ada pengajuan pembayaran dari Admin yang menunggu konfirmasi Owner.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
-        </div>
-    @endif
+        </section>
 
-    @if(isset($reopenableKelas) && $reopenableKelas->isNotEmpty())
-        <!-- Persetujuan Buka Kembali Penerimaan (< 13 siswa & < 2 bulan) -->
-        <div class="iec-card mb-4">
-            <div class="iec-card-title mb-2">Persetujuan Buka Kembali Penerimaan Kelas ({{ $reopenableKelas->count() }})</div>
-            <p class="text-iec-muted mb-3" style="font-size: 0.84rem;">
-                Kelompok kelas berikut sebelumnya penuh dan kini memiliki siswa kurang dari 13 (belum mencapai 2 bulan). Penerimaan hanya dibuka kembali setelah disetujui Owner.
-            </p>
-            <div class="table-responsive iec-table-wrap">
-                <table class="iec-table">
+        <!-- 4. EVALUASI & PENAWARAN PERTAMA + PERUBAHAN JADWAL (2 KOLOM SEIMBANG) -->
+        <div class="own-row-mid">
+            <!-- Kiri: Evaluasi & Penawaran Penempatan Pertama -->
+            <section id="section-penawaran-pertama" class="own-card" aria-label="Evaluasi dan Penawaran Pertama">
+                <div class="own-card-head">
+                    <div>
+                        <h2 class="own-card-title">
+                            <i class="bi bi-check2-square" aria-hidden="true"></i>
+                            <span>Evaluasi &amp; Penawaran Pertama ({{ $menungguOwnerCount }})</span>
+                        </h2>
+                        <p class="own-card-sub">
+                            Bandingkan preferensi siswa dengan kelompok aktif (&lt; 13 siswa, belum berjalan 2 bulan).
+                        </p>
+                    </div>
+                    @if($menungguOwnerCount > 0)
+                        <span class="own-pill-soft own-pill-soft--rose">Tindakan</span>
+                    @endif
+                </div>
+
+                <div class="own-table-wrap">
+                    <table class="own-table">
+                        <thead>
+                            <tr>
+                                <th>Calon Siswa</th>
+                                <th>Preferensi</th>
+                                <th>Penawaran</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($pendingOwnerCandidates as $p)
+                                @php
+                                    $isPriorCandidate = str_contains(mb_strtolower((string) $p->riwayat_kursus), 'pernah')
+                                        && !str_contains(mb_strtolower((string) $p->riwayat_kursus), 'belum');
+                                    $isAutoBeginnerWithClass = !$isPriorCandidate && $p->level_id !== null && $p->kelas_id !== null && $p->kelas !== null;
+                                    $candidateEligibleKelas = (!$isPriorCandidate && $p->level_id !== null)
+                                        ? $eligibleKelasList->where('level_id', (int) $p->level_id)->values()
+                                        : $eligibleKelasList;
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <div class="d-flex flex-wrap align-items-center gap-1">
+                                            <span class="fw-bold text-dark">{{ $p->siswa ? $p->siswa->nama : '-' }}</span>
+                                            <span class="text-iec-muted" style="font-size: 0.76rem;">&bull; {{ $p->jenjang_pendidikan }}</span>
+                                        </div>
+                                        <div class="text-iec-muted" style="font-size: 0.74rem;">
+                                            {{ $p->siswa ? $p->siswa->no_whatsapp : '-' }} &bull; {{ $p->riwayat_kursus }}
+                                        </div>
+                                        <div class="mt-1">
+                                            @if($isPriorCandidate)
+                                                <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold" style="font-size: 0.72rem;">
+                                                    Wajib Tes Penempatan Offline
+                                                </span>
+                                            @elseif($p->level)
+                                                <span class="badge bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">
+                                                    {{ $p->level->jenis_kelas }} {{ $p->level->nama_level }}
+                                                </span>
+                                            @endif
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold" style="font-size: 0.82rem;">{{ $p->jadwal ? $p->jadwal->deskripsi : '-' }}</div>
+                                        <div class="text-iec-muted" style="font-size: 0.73rem;">
+                                            {{ $isAutoBeginnerWithClass ? 'Jadwal tersedia — siap dikonfirmasi' : 'Preferensi ketersediaan' }}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if($isPriorCandidate && !$p->level_id)
+                                            <a href="{{ route('owner.tes-penempatan') }}" class="btn btn-sm btn-iec-outline rounded-pill px-3">
+                                                <i class="bi bi-clipboard2-check me-1" aria-hidden="true"></i>Evaluasi Tes
+                                            </a>
+                                        @elseif($isAutoBeginnerWithClass)
+                                            <form action="{{ route('owner.penempatan.tetapkan', $p->id) }}" method="POST" class="d-flex flex-wrap align-items-center gap-2 m-0">
+                                                @csrf
+                                                <input type="hidden" name="kelas_id" value="{{ $p->kelas_id }}">
+                                                <button type="submit" class="btn btn-sm btn-iec rounded-pill px-3">
+                                                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Konfirmasi Kelas
+                                                </button>
+                                            </form>
+                                        @elseif($candidateEligibleKelas->isNotEmpty())
+                                            <form action="{{ route('owner.penawaran.kirim', $p->id) }}" method="POST" class="d-flex flex-column gap-2 m-0" style="min-width: 175px;">
+                                                @csrf
+                                                <select name="kelas_id" class="form-select form-select-sm" required>
+                                                    <option value="" disabled selected>Pilih kelompok kelas aktif</option>
+                                                    @foreach($candidateEligibleKelas as $k)
+                                                        <option value="{{ $k->id }}">
+                                                            {{ $k->level ? $k->level->jenis_kelas . ' ' . $k->level->nama_level : 'Kelas #' . $k->id }}
+                                                            &mdash; {{ $k->jadwal ? $k->jadwal->deskripsi : '-' }}
+                                                            (Sisa {{ max(0, min((int) ($k->kuota ?? 13), 13) - (int) $k->jumlah_siswa) }})
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                                <button type="submit" class="btn btn-sm btn-iec-outline rounded-pill">
+                                                    Kirim Penawaran <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        @else
+                                            <span class="text-iec-muted small">Belum ada kelompok aktif untuk level ini.</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="3">
+                                        <div class="own-empty-box">
+                                            <i class="bi bi-check-circle" aria-hidden="true"></i>
+                                            <span>Seluruh calon siswa yang terdaftar sudah mendapatkan penawaran penempatan Owner.</span>
+                                            <a href="{{ route('owner.laporan') }}" class="btn btn-sm btn-iec-outline rounded-pill px-3 mt-1">Lihat Laporan Operasional</a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Kanan: Pengajuan Perubahan Jadwal -->
+            <section id="section-ubah-jadwal" class="own-card" aria-label="Pengajuan Perubahan Jadwal">
+                <div class="own-card-head">
+                    <div>
+                        <h2 class="own-card-title">
+                            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                            <span>Perubahan Jadwal ({{ $scheduleChangeRequests->count() }})</span>
+                        </h2>
+                        <p class="own-card-sub">
+                            Siswa yang menolak penawaran sebelumnya dan menunggu jadwal alternatif.
+                        </p>
+                    </div>
+                </div>
+
+                @if($scheduleChangeRequests->isEmpty())
+                    <div class="own-empty-box">
+                        <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+                        <span>Tidak ada pengajuan perubahan jadwal yang menunggu.</span>
+                    </div>
+                @else
+                    <div class="own-table-wrap">
+                        <table class="own-table">
+                            <thead>
+                                <tr>
+                                    <th>Siswa &amp; Kelas</th>
+                                    <th>Alasan &amp; Alternatif</th>
+                                    <th class="text-end">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($scheduleChangeRequests as $req)
+                                    @php
+                                        $sNama = $req->pendaftaran && $req->pendaftaran->siswa ? $req->pendaftaran->siswa->nama : '-';
+                                        $lvlText = $req->kelas && $req->kelas->level ? $req->kelas->level->jenis_kelas . ' ' . $req->kelas->level->nama_level : '-';
+                                        $jdwPrev = $req->kelas && $req->kelas->jadwal ? $req->kelas->jadwal->deskripsi : '-';
+                                    @endphp
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-dark">{{ $sNama }}</div>
+                                            <div class="text-iec-muted" style="font-size: 0.75rem;">{{ $lvlText }}</div>
+                                            <div class="text-iec-muted" style="font-size: 0.72rem;">Sebelumnya: {{ $jdwPrev }}</div>
+                                            <div class="mt-1">
+                                                @include('partials.status-badge', ['status' => $req->status_pengajuan, 'size' => 'sm'])
+                                            </div>
+                                        </td>
+                                        <td style="font-size: 0.8rem; max-width: 210px;">
+                                            <div>{{ $req->alasan_penolakan }}</div>
+                                            @if($req->alternatif_hari || $req->alternatif_waktu)
+                                                <div class="text-iec mt-1">
+                                                    Alternatif: <strong>{{ trim(($req->alternatif_hari ?? '') . ' ' . ($req->alternatif_waktu ?? '')) }}</strong>
+                                                </div>
+                                            @endif
+                                            <div class="text-iec-muted mt-1" style="font-size: 0.72rem;">
+                                                {{ $req->responded_at ? $req->responded_at->format('d M Y, H.i') . ' WITA' : '-' }}
+                                            </div>
+                                        </td>
+                                        <td class="text-end">
+                                            <a href="{{ route('owner.pengajuan-jadwal.detail', $req->id) }}" class="btn btn-sm btn-iec rounded-pill px-3 text-nowrap">
+                                                Tawarkan Baru
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </section>
+        </div>
+
+        <!-- Penawaran Kelas Aktif (Tampil saat ada penawaran aktif) -->
+        @if(isset($activeOffers) && $activeOffers->isNotEmpty())
+            <section id="section-penawaran-aktif" class="own-card" aria-label="Penawaran Kelas Aktif">
+                <div class="own-card-head">
+                    <div>
+                        <h2 class="own-card-title">
+                            <i class="bi bi-send-check" aria-hidden="true"></i>
+                            <span>Penawaran Kelas Aktif ({{ $activeOffers->count() }})</span>
+                        </h2>
+                        <p class="own-card-sub">
+                            Daftar penawaran kelas yang sedang menunggu persetujuan siswa atau menunggu pembayaran DP. Owner dapat membatalkan penawaran apabila jadwal kelas berubah.
+                        </p>
+                    </div>
+                </div>
+                <div class="own-table-wrap">
+                    <table class="own-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Siswa</th>
+                                <th>Kelas &amp; Jadwal Ditawarkan</th>
+                                <th>Status Penawaran</th>
+                                <th class="text-end">Aksi Owner</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($activeOffers as $ao)
+                                <tr>
+                                    <td class="fw-bold">{{ $ao->pendaftaran && $ao->pendaftaran->siswa ? $ao->pendaftaran->siswa->nama : '-' }}</td>
+                                    <td>
+                                        @if($ao->kelas && $ao->kelas->level)
+                                            <span class="fw-semibold">{{ $ao->kelas->level->jenis_kelas }} {{ $ao->kelas->level->nama_level }}</span>
+                                            <div class="text-iec-muted small">{{ $ao->kelas->jadwal ? $ao->kelas->jadwal->deskripsi : '-' }}</div>
+                                        @else
+                                            -
+                                        @endif
+                                    </td>
+                                    <td>@include('partials.status-badge', ['status' => $ao->status_penawaran, 'size' => 'sm'])</td>
+                                    <td class="text-end">
+                                        <form action="{{ route('owner.penawaran.batalkan', $ao->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Batalkan penawaran kelas ini? Siswa tidak akan dapat membayar DP sebelum menerima penawaran baru.');">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Batalkan Penawaran</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        @endif
+
+        <!-- Persetujuan Buka Kembali Penerimaan Kelas (Tampil saat ada kelas memenuhi syarat) -->
+        @if(isset($reopenableKelas) && $reopenableKelas->isNotEmpty())
+            <section class="own-card" aria-label="Persetujuan Buka Kembali Penerimaan Kelas">
+                <div class="own-card-head">
+                    <div>
+                        <h2 class="own-card-title">
+                            <i class="bi bi-unlock" aria-hidden="true"></i>
+                            <span>Persetujuan Buka Kembali Penerimaan Kelas ({{ $reopenableKelas->count() }})</span>
+                        </h2>
+                        <p class="own-card-sub">
+                            Kelompok kelas berikut sebelumnya penuh dan kini memiliki siswa kurang dari 13 (belum mencapai 2 bulan). Penerimaan hanya dibuka kembali setelah disetujui Owner.
+                        </p>
+                    </div>
+                </div>
+                <div class="own-table-wrap">
+                    <table class="own-table">
+                        <thead>
+                            <tr>
+                                <th>Kelompok Kelas</th>
+                                <th>Jadwal</th>
+                                <th>Tgl Mulai</th>
+                                <th>Siswa Aktif</th>
+                                <th class="text-end">Aksi Owner</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($reopenableKelas as $rk)
+                                <tr>
+                                    <td class="fw-semibold">{{ $rk->level ? $rk->level->jenis_kelas . ' ' . $rk->level->nama_level : '-' }}</td>
+                                    <td>{{ $rk->jadwal ? $rk->jadwal->deskripsi : '-' }}</td>
+                                    <td>{{ $rk->periode_mulai ?: '-' }}</td>
+                                    <td>{{ (int) $rk->jumlah_siswa }} / {{ min((int) ($rk->kuota ?? 13), 13) }}</td>
+                                    <td class="text-end">
+                                        <form method="POST" action="{{ route('owner.kelas.reopen', $rk->id) }}" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-iec rounded-pill px-3">Setujui Buka Penerimaan</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        @endif
+
+        <!-- 5. KETERSEDIAAN KELOMPOK KELAS -->
+        <section class="own-card" aria-label="Ketersediaan Kelompok Kelas">
+            <div class="own-card-head align-items-center">
+                <div>
+                    <h2 class="own-card-title">
+                        <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                        <span>Ketersediaan Kelompok Kelas ({{ $eligibleKelasList->count() }})</span>
+                    </h2>
+                    <p class="own-card-sub">Kelompok aktif yang dapat ditawarkan kepada calon siswa.</p>
+                </div>
+                <button type="button" class="own-btn-pill" data-bs-toggle="modal" data-bs-target="#modalBukaKelasBaru">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Buka Kelompok Baru</span>
+                </button>
+            </div>
+
+            <div class="own-table-wrap">
+                <table class="own-table">
                     <thead>
                         <tr>
-                            <th>Kelompok Kelas</th>
-                            <th>Jadwal</th>
-                            <th>Tgl Mulai</th>
-                            <th>Siswa Aktif</th>
-                            <th>Aksi Owner</th>
+                            <th>Jenis</th>
+                            <th>Level</th>
+                            <th>Hari</th>
+                            <th>Jam</th>
+                            <th>Guru</th>
+                            <th>Terisi</th>
+                            <th>Sisa Slot</th>
+                            <th>Status</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($reopenableKelas as $rk)
+                        @forelse($eligibleKelasList as $k)
+                            @php
+                                $kap = min((int) ($k->kuota ?? 13), 13);
+                                $sisa = max(0, $kap - (int) $k->jumlah_siswa);
+                            @endphp
                             <tr>
-                                <td class="fw-semibold">{{ $rk->level ? $rk->level->jenis_kelas . ' ' . $rk->level->nama_level : '-' }}</td>
-                                <td>{{ $rk->jadwal ? $rk->jadwal->deskripsi : '-' }}</td>
-                                <td>{{ $rk->periode_mulai ?: '-' }}</td>
-                                <td>{{ (int) $rk->jumlah_siswa }} / {{ min((int) ($rk->kuota ?? 13), 13) }}</td>
-                                <td>
-                                    <form method="POST" action="{{ route('owner.kelas.reopen', $rk->id) }}">
-                                        @csrf
-                                        <button type="submit" class="btn btn-sm btn-iec">Setujui Buka Penerimaan</button>
-                                    </form>
+                                <td class="fw-semibold">{{ $k->level ? $k->level->jenis_kelas : '-' }}</td>
+                                <td>{{ $k->level ? $k->level->nama_level : '-' }}</td>
+                                <td>{{ $k->jadwal ? $k->jadwal->hari : '-' }}</td>
+                                <td class="text-nowrap">{{ $k->jadwal ? substr((string) $k->jadwal->jam_mulai, 0, 5) . '–' . substr((string) $k->jadwal->jam_selesai, 0, 5) : '-' }}</td>
+                                <td>{{ $k->nama_guru ?: '—' }}</td>
+                                <td class="text-nowrap">{{ (int) $k->jumlah_siswa }} / {{ $kap }}</td>
+                                <td class="fw-bold text-iec">{{ $sisa }}</td>
+                                <td>@include('partials.status-badge', ['status' => 'Aktif', 'tone' => 'green', 'size' => 'sm'])</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8">
+                                    <div class="own-empty-box">
+                                        <i class="bi bi-collection" aria-hidden="true"></i>
+                                        <span>Belum ada kelompok kelas aktif yang menerima siswa baru.</span>
+                                    </div>
                                 </td>
                             </tr>
-                        @endforeach
+                        @endforelse
                     </tbody>
                 </table>
             </div>
-        </div>
-    @endif
+        </section>
 
-    <!-- Ketersediaan Kelompok Kelas Aktif -->
-    <div class="iec-card mb-4">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <div class="iec-card-title mb-0">Ketersediaan Kelompok Kelas yang Dapat Ditawarkan ({{ $eligibleKelasList->count() }})</div>
-            <button type="button" class="btn btn-sm btn-iec" data-bs-toggle="modal" data-bs-target="#modalBukaKelasBaru">
-                + Buka Kelompok Kelas Baru
-            </button>
-        </div>
-        <div class="table-responsive iec-table-wrap">
-            <table class="iec-table">
-                <thead>
-                    <tr>
-                        <th>Jenis Kelas</th>
-                        <th>Level</th>
-                        <th>Hari</th>
-                        <th>Jam</th>
-                        <th>Guru</th>
-                        <th>Terisi / Kapasitas</th>
-                        <th>Sisa Slot</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($eligibleKelasList as $k)
-                        @php
-                            $kap = min((int) ($k->kuota ?? 13), 13);
-                            $sisa = max(0, $kap - (int) $k->jumlah_siswa);
-                        @endphp
-                        <tr>
-                            <td class="fw-semibold">{{ $k->level ? $k->level->jenis_kelas : '-' }}</td>
-                            <td>{{ $k->level ? $k->level->nama_level : '-' }}</td>
-                            <td>{{ $k->jadwal ? $k->jadwal->hari : '-' }}</td>
-                            <td>{{ $k->jadwal ? substr((string) $k->jadwal->jam_mulai, 0, 5) . '–' . substr((string) $k->jadwal->jam_selesai, 0, 5) : '-' }}</td>
-                            <td>{{ $k->nama_guru ?: '—' }}</td>
-                            <td>{{ (int) $k->jumlah_siswa }} / {{ $kap }}</td>
-                            <td class="fw-bold text-iec">{{ $sisa }}</td>
-                            <td>@include('partials.status-badge', ['status' => 'Aktif', 'tone' => 'green', 'size' => 'sm'])</td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="text-center text-iec-muted py-3">Belum ada kelompok kelas aktif yang menerima siswa baru.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+        <!-- 6. RINGKASAN WAITING LIST (8 KATEGORI DALAM KARTU KECIL) -->
+        <section class="own-card" aria-label="Ringkasan Waiting List">
+            <div class="own-card-head">
+                <div>
+                    <h2 class="own-card-title">
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        <span>Ringkasan Waiting List ({{ $waitingListCount }} siswa)</span>
+                    </h2>
+                    <p class="own-card-sub">Per 8 kategori kelas resmi IEC.</p>
+                </div>
+            </div>
+
+            <div class="own-wl-grid">
+                @foreach($waitingListPerKategori as $row)
+                    <div class="own-wl-tile {{ (int) $row['count'] > 0 ? 'has-items' : '' }}">
+                        <div class="own-wl-tile-top">
+                            <span class="own-wl-name">{{ $row['nama'] }}</span>
+                            <span class="own-wl-count">{{ $row['count'] }}</span>
+                        </div>
+                        @if((int) $row['count'] > 0)
+                            <div class="own-wl-bar" aria-hidden="true">
+                                <div class="own-wl-bar-fill" style="width: {{ max(8, (int) $row['pct']) }}%;"></div>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        </section>
     </div>
 
     <!-- Modal Buka Kelompok Kelas Baru (Wewenang Owner) -->
@@ -544,22 +1094,6 @@
                     <button type="submit" class="btn btn-iec">Buka Kelompok Baru</button>
                 </div>
             </form>
-        </div>
-    </div>
-
-    <!-- Ringkasan Waiting List per 8 Kategori Kelas -->
-    <div class="iec-card">
-        <div class="iec-card-title mb-3">Ringkasan Waiting List Resmi per 8 Kategori Kelas ({{ $waitingListCount }} siswa)</div>
-        <div class="d-flex flex-column gap-3">
-            @foreach($waitingListPerKategori as $row)
-                <div class="d-flex align-items-center gap-3">
-                    <div class="fw-semibold" style="width: 165px; font-size: 0.86rem;">{{ $row['nama'] }}</div>
-                    <div class="iec-bar-track flex-grow-1">
-                        <div class="iec-bar-fill" style="width: {{ $row['pct'] }}%;"></div>
-                    </div>
-                    <div class="fw-bold text-end" style="width: 32px; font-size: 0.86rem;">{{ $row['count'] }}</div>
-                </div>
-            @endforeach
         </div>
     </div>
 

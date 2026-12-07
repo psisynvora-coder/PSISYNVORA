@@ -8,7 +8,7 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{{ asset('css/iec.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/iec.css') }}?v={{ filemtime(public_path('css/iec.css')) }}">
     @if(Auth::check() && Auth::user()->hasRole('Admin'))
         <style>
             body.iec-admin-theme {
@@ -425,10 +425,217 @@
                 }
             }
         </style>
+    @elseif(Auth::check() && Auth::user()->hasRole('Owner'))
+        <style>
+            body.iec-owner-theme {
+                background-color: #F6FAF7;
+            }
+            body.iec-owner-theme .iec-sidebar,
+            body.iec-owner-theme #mobileSidebar {
+                background: linear-gradient(180deg, #06523A 0%, #053F2D 70%, #043425 100%);
+                border-right: none;
+                color: #FFFFFF;
+                overflow: hidden;
+            }
+            body.iec-owner-theme .iec-sidebar {
+                width: 242px;
+                padding: 20px 14px 16px;
+                min-height: 100vh;
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                z-index: 1040;
+                overflow-y: auto;
+            }
+            body.iec-owner-theme .iec-sidebar-brand {
+                display: flex;
+                align-items: center;
+                gap: 11px;
+                padding: 4px 8px 16px;
+                margin-bottom: 6px;
+                text-decoration: none;
+                color: #FFFFFF;
+                position: relative;
+                z-index: 2;
+            }
+            body.iec-owner-theme .iec-sidebar-brand img {
+                width: 42px;
+                height: 42px;
+                border-radius: 50%;
+                background: #FFFFFF;
+                padding: 2px;
+                object-fit: cover;
+                flex-shrink: 0;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            }
+            body.iec-owner-theme .iec-sidebar-brand-title {
+                font-size: 1.3rem;
+                font-weight: 800;
+                line-height: 1.05;
+                color: #FFFFFF;
+            }
+            body.iec-owner-theme .iec-sidebar-brand-sub {
+                font-size: 0.7rem;
+                font-weight: 500;
+                line-height: 1.25;
+                color: rgba(236, 253, 245, 0.86);
+                margin-top: 2px;
+            }
+            body.iec-owner-theme .iec-sidebar-nav {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+                position: relative;
+                z-index: 2;
+            }
+            body.iec-owner-theme .iec-sidebar-group {
+                font-size: 0.7rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: rgba(209, 250, 229, 0.65);
+                padding: 12px 12px 4px;
+            }
+            body.iec-owner-theme .iec-sidebar-link {
+                color: rgba(236, 253, 245, 0.92);
+                border-radius: 11px;
+                padding: 9px 12px;
+                font-size: 0.87rem;
+                font-weight: 500;
+                min-height: 40px;
+                transition: background-color 0.16s ease, color 0.16s ease;
+            }
+            body.iec-owner-theme .iec-sidebar-link i {
+                color: rgba(209, 250, 229, 0.88);
+                font-size: 1.02rem;
+            }
+            body.iec-owner-theme .iec-sidebar-link:hover {
+                background-color: rgba(255, 255, 255, 0.11);
+                color: #FFFFFF;
+            }
+            body.iec-owner-theme .iec-sidebar-link.active {
+                background-color: #C4E8D0;
+                color: #064E3B;
+                font-weight: 700;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+            body.iec-owner-theme .iec-sidebar-link.active i {
+                color: #064E3B;
+            }
+            body.iec-owner-theme .iec-sidebar-badge {
+                background-color: #F59E0B;
+                color: #132A1F;
+                font-size: 0.74rem;
+            }
+            body.iec-owner-theme .iec-sidebar hr,
+            body.iec-owner-theme #mobileSidebar hr {
+                border-color: rgba(255, 255, 255, 0.16) !important;
+            }
+            body.iec-owner-theme .iec-sidebar-link.text-danger {
+                color: #FB923C !important;
+            }
+            body.iec-owner-theme .iec-sidebar-link.text-danger i {
+                color: #FB923C !important;
+            }
+            body.iec-owner-theme .iec-sidebar-link.text-danger:hover {
+                background-color: rgba(251, 146, 60, 0.16);
+                color: #FDBA74 !important;
+            }
+            body.iec-owner-theme .iec-owner-london-art {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                pointer-events: none;
+                z-index: 1;
+                opacity: 0.2;
+                line-height: 0;
+            }
+            body.iec-owner-theme .iec-owner-london-art svg {
+                width: 100%;
+                height: auto;
+                display: block;
+            }
+            body.iec-owner-theme #mobileSidebar .offcanvas-header {
+                border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+                color: #FFFFFF;
+                position: relative;
+                z-index: 2;
+            }
+            body.iec-owner-theme #mobileSidebar .offcanvas-body {
+                position: relative;
+                z-index: 2;
+                padding: 14px;
+            }
+            body.iec-owner-theme #mobileSidebar .btn-close {
+                filter: invert(1) grayscale(100%) brightness(200%);
+            }
+            body.iec-owner-theme .iec-role-pill {
+                background: #FFFFFF;
+                border: 1px solid #DCE8E1;
+                color: #132A1F;
+                font-weight: 600;
+                padding: 7px 14px;
+                border-radius: 999px;
+                box-shadow: 0 1px 4px rgba(19, 42, 31, 0.04);
+            }
+            body.iec-owner-theme .iec-role-pill:hover {
+                border-color: #097A4A;
+                color: #097A4A;
+            }
+            @media (min-width: 992px) {
+                body.iec-owner-theme .iec-navbar {
+                    margin-left: 242px;
+                    background-color: #F6FAF7;
+                    border-bottom: none;
+                    min-height: 60px;
+                    padding: 0.6rem 1.75rem 0.2rem;
+                    position: sticky;
+                    top: 0;
+                    z-index: 1020;
+                }
+                body.iec-owner-theme .iec-navbar .iec-brand {
+                    display: none;
+                }
+                body.iec-owner-theme .iec-app-shell {
+                    margin-left: 242px;
+                    min-height: calc(100vh - 60px);
+                }
+                body.iec-owner-theme .iec-main {
+                    padding: 10px 28px 42px;
+                    max-width: 1280px;
+                    width: 100%;
+                    min-width: 0;
+                    margin: 0 auto;
+                }
+            }
+            @media (max-width: 991.98px) {
+                body.iec-owner-theme .iec-sidebar {
+                    display: none !important;
+                }
+                body.iec-owner-theme #mobileSidebar {
+                    position: fixed !important;
+                }
+                body.iec-owner-theme .iec-app-shell {
+                    display: block;
+                    margin-left: 0;
+                    min-height: auto;
+                }
+                body.iec-owner-theme .iec-main {
+                    padding: 14px 14px 28px !important;
+                    margin-top: 0 !important;
+                }
+                body.iec-owner-theme .iec-navbar {
+                    background-color: #FFFFFF;
+                    border-bottom: 2px solid #06523A;
+                }
+            }
+        </style>
     @endif
     @stack('styles')
 </head>
-<body class="{{ Auth::check() && Auth::user()->hasRole('Admin') ? 'iec-admin-theme' : (Auth::check() && Auth::user()->hasRole('Siswa') ? 'iec-siswa-theme' : '') }}">
+<body class="{{ Auth::check() && Auth::user()->hasRole('Admin') ? 'iec-admin-theme' : (Auth::check() && Auth::user()->hasRole('Siswa') ? 'iec-siswa-theme' : (Auth::check() && Auth::user()->hasRole('Owner') ? 'iec-owner-theme' : '')) }}">
     <a href="#iec-main-content" class="iec-skip-link">Lewati ke konten utama</a>
     <nav class="navbar iec-navbar px-2 px-sm-3 px-lg-4">
         <div class="container-fluid px-0 flex-nowrap gap-2">
@@ -827,7 +1034,25 @@
                 });
             }
 
-            // 4. Spinner & nonaktifkan tombol saat form POST dikirim (cegah klik ganda)
+            // 4. Toggle tampilkan/sembunyikan kata sandi di halaman dashboard (Kelola Akun Admin, dll.)
+            document.addEventListener('click', function (e) {
+                const toggleBtn = e.target.closest('.js-toggle-password');
+                if (!toggleBtn) return;
+                const targetId = toggleBtn.getAttribute('data-target');
+                const input = targetId ? document.getElementById(targetId) : null;
+                if (!input) return;
+
+                const isHidden = input.type === 'password';
+                input.type = isHidden ? 'text' : 'password';
+                toggleBtn.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                toggleBtn.setAttribute('title', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                const icon = toggleBtn.querySelector('i');
+                if (icon) {
+                    icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+                }
+            });
+
+            // 5. Spinner & nonaktifkan tombol saat form POST dikirim (cegah klik ganda)
             // Shortcut Ctrl+K untuk fokus ke pencarian cepat Admin
             document.addEventListener('keydown', function (e) {
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
