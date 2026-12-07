@@ -143,6 +143,8 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::get('/kelola-admin', [AccountSettingsController::class, 'ownerAdminAccounts'])->name('admins.index');
     Route::post('/kelola-admin', [AccountSettingsController::class, 'storeAdmin'])->name('admins.store');
     Route::post('/kelola-admin/{admin}/email', [AccountSettingsController::class, 'updateAdminEmail'])->name('admins.email.update');
+    Route::post('/kelola-admin/{admin}/status', [AccountSettingsController::class, 'toggleAdminStatus'])->name('admins.status.toggle');
+    Route::delete('/kelola-admin/{admin}', [AccountSettingsController::class, 'destroyAdmin'])->name('admins.destroy');
     Route::get('/monitoring', [OwnerDashboardController::class, 'monitoring'])->name('monitoring');
     Route::get('/aturan', [OwnerDashboardController::class, 'aturan'])->name('aturan');
     Route::post('/aturan', [OwnerDashboardController::class, 'simpanAturan'])->name('aturan.save');
@@ -150,7 +152,7 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::post('/aturan/tes-penempatan/{pendaftaran}', [OwnerDashboardController::class, 'simpanTesPenempatan'])->name('aturan.tes.save');
     Route::get('/evaluasi', [OwnerDashboardController::class, 'evaluasi'])->name('evaluasi');
     Route::post('/evaluasi/hitung', [OwnerDashboardController::class, 'jalankanEvaluasi'])->name('evaluasi.run');
-    Route::view('/laporan', 'owner.laporan')->name('laporan');
+    Route::get('/laporan', [OwnerDashboardController::class, 'laporan'])->name('laporan');
 
     // Wewenang Keuangan & Verifikasi Pembayaran (Eksklusif Owner)
     Route::get('/verifikasi-pembayaran', [OwnerDashboardController::class, 'verifikasiPembayaran'])->name('verifikasi-pembayaran');

@@ -334,6 +334,60 @@
         margin: 0 6px;
     }
 
+    /* Fun English Activity (FEA) Location List */
+    .about-fea-list {
+        list-style: none;
+        padding: 0;
+        margin: 26px 0 0;
+        border-top: 1px solid var(--about-line);
+    }
+
+    .about-fea-list li {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        padding: 13px 0;
+        border-bottom: 1px solid var(--about-line);
+    }
+
+    .about-fea-place {
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: var(--about-green);
+    }
+
+    .about-fea-place::before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--about-red);
+        margin-right: 10px;
+        vertical-align: middle;
+    }
+
+    .about-fea-region {
+        font-size: 0.85rem;
+        color: var(--about-muted);
+    }
+
+    .about-profile-photo {
+        margin-top: 24px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--about-line);
+        box-shadow: 0 8px 22px rgba(8, 90, 52, 0.08);
+    }
+
+    .about-profile-photo img {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
     /* Bottom Action Bar */
     .about-actions-bar {
         margin-top: 48px;
@@ -443,6 +497,13 @@
                 <div class="col-lg-4">
                     <div class="about-section-label">PROFIL LEMBAGA</div>
                     <h2 class="about-section-title">Profil International English Course</h2>
+                    <div class="about-profile-photo">
+                        <img
+                            src="{{ asset('images/hero-3.jpg') }}"
+                            alt="Kegiatan Study Tour Fun English Activity IEC di Gowa Discovery Park"
+                            loading="lazy"
+                        >
+                    </div>
                 </div>
                 <div class="col-lg-8">
                     <p class="about-lead-text">
@@ -579,6 +640,51 @@
                             Level 1 <span>&bull;</span> Level 2
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. KEGIATAN LUAR KELAS — FUN ENGLISH ACTIVITY (FEA) -->
+    <section id="fun-english-activity" class="about-section about-section--tinted">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-5">
+                    <div class="about-photo-frame">
+                        <div class="about-photo-wrap">
+                            <img
+                                src="{{ asset('images/fea-fun-english-activity.jpg') }}"
+                                alt="Dokumentasi Fun English Activity (FEA) International English Course di Wisata Alam Waetuo, Bugis Water Park, dan Taman Wisata Puncak Bila"
+                                loading="lazy"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="about-section-label">KEGIATAN LUAR KELAS</div>
+                    <h2 class="about-section-title mb-3">Fun English Activity (FEA)</h2>
+                    <p class="about-lead-text">
+                        Selain pembelajaran terstruktur di ruang kelas, IEC secara rutin menyelenggarakan <strong>Fun English Activity (FEA)</strong> — kegiatan belajar di luar kelas yang memadukan wisata edukatif, permainan interaktif, dan praktik berbicara bahasa Inggris secara langsung.
+                    </p>
+                    <p class="about-body-text">
+                        Melalui suasana yang santai dan kebersamaan antar siswa lintas level, peserta dilatih untuk lebih percaya diri berkomunikasi dalam bahasa Inggris di situasi nyata.
+                    </p>
+
+                    <ul class="about-fea-list">
+                        <li>
+                            <span class="about-fea-place">FEA Wisata Alam Waetuo</span>
+                            <span class="about-fea-region">Bone, Sulawesi Selatan</span>
+                        </li>
+                        <li>
+                            <span class="about-fea-place">FEA Bugis Water Park</span>
+                            <span class="about-fea-region">Makassar, Sulawesi Selatan</span>
+                        </li>
+                        <li>
+                            <span class="about-fea-place">FEA Taman Wisata Puncak Bila</span>
+                            <span class="about-fea-region">Wajo, Sulawesi Selatan</span>
+                        </li>
+                    </ul>
                 </div>
             </div>
 

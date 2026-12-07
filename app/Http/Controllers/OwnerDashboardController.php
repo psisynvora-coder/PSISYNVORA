@@ -1289,4 +1289,135 @@ class OwnerDashboardController extends Controller
 
         return redirect($targetRoute)->with('success', $msg);
     }
+
+    public function laporan(Request $request, WaitingListService $service)
+    {
+        $selectedLevelId = $request->filled('level_id') ? (int) $request->input('level_id') : null;
+        $selectedMetode = trim((string) $request->input('metode', ''));
+
+        $levels = Level::orderBy('jenis_kelas')->orderBy('nama_level')->get();
+
+        $totalCalonSiswa = Pendaftaran::when($selectedLevelId, fn ($q) => $q->where('level_id', $selectedLevelId))->count();
+        $totalWaitingList = WaitingList::where('status', 'Menunggu')
+            ->when($selectedLevelId, function ($q) use ($selectedLevelId) {
+                $q->whereHas('pendaftaran', fn ($pq) => $pq->where('level_id', $selectedLevelId));
+            })
+            ->count();
+        $totalKelompokKelas = Kelas::when($selectedLevelId, fn ($q) => $q->where('level_id', $selectedLevelId))->count();
+        $kapasitasMaksimal = 13;
+
+        $hasTxTable = Schema::hasTable('pembayaran_transaksis');
+        $danaTerverifikasi = 0;
+        $txTerverifikasiCount = 0;
+        $danaMenunggu = 0;
+        $txMenungguCount = 0;
+        $danaPerMetode = collect();
+        $transaksiTerbaru = collect();
+        $siswaLunasCount = 0;
+        $siswaDpCount = 0;
+
+        if ($hasTxTable) {
+            $baseTxQuery = PembayaranTransaksi::query()
+                ->when($selectedLevelId, function ($q) use ($selectedLevelId) {
+                    $q->whereHas('pendaftaran', fn ($pq) => $pq->where('level_id', $selectedLevelId));
+                })
+                ->when($selectedMetode !== '', function ($q) use ($selectedMetode) {
+                    $q->where('metode_pembayaran', $selectedMetode);
+                });
+
+            $verifiedQuery = (clone $baseTxQuery)->where('status', PembayaranTransaksi::STATUS_TERVERIFIKASI);
+            $danaTerverifikasi = (int) (clone $verifiedQuery)->sum('nominal');
+            $txTerverifikasiCount = (int) (clone $verifiedQuery)->count();
+
+            $pendingQuery = (clone $baseTxQuery)->whereIn('status', PembayaranTransaksi::PENDING_STATUSES);
+            $danaMenunggu = (int) (clone $pendingQuery)->sum('nominal');
+            $txMenungguCount = (int) (clone $pendingQuery)->count();
+
+            $danaPerMetode = (clone $verifiedQuery)
+                ->select('metode_pembayaran', DB::raw('COUNT(*) as jumlah_transaksi'), DB::raw('SUM(nominal) as total_nominal'))
+                ->groupBy('metode_pembayaran')
+                ->orderByDesc('total_nominal')
+                ->get();
+
+            $transaksiTerbaru = (clone $baseTxQuery)
+                ->with(['pendaftaran.siswa', 'pendaftaran.level', 'pendaftaran.kelas.level', 'verifier'])
+                ->latest()
+                ->limit(15)
+                ->get();
+
+            $summaryCache = [];
+            foreach ($transaksiTerbaru as $tx) {
+                if ($tx->pendaftaran) {
+                    $pid = $tx->pendaftaran->id;
+                    if (!isset($summaryCache[$pid])) {
+                        $summaryCache[$pid] = $service->getPaymentSummary($tx->pendaftaran);
+                    }
+                    $tx->tagihan_summary = $summaryCache[$pid];
+                } else {
+                    $tx->tagihan_summary = null;
+                }
+            }
+
+            $verifiedPendaftaranIds = (clone $verifiedQuery)->distinct()->pluck('pendaftaran_id')->filter();
+            if ($verifiedPendaftaranIds->isNotEmpty()) {
+                $verifiedPendaftarans = Pendaftaran::with(['level', 'kelas.level'])
+                    ->whereIn('id', $verifiedPendaftaranIds)
+                    ->get();
+                foreach ($verifiedPendaftarans as $vp) {
+                    $sum = $summaryCache[$vp->id] ?? $service->getPaymentSummary($vp);
+                    if (!empty($sum['is_lunas'])) {
+                        $siswaLunasCount++;
+                    } elseif (!empty($sum['has_verified_dp'])) {
+                        $siswaDpCount++;
+                    }
+                }
+            }
+        }
+
+        $wlCountsByLevel = WaitingList::where('waiting_lists.status', 'Menunggu')
+            ->join('pendaftarans', 'pendaftarans.id', '=', 'waiting_lists.pendaftaran_id')
+            ->select('pendaftarans.level_id', DB::raw('COUNT(*) as total'))
+            ->groupBy('pendaftarans.level_id')
+            ->pluck('total', 'level_id');
+
+        $wlSummaryRows = $levels
+            ->when($selectedLevelId, fn ($col) => $col->where('id', $selectedLevelId))
+            ->map(function (Level $lvl) use ($wlCountsByLevel) {
+                $count = (int) ($wlCountsByLevel->get($lvl->id) ?? 0);
+                return [
+                    'nama' => trim($lvl->jenis_kelas . ' ' . $lvl->nama_level),
+                    'count' => $count,
+                ];
+            })
+            ->values();
+
+        $maxWlCount = max(1, (int) $wlSummaryRows->max('count'));
+        $wlSummaryRows = $wlSummaryRows->map(function (array $row) use ($maxWlCount) {
+            $row['pct'] = $row['count'] > 0 ? max(8, (int) round(($row['count'] / $maxWlCount) * 100)) : 0;
+            return $row;
+        });
+
+        $qris = QrisSetting::current();
+        $qrisActive = $qris && $qris->isAvailableForStudents();
+
+        return view('owner.laporan', compact(
+            'levels',
+            'selectedLevelId',
+            'selectedMetode',
+            'totalCalonSiswa',
+            'totalWaitingList',
+            'totalKelompokKelas',
+            'kapasitasMaksimal',
+            'danaTerverifikasi',
+            'txTerverifikasiCount',
+            'danaMenunggu',
+            'txMenungguCount',
+            'danaPerMetode',
+            'transaksiTerbaru',
+            'siswaLunasCount',
+            'siswaDpCount',
+            'wlSummaryRows',
+            'qrisActive'
+        ));
+    }
 }

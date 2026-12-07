@@ -10,7 +10,7 @@
 @section('content')
     <div class="iec-banner mb-4">
         <h1>Kelola Akun Admin</h1>
-        <p>Buat akun Admin IEC dengan email wajib yang unik serta kelola pembaruan email Admin melalui proses verifikasi.</p>
+        <p>Buat akun Admin IEC dengan email aktif yang unik serta kelola status aktif atau penghapusan akun Admin.</p>
     </div>
 
     @include('partials.flash-alerts')
@@ -51,13 +51,23 @@
 
                     <div class="mb-3">
                         <label for="admin-password" class="form-label iec-label">Kata Sandi Awal <span class="text-danger">*</span></label>
-                        <input type="password" id="admin-password" name="password" class="form-control iec-input @error('password') is-invalid @enderror" placeholder="Minimal 8 karakter" required>
+                        <div class="input-group">
+                            <input type="password" id="admin-password" name="password" class="form-control iec-input @error('password') is-invalid @enderror" placeholder="Minimal 8 karakter" required autocomplete="new-password">
+                            <button type="button" class="btn iec-pw-toggle js-toggle-password" data-target="admin-password" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
                         @error('password')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                     </div>
 
                     <div class="mb-4">
                         <label for="admin-password-confirm" class="form-label iec-label">Konfirmasi Kata Sandi <span class="text-danger">*</span></label>
-                        <input type="password" id="admin-password-confirm" name="password_confirmation" class="form-control iec-input" placeholder="Ulangi kata sandi" required>
+                        <div class="input-group">
+                            <input type="password" id="admin-password-confirm" name="password_confirmation" class="form-control iec-input" placeholder="Ulangi kata sandi" required autocomplete="new-password">
+                            <button type="button" class="btn iec-pw-toggle js-toggle-password" data-target="admin-password-confirm" aria-label="Tampilkan konfirmasi kata sandi" title="Tampilkan konfirmasi kata sandi">
+                                <i class="bi bi-eye" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <button type="submit" class="btn btn-iec w-100">
@@ -77,15 +87,21 @@
                             <tr>
                                 <th>Admin</th>
                                 <th>Email &amp; Status</th>
-                                <th>Perbarui Email</th>
+                                <th>Aksi Akun</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($admins as $adm)
+                                @php($isActive = $adm->status === 'aktif')
                                 <tr>
                                     <td>
                                         <div class="fw-semibold">{{ $adm->name }}</div>
-                                        <div class="text-iec-muted" style="font-size: 0.78rem;">{{ $adm->username }}</div>
+                                        <div class="text-iec-muted mb-1" style="font-size: 0.78rem;">{{ $adm->username }}</div>
+                                        @include('partials.status-badge', [
+                                            'status' => $isActive ? 'Akun Aktif' : 'Akun Nonaktif',
+                                            'tone' => $isActive ? 'green' : 'red',
+                                            'size' => 'sm',
+                                        ])
                                     </td>
                                     <td>
                                         <div class="fw-semibold" style="font-size: 0.86rem;">{{ $adm->email ?: 'Belum ada email' }}</div>
@@ -104,12 +120,36 @@
                                             </div>
                                         @endif
                                     </td>
-                                    <td>
-                                        <form action="{{ route('owner.admins.email.update', $adm->id) }}" method="POST" class="d-flex flex-column gap-2">
-                                            @csrf
-                                            <input type="email" name="email" class="form-control form-control-sm iec-input" placeholder="Email baru Admin" required>
-                                            <button type="submit" class="btn btn-sm btn-iec-outline">Kirim Verifikasi</button>
-                                        </form>
+                                    <td style="min-width: 175px;">
+                                        <div class="d-flex flex-column gap-2">
+                                            <form action="{{ route('owner.admins.status.toggle', $adm->id) }}" method="POST" class="m-0">
+                                                @csrf
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-sm w-100 {{ $isActive ? 'btn-iec-outline text-warning-emphasis' : 'btn-iec' }}"
+                                                    data-confirm-title="{{ $isActive ? 'Nonaktifkan Akun Admin' : 'Aktifkan Akun Admin' }}"
+                                                    data-confirm="{{ $isActive
+                                                        ? 'Nonaktifkan akun Admin ' . $adm->name . ' (' . $adm->username . ')? Akun tidak akan bisa login, namun masih bisa diaktifkan kembali nanti.'
+                                                        : 'Aktifkan kembali akun Admin ' . $adm->name . ' (' . $adm->username . ') agar dapat login kembali?' }}"
+                                                >
+                                                    <i class="bi {{ $isActive ? 'bi-person-slash' : 'bi-person-check' }} me-1" aria-hidden="true"></i>
+                                                    {{ $isActive ? 'Nonaktifkan Akun' : 'Aktifkan Kembali' }}
+                                                </button>
+                                            </form>
+
+                                            <form action="{{ route('owner.admins.destroy', $adm->id) }}" method="POST" class="m-0">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button
+                                                    type="submit"
+                                                    class="btn btn-sm btn-outline-danger w-100"
+                                                    data-confirm-title="Hapus Akun Admin Permanen"
+                                                    data-confirm="Yakin ingin menghapus akun Admin {{ $adm->name }} ({{ $adm->username }}) secara permanen? Mantan admin tidak akan bisa login lagi ke sistem, sedangkan riwayat transaksi dan verifikasi pembayaran tetap tersimpan aman."
+                                                >
+                                                    <i class="bi bi-trash3 me-1" aria-hidden="true"></i>Hapus Akun Admin
+                                                </button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty

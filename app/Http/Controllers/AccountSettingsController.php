@@ -287,4 +287,72 @@ class AccountSettingsController extends Controller
 
         return redirect()->route('owner.admins.index')->with('success', $msg);
     }
+
+    /**
+     * Owner-only: activate or deactivate an Admin account without deleting audit history.
+     */
+    public function toggleAdminStatus(Request $request, User $admin, AccountRecoveryService $service)
+    {
+        if (!$admin->hasRole('Admin') || (int) $admin->id === (int) Auth::id()) {
+            abort(403, 'Hanya akun dengan peran Admin yang dapat diubah statusnya melalui menu ini.');
+        }
+
+        $isCurrentlyActive = $admin->status === 'aktif';
+        $admin->status = $isCurrentlyActive ? 'nonaktif' : 'aktif';
+        $admin->save();
+
+        $service->recordLog(
+            Auth::id(),
+            $admin->email,
+            'admin_status_toggled',
+            'success',
+            $request,
+            'Owner mengubah status Admin ' . $admin->username . ' menjadi ' . $admin->status
+        );
+
+        $msg = $admin->status === 'aktif'
+            ? "Akun Admin {$admin->name} ({$admin->username}) berhasil diaktifkan kembali dan dapat login."
+            : "Akun Admin {$admin->name} ({$admin->username}) berhasil dinonaktifkan. Akun tersebut tidak dapat login sampai diaktifkan kembali oleh Owner.";
+
+        return redirect()->route('owner.admins.index')->with('success', $msg);
+    }
+
+    /**
+     * Owner-only: permanently delete an Admin account so former staff can no longer log in.
+     * Verified payment history & audit logs are preserved via nullable foreign keys.
+     */
+    public function destroyAdmin(Request $request, User $admin, AccountRecoveryService $service)
+    {
+        if (!$admin->hasRole('Admin') || $admin->hasRole('Owner') || (int) $admin->id === (int) Auth::id()) {
+            abort(403, 'Hanya akun dengan peran Admin yang dapat dihapus melalui menu ini.');
+        }
+
+        $deletedName = $admin->name;
+        $deletedUsername = $admin->username;
+        $deletedEmail = $admin->email;
+        $adminId = $admin->id;
+
+        DB::transaction(function () use ($admin, $adminId) {
+            if (Schema::hasTable('sessions')) {
+                DB::table('sessions')->where('user_id', $adminId)->delete();
+            }
+
+            $admin->syncRoles([]);
+            $admin->delete();
+        });
+
+        $service->recordLog(
+            Auth::id(),
+            $deletedEmail,
+            'admin_deleted',
+            'success',
+            $request,
+            "Owner menghapus akun Admin permanen: {$deletedName} ({$deletedUsername})"
+        );
+
+        return redirect()->route('owner.admins.index')->with(
+            'success',
+            "Akun Admin {$deletedName} ({$deletedUsername}) berhasil dihapus permanen dan tidak dapat lagi masuk ke sistem. Riwayat verifikasi pembayaran tetap tersimpan aman."
+        );
+    }
 }

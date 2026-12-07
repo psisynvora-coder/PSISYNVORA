@@ -19,7 +19,6 @@
                 background: linear-gradient(180deg, #06523A 0%, #053F2D 70%, #043425 100%);
                 border-right: none;
                 color: #FFFFFF;
-                position: relative;
                 overflow: hidden;
             }
             body.iec-admin-theme .iec-sidebar {
@@ -168,7 +167,19 @@
             }
             @media (max-width: 991.98px) {
                 body.iec-admin-theme .iec-sidebar {
-                    display: none;
+                    display: none !important;
+                }
+                body.iec-admin-theme #mobileSidebar {
+                    position: fixed !important;
+                }
+                body.iec-admin-theme .iec-app-shell {
+                    display: block;
+                    margin-left: 0;
+                    min-height: auto;
+                }
+                body.iec-admin-theme .iec-main {
+                    padding: 14px 14px 28px !important;
+                    margin-top: 0 !important;
                 }
                 body.iec-admin-theme .iec-navbar {
                     background-color: #FFFFFF;
@@ -229,7 +240,6 @@
                 background: linear-gradient(180deg, #06523A 0%, #053F2D 68%, #043425 100%);
                 border-right: none;
                 color: #FFFFFF;
-                position: relative;
                 overflow: hidden;
             }
             body.iec-siswa-theme .iec-sidebar {
@@ -395,7 +405,19 @@
             }
             @media (max-width: 991.98px) {
                 body.iec-siswa-theme .iec-sidebar {
-                    display: none;
+                    display: none !important;
+                }
+                body.iec-siswa-theme #mobileSidebar {
+                    position: fixed !important;
+                }
+                body.iec-siswa-theme .iec-app-shell {
+                    display: block;
+                    margin-left: 0;
+                    min-height: auto;
+                }
+                body.iec-siswa-theme .iec-main {
+                    padding: 14px 14px 28px !important;
+                    margin-top: 0 !important;
                 }
                 body.iec-siswa-theme .iec-navbar {
                     background-color: #FFFFFF;
