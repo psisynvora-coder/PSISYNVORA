@@ -857,9 +857,9 @@
                         <i class="bi bi-shield-check"></i>
                     </div>
                     <div>
-                        <h2 class="fw-bold mb-1" style="font-size: 1.15rem; color: #1E3A5F;">Pemeriksaan Awal Selesai — Menunggu Konfirmasi Owner</h2>
+                        <h2 class="fw-bold mb-1" style="font-size: 1.15rem; color: #1E3A5F;">Sedang Dalam Pemeriksaan Verifikasi Admin</h2>
                         <p class="mb-0" style="font-size: 0.9rem; color: #334E68;">
-                            Admin IEC telah memeriksa bukti pembayaran Anda dan meneruskannya kepada Owner IEC untuk konfirmasi penerimaan dana secara final.
+                            Bukti pembayaran Anda sedang dicocokkan ulang dan diverifikasi secara final oleh Admin IEC. Anda tidak perlu mengunggah ulang bukti pembayaran.
                         </p>
                     </div>
                 </div>
@@ -1168,7 +1168,7 @@
                         <div class="small text-iec-muted mb-3">{{ $officeSettings['hours'] ?? 'Senin – Sabtu, 14.30 – 20.30 WITA' }}</div>
                         <div class="p-3 rounded-3 small w-100" style="background: #EFF9F3; color: #085A34; line-height: 1.5;">
                             <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                            Penerimaan uang tunai dicatat langsung oleh <strong>Admin IEC</strong> dan dikonfirmasi oleh <strong>Owner IEC</strong>. Tidak perlu mengunggah bukti QRIS.
+                            Penerimaan uang tunai dicatat dan diverifikasi langsung oleh <strong>Admin IEC</strong> dengan nomor kuitansi resmi. Tidak perlu mengunggah bukti QRIS.
                         </div>
                     </section>
 

@@ -28,6 +28,10 @@ class PembayaranTransaksi extends Model
         'metode_pembayaran',
         'nominal',
         'bukti_pembayaran',
+        'referensi_transaksi',
+        'nomor_kuitansi',
+        'penerima_tunai',
+        'tanggal_bayar',
         'status',
         'catatan',
         'admin_reviewed_by',
@@ -40,6 +44,7 @@ class PembayaranTransaksi extends Model
 
     protected $casts = [
         'nominal' => 'integer',
+        'tanggal_bayar' => 'datetime',
         'admin_reviewed_by' => 'integer',
         'admin_reviewed_at' => 'datetime',
         'verified_by' => 'integer',
@@ -59,5 +64,10 @@ class PembayaranTransaksi extends Model
     public function verifier()
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function formattedCode(): string
+    {
+        return 'TX-' . str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
     }
 }

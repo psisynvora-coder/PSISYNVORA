@@ -15,6 +15,8 @@ class Pendaftaran extends Model
     public const STATUS_ALUR_DITEMPATKAN = 'ditempatkan';
     public const STATUS_ALUR_DIKONFIRMASI = 'dikonfirmasi';
     public const STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS = 'menunggu_pembukaan_kelas';
+    public const STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN = 'menunggu_konfirmasi_pembukaan';
+    public const STATUS_ALUR_TIDAK_BERMINAT_PEMBUKAAN = 'tidak_berminat_pembukaan';
     public const STATUS_ALUR_DIBATALKAN_SISWA = 'dibatalkan_siswa';
     public const STATUS_ALUR_KEDALUWARSA = 'kedaluwarsa';
 
@@ -28,6 +30,8 @@ class Pendaftaran extends Model
         self::STATUS_ALUR_DITEMPATKAN,
         self::STATUS_ALUR_DIKONFIRMASI,
         self::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS,
+        self::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN,
+        self::STATUS_ALUR_TIDAK_BERMINAT_PEMBUKAAN,
         self::STATUS_ALUR_DIBATALKAN_SISWA,
         self::STATUS_ALUR_KEDALUWARSA,
     ];
@@ -56,6 +60,10 @@ class Pendaftaran extends Model
         'batas_waktu_dp_at',
         'alasan_pembatalan',
         'sumber_dp_pembukaan_kelas',
+        'periode_pembukaan_id',
+        'konfirmasi_pembukaan_status',
+        'konfirmasi_pembukaan_at',
+        'alasan_tidak_berminat',
     ];
 
     protected $casts = [
@@ -68,6 +76,8 @@ class Pendaftaran extends Model
         'pengingat_pilihan_sent_at' => 'datetime',
         'batas_waktu_dp_at' => 'datetime',
         'sumber_dp_pembukaan_kelas' => 'boolean',
+        'periode_pembukaan_id' => 'integer',
+        'konfirmasi_pembukaan_at' => 'datetime',
     ];
 
     /**
@@ -86,6 +96,8 @@ class Pendaftaran extends Model
             self::STATUS_ALUR_DITEMPATKAN => 'Ditempatkan',
             self::STATUS_ALUR_DIKONFIRMASI => 'Sudah Dikonfirmasi',
             self::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS => 'Menunggu Pembukaan Kelas',
+            self::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN => 'Menunggu Konfirmasi Keikutsertaan',
+            self::STATUS_ALUR_TIDAK_BERMINAT_PEMBUKAAN => 'Tidak Melanjutkan Tawaran Kelas',
             self::STATUS_ALUR_DIBATALKAN_SISWA => 'Dibatalkan Siswa',
             self::STATUS_ALUR_KEDALUWARSA => 'Kedaluwarsa',
             default => 'Menunggu Penempatan Owner',
@@ -118,6 +130,11 @@ class Pendaftaran extends Model
     public function kelas()
     {
         return $this->belongsTo(Kelas::class);
+    }
+
+    public function periodePembukaan()
+    {
+        return $this->belongsTo(PeriodePembukaanKelas::class, 'periode_pembukaan_id');
     }
 
     public function verifier()

@@ -8,6 +8,7 @@ use App\Models\PenawaranJadwal;
 use App\Models\Pendaftaran;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -30,6 +31,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        if (!$this->app->runningUnitTests()) {
+            $appUrl = (string) config('app.url', '');
+            $forwardedProto = strtolower((string) request()->header('X-Forwarded-Proto', ''));
+            if (str_starts_with($appUrl, 'https://') || $forwardedProto === 'https') {
+                URL::forceScheme('https');
+            }
+        }
+
         View::composer('layouts.dashboard', function ($view) {
             $siswaPlacementToast = null;
             $siswaHeaderNotifications = collect();
@@ -95,7 +104,11 @@ class AppServiceProvider extends ServiceProvider
                         })
                         ->count();
 
-                    $sidebarBadges['admin_verifikasi'] = Pendaftaran::where('status_pembayaran', 'Menunggu Verifikasi')
+                    $sidebarBadges['admin_verifikasi'] = Pendaftaran::whereIn('status_pembayaran', [
+                        'Menunggu Pemeriksaan Admin',
+                        'Menunggu Verifikasi',
+                        'Menunggu Konfirmasi Owner',
+                    ])
                         ->whereNotNull('bukti_pembayaran')
                         ->count();
 
@@ -119,11 +132,7 @@ class AppServiceProvider extends ServiceProvider
                         ->count();
                 }
 
-                $ownerPendingPayments = Schema::hasTable('pembayaran_transaksis')
-                    ? PembayaranTransaksi::where('status', PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER)->count()
-                    : 0;
-
-                $sidebarBadges['owner_pending'] = $ownerPendingPlacement + $ownerPendingPayments;
+                $sidebarBadges['owner_pending'] = $ownerPendingPlacement;
             }
 
             $view->with(compact('siswaPlacementToast', 'siswaHeaderNotifications', 'adminPlacementToastCount', 'sidebarBadges'));

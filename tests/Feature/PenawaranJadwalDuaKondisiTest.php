@@ -141,10 +141,10 @@ class PenawaranJadwalDuaKondisiTest extends TestCase
             ->assertSee('Andi Belum Tersedia')
             ->assertSee('Belum Dibuka')
             ->assertSee('Jadwal pilihan awal belum tersedia')
-            ->assertSee('Opsi A — Pilih Jadwal Alternatif')
+            ->assertSee('Opsi A — Menerima Jadwal Alternatif dari Owner')
             ->assertSee('Senin / Rabu / Jumat')
-            ->assertSee('Konfirmasi Pilihan Jadwal')
-            ->assertSee('Tunggu Kelas Dibuka')
+            ->assertSee('Terima Jadwal dan Konfirmasi Keikutsertaan')
+            ->assertSee('Tetap Tunggu Jadwal Pilihan Saya')
             ->assertSee('Batalkan Pendaftaran')
             ->assertDontSee('19:00') // Kelas penuh 13/13 tidak boleh tampil!
             ->assertDontSee('Kabar baik! Jadwal pilihanmu sudah tersedia.');
@@ -170,7 +170,7 @@ class PenawaranJadwalDuaKondisiTest extends TestCase
             ->assertSee('Kabar baik! Jadwal pilihanmu sudah tersedia.')
             ->assertSee('Jadwal pilihan awalmu sudah dibuka. Silakan konfirmasi jadwal untuk melanjutkan proses pendaftaran.')
             ->assertSee('Konfirmasi Jadwal')
-            ->assertDontSee('Opsi A — Pilih Jadwal Alternatif')
+            ->assertDontSee('Opsi A — Menerima Jadwal Alternatif dari Owner')
             ->assertDontSee('Jadwal pilihan awal belum tersedia');
 
         // Konfirmasi Jadwal -> simpan konfirmasi, arahkan ke Pembayaran DP, belum masuk Waiting List
@@ -193,9 +193,9 @@ class PenawaranJadwalDuaKondisiTest extends TestCase
             ->assertOk()
             ->assertSee('Citra Tanpa Alternatif')
             ->assertSee('Jadwal pilihan awal belum tersedia')
-            ->assertDontSee('Opsi A — Pilih Jadwal Alternatif')
-            ->assertDontSee('Konfirmasi Pilihan Jadwal')
-            ->assertSee('Tunggu Kelas Dibuka')
+            ->assertDontSee('Opsi A — Menerima Jadwal Alternatif dari Owner')
+            ->assertDontSee('Terima Jadwal dan Konfirmasi Keikutsertaan')
+            ->assertSee('Tetap Tunggu Jadwal Pilihan Saya')
             ->assertSee('Batalkan Pendaftaran');
 
         // 5. Siswa memilih Opsi B -> Daftar Minat (menunggu_pembukaan_kelas), bukan Waiting List, tanpa DP
@@ -228,7 +228,7 @@ class PenawaranJadwalDuaKondisiTest extends TestCase
             ->assertOk()
             ->assertSee('Bela Jadwal Tersedia')
             ->assertSee('Lanjut ke Pembayaran')
-            ->assertDontSee('Opsi A — Pilih Jadwal Alternatif')
+            ->assertDontSee('Opsi A — Menerima Jadwal Alternatif dari Owner')
             ->assertDontSee('Konfirmasi Jadwal');
 
         // 8. Siswa sudah membayar DP -> tampil status pemeriksaan bukti pembayaran & tidak tercampur akun lain
@@ -243,6 +243,6 @@ class PenawaranJadwalDuaKondisiTest extends TestCase
             ->assertSee('Fani Sudah DP')
             ->assertSee('Bukti pembayaran sedang diperiksa Admin IEC')
             ->assertDontSee('Bela Jadwal Tersedia')
-            ->assertDontSee('Opsi A — Pilih Jadwal Alternatif');
+            ->assertDontSee('Opsi A — Menerima Jadwal Alternatif dari Owner');
     }
 }

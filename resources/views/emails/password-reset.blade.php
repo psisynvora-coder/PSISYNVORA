@@ -18,12 +18,16 @@
                 <div style="font-size:20px;font-weight:700;color:#15294b;margin-top:4px;">{{ $user->username }}</div>
             </div>
             <p>Jika Anda juga perlu mengatur ulang kata sandi, klik tombol di bawah ini untuk membuat kata sandi baru. Tautan ini berlaku selama <strong>{{ $expiresMinutes }} menit</strong> dan hanya dapat digunakan <strong>satu kali</strong>:</p>
-            <p style="margin:22px 0;">
-                <a href="{{ $resetUrl }}" style="display:inline-block;background:#0f6b3a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:700;">Atur Ulang Kata Sandi</a>
-            </p>
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0;">
+                <tr>
+                    <td align="center" bgcolor="#0f6b3a" style="border-radius:8px;background:#0f6b3a;">
+                        <a href="{{ $resetUrl }}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 24px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">Atur Ulang Kata Sandi</a>
+                    </td>
+                </tr>
+            </table>
             <p style="font-size:12px;color:#475569;word-break:break-all;">
                 Atau salin tautan berikut ke browser Anda:<br>
-                <a href="{{ $resetUrl }}" style="color:#0f6b3a;">{{ $resetUrl }}</a>
+                <a href="{{ $resetUrl }}" target="_blank" rel="noopener noreferrer" style="color:#0f6b3a;text-decoration:underline;">{{ $resetUrl }}</a>
             </p>
             <p style="font-size:12px;color:#64748b;margin-bottom:0;">Jika Anda tidak mengajukan permintaan ini, abaikan email ini. Kata sandi lama Anda tidak berubah dan tidak pernah dikirim melalui email.</p>
         </div>

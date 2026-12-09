@@ -61,7 +61,7 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
         $resp->assertSee('Prasyarat Periode dan Ujian');
         $resp->assertSee('Pengaturan Tes dan Penilaian Penempatan Owner');
         $resp->assertSee('Alur Penempatan dan Waiting List');
-        $resp->assertSee('Ketentuan Kenaikan Level');
+        $resp->assertDontSee('Ketentuan Kenaikan Level');
         $resp->assertSee('Input Nilai &amp; Hasil Tes Siswa', false);
     }
 
@@ -241,6 +241,7 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
         $owner = $this->createUser('Owner', 'owner_1step');
         $siswaUserSmp = $this->createUser('Siswa', 'siswa_smp_baru');
         $siswaUserSd = $this->createUser('Siswa', 'siswa_sd_baru');
+        $siswaUserAlt = $this->createUser('Siswa', 'siswa_sma_alt');
 
         $lvlCh1 = Level::create(['jenis_kelas' => 'Children', 'nama_level' => 'Level 1']);
         $lvlEl1 = Level::create(['jenis_kelas' => 'Elementary', 'nama_level' => 'Level 1']);
@@ -250,6 +251,13 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
             'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+        ]);
+
+        $jadwal2 = Jadwal::create([
+            'hari' => 'Selasa/Kamis/Sabtu',
+            'jam_mulai' => '16:30:00',
+            'jam_selesai' => '18:00:00',
+            'deskripsi' => 'Sel/Kam/Sab 16.30–18.00',
         ]);
 
         $kelasEl1 = Kelas::create([
@@ -264,7 +272,7 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
             'status' => 'Dibuka',
         ]);
 
-        // Siswa 1: SMP, Belum pernah kursus -> otomatis Elementary Level 1 -> pilih jadwal aktif -> langsung ke pembayaran
+        // Siswa 1: SMP, Belum pernah kursus -> otomatis Elementary Level 1 -> jadwal awal tersedia -> konfirmasi jadwal -> langsung ke pembayaran
         $siswaSmp = Siswa::create([
             'user_id' => $siswaUserSmp->id,
             'nama' => 'Budi Pemula',
@@ -304,18 +312,47 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
             'status' => 'Menunggu Penempatan Owner',
         ]);
 
+        // Siswa 3: SMA, Belum pernah kursus -> otomatis Elementary Level 1 -> jadwal awal ($jadwal2) belum tersedia, namun ada alternatif aktif ($kelasEl1)
+        $siswaAlt = Siswa::create([
+            'user_id' => $siswaUserAlt->id,
+            'nama' => 'Rina Pemula',
+            'no_whatsapp' => '081234567803',
+            'jenjang_pendidikan' => 'SMA',
+            'riwayat_kursus' => 'Belum pernah',
+            'tgl_daftar' => now()->toDateString(),
+            'status' => 'Menunggu',
+        ]);
+        Pendaftaran::create([
+            'siswa_id' => $siswaAlt->id,
+            'jenjang_pendidikan' => 'SMA',
+            'riwayat_kursus' => 'Belum pernah',
+            'level_id' => null,
+            'jadwal_id' => $jadwal2->id,
+            'tgl_daftar' => now(),
+            'status' => 'Menunggu Penempatan Owner',
+        ]);
+
         // Owner /owner/aturan TIDAK menampilkan siswa "Belum pernah" di dropdown tes penempatan
         $this->actingAs($owner)->get(route('owner.aturan'))
             ->assertOk()
             ->assertDontSee('Budi Pemula')
-            ->assertDontSee('Siti SD');
+            ->assertDontSee('Siti SD')
+            ->assertDontSee('Rina Pemula');
 
-        // Siswa SMP membuka /siswa/penawaran-jadwal -> melihat Elementary Level 1 & jadwal aktif -> pilih langsung -> redirect ke /siswa/pembayaran
+        // Siswa SMP (Budi Pemula) dengan jadwal awal tersedia -> melihat "Jadwal Tersedia", informasi Elementary Level 1, tombol "Konfirmasi Jadwal", dan tanpa Opsi A/B/C
         $this->actingAs($siswaUserSmp)->get(route('siswa.penawaran-jadwal'))
             ->assertOk()
-            ->assertSee('Opsi A — Pilih Jadwal Alternatif')
-            ->assertSee('Elementary Level 1')
-            ->assertSee('Sesuai Pilihan Anda');
+            ->assertSee('Jadwal Tersedia')
+            ->assertSee('Elementary')
+            ->assertSee('Level 1')
+            ->assertSeeInOrder(['Elementary', 'Level 1'])
+            ->assertSee('Konfirmasi Jadwal')
+            ->assertDontSee('Opsi A — Pilih Jadwal Alternatif')
+            ->assertDontSee('>Opsi A<', false)
+            ->assertDontSee('>Opsi B<', false)
+            ->assertDontSee('Tunggu Kelas Dibuka')
+            ->assertDontSee('>Opsi C<', false)
+            ->assertDontSee('Batalkan Pendaftaran');
 
         $this->actingAs($siswaUserSmp)->post(route('siswa.penawaran-jadwal.pilih'), [
             'aksi_jadwal' => 'pilih_kelas',
@@ -324,6 +361,14 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
 
         $this->assertSame($kelasEl1->id, (int) $pSmp->fresh()->kelas_id);
         $this->assertSame('Menunggu Pembayaran DP', $pSmp->fresh()->status);
+
+        // Siswa SMA (Rina Pemula) dengan jadwal awal belum tersedia namun ada jadwal alternatif aktif pada level yang sama -> menampilkan Opsi A — Pilih Jadwal Alternatif
+        $this->actingAs($siswaUserAlt)->get(route('siswa.penawaran-jadwal'))
+            ->assertOk()
+            ->assertSee('Opsi A — Pilih Jadwal Alternatif')
+            ->assertSee('Elementary Level 1')
+            ->assertSee('Opsi B')
+            ->assertSee('Opsi C');
 
         // Siswa SD memilih tunggu pembukaan kelas -> masuk WaitingList "Menunggu Pembukaan Kelas" untuk Children Level 1
         $this->actingAs($siswaUserSd)->post(route('siswa.penawaran-jadwal.pilih'), [

@@ -287,7 +287,21 @@ class DataKelasBusinessRulesTest extends TestCase
             ]);
         }
 
-        // Owner membuka kelompok kelas baru tanpa mengubah kelas lama
+        // Kelas lama berstatus Ditutup (>= 2 bulan) TETAPI status_ujian masih Belum -> pembukaan kelompok baru WAJIB ditolak
+        $blockedExamResp = $this->actingAs($owner)->post(route('owner.kelas.store'), [
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'nama_guru' => 'Miss Sarah',
+            'periode_mulai' => now()->addDays(5)->toDateString(),
+            'kuota' => 13,
+        ]);
+        $blockedExamResp->assertRedirect(route('owner.dashboard'));
+        $blockedExamResp->assertSessionHasErrors('kelas');
+        $this->assertSame(1, Kelas::where('level_id', $level->id)->where('jadwal_id', $jadwal->id)->count());
+
+        // Setelah ujian kelas sebelumnya berstatus Terlaksana -> Owner dapat membuka kelompok kelas baru tanpa mengubah kelas lama
+        $oldClosedClass->update(['status_ujian' => 'Terlaksana']);
+
         $newGroupResp = $this->actingAs($owner)->post(route('owner.kelas.store'), [
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,

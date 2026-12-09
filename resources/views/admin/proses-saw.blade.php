@@ -73,12 +73,14 @@
     </div>
 
     <!-- 2. Hasil Pengurutan SAW & Aksi -->
-    <div class="iec-card">
+    <div class="iec-card mb-3">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
             <div>
-                <div class="iec-card-title mb-0">2. Hasil Pengurutan SAW</div>
+                <div class="iec-card-title mb-0">2. Hasil Pengurutan SAW (Terpisah per Jalur, 1 Standar SAW)</div>
                 <div class="text-iec-muted" style="font-size: 0.82rem;">
-                    Jumlah kandidat resmi Waiting List: <strong>{{ $candidates->count() }} siswa</strong>
+                    Siswa Baru: <strong>{{ $candidatesBaru->count() }} siswa</strong> &bull;
+                    Siswa Pernah Kursus: <strong>{{ $candidatesPernah->count() }} siswa</strong> &bull;
+                    Bobot: <strong>C1 40%</strong>, <strong>C2 35%</strong>, <strong>C3 25%</strong>
                 </div>
             </div>
 
@@ -91,7 +93,7 @@
                             type="submit"
                             class="btn btn-iec px-4"
                             data-confirm-title="Konfirmasi Hitung Ranking SAW"
-                            data-confirm="Sistem akan menghitung dan memperbarui peringkat prioritas SAW untuk seluruh kandidat resmi Waiting List pada kelompok kelas ini. Lanjutkan?"
+                            data-confirm="Sistem akan menghitung peringkat SAW untuk Jalur Siswa Baru dan Jalur Siswa Pernah Kursus secara terpisah menggunakan satu standar normalisasi SAW pada kelompok kelas ini. Lanjutkan?"
                         >
                             Hitung Ranking SAW
                         </button>
@@ -108,39 +110,134 @@
             </div>
         </div>
 
-        <div class="table-responsive iec-table-wrap">
-            <table class="iec-table">
-                <thead>
-                    <tr>
-                        <th style="width: 150px;">Peringkat</th>
-                        <th>Nama Siswa</th>
-                        <th style="width: 180px;">Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($candidates as $c)
-                        @php
-                            $cNama = $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-';
-                        @endphp
-                        <tr>
-                            <td class="fw-bold text-iec">
-                                {{ $c->ranking !== null ? '#' . $c->ranking : 'Belum dihitung' }}
-                            </td>
-                            <td class="fw-semibold">{{ $cNama }}</td>
-                            <td>@include('partials.status-badge', ['status' => $c->status, 'size' => 'sm'])</td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="3">
-                                <div class="iec-empty-state">
-                                    <i class="bi bi-bar-chart" aria-hidden="true"></i>
-                                    <p class="mb-0">Belum ada kandidat Waiting List untuk kelompok ini.</p>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+        @if($candidates->isEmpty())
+            <div class="iec-empty-state">
+                <i class="bi bi-bar-chart" aria-hidden="true"></i>
+                <p class="mb-0">Belum ada siswa resmi dalam waiting list untuk kelompok ini.</p>
+            </div>
+        @else
+            @php
+                $ext = $sawComparison['extrema'] ?? null;
+                $winner = $sawComparison['recommended_winner'] ?? null;
+            @endphp
+            @if($ext && ($ext['C1']['max'] ?? 0) > 0)
+                <div class="p-3 rounded-3 mb-3" style="background: #F4FAF6; border: 1px solid #D5EAE0; font-size: 0.82rem; color: #1E3A2B;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <strong>Referensi Normalisasi Bersama Kelompok Kelas:</strong>
+                            Max C1 = <strong>{{ number_format((float) $ext['C1']['max'], 2, ',', '.') }}</strong> &bull;
+                            Max C2 = <strong>{{ number_format((float) $ext['C2']['max'], 2, ',', '.') }}</strong> &bull;
+                            Max C3 = <strong>{{ number_format((float) $ext['C3']['max'], 2, ',', '.') }}</strong>
+                            <span class="text-iec-muted">(digunakan sebagai dasar pembanding kedua jalur agar skor SAW adil tanpa menggabungkan daftar Waiting List).</span>
+                        </div>
+                        @if($winner && $candidatesBaru->isNotEmpty() && $candidatesPernah->isNotEmpty())
+                            <span class="badge bg-success-subtle text-success fw-semibold px-2 py-1">
+                                Prioritas Slot Berikutnya: {{ $winner['wl']->pendaftaran?->siswa?->nama ?? '-' }} ({{ $winner['jalur_label'] }} &bull; Vi {{ number_format((float) $winner['vi'], 4, ',', '.') }})
+                            </span>
+                        @endif
+                    </div>
+                </div>
+            @endif
+
+            <!-- Jalur 1: Siswa Baru -->
+            <div class="mb-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <h2 class="h6 fw-bold mb-0 text-iec">
+                        <i class="bi bi-person-plus me-1" aria-hidden="true"></i>Jalur 1 — Waiting List Siswa Baru ({{ $candidatesBaru->count() }} siswa)
+                    </h2>
+                    <span class="badge bg-success-subtle text-success">Belum Pernah Kursus</span>
+                </div>
+                <div class="table-responsive iec-table-wrap">
+                    <table class="iec-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 120px;">Peringkat</th>
+                                <th>Nama Siswa</th>
+                                <th class="iec-num">Nilai C1</th>
+                                <th class="iec-num">Nilai C2</th>
+                                <th class="iec-num">Nilai C3</th>
+                                <th class="iec-num">Nilai SAW</th>
+                                <th style="width: 140px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($candidatesBaru as $c)
+                                @php
+                                    $cNama = $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-';
+                                    $viDisplay = $c->ranking !== null
+                                        ? number_format((float) ($c->vi_precise ?? $c->skor_saw), 4, ',', '.')
+                                        : 'Belum dihitung';
+                                @endphp
+                                <tr>
+                                    <td class="fw-bold text-iec">{{ $c->ranking !== null ? '#' . $c->ranking : 'Belum dihitung' }}</td>
+                                    <td class="fw-semibold">{{ $cNama }}</td>
+                                    <td class="iec-num">{{ $c->nilai_c1 }}</td>
+                                    <td class="iec-num">{{ $c->nilai_c2 }}</td>
+                                    <td class="iec-num">{{ $c->nilai_c3 }}</td>
+                                    <td class="iec-num fw-bold text-iec">{{ $viDisplay }}</td>
+                                    <td>@include('partials.status-badge', ['status' => $c->status, 'size' => 'sm'])</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="text-center text-iec-muted py-3 small">
+                                        Belum ada kandidat Jalur Siswa Baru pada kelompok kelas ini.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Jalur 2: Siswa Pernah Kursus -->
+            <div>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                    <h2 class="h6 fw-bold mb-0" style="color: #1E3A5F;">
+                        <i class="bi bi-mortarboard me-1" aria-hidden="true"></i>Jalur 2 — Waiting List Siswa Pernah Kursus ({{ $candidatesPernah->count() }} siswa)
+                    </h2>
+                    <span class="badge bg-primary-subtle text-primary">Keputusan Kategori &amp; Level Owner</span>
+                </div>
+                <div class="table-responsive iec-table-wrap">
+                    <table class="iec-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 120px;">Peringkat</th>
+                                <th>Nama Siswa</th>
+                                <th class="iec-num">Nilai C1</th>
+                                <th class="iec-num">Nilai C2</th>
+                                <th class="iec-num">Nilai C3</th>
+                                <th class="iec-num">Nilai SAW</th>
+                                <th style="width: 140px;">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($candidatesPernah as $c)
+                                @php
+                                    $cNama = $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-';
+                                    $viDisplay = $c->ranking !== null
+                                        ? number_format((float) ($c->vi_precise ?? $c->skor_saw), 4, ',', '.')
+                                        : 'Belum dihitung';
+                                @endphp
+                                <tr>
+                                    <td class="fw-bold" style="color: #1E3A5F;">{{ $c->ranking !== null ? '#' . $c->ranking : 'Belum dihitung' }}</td>
+                                    <td class="fw-semibold">{{ $cNama }}</td>
+                                    <td class="iec-num">{{ $c->nilai_c1 }}</td>
+                                    <td class="iec-num">{{ $c->nilai_c2 }}</td>
+                                    <td class="iec-num">{{ $c->nilai_c3 }}</td>
+                                    <td class="iec-num fw-bold" style="color: #1E3A5F;">{{ $viDisplay }}</td>
+                                    <td>@include('partials.status-badge', ['status' => $c->status, 'size' => 'sm'])</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="text-center text-iec-muted py-3 small">
+                                        Belum ada kandidat Jalur Siswa Pernah Kursus pada kelompok kelas ini.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        @endif
     </div>
 @endsection

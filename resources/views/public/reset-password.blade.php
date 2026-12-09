@@ -9,9 +9,9 @@
             <div class="iec-card p-4 p-sm-5" style="border-top: 4px solid #0f6b3a;">
                 <div class="text-center mb-4">
                     <img src="{{ asset('images/logo-iec.png') }}" alt="Logo IEC" style="width: 52px; height: 52px; object-fit: contain;" class="mb-2">
-                    <h1 class="fw-bold mb-1" style="font-size: 1.45rem; color: #15294b;">Buat Kata Sandi Baru</h1>
+                    <h1 class="fw-bold mb-1" style="font-size: 1.45rem; color: #15294b;">Perbarui Kata Sandi</h1>
                     <p class="text-iec-muted mb-0" style="font-size: 0.86rem;">
-                        Masukkan kata sandi baru minimal 8 karakter untuk mengamankan akun IEC Anda.
+                        Buat Kata Sandi Baru minimal 8 karakter untuk mengamankan akun IEC Anda.
                     </p>
                 </div>
 
@@ -43,7 +43,7 @@
                     </div>
 
                     <button type="submit" class="btn btn-iec w-100 py-2 fw-semibold mb-3">
-                        Simpan Kata Sandi Baru
+                        Perbarui Kata Sandi
                     </button>
 
                     <div class="text-center">

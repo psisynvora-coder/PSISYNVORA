@@ -14,12 +14,16 @@
             <p style="margin-top:0;">Halo <strong>{{ $user->name }}</strong>,</p>
             <p>Silakan verifikasi alamat email <strong>{{ $targetEmail }}</strong> untuk mengaktifkannya sebagai email resmi pemulihan akun IEC Anda (username: <strong>{{ $user->username }}</strong>).</p>
             <p>Klik tombol di bawah ini untuk menyelesaikan verifikasi. Tautan berlaku selama <strong>{{ $expiresMinutes }} menit</strong> dan hanya dapat digunakan satu kali:</p>
-            <p style="margin:22px 0;">
-                <a href="{{ $verifyUrl }}" style="display:inline-block;background:#0f6b3a;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:700;">Verifikasi Email Saya</a>
-            </p>
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:22px 0;">
+                <tr>
+                    <td align="center" bgcolor="#0f6b3a" style="border-radius:8px;background:#0f6b3a;">
+                        <a href="{{ $verifyUrl }}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 24px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:8px;">Verifikasi Email Saya</a>
+                    </td>
+                </tr>
+            </table>
             <p style="font-size:12px;color:#475569;word-break:break-all;">
                 Atau salin tautan berikut ke browser Anda:<br>
-                <a href="{{ $verifyUrl }}" style="color:#0f6b3a;">{{ $verifyUrl }}</a>
+                <a href="{{ $verifyUrl }}" target="_blank" rel="noopener noreferrer" style="color:#0f6b3a;text-decoration:underline;">{{ $verifyUrl }}</a>
             </p>
             <p style="font-size:12px;color:#64748b;margin-bottom:0;">Jika Anda tidak meminta perubahan atau verifikasi email ini, abaikan email ini.</p>
         </div>

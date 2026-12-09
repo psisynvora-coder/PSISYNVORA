@@ -59,7 +59,7 @@ class AccountRecoveryService
             'ip_address' => $request?->ip(),
         ]);
 
-        $verifyUrl = route('account.email.verify', ['token' => $rawToken]);
+        $verifyUrl = $this->buildEmailActionUrl('account.email.verify', ['token' => $rawToken]);
 
         try {
             Mail::to($normalized)->send(new EmailVerificationMail(
@@ -199,10 +199,14 @@ class AccountRecoveryService
             ];
         }
 
-        // Invalidate previous unused password reset tokens for this user
+        // Nonaktifkan token lama yang sudah melewati jendela 10 menit (tetap biarkan token baru
+        // yang belum dipakai agar jika pengguna menekan Kirim dua kali berturut-turut, tautan
+        // yang diklik di email tidak langsung gagal; seluruh token tetap otomatis hangus begitu
+        // kata sandi berhasil diperbarui).
         AccountRecoveryToken::where('user_id', $user->id)
             ->where('type', AccountRecoveryToken::TYPE_PASSWORD_RESET)
             ->whereNull('used_at')
+            ->where('created_at', '<', now()->subMinutes(10))
             ->update(['used_at' => now()]);
 
         $rawToken = Str::random(64);
@@ -215,7 +219,7 @@ class AccountRecoveryService
             'ip_address' => $request->ip(),
         ]);
 
-        $resetUrl = route('account.recovery.reset.form', ['token' => $rawToken]);
+        $resetUrl = $this->buildEmailActionUrl('account.recovery.reset.form', ['token' => $rawToken]);
 
         try {
             Mail::to($user->email)->send(new PasswordResetMail(
@@ -314,6 +318,39 @@ class AccountRecoveryService
             'ok' => true,
             'message' => 'Kata sandi Anda berhasil diperbarui. Silakan masuk kembali menggunakan kata sandi baru.',
         ];
+    }
+
+    private function buildEmailActionUrl(string $routeName, array $params = []): string
+    {
+        $relativePath = route($routeName, $params, false);
+
+        // 1. Jika permintaan saat ini datang melalui domain publik HTTPS (tunnel / hosting),
+        //    langsung gunakan origin HTTPS tersebut agar tautan selalu bisa diklik dari semua HP.
+        $req = request();
+        if ($req) {
+            $reqHost = mb_strtolower((string) $req->getHost());
+            $isPublicHost = $reqHost !== ''
+                && !in_array($reqHost, ['localhost', '127.0.0.1', '::1'], true)
+                && !filter_var($reqHost, FILTER_VALIDATE_IP);
+
+            if ($isPublicHost) {
+                $scheme = ($req->isSecure() || strtolower((string) $req->header('X-Forwarded-Proto', '')) === 'https')
+                    ? 'https'
+                    : $req->getScheme();
+                return $scheme . '://' . $req->getHttpHost() . '/' . ltrim($relativePath, '/');
+            }
+        }
+
+        // 2. Jika APP_URL di .env sudah diisi domain publik atau alamat non-localhost, gunakan APP_URL.
+        $configuredAppUrl = trim((string) config('app.url', ''));
+        if ($configuredAppUrl !== '') {
+            $host = mb_strtolower((string) parse_url($configuredAppUrl, PHP_URL_HOST));
+            if ($host !== '' && !in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+                return rtrim($configuredAppUrl, '/') . '/' . ltrim($relativePath, '/');
+            }
+        }
+
+        return route($routeName, $params);
     }
 
     public function recordLog(?int $userId, ?string $email, string $action, string $status, ?Request $request = null, ?string $notes = null): void

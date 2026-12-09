@@ -13,63 +13,66 @@
         width: 100%;
         max-width: 1220px;
         margin: 0 auto;
+        padding-top: 0.2rem;
         display: flex;
         flex-direction: column;
-        gap: 1.25rem;
+        gap: 1.2rem;
     }
 
-    /* A. HEADER BANNER ADMIN + ILUSTRASI LONDON */
+    /* A. HEADER BANNER ADMIN + ILUSTRASI LONDON, BUS MERAH & BENDERA INGGRIS */
     .adm-hero {
         position: relative;
         overflow: hidden;
         border-radius: 18px;
-        background: linear-gradient(112deg, #F6FBF8 0%, #EDF8F1 56%, #E2F3E8 100%);
-        border: 1px solid #DCECE2;
-        padding: 1.35rem 1.7rem;
+        background: linear-gradient(115deg, #F3FBF7 0%, #ECFAF2 52%, #E6F6EF 100%);
+        border: 1px solid #D5ECE0;
+        padding: 1.45rem 1.85rem;
+        min-height: 126px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1.25rem;
+        box-shadow: 0 6px 20px rgba(13, 110, 78, 0.045);
     }
 
     .adm-hero-text {
         position: relative;
         z-index: 2;
-        border-left: 4px solid #097A4A;
-        padding-left: 1rem;
+        border-left: 4.5px solid #0D6E4E;
+        padding-left: 1.1rem;
         min-width: 0;
     }
 
     .adm-hero-title {
-        font-size: clamp(1.35rem, 1.7vw + 0.88rem, 1.82rem);
+        font-size: clamp(1.42rem, 1.7vw + 0.9rem, 1.88rem);
         font-weight: 800;
         color: #132A3A;
         letter-spacing: -0.02em;
-        line-height: 1.2;
-        margin: 0 0 0.25rem 0;
+        line-height: 1.18;
+        margin: 0 0 0.28rem 0;
     }
 
     .adm-hero-greet {
-        font-size: clamp(0.95rem, 0.4vw + 0.85rem, 1.1rem);
+        font-size: clamp(0.96rem, 0.35vw + 0.86rem, 1.08rem);
         font-weight: 700;
-        color: #097A4A;
-        margin: 0 0 0.22rem 0;
+        color: #0D9468;
+        margin: 0 0 0.24rem 0;
     }
 
     .adm-hero-sub {
         font-size: clamp(0.84rem, 0.2vw + 0.8rem, 0.92rem);
         color: #4A5E54;
         margin: 0;
-        line-height: 1.45;
+        line-height: 1.48;
     }
 
     .adm-hero-art {
         position: relative;
         z-index: 1;
         flex-shrink: 0;
-        width: 340px;
-        max-width: 40%;
-        margin: -1.35rem -1.7rem -1.35rem 0;
+        width: 350px;
+        max-width: 42%;
+        margin: -1.45rem -1.85rem -1.45rem 0;
         align-self: stretch;
         display: flex;
         align-items: flex-end;
@@ -80,11 +83,11 @@
     .adm-hero-art svg {
         width: 100%;
         height: 100%;
-        min-height: 112px;
+        min-height: 118px;
         display: block;
     }
 
-    /* B. EMPAT KARTU STATISTIK PASTEL */
+    /* B. EMPAT KARTU RINGKASAN STATISTIK (KPI CARDS PASTEL) */
     .adm-stats-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -94,24 +97,40 @@
     .adm-stat-card {
         display: flex;
         align-items: center;
-        gap: 0.9rem;
+        gap: 0.95rem;
         padding: 1.15rem 1.25rem;
         border-radius: 16px;
         text-decoration: none;
         border: 1px solid transparent;
-        transition: transform 0.16s ease, box-shadow 0.16s ease;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
         min-width: 0;
     }
 
-    .adm-stat-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 18px rgba(19, 42, 31, 0.06);
+    .adm-stat-card:hover,
+    .adm-stat-card:focus-visible {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(19, 42, 31, 0.065);
     }
 
-    .adm-stat-card--green { background: #EDF9F1; border-color: #D6EFE0; }
-    .adm-stat-card--cream { background: #FDF6E4; border-color: #F4E2B8; }
-    .adm-stat-card--blue  { background: #EDF4FE; border-color: #D5E4FB; }
-    .adm-stat-card--mint  { background: #ECF8F2; border-color: #D3ECE0; }
+    .adm-stat-card--green {
+        background: linear-gradient(135deg, #ECFAF2 0%, #E4F7EC 100%);
+        border-color: #CEEEDD;
+    }
+
+    .adm-stat-card--cream {
+        background: linear-gradient(135deg, #FFF9EB 0%, #FDF2D6 100%);
+        border-color: #F4DFAF;
+    }
+
+    .adm-stat-card--blue {
+        background: linear-gradient(135deg, #EFF5FF 0%, #E6EFFD 100%);
+        border-color: #D0E1FB;
+    }
+
+    .adm-stat-card--mint {
+        background: linear-gradient(135deg, #EAF8F3 0%, #E1F4ED 100%);
+        border-color: #CBE8DE;
+    }
 
     .adm-stat-icon {
         width: 46px;
@@ -120,19 +139,19 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.35rem;
+        font-size: 1.32rem;
         flex-shrink: 0;
     }
 
-    .adm-stat-card--green .adm-stat-icon,
-    .adm-stat-card--mint .adm-stat-icon  { background: rgba(9, 122, 74, 0.12); color: #097A4A; }
-    .adm-stat-card--cream .adm-stat-icon { background: rgba(217, 119, 6, 0.14); color: #B45309; }
-    .adm-stat-card--blue .adm-stat-icon  { background: rgba(37, 99, 235, 0.12); color: #1D4ED8; }
+    .adm-stat-card--green .adm-stat-icon { background: rgba(13, 148, 104, 0.13); color: #0D9468; }
+    .adm-stat-card--cream .adm-stat-icon { background: rgba(217, 119, 6, 0.15); color: #C2610C; }
+    .adm-stat-card--blue .adm-stat-icon  { background: rgba(37, 99, 235, 0.13); color: #2563EB; }
+    .adm-stat-card--mint .adm-stat-icon  { background: rgba(13, 122, 95, 0.13); color: #0D7A5F; }
 
     .adm-stat-label {
-        font-size: 0.82rem;
+        font-size: 0.81rem;
         font-weight: 700;
-        color: #374F43;
+        color: #334A3F;
         line-height: 1.28;
         margin-bottom: 0.25rem;
     }
@@ -141,23 +160,24 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 0.45rem;
+        gap: 0.48rem;
     }
 
     .adm-stat-num {
-        font-size: 1.65rem;
+        font-size: 1.72rem;
         font-weight: 800;
-        color: #132A3A;
-        line-height: 1.1;
+        color: #112433;
+        line-height: 1.08;
+        letter-spacing: -0.02em;
     }
 
     .adm-stat-delta {
-        font-size: 0.72rem;
+        font-size: 0.71rem;
         font-weight: 700;
-        padding: 0.15rem 0.5rem;
+        padding: 0.16rem 0.54rem;
         border-radius: 999px;
-        background: #D6F3E1;
-        color: #085A34;
+        background: #CFF3DF;
+        color: #065F46;
     }
 
     /* GRID 2 KOLOM TENGAH & BAWAH */
@@ -177,10 +197,10 @@
 
     .adm-card {
         background: #FFFFFF;
-        border: 1px solid #E1ECE5;
+        border: 1px solid #E2ECE6;
         border-radius: 18px;
-        padding: 1.35rem 1.5rem;
-        box-shadow: 0 4px 14px rgba(19, 42, 31, 0.035);
+        padding: 1.38rem 1.55rem;
+        box-shadow: 0 6px 20px rgba(19, 42, 31, 0.038);
         display: flex;
         flex-direction: column;
     }
@@ -205,25 +225,28 @@
     }
 
     .adm-card-title i {
-        color: #097A4A;
+        color: #0D9468;
         font-size: 1.12rem;
     }
 
     .adm-link {
-        font-size: 0.82rem;
+        font-size: 0.81rem;
         font-weight: 700;
-        color: #097A4A;
+        color: #0D9468;
         text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
     }
 
     .adm-link:hover {
-        color: #064E3B;
+        color: #065F46;
         text-decoration: underline;
     }
 
     /* C. PEKERJAAN HARI INI */
     .adm-task-badge {
-        font-size: 0.74rem;
+        font-size: 0.73rem;
         font-weight: 700;
         padding: 0.22rem 0.68rem;
         border-radius: 999px;
@@ -234,7 +257,7 @@
     .adm-task-stack {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: 0.78rem;
         flex: 1;
         justify-content: center;
     }
@@ -244,16 +267,22 @@
         align-items: center;
         justify-content: space-between;
         gap: 0.85rem;
-        padding: 0.95rem 1.05rem;
+        padding: 1rem 1.1rem;
         border-radius: 14px;
-        border: 1px solid #E6F0EA;
-        background: #FAFDFB;
+        border: 1px solid #E5EFE9;
+        background: #FBFDFC;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .adm-task-item:hover {
+        border-color: #CBE4D6;
+        box-shadow: 0 4px 12px rgba(13, 110, 78, 0.045);
     }
 
     .adm-task-info {
         display: flex;
         align-items: center;
-        gap: 0.8rem;
+        gap: 0.85rem;
         min-width: 0;
     }
 
@@ -261,12 +290,12 @@
         width: 40px;
         height: 40px;
         border-radius: 11px;
-        background: #E8F6EE;
-        color: #097A4A;
+        background: #E7F6EE;
+        color: #0D9468;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.15rem;
+        font-size: 1.12rem;
         flex-shrink: 0;
     }
 
@@ -274,13 +303,14 @@
         font-size: 0.93rem;
         font-weight: 800;
         color: #132A3A;
-        line-height: 1.25;
+        line-height: 1.26;
     }
 
     .adm-task-desc {
-        font-size: 0.8rem;
+        font-size: 0.79rem;
         color: #55665D;
         margin-top: 2px;
+        line-height: 1.4;
     }
 
     .adm-task-right {
@@ -291,19 +321,42 @@
     }
 
     .adm-count-circle {
-        min-width: 30px;
+        min-width: 28px;
         height: 26px;
         padding: 0 8px;
         border-radius: 999px;
-        font-size: 0.8rem;
+        font-size: 0.79rem;
         font-weight: 800;
         display: inline-flex;
         align-items: center;
         justify-content: center;
     }
 
-    .adm-count-circle--amber { background: #FEF3C7; color: #92400E; }
-    .adm-count-circle--blue  { background: #DBEAFE; color: #1E40AF; }
+    .adm-count-circle--amber { background: #FEF0C7; color: #92400E; }
+    .adm-count-circle--blue  { background: #DBEAFE; color: #1D4ED8; }
+
+    .adm-pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.42rem 0.98rem;
+        border-radius: 999px;
+        background: #FFFFFF;
+        border: 1px solid #C5DCD0;
+        color: #0D6E4E;
+        font-size: 0.81rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .adm-pill-btn:hover,
+    .adm-pill-btn:focus-visible {
+        background: #ECF9F2;
+        border-color: #0D9468;
+        color: #065F46;
+    }
 
     /* D. KONDISI KELAS + DONUT PROGRESS */
     .adm-class-body {
@@ -318,7 +371,7 @@
         flex: 1 1 auto;
         display: flex;
         flex-direction: column;
-        gap: 0.7rem;
+        gap: 0.68rem;
         min-width: 0;
     }
 
@@ -327,30 +380,30 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 0.55rem 0.8rem;
+        padding: 0.58rem 0.85rem;
         border-radius: 10px;
-        background: #F8FBF9;
-        border: 1px solid #EAF2ED;
-        font-size: 0.87rem;
+        background: #F6FAF8;
+        border: 1px solid #E7F0EB;
+        font-size: 0.85rem;
         font-weight: 600;
-        color: #1F352B;
+        color: #1E352B;
     }
 
     .adm-dot {
-        width: 10px;
-        height: 10px;
+        width: 9px;
+        height: 9px;
         border-radius: 999px;
         display: inline-block;
         flex-shrink: 0;
     }
 
-    .adm-dot--green  { background: #16A34A; }
+    .adm-dot--green  { background: #10B981; }
     .adm-dot--amber  { background: #F59E0B; }
     .adm-dot--gray   { background: #94A3B8; }
 
     .adm-donut-wrap {
-        width: 118px;
-        height: 118px;
+        width: 116px;
+        height: 116px;
         position: relative;
         flex-shrink: 0;
         display: flex;
@@ -365,55 +418,111 @@
     }
 
     .adm-donut-pct {
-        font-size: 1.32rem;
+        font-size: 1.3rem;
         font-weight: 800;
         color: #132A3A;
     }
 
     .adm-donut-sub {
-        font-size: 0.68rem;
+        font-size: 0.67rem;
         font-weight: 600;
         color: #5C6B63;
+        margin-top: 2px;
     }
 
     .adm-cap-bar-wrap {
-        margin-top: 0.85rem;
-        padding-top: 0.75rem;
+        margin-top: 0.9rem;
+        padding-top: 0.78rem;
         border-top: 1px solid #ECF3EE;
     }
 
+    .adm-cap-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.77rem;
+        color: #55665D;
+    }
+
     .adm-cap-bar-track {
-        height: 8px;
+        height: 7px;
         border-radius: 999px;
-        background: #E6F2EB;
+        background: #E6F1EC;
         overflow: hidden;
-        margin-top: 6px;
+        margin-top: 7px;
     }
 
     .adm-cap-bar-fill {
         height: 100%;
         border-radius: 999px;
-        background: linear-gradient(90deg, #16A34A, #097A4A);
+        background: linear-gradient(90deg, #10B981, #0D6E4E);
     }
 
     /* E. TABEL PENDAFTARAN TERBARU */
+    .adm-recent-table thead th {
+        background-color: #E7F6EE !important;
+        color: #155E3F !important;
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 10px 14px;
+    }
+
+    .adm-recent-table thead th:first-child {
+        border-radius: 10px 0 0 10px;
+    }
+
+    .adm-recent-table thead th:last-child {
+        border-radius: 0 10px 10px 0;
+    }
+
+    .adm-recent-table tbody td {
+        padding: 12px 14px;
+        border-bottom: 1px solid #EFF5F1;
+        font-size: 0.85rem;
+    }
+
+    .adm-recent-table .iec-status-badge {
+        border-radius: 999px !important;
+        padding: 0.28rem 0.72rem !important;
+        font-weight: 700 !important;
+        font-size: 0.74rem !important;
+    }
+
+    .adm-recent-table .iec-status-badge--yellow {
+        background-color: #FEF3C7 !important;
+        border: 1px solid #F7DA94 !important;
+        color: #854D0E !important;
+    }
+
     .adm-avatar {
-        width: 28px;
-        height: 28px;
+        width: 30px;
+        height: 30px;
         border-radius: 999px;
-        background: #EDF8F1;
-        color: #097A4A;
+        background: #E8F7EF;
+        border: 1px solid #D3EDE0;
+        color: #0D9468;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.82rem;
+        font-size: 0.84rem;
         flex-shrink: 0;
     }
 
-    /* F. GRAFIK PENDAFTARAN */
+    /* F. GRAFIK PERKEMBANGAN PENDAFTARAN */
+    .adm-period-select {
+        border-radius: 10px !important;
+        border: 1px solid #D4E3DA !important;
+        padding: 0.35rem 2rem 0.35rem 0.75rem !important;
+        font-size: 0.79rem !important;
+        font-weight: 600 !important;
+        color: #263C31 !important;
+        background-color: #FFFFFF !important;
+    }
+
     .adm-chart-box {
         position: relative;
-        height: 230px;
+        height: 245px;
         width: 100%;
         flex: 1;
     }
@@ -494,7 +603,7 @@
     @endphp
 
     <div class="adm-wrap">
-        <!-- A. HEADER DASHBOARD ADMIN -->
+        <!-- A. HEADER BANNER DASHBOARD ADMIN -->
         <section class="adm-hero" aria-label="Header Dashboard Admin">
             <div class="adm-hero-text">
                 <h1 class="adm-hero-title">Dashboard Admin</h1>
@@ -502,22 +611,47 @@
                 <p class="adm-hero-sub">Pantau pendaftaran, verifikasi pembayaran, keputusan Owner, dan kondisi kelas IEC.</p>
             </div>
             <div class="adm-hero-art" aria-hidden="true">
-                <svg viewBox="0 0 360 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMax meet">
-                    <path d="M12 120C72 86 152 80 232 98C288 110 330 92 360 76V120H12Z" fill="#097A4A" opacity="0.16"/>
-                    <path d="M118 120V82H134V72L139 62L144 72V82H166V120H118Z" fill="#7AC79A" opacity="0.55"/>
-                    <path d="M236 120V38L244 20L250 6L256 20L264 38V120H236Z" fill="#6BBF8E" opacity="0.8"/>
-                    <rect x="240" y="44" width="20" height="20" rx="2" fill="#06523A" opacity="0.6"/>
-                    <circle cx="250" cy="54" r="6.5" fill="#FEF3C7"/>
-                    <g transform="translate(174, 74)">
-                        <rect x="0" y="6" width="52" height="30" rx="6" fill="#DC2626"/>
-                        <rect x="5" y="10" width="11" height="8" rx="2" fill="#FEE2E2"/>
-                        <rect x="19" y="10" width="11" height="8" rx="2" fill="#FEE2E2"/>
-                        <rect x="33" y="10" width="13" height="8" rx="2" fill="#FEE2E2"/>
-                        <circle cx="12" cy="37" r="4.5" fill="#1E293B"/>
-                        <circle cx="40" cy="37" r="4.5" fill="#1E293B"/>
+                <svg viewBox="0 0 368 124" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMax meet">
+                    <!-- Bukit hijau lembut di latar bawah -->
+                    <path d="M18 124C78 92 158 84 236 102C292 114 334 96 368 80V124H18Z" fill="#0D9468" opacity="0.14"/>
+                    <path d="M84 124C144 102 224 98 368 112V124H84Z" fill="#0D6E4E" opacity="0.1"/>
+
+                    <!-- Siluet Gedung London Kiri -->
+                    <path d="M116 124V84H132V74L138 62L144 74V84H164V124H116Z" fill="#8CD4AA" opacity="0.62"/>
+                    <rect x="124" y="92" width="6" height="8" rx="1" fill="#E6F6EF" opacity="0.8"/>
+                    <rect x="135" y="92" width="6" height="8" rx="1" fill="#E6F6EF" opacity="0.8"/>
+                    <rect x="146" y="92" width="6" height="8" rx="1" fill="#E6F6EF" opacity="0.8"/>
+
+                    <!-- Menara Jam Big Ben -->
+                    <path d="M236 124V40L244 22L250 7L256 22L264 40V124H236Z" fill="#6EC393" opacity="0.88"/>
+                    <rect x="234" y="42" width="32" height="24" rx="2.5" fill="#52AE7C"/>
+                    <rect x="240" y="46" width="20" height="16" rx="2" fill="#064E3B" opacity="0.68"/>
+                    <circle cx="250" cy="54" r="6.2" fill="#FEF3C7"/>
+                    <line x1="250" y1="54" x2="250" y2="50.2" stroke="#064E3B" stroke-width="1.3" stroke-linecap="round"/>
+                    <line x1="250" y1="54" x2="253" y2="55.5" stroke="#064E3B" stroke-width="1.3" stroke-linecap="round"/>
+                    <line x1="243" y1="74" x2="243" y2="114" stroke="#E6F6EF" stroke-width="1.6" opacity="0.55"/>
+                    <line x1="250" y1="74" x2="250" y2="114" stroke="#E6F6EF" stroke-width="1.6" opacity="0.55"/>
+                    <line x1="257" y1="74" x2="257" y2="114" stroke="#E6F6EF" stroke-width="1.6" opacity="0.55"/>
+
+                    <!-- Bus Merah Tingkat London -->
+                    <g transform="translate(170, 77)">
+                        <rect x="0" y="5" width="54" height="31" rx="6.5" fill="#DC2626"/>
+                        <line x1="2" y1="21" x2="52" y2="21" stroke="#FCA5A5" stroke-width="1.2"/>
+                        <rect x="5" y="9" width="10" height="8" rx="2" fill="#FEE2E2"/>
+                        <rect x="18" y="9" width="10" height="8" rx="2" fill="#FEE2E2"/>
+                        <rect x="31" y="9" width="10" height="8" rx="2" fill="#FEE2E2"/>
+                        <rect x="44" y="9" width="6" height="8" rx="1.5" fill="#FEE2E2"/>
+                        <rect x="6" y="24" width="12" height="7" rx="1.5" fill="#FEE2E2"/>
+                        <rect x="22" y="24" width="14" height="7" rx="1.5" fill="#FEE2E2"/>
+                        <circle cx="13" cy="37" r="4.6" fill="#1E293B"/>
+                        <circle cx="13" cy="37" r="1.8" fill="#CBD5E1"/>
+                        <circle cx="41" cy="37" r="4.6" fill="#1E293B"/>
+                        <circle cx="41" cy="37" r="1.8" fill="#CBD5E1"/>
                     </g>
-                    <line x1="296" y1="100" x2="306" y2="30" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
-                    <g transform="translate(306, 32) rotate(8)">
+
+                    <!-- Bendera Inggris (Union Jack) -->
+                    <line x1="296" y1="106" x2="306" y2="32" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
+                    <g transform="translate(306, 34) rotate(8)">
                         <rect x="0" y="0" width="42" height="26" rx="3" fill="#1E3A8A"/>
                         <path d="M0 0L42 26M42 0L0 26" stroke="#FFFFFF" stroke-width="4.5"/>
                         <path d="M0 0L42 26M42 0L0 26" stroke="#DC2626" stroke-width="1.8"/>
@@ -530,7 +664,7 @@
 
         @include('partials.flash-alerts')
 
-        <!-- B. EMPAT KARTU STATISTIK -->
+        <!-- B. EMPAT KARTU RINGKASAN STATISTIK (KPI CARDS) -->
         <section class="adm-stats-grid" aria-label="Statistik Utama Admin">
             <a href="{{ route('admin.calon-siswa') }}" class="adm-stat-card adm-stat-card--green">
                 <div class="adm-stat-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
@@ -609,8 +743,9 @@
                             </div>
                             <div class="adm-task-right">
                                 <span class="adm-count-circle adm-count-circle--amber">{{ $menungguVerifikasiCount }}</span>
-                                <a href="{{ route('admin.verifikasi-pembayaran') }}" class="btn btn-sm btn-iec-outline rounded-pill px-3 fw-semibold">
-                                    Periksa Pembayaran <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                <a href="{{ route('admin.verifikasi-pembayaran') }}" class="adm-pill-btn">
+                                    <span>Periksa Pembayaran</span>
+                                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -619,14 +754,15 @@
                             <div class="adm-task-info">
                                 <div class="adm-task-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
                                 <div class="min-w-0">
-                                    <div class="adm-task-name">Menunggu Keputusan Owner</div>
-                                    <div class="adm-task-desc">Calon siswa yang membutuhkan keputusan penempatan Owner.</div>
+                                    <div class="adm-task-name">Penawaran Jadwal &amp; Seleksi SAW</div>
+                                    <div class="adm-task-desc">Calon siswa menunggu penawaran jadwal atau proses seleksi SAW</div>
                                 </div>
                             </div>
                             <div class="adm-task-right">
                                 <span class="adm-count-circle adm-count-circle--blue">{{ $menungguProsesPenempatanCount }}</span>
-                                <a href="{{ route('admin.calon-siswa', ['status' => 'Menunggu Penempatan Owner']) }}" class="btn btn-sm btn-iec-outline rounded-pill px-3 fw-semibold">
-                                    Lihat Daftar <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                <a href="{{ route('admin.calon-siswa', ['status' => 'Menunggu Penempatan Owner']) }}" class="adm-pill-btn">
+                                    <span>Kelola Antrean</span>
+                                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
                                 </a>
                             </div>
                         </div>
@@ -662,13 +798,13 @@
 
                     <div class="adm-donut-wrap" aria-label="Keterisian kelas {{ $keterisianKelasPersen }} persen">
                         <svg viewBox="0 0 112 112" width="112" height="112">
-                            <circle cx="56" cy="56" r="46" fill="none" stroke="#E6F2EB" stroke-width="11"/>
+                            <circle cx="56" cy="56" r="46" fill="none" stroke="#E7F2EC" stroke-width="11"/>
                             <circle
                                 cx="56"
                                 cy="56"
                                 r="46"
                                 fill="none"
-                                stroke="#097A4A"
+                                stroke="#0D9468"
                                 stroke-width="11"
                                 stroke-linecap="round"
                                 stroke-dasharray="{{ round($donutDash, 2) }}"
@@ -684,8 +820,8 @@
                 </div>
 
                 <div class="adm-cap-bar-wrap">
-                    <div class="d-flex justify-content-between align-items-center small text-iec-muted">
-                        <span>Kapasitas maks. 13 siswa/kelas (tutup otomatis &ge; 2 bulan)</span>
+                    <div class="adm-cap-meta">
+                        <span>Kapasitas maks. 13 siswa/kelas (pendaftaran susulan tutup &ge; 2 bulan)</span>
                         <strong class="text-dark">{{ $totalSiswaDiKelasAktif }}/{{ $totalKapasitasKelasAktif }}</strong>
                     </div>
                     <div class="adm-cap-bar-track">
@@ -701,7 +837,7 @@
             <section class="adm-card" aria-label="Pendaftaran Terbaru">
                 <div class="adm-card-head">
                     <h2 class="adm-card-title">
-                        <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
+                        <i class="bi bi-people-fill" aria-hidden="true"></i>
                         <span>Pendaftaran Terbaru</span>
                     </h2>
                     <a href="{{ route('admin.calon-siswa') }}" class="adm-link">Lihat Semua &rarr;</a>
@@ -714,7 +850,7 @@
                     </div>
                 @else
                     <div class="iec-table-wrap">
-                        <table class="iec-table">
+                        <table class="iec-table adm-recent-table">
                             <thead>
                                 <tr>
                                     <th>Nama Calon Siswa</th>
@@ -737,11 +873,11 @@
                                         <td>
                                             <div class="d-flex align-items-center gap-2">
                                                 <span class="adm-avatar" aria-hidden="true"><i class="bi bi-person"></i></span>
-                                                <span class="fw-semibold">{{ $namaCalon }}</span>
+                                                <span class="fw-bold text-dark">{{ $namaCalon }}</span>
                                             </div>
                                         </td>
-                                        <td>{{ $kelasLevelText }}</td>
-                                        <td class="small">{{ $jadwalText }}</td>
+                                        <td class="text-secondary fw-medium">{{ $kelasLevelText }}</td>
+                                        <td class="small text-secondary">{{ $jadwalText }}</td>
                                         <td>@include('partials.status-badge', ['status' => $statusLabel, 'size' => 'sm'])</td>
                                     </tr>
                                 @endforeach
@@ -758,7 +894,7 @@
                         <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
                         <span>Perkembangan Pendaftaran</span>
                     </h2>
-                    <select id="admChartPeriod" class="form-select form-select-sm iec-select" style="width: auto; font-size: 0.8rem;" aria-label="Pilih periode grafik">
+                    <select id="admChartPeriod" class="form-select form-select-sm iec-select adm-period-select" style="width: auto;" aria-label="Pilih periode grafik">
                         <option value="7days" selected>7 Hari Terakhir</option>
                         <option value="monthly">6 Bulan Terakhir</option>
                     </select>
@@ -779,6 +915,7 @@
         const periodSelect = document.getElementById('admChartPeriod');
         if (!canvas || typeof Chart === 'undefined') return;
 
+        const ctx2d = canvas.getContext('2d');
         const datasetsByPeriod = {
             '7days': {
                 labels: @json($chart7DaysLabels),
@@ -790,8 +927,18 @@
             }
         };
 
+        function makeGradient(topColor, bottomColor) {
+            if (!ctx2d) return topColor;
+            const grad = ctx2d.createLinearGradient(0, 0, 0, 240);
+            grad.addColorStop(0, topColor);
+            grad.addColorStop(1, bottomColor);
+            return grad;
+        }
+
         function buildColors(len) {
-            return Array.from({ length: len }, (_, idx) => idx === len - 1 ? '#097A4A' : '#86DCA9');
+            const softGrad = makeGradient('#7AE2AE', '#67CE9B');
+            const activeGrad = makeGradient('#129463', '#086442');
+            return Array.from({ length: len }, (_, idx) => idx === len - 1 ? activeGrad : softGrad);
         }
 
         const initial = datasetsByPeriod['7days'];
@@ -803,7 +950,7 @@
                     label: 'Pendaftaran',
                     data: initial.values,
                     backgroundColor: buildColors(initial.values.length),
-                    borderRadius: 8,
+                    borderRadius: 9,
                     maxBarThickness: 34
                 }]
             },

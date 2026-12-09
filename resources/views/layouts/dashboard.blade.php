@@ -370,10 +370,9 @@
                     margin-left: 242px;
                     background-color: #F6FAF7;
                     border-bottom: none;
-                    min-height: 64px;
-                    padding: 0.65rem 1.75rem 0.25rem;
-                    position: sticky;
-                    top: 0;
+                    min-height: 52px;
+                    padding: 0.7rem 2rem 0.2rem;
+                    position: relative;
                     z-index: 1020;
                 }
                 body.iec-siswa-theme .iec-navbar .iec-brand {
@@ -381,10 +380,10 @@
                 }
                 body.iec-siswa-theme .iec-app-shell {
                     margin-left: 242px;
-                    min-height: calc(100vh - 64px);
+                    min-height: calc(100vh - 52px);
                 }
                 body.iec-siswa-theme .iec-main {
-                    padding: 12px 32px 44px;
+                    padding: 10px 32px 44px;
                     max-width: 1264px;
                     width: 100%;
                     margin: 0 auto;

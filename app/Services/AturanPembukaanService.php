@@ -6,8 +6,10 @@ use App\Models\AturanPembukaanKelas;
 use App\Models\Kelas;
 use App\Models\Level;
 use App\Models\Notifikasi;
+use App\Models\PembayaranTransaksi;
 use App\Models\PenawaranJadwal;
 use App\Models\Pendaftaran;
+use App\Models\PeriodePembukaanKelas;
 use App\Models\TesPenempatan;
 use App\Models\WaitingList;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +18,11 @@ use InvalidArgumentException;
 
 class AturanPembukaanService
 {
+    public const MIN_SISWA_PEMBUKAAN = 5;
+    public const MAX_SISWA_PEMBUKAAN = 13;
+    public const STATUS_TIDAK_DAPAT_DIBUKA = 'Tidak Dapat Dibuka';
+    public const PESAN_BELUM_MINIMUM = 'Kelas tidak dapat dibuka karena jumlah siswa belum memenuhi batas minimum 5 orang.';
+
     public function __construct(private WaitingListService $waitingListService) {}
 
     public function getRules(): array
@@ -24,8 +31,14 @@ class AturanPembukaanService
             ? AturanPembukaanKelas::all()->keyBy('kode_aturan')
             : collect();
 
-        $minSiswa = max(1, min(13, (int) ($rows->get('MIN_CALON_SISWA')->nilai_kondisi ?? 5)));
-        $maxSiswa = max($minSiswa, min(13, (int) ($rows->get('MAX_CALON_SISWA')->nilai_kondisi ?? 13)));
+        $minSiswa = max(
+            self::MIN_SISWA_PEMBUKAAN,
+            min(self::MAX_SISWA_PEMBUKAAN, (int) ($rows->get('MIN_CALON_SISWA')->nilai_kondisi ?? self::MIN_SISWA_PEMBUKAAN))
+        );
+        $maxSiswa = max(
+            $minSiswa,
+            min(self::MAX_SISWA_PEMBUKAAN, (int) ($rows->get('MAX_CALON_SISWA')->nilai_kondisi ?? self::MAX_SISWA_PEMBUKAAN))
+        );
         $wajibPeriode = ($rows->get('PRASYARAT_PERIODE_SELESAI')->nilai_kondisi ?? '1') === '1';
         $wajibUjian = ($rows->get('PRASYARAT_UJIAN_TERLAKSANA')->nilai_kondisi ?? '1') === '1';
         $batasWaktuPilihanJam = max(1, min(168, (int) ($rows->get('BATAS_WAKTU_PILIHAN_JAM')->nilai_kondisi ?? 48)));
@@ -53,12 +66,23 @@ class AturanPembukaanService
 
     public function saveRules(array $data): array
     {
-        $minSiswa = max(1, min(13, (int) ($data['min_siswa'] ?? 5)));
-        $maxSiswa = max($minSiswa, min(13, (int) ($data['max_siswa'] ?? 13)));
+        $rawMin = (int) ($data['min_siswa'] ?? self::MIN_SISWA_PEMBUKAAN);
+        $rawMax = (int) ($data['max_siswa'] ?? self::MAX_SISWA_PEMBUKAAN);
 
-        if ($maxSiswa > 13) {
+        if ($rawMin < self::MIN_SISWA_PEMBUKAAN) {
+            throw new InvalidArgumentException('Jumlah minimum siswa untuk membuka kelas adalah 5 orang.');
+        }
+
+        if ($rawMax > self::MAX_SISWA_PEMBUKAAN) {
             throw new InvalidArgumentException('Kapasitas maksimal kelompok kelas IEC adalah 13 siswa.');
         }
+
+        if ($rawMax < $rawMin) {
+            throw new InvalidArgumentException('Maksimal siswa harus lebih besar atau sama dengan minimal siswa.');
+        }
+
+        $minSiswa = max(self::MIN_SISWA_PEMBUKAAN, min(self::MAX_SISWA_PEMBUKAAN, $rawMin));
+        $maxSiswa = max($minSiswa, min(self::MAX_SISWA_PEMBUKAAN, $rawMax));
 
         AturanPembukaanKelas::updateOrCreate(
             ['kode_aturan' => 'MIN_CALON_SISWA'],
@@ -355,6 +379,21 @@ class AturanPembukaanService
                 }
                 $pendaftaran->update($pUpdate);
 
+                // Tutup penawaran yang masih menunggu respons tanpa menghapus riwayat penawaran
+                if (Schema::hasTable('penawaran_jadwals')) {
+                    $offerClose = [
+                        'status_penawaran' => PenawaranJadwal::STATUS_DIBATALKAN,
+                        'status_pengajuan' => PenawaranJadwal::PENGAJUAN_DITUTUP,
+                        'responded_at' => $now,
+                    ];
+                    if (Schema::hasColumn('penawaran_jadwals', 'closed_at')) {
+                        $offerClose['closed_at'] = $now;
+                    }
+                    PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
+                        ->where('status_penawaran', PenawaranJadwal::STATUS_MENUNGGU_RESPONS)
+                        ->update($offerClose);
+                }
+
                 // Remove from active waiting list without deleting student history
                 WaitingList::where('pendaftaran_id', $pendaftaran->id)->update(['status' => 'Dibatalkan']);
                 if ($pendaftaran->siswa) {
@@ -402,6 +441,18 @@ class AturanPembukaanService
                     $pUpdate['sumber_dp_pembukaan_kelas'] = false;
                 }
                 $pendaftaran->update($pUpdate);
+
+                // Catat penolakan penawaran jadwal alternatif Owner (jika ada) tanpa menghapus riwayat & tanpa membatalkan pendaftaran
+                if (Schema::hasTable('penawaran_jadwals')) {
+                    PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
+                        ->where('status_penawaran', PenawaranJadwal::STATUS_MENUNGGU_RESPONS)
+                        ->update([
+                            'status_penawaran' => PenawaranJadwal::STATUS_TIDAK_SESUAI,
+                            'status_pengajuan' => PenawaranJadwal::PENGAJUAN_SELESAI,
+                            'alasan_penolakan' => 'Siswa menolak jadwal alternatif dan memilih Opsi B (tetap menunggu jadwal pilihan awal).',
+                            'responded_at' => $now,
+                        ]);
+                }
 
                 $wlPayload = [
                     'kelas_id' => null,
@@ -467,6 +518,9 @@ class AturanPembukaanService
                 $pUpdate['kelas_id'] = $kelas->id;
                 $pUpdate['penempatan_oleh_owner'] = true;
             }
+            if (Schema::hasColumn('pendaftarans', 'nominal_dp') && $kelas->level) {
+                $pUpdate['nominal_dp'] = $this->waitingListService->resolveNominalDp($kelas->level->jenis_kelas, $kelas->level->nama_level);
+            }
             if ($hasAlurCols) {
                 $pUpdate['status_alur'] = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
                 $pUpdate['batas_waktu_pilihan_at'] = null;
@@ -481,22 +535,49 @@ class AturanPembukaanService
                     ->delete();
             }
 
-            // Record an immediately accepted schedule offer so existing DP/Lunas payment flow works seamlessly
+            // Record or accept the Owner's pending offer cleanly while preserving all history
             if (Schema::hasTable('penawaran_jadwals')) {
-                PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
+                $matchingPendingOffer = PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
+                    ->where('kelas_id', $kelas->id)
                     ->where('status_penawaran', PenawaranJadwal::STATUS_MENUNGGU_RESPONS)
-                    ->update(['status_penawaran' => PenawaranJadwal::STATUS_DIBATALKAN]);
+                    ->latest('id')
+                    ->first();
 
-                $nextOrder = ((int) PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)->max('urutan_penawaran')) + 1;
-                PenawaranJadwal::create([
-                    'pendaftaran_id' => $pendaftaran->id,
-                    'kelas_id' => $kelas->id,
-                    'urutan_penawaran' => $nextOrder,
-                    'status_penawaran' => PenawaranJadwal::STATUS_DITERIMA,
-                    'status_pengajuan' => PenawaranJadwal::PENGAJUAN_SELESAI,
-                    'offered_at' => $now,
-                    'responded_at' => $now,
-                ]);
+                if ($matchingPendingOffer) {
+                    $matchingPendingOffer->update([
+                        'status_penawaran' => PenawaranJadwal::STATUS_DITERIMA,
+                        'status_pengajuan' => PenawaranJadwal::PENGAJUAN_SELESAI,
+                        'responded_at' => $now,
+                    ]);
+                    PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
+                        ->where('id', '!=', $matchingPendingOffer->id)
+                        ->where('status_penawaran', PenawaranJadwal::STATUS_MENUNGGU_RESPONS)
+                        ->update([
+                            'status_penawaran' => PenawaranJadwal::STATUS_TIDAK_SESUAI,
+                            'status_pengajuan' => PenawaranJadwal::PENGAJUAN_SELESAI,
+                            'responded_at' => $now,
+                        ]);
+                } else {
+                    PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
+                        ->where('status_penawaran', PenawaranJadwal::STATUS_MENUNGGU_RESPONS)
+                        ->update([
+                            'status_penawaran' => PenawaranJadwal::STATUS_TIDAK_SESUAI,
+                            'status_pengajuan' => PenawaranJadwal::PENGAJUAN_SELESAI,
+                            'alasan_penolakan' => 'Siswa memilih jadwal alternatif aktif lain pada kategori dan level yang sama.',
+                            'responded_at' => $now,
+                        ]);
+
+                    $nextOrder = ((int) PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)->max('urutan_penawaran')) + 1;
+                    PenawaranJadwal::create([
+                        'pendaftaran_id' => $pendaftaran->id,
+                        'kelas_id' => $kelas->id,
+                        'urutan_penawaran' => $nextOrder,
+                        'status_penawaran' => PenawaranJadwal::STATUS_DITERIMA,
+                        'status_pengajuan' => PenawaranJadwal::PENGAJUAN_SELESAI,
+                        'offered_at' => $now,
+                        'responded_at' => $now,
+                    ]);
+                }
             }
 
             if ($hasDecisionCols) {
@@ -656,15 +737,17 @@ class AturanPembukaanService
                     ? 'Menunggu dalam Waiting List'
                     : 'Menunggu Pembayaran DP';
             } else {
-                // Condition 2: Preferred schedule NOT available (Belum Dibuka / Penuh / Ditutup)
+                // Condition 2: Preferred schedule NOT available (Belum Dibuka / Penuh / Ditutup >= 2 bulan)
+                // PENTING: JANGAN langsung menetapkan "Menunggu Pembukaan Kelas" atau memasukkan ke Daftar Minat!
+                // Siswa WAJIB menentukan pilihannya sendiri (Opsi A / Opsi B / Opsi C).
                 $keputusan = $fullOrClosedClass
                     ? 'Menunggu Keputusan Siswa (' . $statusJadwalAwal . ')'
                     : 'Menunggu Keputusan Siswa (Belum Dibuka)';
                 $keputusanSiswa = TesPenempatan::KEPUTUSAN_MENUNGGU;
                 $statusHasil = TesPenempatan::STATUS_SUDAH_DINILAI;
                 $kelasId = null;
-                $wlStatus = !empty($alternatifKelasIds) ? 'Menunggu Keputusan Siswa' : 'Menunggu Pembukaan Kelas';
-                $pendaftaranStatus = !empty($alternatifKelasIds) ? 'Menunggu Keputusan Siswa' : 'Menunggu Pembukaan Kelas';
+                $wlStatus = 'Menunggu Keputusan Siswa';
+                $pendaftaranStatus = 'Menunggu Keputusan Siswa';
             }
 
             $tesPayload = [
@@ -696,12 +779,12 @@ class AturanPembukaanService
 
             $pUpdate = [
                 'level_id' => $levelId,
-                'jadwal_id' => $jadwalId,
+                'jadwal_id' => $acceptingClass ? $jadwalId : $jadwalAwalId,
                 'status' => $pendaftaranStatus,
             ];
             if ($hasEligibilityCols) {
                 $pUpdate['kelas_id'] = $kelasId;
-                $pUpdate['penempatan_oleh_owner'] = true;
+                $pUpdate['penempatan_oleh_owner'] = $acceptingClass !== null;
             }
             if (Schema::hasColumn('pendaftarans', 'status_alur')) {
                 $rules = $this->getRules();
@@ -749,26 +832,10 @@ class AturanPembukaanService
                 ]);
             }
 
-            if (!$acceptingClass) {
-                $wlPayload = [
-                    'kelas_id' => null,
-                    'tgl_masuk' => now(),
-                    'lama_menunggu' => max(0, (int) now()->diffInDays($pendaftaran->tgl_daftar ?? now())),
-                    'status' => $wlStatus,
-                ];
-                if (Schema::hasColumn('waiting_lists', 'waiting_list_type')) {
-                    $wlPayload['waiting_list_type'] = WaitingList::TYPE_PEMBUKAAN_KELAS;
-                }
-                if ($hasWlGroupCols) {
-                    $wlPayload['level_id'] = $levelId;
-                    $wlPayload['jadwal_id'] = $jadwalId;
-                }
-
-                WaitingList::updateOrCreate(
-                    ['pendaftaran_id' => $pendaftaran->id],
-                    $wlPayload
-                );
-            }
+            // CATATAN BISNIS IEC:
+            // Ketika !$acceptingClass, JANGAN membuat baris WaitingList / Daftar Minat di sini.
+            // Siswa baru masuk Daftar Minat (status_alur = menunggu_pembukaan_kelas, waiting_list_type = pembukaan_kelas)
+            // SETELAH siswa secara sadar memilih Opsi B pada halaman Penawaran Jadwal.
 
             if ($pendaftaran->siswa) {
                 $pendaftaran->siswa->update([
@@ -802,10 +869,302 @@ class AturanPembukaanService
     }
 
     /**
-     * Track 1 -> Class Opened:
-     * Links students in "pembukaan_kelas" waiting list matching (level_id, jadwal_id) to the newly opened class,
-     * sets status to "Menunggu Konfirmasi Keikutsertaan" (NOT paid yet, NOT in SAW yet),
-     * and sends an idempotent WhatsApp notification.
+     * TAHAP A (Opsi B — Daftar Minat):
+     * Owner membuka Periode Konfirmasi & Pembayaran DP selama 48 jam untuk kelompok (level_id, jadwal_id).
+     * - Menampilkan permintaan konfirmasi kembali kepada SELURUH siswa Daftar Minat pada kelompok tersebut.
+     * - TIDAK menganggap siswa otomatis setuju.
+     * - TIDAK menjalankan SAW pada Daftar Minat.
+     * - TIDAK menambahkan notifikasi eksternal (cukup in-app + Dashboard Siswa).
+     */
+    public function openConfirmationPeriodByOwner(
+        int $levelId,
+        int $jadwalId,
+        int $ownerId,
+        ?string $catatan = null
+    ): array {
+        return DB::transaction(function () use ($levelId, $jadwalId, $ownerId, $catatan) {
+            $this->syncExpiredConfirmationPeriods($levelId, $jadwalId);
+
+            $alreadyOpen = Kelas::where('level_id', $levelId)
+                ->where('jadwal_id', $jadwalId)
+                ->orderByDesc('id')
+                ->get()
+                ->first(fn (Kelas $k) => $this->waitingListService->isClassAcceptingStudents($k));
+
+            if ($alreadyOpen) {
+                throw new InvalidArgumentException('Kelompok kelas pada level dan jadwal ini sudah dibuka dan sedang aktif.');
+            }
+
+            if (Schema::hasTable('periode_pembukaan_kelas')) {
+                $activePeriod = PeriodePembukaanKelas::where('level_id', $levelId)
+                    ->where('jadwal_id', $jadwalId)
+                    ->whereIn('status', [PeriodePembukaanKelas::STATUS_AKTIF, PeriodePembukaanKelas::STATUS_DIPERPANJANG])
+                    ->where('batas_akhir_at', '>', now())
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($activePeriod) {
+                    throw new InvalidArgumentException('Periode konfirmasi & pembayaran 48 jam untuk kelompok kelas ini masih aktif hingga ' . $activePeriod->batas_akhir_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA. Gunakan tombol Perpanjang jika perlu menambah waktu.');
+                }
+            }
+
+            $peminatList = Pendaftaran::with(['siswa', 'level', 'jadwal'])
+                ->where('level_id', $levelId)
+                ->where('jadwal_id', $jadwalId)
+                ->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS)
+                ->lockForUpdate()
+                ->get();
+
+            if ($peminatList->isEmpty()) {
+                throw new InvalidArgumentException('Belum ada siswa pada Daftar Minat (Opsi B) untuk kategori, level, dan jadwal ini.');
+            }
+
+            $now = now();
+            $rules = $this->getRules();
+            $durasiJam = max(48, (int) ($rules['batas_waktu_dp_jam'] ?? 48));
+            $batasAkhir = $now->copy()->addHours($durasiJam);
+
+            $periode = PeriodePembukaanKelas::create([
+                'level_id' => $levelId,
+                'jadwal_id' => $jadwalId,
+                'kelas_id' => null,
+                'status' => PeriodePembukaanKelas::STATUS_AKTIF,
+                'mulai_at' => $now,
+                'batas_akhir_at' => $batasAkhir,
+                'jumlah_perpanjangan' => 0,
+                'dibuka_oleh' => $ownerId,
+                'catatan' => $catatan !== null && trim($catatan) !== '' ? trim($catatan) : null,
+            ]);
+
+            $level = Level::find($levelId);
+            $jadwal = \App\Models\Jadwal::find($jadwalId);
+            $namaKelas = $level ? trim($level->jenis_kelas . ' ' . $level->nama_level) : 'Kelas IEC';
+            $namaJadwal = $jadwal ? $jadwal->deskripsi : '-';
+
+            foreach ($peminatList as $p) {
+                $pUpdate = [
+                    'status' => 'Menunggu Konfirmasi Keikutsertaan',
+                    'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN,
+                    'kelas_id' => null,
+                    'penempatan_oleh_owner' => false,
+                    'batas_waktu_dp_at' => $batasAkhir,
+                    'sumber_dp_pembukaan_kelas' => true,
+                ];
+                if (Schema::hasColumn('pendaftarans', 'periode_pembukaan_id')) {
+                    $pUpdate['periode_pembukaan_id'] = $periode->id;
+                    $pUpdate['konfirmasi_pembukaan_status'] = 'menunggu';
+                    $pUpdate['konfirmasi_pembukaan_at'] = null;
+                    $pUpdate['alasan_tidak_berminat'] = null;
+                }
+                $p->update($pUpdate);
+
+                WaitingList::where('pendaftaran_id', $p->id)->update([
+                    'kelas_id' => null,
+                    'status' => 'Menunggu Konfirmasi Keikutsertaan',
+                    'skor_saw' => null,
+                    'ranking' => null,
+                ]);
+
+                if ($p->siswa_id) {
+                    Notifikasi::create([
+                        'siswa_id' => $p->siswa_id,
+                        'jenis_notifikasi' => 'Penempatan',
+                        'judul' => 'Konfirmasi Minat Kelas — Periode 48 Jam Dibuka',
+                        'pesan' => "Owner IEC membuka periode konfirmasi & pembayaran DP selama 48 jam untuk {$namaKelas} ({$namaJadwal}). Konfirmasi minat Anda di Dashboard Siswa sebelum " . $batasAkhir->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA.',
+                        'tanggal_kirim' => $now,
+                        'status_baca' => false,
+                    ]);
+                }
+            }
+
+            return [
+                'periode' => $periode->fresh(['level', 'jadwal']),
+                'invited_count' => $peminatList->count(),
+            ];
+        });
+    }
+
+    /**
+     * Owner memperpanjang Periode Konfirmasi & Pembayaran DP selama +48 jam.
+     */
+    public function extendConfirmationPeriodByOwner(
+        PeriodePembukaanKelas $periode,
+        int $ownerId,
+        ?string $catatan = null,
+        bool $reopenExpired = true
+    ): PeriodePembukaanKelas {
+        return DB::transaction(function () use ($periode, $catatan, $reopenExpired) {
+            $periode = PeriodePembukaanKelas::where('id', $periode->id)->lockForUpdate()->firstOrFail();
+
+            if ($periode->status === PeriodePembukaanKelas::STATUS_RESMI_DIBUKA) {
+                throw new InvalidArgumentException('Kelompok kelas untuk periode ini sudah resmi dibuka sehingga tidak perlu diperpanjang.');
+            }
+
+            $now = now();
+            $baseTime = ($periode->batas_akhir_at && $periode->batas_akhir_at->gt($now))
+                ? $periode->batas_akhir_at->copy()
+                : $now->copy();
+            $newDeadline = $baseTime->addHours(48);
+
+            $periode->update([
+                'status' => PeriodePembukaanKelas::STATUS_DIPERPANJANG,
+                'batas_akhir_at' => $newDeadline,
+                'jumlah_perpanjangan' => (int) $periode->jumlah_perpanjangan + 1,
+                'catatan' => $catatan !== null && trim($catatan) !== '' ? trim($catatan) : $periode->catatan,
+            ]);
+
+            // Perbarui batas waktu bagi siswa yang masih menunggu konfirmasi atau menunggu DP
+            Pendaftaran::where('periode_pembukaan_id', $periode->id)
+                ->whereIn('status_alur', [
+                    Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN,
+                    Pendaftaran::STATUS_ALUR_MENUNGGU_DP,
+                ])
+                ->update(['batas_waktu_dp_at' => $newDeadline]);
+
+            if ($reopenExpired) {
+                // Aktifkan kembali siswa yang melewati periode 48 jam sebelumnya (tanpa menyentuh yang memilih Tidak Berminat)
+                $expiredConf = Pendaftaran::where('periode_pembukaan_id', $periode->id)
+                    ->where('status_alur', Pendaftaran::STATUS_ALUR_KEDALUWARSA)
+                    ->where('konfirmasi_pembukaan_status', 'kedaluwarsa_konfirmasi')
+                    ->get();
+                foreach ($expiredConf as $p) {
+                    $p->update([
+                        'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN,
+                        'status' => 'Menunggu Konfirmasi Keikutsertaan',
+                        'konfirmasi_pembukaan_status' => 'menunggu',
+                        'batas_waktu_dp_at' => $newDeadline,
+                    ]);
+                    WaitingList::where('pendaftaran_id', $p->id)->update(['status' => 'Menunggu Konfirmasi Keikutsertaan']);
+                }
+
+                $expiredDp = Pendaftaran::where('periode_pembukaan_id', $periode->id)
+                    ->where('status_alur', Pendaftaran::STATUS_ALUR_KEDALUWARSA)
+                    ->where('konfirmasi_pembukaan_status', 'kedaluwarsa_dp')
+                    ->get();
+                foreach ($expiredDp as $p) {
+                    $p->update([
+                        'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_DP,
+                        'status' => 'Menunggu Pembayaran DP',
+                        'konfirmasi_pembukaan_status' => 'berminat',
+                        'batas_waktu_dp_at' => $newDeadline,
+                    ]);
+                    WaitingList::where('pendaftaran_id', $p->id)->update(['status' => 'Menunggu Pembayaran']);
+                }
+            }
+
+            // Undang juga siswa Daftar Minat baru yang belum masuk periode ini pada (level_id, jadwal_id) sama
+            $newInterest = Pendaftaran::where('level_id', $periode->level_id)
+                ->where('jadwal_id', $periode->jadwal_id)
+                ->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS)
+                ->get();
+            foreach ($newInterest as $p) {
+                $p->update([
+                    'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN,
+                    'status' => 'Menunggu Konfirmasi Keikutsertaan',
+                    'periode_pembukaan_id' => $periode->id,
+                    'konfirmasi_pembukaan_status' => 'menunggu',
+                    'batas_waktu_dp_at' => $newDeadline,
+                    'sumber_dp_pembukaan_kelas' => true,
+                ]);
+                WaitingList::where('pendaftaran_id', $p->id)->update([
+                    'status' => 'Menunggu Konfirmasi Keikutsertaan',
+                    'skor_saw' => null,
+                    'ranking' => null,
+                ]);
+            }
+
+            return $periode->fresh(['level', 'jadwal']);
+        });
+    }
+
+    /**
+     * Mengevaluasi batas waktu 48 jam periode konfirmasi & pembayaran DP secara aman:
+     * - Belum konfirmasi lewat 48 jam -> status_alur = kedaluwarsa, konfirmasi_pembukaan_status = kedaluwarsa_konfirmasi.
+     * - Sudah konfirmasi tapi belum unggah bukti DP lewat 48 jam -> status_alur = kedaluwarsa, konfirmasi_pembukaan_status = kedaluwarsa_dp.
+     * - Bukti pembayaran yang SUDAH diunggah sebelum batas waktu TIDAK PERNAH dijadikan kedaluwarsa agar Admin tetap bisa memverifikasinya.
+     * - Riwayat minat dan pendaftaran tetap utuh; TIDAK masuk Waiting List SAW.
+     */
+    public function syncExpiredConfirmationPeriods(?int $levelId = null, ?int $jadwalId = null): array
+    {
+        if (!Schema::hasTable('periode_pembukaan_kelas') || !Schema::hasColumn('pendaftarans', 'periode_pembukaan_id')) {
+            return ['expired_konfirmasi' => 0, 'expired_dp' => 0];
+        }
+
+        $now = now();
+        $expiredPeriods = PeriodePembukaanKelas::whereIn('status', [
+            PeriodePembukaanKelas::STATUS_AKTIF,
+            PeriodePembukaanKelas::STATUS_DIPERPANJANG,
+        ])
+            ->where('batas_akhir_at', '<=', $now)
+            ->when($levelId, fn ($q) => $q->where('level_id', $levelId))
+            ->when($jadwalId, fn ($q) => $q->where('jadwal_id', $jadwalId))
+            ->get();
+
+        $expiredKonfirmasi = 0;
+        $expiredDp = 0;
+
+        foreach ($expiredPeriods as $periode) {
+            // 1. Belum merespons konfirmasi hingga lewat 48 jam
+            $unconfirmed = Pendaftaran::with('siswa')
+                ->where('periode_pembukaan_id', $periode->id)
+                ->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN)
+                ->get();
+
+            foreach ($unconfirmed as $p) {
+                $p->update([
+                    'status_alur' => Pendaftaran::STATUS_ALUR_KEDALUWARSA,
+                    'status' => 'Kedaluwarsa',
+                    'konfirmasi_pembukaan_status' => 'kedaluwarsa_konfirmasi',
+                ]);
+                WaitingList::where('pendaftaran_id', $p->id)
+                    ->where('status', '!=', 'Ditempatkan')
+                    ->update(['status' => 'Kedaluwarsa']);
+                $expiredKonfirmasi++;
+            }
+
+            // 2. Sudah konfirmasi berminat, tetapi belum membayar / belum mengunggah bukti sampai lewat 48 jam
+            $unpaid = Pendaftaran::with('siswa')
+                ->where('periode_pembukaan_id', $periode->id)
+                ->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_DP)
+                ->get();
+
+            foreach ($unpaid as $p) {
+                // Lindungi siswa yang SUDAH mengunggah bukti sebelum batas 48 jam (atau sudah terverifikasi)
+                $hasSubmittedOrVerified = !empty($p->bukti_pembayaran)
+                    || $this->waitingListService->isPaymentVerified($p)
+                    || (Schema::hasTable('pembayaran_transaksis')
+                        && PembayaranTransaksi::where('pendaftaran_id', $p->id)
+                            ->whereIn('status', array_merge(PembayaranTransaksi::PENDING_STATUSES, [PembayaranTransaksi::STATUS_TERVERIFIKASI]))
+                            ->exists());
+
+                if ($hasSubmittedOrVerified) {
+                    continue;
+                }
+
+                $p->update([
+                    'status_alur' => Pendaftaran::STATUS_ALUR_KEDALUWARSA,
+                    'status' => 'Kedaluwarsa',
+                    'konfirmasi_pembukaan_status' => 'kedaluwarsa_dp',
+                ]);
+                WaitingList::where('pendaftaran_id', $p->id)
+                    ->where('status', '!=', 'Ditempatkan')
+                    ->update(['status' => 'Kedaluwarsa']);
+                $expiredDp++;
+            }
+        }
+
+        return [
+            'expired_konfirmasi' => $expiredKonfirmasi,
+            'expired_dp' => $expiredDp,
+        ];
+    }
+
+    /**
+     * Menghubungkan seluruh siswa DP terverifikasi pra-pembukaan (kelas_id = null, waiting_list_type = penempatan)
+     * ke kelas baru yang baru saja resmi dibuka oleh Owner.
+     * - TIDAK menduplikasi baris waiting_lists.
+     * - TIDAK menandai siswa sudah ditempatkan (status tetap 'Menunggu' untuk dihitung SAW oleh Admin).
+     * - TIDAK menjalankan SAW pada siswa Daftar Minat yang belum bayar DP.
      */
     public function linkWaitingStudentsToNewClass(Kelas $newClass): int
     {
@@ -813,177 +1172,45 @@ class AturanPembukaanService
             return 0;
         }
 
-        $rules = $this->getRules();
-        $batasDpAt = now()->addHours($rules['batas_waktu_dp_jam']);
-        $hasAlurCols = Schema::hasColumn('pendaftarans', 'status_alur');
-
         $newClass->loadMissing(['level', 'jadwal']);
         if (!$this->waitingListService->isClassAcceptingStudents($newClass)) {
             return 0;
         }
 
-        // Hitung sisa slot efektif (maksimal 13) dikurangi siswa aktif & siswa yang sedang diproses DP/waiting list di kelas ini
-        $maxKuota = min((int) ($newClass->kuota ?? 13), 13);
-        $reservedCount = $hasAlurCols
-            ? Pendaftaran::where('kelas_id', $newClass->id)
-                ->whereIn('status_alur', [
-                    Pendaftaran::STATUS_ALUR_MENUNGGU_DP,
-                    Pendaftaran::STATUS_ALUR_MENUNGGU_VERIFIKASI_DP,
-                    Pendaftaran::STATUS_ALUR_WAITING_LIST,
-                ])
-                ->count()
-            : 0;
-        $sisaSlot = max(0, $maxKuota - (int) ($newClass->jumlah_siswa ?? 0) - $reservedCount);
-
-        if ($sisaSlot <= 0) {
-            return 0;
-        }
-
-        $waitingRows = WaitingList::with(['pendaftaran.siswa', 'pendaftaran.jadwal'])
+        $verifiedPreOpeningWls = WaitingList::with('pendaftaran')
             ->whereNull('kelas_id')
             ->where('level_id', $newClass->level_id)
             ->where('jadwal_id', $newClass->jadwal_id)
             ->when(Schema::hasColumn('waiting_lists', 'waiting_list_type'), function ($q) {
-                $q->where('waiting_list_type', WaitingList::TYPE_PEMBUKAAN_KELAS);
+                $q->where('waiting_list_type', WaitingList::TYPE_PENEMPATAN);
             })
-            ->where('status', 'Menunggu Pembukaan Kelas')
-            ->whereHas('pendaftaran', function ($q) use ($hasAlurCols) {
-                if ($hasAlurCols) {
-                    $q->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS);
-                }
+            ->where('status', 'Menunggu')
+            ->whereHas('pendaftaran', function ($q) {
+                $q->where('status_pembayaran', 'Terverifikasi');
             })
             ->orderBy('id')
             ->get();
 
-        if ($waitingRows->isEmpty()) {
-            return 0;
-        }
-
-        // Hitung peringkat SAW (C1 Lama Menunggu dari tgl_daftar 40% + C2 Kecocokan Jadwal 35% + C3 Ketersediaan Guru 25%)
-        // agar hanya kandidat dengan nilai SAW tertinggi sejumlah $sisaSlot yang dipanggil bayar DP & dikirimi WA.
-        $sawInputs = [];
-        $wlById = [];
-        foreach ($waitingRows as $wl) {
-            $wlById[$wl->id] = $wl;
-            $tglBasis = ($wl->pendaftaran && $wl->pendaftaran->tgl_daftar)
-                ? \Carbon\Carbon::parse($wl->pendaftaran->tgl_daftar)
-                : ($wl->tgl_masuk ? \Carbon\Carbon::parse($wl->tgl_masuk) : now());
-            $c1 = max(1, (int) $tglBasis->diffInDays(now()) + 1);
-            $c2 = ($wl->pendaftaran && (int) $wl->pendaftaran->jadwal_id === (int) $newClass->jadwal_id) ? 3.0 : 2.0;
-            $c3 = $this->waitingListService->resolveTeacherAvailabilityScore($wl, $newClass);
-
-            $sawInputs[] = [
-                'wl_id' => $wl->id,
-                'c1' => $c1,
-                'c2' => $c2,
-                'c3' => $c3,
-            ];
-        }
-
-        $kriteriaWeights = \Illuminate\Support\Facades\DB::table('kriteria_saws')->pluck('bobot', 'kode');
-        $weights = [
-            'C1' => isset($kriteriaWeights['C1']) ? (float) $kriteriaWeights['C1'] : 0.40,
-            'C2' => isset($kriteriaWeights['C2']) ? (float) $kriteriaWeights['C2'] : 0.35,
-            'C3' => isset($kriteriaWeights['C3']) ? (float) $kriteriaWeights['C3'] : 0.25,
-        ];
-
-        $breakdown = $this->waitingListService->buildSawBreakdown($sawInputs, $weights);
-        $orderedWaitingRows = collect();
-        foreach ($breakdown['rows'] as $row) {
-            $wl = $wlById[$row['wl_id']] ?? null;
-            if (!$wl) {
-                continue;
-            }
-            $wl->update([
-                'skor_saw' => $row['vi'],
-                'ranking' => $row['ranking'],
-            ]);
-            $orderedWaitingRows->push($wl);
-        }
-
-        // Ambil HANYA sejumlah $sisaSlot dengan peringkat SAW tertinggi (sisanya tetap Menunggu Pembukaan Kelas)
-        $selectedRows = $orderedWaitingRows->take($sisaSlot);
-
         $linked = 0;
-        $namaKelas = $newClass->level ? trim($newClass->level->jenis_kelas . ' ' . $newClass->level->nama_level) : 'Kelas IEC';
-        $namaJadwal = $newClass->jadwal ? $newClass->jadwal->deskripsi : '-';
-
-        foreach ($selectedRows as $wl) {
+        foreach ($verifiedPreOpeningWls as $wl) {
             $wl->update([
                 'kelas_id' => $newClass->id,
-                'status' => 'Menunggu Pembayaran',
+                'status' => 'Menunggu',
             ]);
 
             if ($wl->pendaftaran) {
-                $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner');
-                $pUpdate = ['status' => 'Menunggu Pembayaran DP'];
-                if ($hasEligibilityCols) {
-                    $pUpdate['kelas_id'] = $newClass->id;
-                    $pUpdate['penempatan_oleh_owner'] = true;
-                }
-                if ($hasAlurCols) {
-                    $pUpdate['status_alur'] = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
-                    $pUpdate['batas_waktu_dp_at'] = $batasDpAt;
-                    $pUpdate['sumber_dp_pembukaan_kelas'] = true;
+                $pUpdate = [
+                    'kelas_id' => $newClass->id,
+                    'penempatan_oleh_owner' => true,
+                    'status' => 'Menunggu dalam Waiting List',
+                ];
+                if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                    $pUpdate['status_alur'] = Pendaftaran::STATUS_ALUR_WAITING_LIST;
+                    $pUpdate['batas_waktu_dp_at'] = null;
                 }
                 $wl->pendaftaran->update($pUpdate);
-
-                if (Schema::hasTable('penawaran_jadwals')) {
-                    $hasAcceptedForClass = PenawaranJadwal::where('pendaftaran_id', $wl->pendaftaran_id)
-                        ->where('kelas_id', $newClass->id)
-                        ->where('status_penawaran', PenawaranJadwal::STATUS_DITERIMA)
-                        ->exists();
-
-                    if (!$hasAcceptedForClass) {
-                        $nextOrder = ((int) PenawaranJadwal::where('pendaftaran_id', $wl->pendaftaran_id)->max('urutan_penawaran')) + 1;
-                        PenawaranJadwal::create([
-                            'pendaftaran_id' => $wl->pendaftaran_id,
-                            'kelas_id' => $newClass->id,
-                            'urutan_penawaran' => $nextOrder,
-                            'status_penawaran' => PenawaranJadwal::STATUS_DITERIMA,
-                            'status_pengajuan' => PenawaranJadwal::PENGAJUAN_SELESAI,
-                            'offered_at' => now(),
-                            'responded_at' => now(),
-                        ]);
-                    }
-                }
-
-                if (Schema::hasTable('tes_penempatans')) {
-                    TesPenempatan::where('pendaftaran_id', $wl->pendaftaran_id)->update([
-                        'kelas_id' => $newClass->id,
-                        'keputusan_penempatan' => 'Kelompok Dibuka (Menunggu Pembayaran DP)',
-                        'status_hasil' => TesPenempatan::STATUS_SELESAI_PENEMPATAN,
-                    ]);
-                }
-
-                // Notifikasi in-app untuk siswa (idempotent per kelas & pendaftaran)
-                $notifTitle = 'Kelas Pilihanmu Sudah Dibuka';
-                $alreadyNotified = Notifikasi::where('siswa_id', $wl->pendaftaran->siswa_id)
-                    ->where('judul', $notifTitle)
-                    ->where('pesan', 'like', "%{$namaKelas}%{$namaJadwal}%")
-                    ->exists();
-                if (!$alreadyNotified) {
-                    Notifikasi::create([
-                        'siswa_id' => $wl->pendaftaran->siswa_id,
-                        'jenis_notifikasi' => 'Penempatan',
-                        'judul' => $notifTitle,
-                        'pesan' => "Kelas {$namaKelas} ({$namaJadwal}) sudah dibuka oleh Owner IEC. Silakan bayar DP dalam {$rules['batas_waktu_dp_jam']} jam (sebelum " . $batasDpAt->format('d M Y, H.i') . ' WITA).',
-                        'tanggal_kirim' => now(),
-                        'status_baca' => false,
-                    ]);
-                }
-
-                // Send idempotent WhatsApp notification (1x per student per class); gagal WA tidak membatalkan perubahan status
-                try {
-                    app(WhatsAppService::class)->queueClassOpenedNotification($wl->pendaftaran->fresh(), $newClass);
-                } catch (\Throwable $e) {
-                    \Illuminate\Support\Facades\Log::warning('Student class-opened WhatsApp failed', [
-                        'pendaftaran_id' => $wl->pendaftaran_id,
-                        'kelas_id' => $newClass->id,
-                        'error' => $e->getMessage(),
-                    ]);
-                }
             }
+
             $linked++;
         }
 
@@ -991,44 +1218,108 @@ class AturanPembukaanService
     }
 
     /**
-     * Track 1 Student confirms willingness after their awaited class group is officially opened.
-     * - If Bersedia: creates accepted offer & transitions to "Menunggu Pembayaran" (ready to upload DP/Lunas).
-     *   ONLY after Admin verifies payment does it promote to Track 2 (waiting_list_type = 'penempatan') for SAW!
-     * - If Tidak Bersedia: cancels registration cleanly.
+     * Konfirmasi minat kembali siswa Opsi B pada Periode Konfirmasi 48 Jam (atau Track 1):
+     * - Jika Masih Berminat: mencatat waktu konfirmasi, status -> menunggu_dp dalam sisa jendela 48 jam.
+     *   Baru masuk Waiting List SAW SETELAH siswa bayar DP & Admin memverifikasi!
+     * - Jika Tidak Berminat: mencatat tidak_berminat tanpa menghapus riwayat pendaftaran/minat; TIDAK masuk SAW.
      */
-    public function confirmTrackOneClassOpening(Pendaftaran $pendaftaran, bool $bersedia): array
-    {
-        if (!$pendaftaran->kelas_id) {
-            throw new InvalidArgumentException('Kelompok kelas belum dibuka untuk pendaftaran ini.');
+    public function confirmTrackOneClassOpening(
+        Pendaftaran $pendaftaran,
+        bool $bersedia,
+        ?string $alasanTidakBerminat = null
+    ): array {
+        $this->syncExpiredConfirmationPeriods($pendaftaran->level_id, $pendaftaran->jadwal_id);
+        $pendaftaran->refresh();
+
+        $hasPeriode = Schema::hasColumn('pendaftarans', 'periode_pembukaan_id') && $pendaftaran->periode_pembukaan_id !== null;
+        if (!$hasPeriode && !$pendaftaran->kelas_id) {
+            throw new InvalidArgumentException('Periode konfirmasi pembukaan kelas belum dibuka untuk pendaftaran ini.');
         }
 
-        return DB::transaction(function () use ($pendaftaran, $bersedia) {
+        if (Schema::hasColumn('pendaftarans', 'status_alur') && $pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_KEDALUWARSA) {
+            throw new InvalidArgumentException('Periode konfirmasi 48 jam telah berakhir (kedaluwarsa). Hubungi Admin atau tunggu perpanjangan periode dari Owner IEC.');
+        }
+
+        if (
+            Schema::hasColumn('pendaftarans', 'status_alur')
+            && $pendaftaran->status_alur !== Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN
+            && $pendaftaran->status !== 'Menunggu Konfirmasi Keikutsertaan'
+        ) {
+            throw new InvalidArgumentException('Konfirmasi pembukaan kelas tidak tersedia untuk status pendaftaran saat ini.');
+        }
+
+        $periode = ($hasPeriode && Schema::hasTable('periode_pembukaan_kelas'))
+            ? PeriodePembukaanKelas::find($pendaftaran->periode_pembukaan_id)
+            : null;
+
+        if ($periode && now()->gt($periode->batas_akhir_at)) {
+            $this->syncExpiredConfirmationPeriods($periode->level_id, $periode->jadwal_id);
+            throw new InvalidArgumentException('Periode konfirmasi 48 jam telah berakhir pada ' . $periode->batas_akhir_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA.');
+        }
+
+        return DB::transaction(function () use ($pendaftaran, $bersedia, $alasanTidakBerminat, $periode) {
+            $pendaftaran = Pendaftaran::where('id', $pendaftaran->id)->lockForUpdate()->firstOrFail();
             $wl = WaitingList::where('pendaftaran_id', $pendaftaran->id)->first();
+            $now = now();
+            $cleanAlasan = ($alasanTidakBerminat !== null && trim($alasanTidakBerminat) !== '') ? trim($alasanTidakBerminat) : null;
 
             if (!$bersedia) {
-                $pendaftaran->update(['status' => 'Dibatalkan oleh Siswa', 'kelas_id' => null]);
-                if ($wl) {
-                    $wl->update(['status' => 'Dibatalkan', 'kelas_id' => null]);
+                $pUpdate = [
+                    'status' => 'Tidak Melanjutkan Tawaran Kelas',
+                    'batas_waktu_dp_at' => null,
+                ];
+                if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                    $pUpdate['status_alur'] = Pendaftaran::STATUS_ALUR_TIDAK_BERMINAT_PEMBUKAAN;
                 }
-                if ($pendaftaran->siswa) {
-                    $pendaftaran->siswa->update(['status' => 'Dibatalkan oleh Siswa']);
+                if (Schema::hasColumn('pendaftarans', 'konfirmasi_pembukaan_status')) {
+                    $pUpdate['konfirmasi_pembukaan_status'] = 'tidak_berminat';
+                    $pUpdate['konfirmasi_pembukaan_at'] = $now;
+                    $pUpdate['alasan_tidak_berminat'] = $cleanAlasan;
+                }
+                $pendaftaran->update($pUpdate);
+
+                if ($wl) {
+                    $wl->update([
+                        'status' => 'Tidak Berminat',
+                        'skor_saw' => null,
+                        'ranking' => null,
+                    ]);
                 }
 
                 return [
-                    'redirect' => 'siswa.penawaran-jadwal',
-                    'message' => 'Konfirmasi penolakan dicatat. Pendaftaran Anda dibatalkan dan Anda dikeluarkan dari antrean.',
+                    'redirect' => 'siswa.dashboard',
+                    'message' => 'Keputusan Anda tercatat (Tidak Berminat). Riwayat pendaftaran dan minat Anda tetap tersimpan dengan aman dan Anda tidak dimasukkan ke Waiting List SAW.',
                 ];
             }
 
-            $pendaftaran->update(['status' => 'Menunggu Pembayaran']);
+            $batasDpAt = $periode ? $periode->batas_akhir_at : ($pendaftaran->batas_waktu_dp_at ?? $now->copy()->addHours(48));
+
+            $pUpdate = [
+                'status' => 'Menunggu Pembayaran DP',
+                'batas_waktu_dp_at' => $batasDpAt,
+                'sumber_dp_pembukaan_kelas' => true,
+            ];
+            if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                $pUpdate['status_alur'] = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
+            }
+            if (Schema::hasColumn('pendaftarans', 'konfirmasi_pembukaan_status')) {
+                $pUpdate['konfirmasi_pembukaan_status'] = 'berminat';
+                $pUpdate['konfirmasi_pembukaan_at'] = $now;
+            }
+            $pendaftaran->update($pUpdate);
+
             if ($wl) {
-                $wl->update(['status' => 'Menunggu Pembayaran']);
+                $wl->update([
+                    'status' => 'Menunggu Pembayaran',
+                    'skor_saw' => null,
+                    'ranking' => null,
+                ]);
             }
             if ($pendaftaran->siswa) {
                 $pendaftaran->siswa->update(['status' => 'Menunggu Pembayaran']);
             }
 
-            if (Schema::hasTable('penawaran_jadwals')) {
+            if ($pendaftaran->kelas_id && Schema::hasTable('penawaran_jadwals')) {
                 $nextOrder = ((int) PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)->max('urutan_penawaran')) + 1;
                 PenawaranJadwal::create([
                     'pendaftaran_id' => $pendaftaran->id,
@@ -1036,14 +1327,14 @@ class AturanPembukaanService
                     'urutan_penawaran' => $nextOrder,
                     'status_penawaran' => PenawaranJadwal::STATUS_DITERIMA,
                     'status_pengajuan' => PenawaranJadwal::PENGAJUAN_SELESAI,
-                    'offered_at' => now(),
-                    'responded_at' => now(),
+                    'offered_at' => $now,
+                    'responded_at' => $now,
                 ]);
             }
 
             return [
                 'redirect' => 'siswa.pembayaran',
-                'message' => 'Konfirmasi kesediaan Anda tercatat. Silakan lanjutkan pembayaran DP atau Lunas untuk masuk ke antrean penempatan kelas.',
+                'message' => 'Konfirmasi minat Anda tercatat. Silakan selesaikan pembayaran DP sebelum ' . $batasDpAt->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA agar dapat diverifikasi Admin dan masuk Waiting List resmi.',
             ];
         });
     }
@@ -1093,13 +1384,24 @@ class AturanPembukaanService
                 ->map(function ($items) use ($rules) {
                     $first = $items->first();
                     $count = $items->count();
+                    $minSiswa = max(self::MIN_SISWA_PEMBUKAAN, (int) ($rules['min_siswa'] ?? self::MIN_SISWA_PEMBUKAAN));
+                    $maxSiswa = min(self::MAX_SISWA_PEMBUKAAN, max($minSiswa, (int) ($rules['max_siswa'] ?? self::MAX_SISWA_PEMBUKAAN)));
+                    $kekurangan = max(0, $minSiswa - $count);
+                    $memenuhiMinimal = $count >= $minSiswa && $count <= $maxSiswa;
+
                     return [
                         'level_id' => $first->level_id,
                         'jadwal_id' => $first->jadwal_id,
                         'kelompok' => $first->level ? trim($first->level->jenis_kelas . ' ' . $first->level->nama_level) : '-',
                         'jadwal' => $first->jadwal ? $first->jadwal->deskripsi : '-',
                         'jumlah_antrean' => $count,
-                        'memenuhi_minimal' => $count >= $rules['min_siswa'],
+                        'min_siswa' => $minSiswa,
+                        'max_siswa' => $maxSiswa,
+                        'kekurangan_siswa' => $kekurangan,
+                        'memenuhi_minimal' => $memenuhiMinimal,
+                        'status_pembukaan' => $count < $minSiswa
+                            ? self::STATUS_TIDAK_DAPAT_DIBUKA
+                            : ($count > $maxSiswa ? 'Melebihi Kuota Maksimal' : 'Memenuhi Batas Minimum'),
                     ];
                 })
                 ->values();
@@ -1116,17 +1418,20 @@ class AturanPembukaanService
     }
 
     /**
-     * Evaluasi kelayakan pembukaan kelompok kelas (Rule-Based IF-THEN).
-     * Jumlah calon siswa = peminat (status_alur = menunggu_pembukaan_kelas, TIDAK termasuk kedaluwarsa)
-     * + siswa di waiting_list kelompok itu.
+     * Evaluasi kelayakan pembukaan kelompok kelas (Arsitektur 2 Tahap + Rule-Based IF-THEN):
+     * - Tahap A (Periode Konfirmasi & DP 48 Jam): dapat dibuka Owner saat ada Daftar Minat Opsi B.
+     * - Tahap B (Pengesahan Pembukaan Kelas Resmi): WAJIB minimal 5 siswa DP Terverifikasi Admin.
+     *   Kandidat DP Terverifikasi BOLEH > 13 (tidak ditolak!); kapasitas kelas tetap maks 13 saat penempatan SAW.
      */
     public function evaluateGroupEligibility(int $levelId, int $jadwalId, ?array $rules = null): array
     {
+        $this->syncExpiredConfirmationPeriods($levelId, $jadwalId);
+
         $rules = $rules ?? $this->getRules();
         $hasAlur = Schema::hasColumn('pendaftarans', 'status_alur');
 
-        // 1. Peminat aktif (menunggu_pembukaan_kelas — kedaluwarsa TIDAK dihitung)
-        $peminatCount = Pendaftaran::where('level_id', $levelId)
+        // 1. Peminat Daftar Minat Opsi B (belum membayar DP — TIDAK dihitung sebagai DP terverifikasi!)
+        $peminatMenungguPeriodeCount = Pendaftaran::where('level_id', $levelId)
             ->where('jadwal_id', $jadwalId)
             ->when($hasAlur, function ($q) {
                 $q->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS);
@@ -1135,20 +1440,51 @@ class AturanPembukaanService
             })
             ->count();
 
-        // 2. Siswa di waiting_list kelompok itu (DP sudah terverifikasi)
-        $waitingListCount = Pendaftaran::where('level_id', $levelId)
+        $peminatMenungguKonfirmasiCount = $hasAlur
+            ? Pendaftaran::where('level_id', $levelId)
+                ->where('jadwal_id', $jadwalId)
+                ->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN)
+                ->count()
+            : 0;
+
+        $peminatCount = $peminatMenungguPeriodeCount + $peminatMenungguKonfirmasiCount;
+
+        $konfirmasiBerminatCount = ($hasAlur && Schema::hasColumn('pendaftarans', 'konfirmasi_pembukaan_status'))
+            ? Pendaftaran::where('level_id', $levelId)
+                ->where('jadwal_id', $jadwalId)
+                ->where('konfirmasi_pembukaan_status', 'berminat')
+                ->whereIn('status_alur', [
+                    Pendaftaran::STATUS_ALUR_MENUNGGU_DP,
+                    Pendaftaran::STATUS_ALUR_MENUNGGU_VERIFIKASI_DP,
+                ])
+                ->count()
+            : 0;
+
+        // 2. Siswa DP Terverifikasi Admin (syarat mutlak minimal 5 untuk pengesahan pembukaan kelas!)
+        $verifiedDpCount = Pendaftaran::where('level_id', $levelId)
             ->where('jadwal_id', $jadwalId)
-            ->when($hasAlur, function ($q) {
-                $q->where('status_alur', Pendaftaran::STATUS_ALUR_WAITING_LIST);
-            }, function ($q) {
-                $q->where('status_pembayaran', 'Terverifikasi')
-                    ->whereHas('waitingList', fn ($wq) => $wq->where('status', 'Menunggu'));
+            ->where('status_pembayaran', 'Terverifikasi')
+            ->where('status', '!=', 'Ditempatkan')
+            ->whereHas('waitingList', function ($wq) {
+                $wq->where('status', 'Menunggu');
+                if (Schema::hasColumn('waiting_lists', 'waiting_list_type')) {
+                    $wq->where('waiting_list_type', WaitingList::TYPE_PENEMPATAN);
+                }
             })
             ->count();
 
-        $jumlahCalon = $peminatCount + $waitingListCount;
+        $jumlahCalon = $verifiedDpCount;
 
-        // 3. Cek kelas sebelumnya pada level & jadwal ini (atau level ini)
+        // 3. Cek periode konfirmasi 48 jam terbaru untuk kelompok ini
+        $activePeriode = Schema::hasTable('periode_pembukaan_kelas')
+            ? PeriodePembukaanKelas::where('level_id', $levelId)
+                ->where('jadwal_id', $jadwalId)
+                ->whereIn('status', [PeriodePembukaanKelas::STATUS_AKTIF, PeriodePembukaanKelas::STATUS_DIPERPANJANG])
+                ->latest('id')
+                ->first()
+            : null;
+
+        // 4. Cek kelas sebelumnya pada level & jadwal ini
         $existingClasses = Kelas::where('level_id', $levelId)
             ->where('jadwal_id', $jadwalId)
             ->orderByDesc('id')
@@ -1174,44 +1510,78 @@ class AturanPembukaanService
         }
 
         $periodeOk = !$rules['prasyarat_periode_selesai'] || $periodeSelesai;
-        $ujianOk = !$rules['prasyarat_ujian_terlaksana'] || $ujianTerlaksana;
-        $minSiswa = $rules['min_siswa'];
-        $maxSiswa = $rules['max_siswa'];
-        $pendaftaranDitutup = $jumlahCalon >= $maxSiswa;
+        $ujianOk = $latestKelas ? $ujianTerlaksana : true;
+        $minSiswa = max(self::MIN_SISWA_PEMBUKAAN, (int) ($rules['min_siswa'] ?? self::MIN_SISWA_PEMBUKAAN));
+        $maxSiswa = min(self::MAX_SISWA_PEMBUKAAN, max($minSiswa, (int) ($rules['max_siswa'] ?? self::MAX_SISWA_PEMBUKAAN)));
+        $kekuranganSiswa = max(0, $minSiswa - $verifiedDpCount);
+        $memenuhiBatasMinimum = $verifiedDpCount >= $minSiswa;
+        // Kandidat SAW boleh > 13; kapasitas kelas maksimal 13 diterapkan saat penempatan oleh Admin
+        $melebihiKuotaMaksimal = false;
+        $pendaftaranDitutup = false;
 
         $alasanParts = [];
-        if ($jumlahCalon < $minSiswa) {
-            $alasanParts[] = "Jumlah calon siswa baru {$jumlahCalon} orang (minimal {$minSiswa} siswa untuk membuka kelompok kelas).";
-        }
-        if ($jumlahCalon > $maxSiswa) {
-            $alasanParts[] = "Jumlah calon siswa melebihi batas maksimal {$maxSiswa} siswa per kelompok.";
+        if (!$memenuhiBatasMinimum) {
+            $alasanParts[] = self::PESAN_BELUM_MINIMUM
+                . " Saat ini {$verifiedDpCount} siswa DP terverifikasi (minimum {$minSiswa} siswa DP terverifikasi, kekurangan {$kekuranganSiswa} siswa; Daftar Minat Opsi B: {$peminatCount} siswa).";
         }
         if (!$periodeOk) {
             $alasanParts[] = 'Periode kelas sebelumnya belum selesai.';
         }
         if (!$ujianOk) {
-            $alasanParts[] = 'Ujian periode sebelumnya belum dilaksanakan.';
+            $alasanParts[] = 'Ujian kelas sebelumnya belum terlaksana (pembukaan kelompok baru wajib menunggu status ujian Terlaksana).';
         }
         if (!$kelasTersedia) {
             $alasanParts[] = 'Kelompok kelas pada level dan jadwal ini sudah dibuka dan sedang aktif.';
         }
 
-        $isLayak = $jumlahCalon >= $minSiswa
-            && $jumlahCalon <= $maxSiswa
+        $isLayak = $memenuhiBatasMinimum
             && $periodeOk
             && $ujianOk
             && $kelasTersedia;
 
+        if (!$kelasTersedia) {
+            $statusPembukaan = 'Sudah Dibuka';
+        } elseif ($isLayak) {
+            $statusPembukaan = 'Layak Dibuka';
+        } elseif (!$memenuhiBatasMinimum) {
+            $statusPembukaan = $activePeriode && $activePeriode->isActiveWindow()
+                ? 'Periode Konfirmasi 48 Jam Aktif'
+                : self::STATUS_TIDAK_DAPAT_DIBUKA;
+        } elseif (!$ujianOk) {
+            $statusPembukaan = 'Menunggu Ujian Terlaksana';
+        } else {
+            $statusPembukaan = 'Belum Memenuhi Prasyarat';
+        }
+
         $alasan = $isLayak
-            ? "Layak dibuka: {$jumlahCalon} calon siswa ({$peminatCount} peminat + {$waitingListCount} waiting list), periode & ujian siap, dan kelas tersedia."
+            ? "Layak dibuka: {$verifiedDpCount} siswa DP terverifikasi Admin (minimum {$minSiswa} siswa; kapasitas kelas maksimal {$maxSiswa} siswa gabungan saat penempatan SAW), periode & ujian siap."
             : implode(' ', $alasanParts);
+
+        $canOpenConfirmationPeriod = $kelasTersedia
+            && $peminatMenungguPeriodeCount > 0
+            && (!$activePeriode || !$activePeriode->isActiveWindow());
+
+        $canExtendConfirmationPeriod = $kelasTersedia
+            && $activePeriode !== null
+            && in_array($activePeriode->status, [PeriodePembukaanKelas::STATUS_AKTIF, PeriodePembukaanKelas::STATUS_DIPERPANJANG], true);
 
         return [
             'level_id' => $levelId,
             'jadwal_id' => $jadwalId,
             'jumlah_peminat' => $peminatCount,
-            'jumlah_waiting_list' => $waitingListCount,
+            'jumlah_peminat_menunggu_periode' => $peminatMenungguPeriodeCount,
+            'jumlah_peminat_menunggu_konfirmasi' => $peminatMenungguKonfirmasiCount,
+            'jumlah_konfirmasi_berminat' => $konfirmasiBerminatCount,
+            'jumlah_dp_terverifikasi' => $verifiedDpCount,
+            'jumlah_waiting_list' => $verifiedDpCount,
             'jumlah_calon_siswa' => $jumlahCalon,
+            'min_siswa' => $minSiswa,
+            'max_siswa' => $maxSiswa,
+            'kekurangan_siswa' => $kekuranganSiswa,
+            'memenuhi_batas_minimum' => $memenuhiBatasMinimum,
+            'melebihi_kuota_maksimal' => $melebihiKuotaMaksimal,
+            'status_pembukaan' => $statusPembukaan,
+            'pesan_minimum' => !$memenuhiBatasMinimum ? self::PESAN_BELUM_MINIMUM : null,
             'pendaftaran_ditutup' => $pendaftaranDitutup,
             'periode_terpenuhi' => $periodeOk,
             'ujian_terpenuhi' => $ujianOk,
@@ -1219,11 +1589,16 @@ class AturanPembukaanService
             'is_layak' => $isLayak,
             'alasan' => $alasan,
             'already_open_kelas' => $alreadyOpenClass,
+            'active_periode' => $activePeriode,
+            'can_open_confirmation_period' => $canOpenConfirmationPeriod,
+            'can_extend_confirmation_period' => $canExtendConfirmationPeriod,
         ];
     }
 
     /**
-     * Pembukaan kelompok kelas oleh Owner (hanya Owner, aman klik ganda, validasi Rule-Based).
+     * TAHAP B — Pengesahan Pembukaan Kelompok Kelas oleh Owner:
+     * Wajib memenuhi >= 5 siswa DP terverifikasi Admin (kandidat boleh > 13).
+     * Menghubungkan seluruh siswa DP terverifikasi ke kelas baru (tetap status Menunggu untuk SAW Admin).
      */
     public function openEligibleGroupByOwner(int $levelId, int $jadwalId, array $data = []): array
     {
@@ -1254,32 +1629,31 @@ class AturanPembukaanService
                 throw new InvalidArgumentException($eval['alasan']);
             }
 
-            // Ambil daftar peminat sebelum status berubah (untuk ringkasan notifikasi Admin)
-            $peminatList = Pendaftaran::with('siswa')
-                ->where('level_id', $levelId)
-                ->where('jadwal_id', $jadwalId)
-                ->when(Schema::hasColumn('pendaftarans', 'status_alur'), function ($q) {
-                    $q->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS);
-                })
-                ->lockForUpdate()
-                ->get();
-
-            $peminatNames = $peminatList
-                ->map(fn (Pendaftaran $p) => $p->siswa ? $p->siswa->nama : 'Siswa #' . $p->siswa_id)
-                ->values()
-                ->all();
-
             $newClass = $this->waitingListService->openNewClassGroupByOwner([
                 'level_id' => $levelId,
                 'jadwal_id' => $jadwalId,
                 'nama_guru' => !empty($data['nama_guru']) ? trim((string) $data['nama_guru']) : 'Pengajar IEC',
                 'periode_mulai' => $data['periode_mulai'] ?? now()->toDateString(),
-                'kuota' => min((int) ($data['kuota'] ?? $rules['max_siswa']), 13),
+                'kuota' => min(
+                    max(self::MIN_SISWA_PEMBUKAAN, (int) ($data['kuota'] ?? $rules['max_siswa'])),
+                    self::MAX_SISWA_PEMBUKAAN
+                ),
             ]);
 
             if (Schema::hasColumn('kelas', 'opened_notified_at')) {
                 $newClass->opened_notified_at = now();
                 $newClass->save();
+            }
+
+            // Tandai periode konfirmasi 48 jam terkait sebagai resmi dibuka
+            if (Schema::hasTable('periode_pembukaan_kelas')) {
+                PeriodePembukaanKelas::where('level_id', $levelId)
+                    ->where('jadwal_id', $jadwalId)
+                    ->whereIn('status', [PeriodePembukaanKelas::STATUS_AKTIF, PeriodePembukaanKelas::STATUS_DIPERPANJANG])
+                    ->update([
+                        'status' => PeriodePembukaanKelas::STATUS_RESMI_DIBUKA,
+                        'kelas_id' => $newClass->id,
+                    ]);
             }
 
             // Simpan catatan evaluasi Rule-Based ke evaluasi_kelas
@@ -1288,7 +1662,7 @@ class AturanPembukaanService
                     'kelas_id' => $newClass->id,
                     'aturan_id' => AturanPembukaanKelas::where('kode_aturan', 'MIN_CALON_SISWA')->value('id'),
                     'tgl_evaluasi' => now(),
-                    'jumlah_calon_siswa' => $eval['jumlah_calon_siswa'],
+                    'jumlah_calon_siswa' => $eval['jumlah_dp_terverifikasi'],
                     'hasil' => 'Layak',
                     'status' => 'Dibuka',
                     'catatan' => $eval['alasan'],
@@ -1297,24 +1671,14 @@ class AturanPembukaanService
                 ]);
             }
 
-            // Transisikan seluruh peminat menunggu_pembukaan_kelas -> menunggu_dp + batas 48 jam
-            $notifiedCount = $this->linkWaitingStudentsToNewClass($newClass);
-
-            // Notifikasi Admin (in-app + WhatsApp via queue, idempotent; kegagalan WA tidak membatalkan pembukaan kelas)
-            try {
-                app(WhatsAppService::class)->notifyAdminsClassOpened($newClass, $peminatNames);
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Admin class-opened notification failed', [
-                    'kelas_id' => $newClass->id,
-                    'error' => $e->getMessage(),
-                ]);
-            }
+            // Hubungkan seluruh siswa DP terverifikasi pra-pembukaan ke kelas baru (tetap status Menunggu untuk SAW Admin!)
+            $linkedCount = $this->linkWaitingStudentsToNewClass($newClass);
 
             return [
                 'already_opened' => false,
                 'kelas' => $newClass->fresh(['level', 'jadwal']),
-                'notified_count' => $notifiedCount,
-                'peminat_names' => $peminatNames,
+                'notified_count' => $linkedCount,
+                'peminat_names' => [],
                 'evaluation' => $eval,
             ];
         });

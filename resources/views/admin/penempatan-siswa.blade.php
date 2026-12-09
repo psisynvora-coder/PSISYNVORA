@@ -37,7 +37,7 @@
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="iec-stat-card">
-                <div class="iec-stat-label-normal">Kapasitas Maksimal</div>
+                <div class="iec-stat-label-normal">Kapasitas Maksimal (Gabungan)</div>
                 <div class="iec-stat-value">{{ $kapasitas }}</div>
             </div>
         </div>
@@ -61,65 +61,157 @@
         </div>
     @endif
 
-    <!-- Candidates Table -->
-    <div class="iec-card mb-4">
-        <div class="iec-card-title">Kandidat Resmi Waiting List (Urutan Peringkat SAW)</div>
-        <div class="table-responsive iec-table-wrap">
-            <table class="iec-table">
-                <thead>
-                    <tr>
-                        <th>Peringkat SAW</th>
-                        <th>Nama Calon Siswa</th>
-                        <th>Nilai SAW</th>
-                        <th>Status</th>
-                        <th>Aksi Penempatan</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($candidates as $c)
-                        <tr>
-                            <td class="fw-bold text-iec">{{ $c->ranking ?? 'Belum dihitung' }}</td>
-                            <td class="fw-semibold">{{ $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-' }}</td>
-                            <td>{{ $c->skor_saw !== null ? number_format((float) $c->skor_saw, 2) : '—' }}</td>
-                            <td>@include('partials.status-badge', ['status' => $c->status, 'size' => 'sm'])</td>
-                            <td>
-                                @if($slotTersedia > 0 && $c->ranking !== null && $c->id === $topCandidateId)
-                                    <form action="{{ route('admin.penempatan-siswa.proses', $c->id) }}" method="POST">
-                                        @csrf
-                                        <button
-                                            type="submit"
-                                            class="btn btn-sm btn-iec"
-                                            style="font-size: 0.78rem; padding: 0.32rem 0.8rem;"
-                                            data-confirm-title="Konfirmasi Penempatan Siswa"
-                                            data-confirm="Siswa ini akan ditempatkan ke Kelompok Kelas terpilih, mengurangi 1 slot kuota kelas, dan diminta melakukan konfirmasi keikutsertaan. Lanjutkan?"
-                                        >
-                                            Tempatkan Siswa
-                                        </button>
-                                    </form>
-                                @elseif($c->ranking === null)
-                                    <span class="text-iec-muted" style="font-size: 0.78rem;">Hitung SAW dahulu</span>
-                                @elseif($slotTersedia === 0)
-                                    <span class="text-iec-danger" style="font-size: 0.78rem;">Slot tidak tersedia</span>
-                                @else
-                                    <span class="text-iec-muted" style="font-size: 0.78rem;">Menunggu urutan SAW</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5">
-                                <div class="iec-empty-state">
-                                    <i class="bi bi-mortarboard" aria-hidden="true"></i>
-                                    <p>Belum ada kandidat resmi waiting list pada kelompok ini.</p>
-                                    <a href="{{ route('admin.proses-saw') }}" class="btn btn-sm btn-iec-outline">Buka Pengurutan Prioritas</a>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+    @if(!empty($fairPriority) && $slotTersedia > 0)
+        @php
+            $topBaru = $sawComparison['top_siswa_baru'] ?? null;
+            $topPernah = $sawComparison['top_pernah_kursus'] ?? null;
+        @endphp
+        <div class="p-3 rounded-3 mb-3" style="background: #F4FAF6; border: 1px solid #C8E6D5; font-size: 0.84rem; color: #163A28;">
+            <div class="fw-bold mb-1">
+                <i class="bi bi-award me-1 text-iec" aria-hidden="true"></i>Prioritas Alokasi Slot Berikutnya (Standar SAW Bersama)
+            </div>
+            <div class="d-flex flex-wrap gap-3 align-items-center">
+                @if($topBaru)
+                    <span>#1 Siswa Baru: <strong>{{ $topBaru['wl']->pendaftaran?->siswa?->nama ?? '-' }}</strong> (Vi {{ number_format((float) $topBaru['vi'], 4, ',', '.') }})</span>
+                @endif
+                @if($topPernah)
+                    <span>#1 Pernah Kursus: <strong>{{ $topPernah['wl']->pendaftaran?->siswa?->nama ?? '-' }}</strong> (Vi {{ number_format((float) $topPernah['vi'], 4, ',', '.') }})</span>
+                @endif
+                <span class="badge bg-success-subtle text-success fw-semibold px-2 py-1">
+                    Prioritas Tertinggi: {{ $fairPriority['wl']->pendaftaran?->siswa?->nama ?? '-' }} ({{ $fairPriority['jalur_label'] }})
+                </span>
+            </div>
         </div>
-    </div>
+    @endif
+
+    @if($candidates->isEmpty())
+        <div class="iec-card mb-4">
+            <div class="iec-card-title">Kandidat Resmi Waiting List (Urutan Peringkat SAW)</div>
+            <div class="iec-empty-state">
+                <i class="bi bi-mortarboard" aria-hidden="true"></i>
+                <p>Belum ada kandidat resmi waiting list pada kelompok ini.</p>
+                <a href="{{ route('admin.proses-saw') }}" class="btn btn-sm btn-iec-outline">Buka Pengurutan Prioritas</a>
+            </div>
+        </div>
+    @else
+        <!-- Jalur 1: Siswa Baru -->
+        <div class="iec-card mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="iec-card-title mb-0">Jalur 1 — Waiting List Siswa Baru ({{ $candidatesBaru->count() }} siswa)</div>
+                <span class="badge bg-success-subtle text-success">Belum Pernah Kursus</span>
+            </div>
+            <div class="table-responsive iec-table-wrap">
+                <table class="iec-table">
+                    <thead>
+                        <tr>
+                            <th>Peringkat Jalur</th>
+                            <th>Nama Calon Siswa</th>
+                            <th>Nilai SAW</th>
+                            <th>Status</th>
+                            <th>Aksi Penempatan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($candidatesBaru as $c)
+                            <tr>
+                                <td class="fw-bold text-iec">{{ $c->ranking !== null ? '#' . $c->ranking : 'Belum dihitung' }}</td>
+                                <td class="fw-semibold">{{ $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-' }}</td>
+                                <td>{{ $c->ranking !== null ? number_format((float) ($c->vi_precise ?? $c->skor_saw), 4, ',', '.') : '—' }}</td>
+                                <td>@include('partials.status-badge', ['status' => $c->status, 'size' => 'sm'])</td>
+                                <td>
+                                    @if($slotTersedia > 0 && $c->ranking !== null && (int) $c->id === (int) $topCandidateId)
+                                        <form action="{{ route('admin.penempatan-siswa.proses', $c->id) }}" method="POST">
+                                            @csrf
+                                            <button
+                                                type="submit"
+                                                class="btn btn-sm btn-iec"
+                                                style="font-size: 0.78rem; padding: 0.32rem 0.8rem;"
+                                                data-confirm-title="Konfirmasi Penempatan Siswa"
+                                                data-confirm="Siswa ini akan ditempatkan ke Kelompok Kelas terpilih, mengurangi 1 slot kuota gabungan kelas (maks. 13), dan diminta melakukan konfirmasi keikutsertaan. Lanjutkan?"
+                                            >
+                                                Tempatkan Siswa
+                                            </button>
+                                        </form>
+                                    @elseif($c->ranking === null)
+                                        <span class="text-iec-muted" style="font-size: 0.78rem;">Hitung SAW dahulu</span>
+                                    @elseif($slotTersedia === 0)
+                                        <span class="text-iec-danger" style="font-size: 0.78rem;">Slot tidak tersedia</span>
+                                    @else
+                                        <span class="text-iec-muted" style="font-size: 0.78rem;">Menunggu urutan SAW</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center text-iec-muted py-3 small">
+                                    Belum ada kandidat Jalur Siswa Baru pada kelompok ini.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Jalur 2: Siswa Pernah Kursus -->
+        <div class="iec-card mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div class="iec-card-title mb-0">Jalur 2 — Waiting List Siswa Pernah Kursus ({{ $candidatesPernah->count() }} siswa)</div>
+                <span class="badge bg-primary-subtle text-primary">Keputusan Kategori &amp; Level Owner</span>
+            </div>
+            <div class="table-responsive iec-table-wrap">
+                <table class="iec-table">
+                    <thead>
+                        <tr>
+                            <th>Peringkat Jalur</th>
+                            <th>Nama Calon Siswa</th>
+                            <th>Nilai SAW</th>
+                            <th>Status</th>
+                            <th>Aksi Penempatan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($candidatesPernah as $c)
+                            <tr>
+                                <td class="fw-bold" style="color: #1E3A5F;">{{ $c->ranking !== null ? '#' . $c->ranking : 'Belum dihitung' }}</td>
+                                <td class="fw-semibold">{{ $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-' }}</td>
+                                <td>{{ $c->ranking !== null ? number_format((float) ($c->vi_precise ?? $c->skor_saw), 4, ',', '.') : '—' }}</td>
+                                <td>@include('partials.status-badge', ['status' => $c->status, 'size' => 'sm'])</td>
+                                <td>
+                                    @if($slotTersedia > 0 && $c->ranking !== null && (int) $c->id === (int) $topCandidateId)
+                                        <form action="{{ route('admin.penempatan-siswa.proses', $c->id) }}" method="POST">
+                                            @csrf
+                                            <button
+                                                type="submit"
+                                                class="btn btn-sm btn-iec"
+                                                style="font-size: 0.78rem; padding: 0.32rem 0.8rem;"
+                                                data-confirm-title="Konfirmasi Penempatan Siswa"
+                                                data-confirm="Siswa ini akan ditempatkan ke Kelompok Kelas terpilih, mengurangi 1 slot kuota gabungan kelas (maks. 13), dan diminta melakukan konfirmasi keikutsertaan. Lanjutkan?"
+                                            >
+                                                Tempatkan Siswa
+                                            </button>
+                                        </form>
+                                    @elseif($c->ranking === null)
+                                        <span class="text-iec-muted" style="font-size: 0.78rem;">Hitung SAW dahulu</span>
+                                    @elseif($slotTersedia === 0)
+                                        <span class="text-iec-danger" style="font-size: 0.78rem;">Slot tidak tersedia</span>
+                                    @else
+                                        <span class="text-iec-muted" style="font-size: 0.78rem;">Menunggu urutan SAW</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center text-iec-muted py-3 small">
+                                    Belum ada kandidat Jalur Siswa Pernah Kursus pada kelompok ini.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    @endif
 
     <div class="d-flex flex-wrap gap-3">
         <a href="{{ route('admin.proses-saw', $selectedKelas ? ['kelas_id' => $selectedKelas->id] : []) }}" class="btn btn-iec px-4">Buka Pengurutan Prioritas</a>

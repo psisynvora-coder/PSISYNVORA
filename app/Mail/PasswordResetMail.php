@@ -19,8 +19,10 @@ class PasswordResetMail extends Mailable
 
     public function build(): self
     {
+        $waktu = now()->timezone('Asia/Makassar')->format('H.i.s');
+
         return $this
-            ->subject('Tautan Reset Password — International English Course (IEC)')
+            ->subject('Atur Ulang Kata Sandi IEC (' . $waktu . ' WITA)')
             ->view('emails.password-reset');
     }
 }

@@ -28,7 +28,10 @@
 
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: linear-gradient(135deg, #033723 0%, #075F3B 50%, #0E8F58 100%);
+            background:
+                radial-gradient(circle at 84% 26%, rgba(20, 184, 122, 0.38) 0%, rgba(7, 102, 64, 0) 52%),
+                radial-gradient(circle at 16% 76%, rgba(16, 185, 129, 0.24) 0%, rgba(3, 52, 33, 0) 48%),
+                linear-gradient(135deg, #033421 0%, #07613D 50%, #0D8C59 100%);
             color: var(--reg-text);
             min-height: 100vh;
             position: relative;
@@ -36,50 +39,62 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Dekorasi lingkaran transparan lembut & siluet khas IEC */
-        .reg-bg-orb {
+        /* Aksen garis gelombang transparan halus */
+        .reg-bg-waves {
             position: fixed;
-            border-radius: 50%;
+            inset: 0;
             pointer-events: none;
             z-index: 0;
+            overflow: hidden;
         }
 
-        .reg-bg-orb--1 {
-            width: 460px;
-            height: 460px;
-            top: -130px;
-            left: -110px;
-            background: rgba(255, 255, 255, 0.05);
+        .reg-bg-waves svg {
+            width: 100%;
+            height: 100%;
+            display: block;
         }
 
-        .reg-bg-orb--2 {
-            width: 380px;
-            height: 380px;
-            bottom: -120px;
-            right: -70px;
-            background: rgba(134, 239, 172, 0.14);
-        }
-
-        .reg-bg-skyline {
+        /* Ilustrasi Pelajar Lintas Jenjang di Sisi Kiri Bawah & Kanan Bawah */
+        .reg-side-illus {
             position: fixed;
-            left: 0;
-            right: 0;
             bottom: 0;
-            height: 150px;
             pointer-events: none;
-            z-index: 0;
-            opacity: 0.12;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            padding: 0 2rem;
+            z-index: 1;
+            display: none;
+            filter: drop-shadow(0 16px 28px rgba(2, 28, 18, 0.3));
+        }
+
+        .reg-side-illus svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .reg-side-illus--left {
+            left: max(0.5rem, calc(50% - 620px));
+            width: 280px;
+        }
+
+        .reg-side-illus--right {
+            right: max(0.5rem, calc(50% - 625px));
+            width: 290px;
+        }
+
+        @media (min-width: 1200px) {
+            .reg-side-illus {
+                display: block;
+            }
         }
 
         /* Minimalist Top Bar (Glass on Emerald) */
         .reg-topbar {
             position: relative;
-            z-index: 2;
-            padding: 1rem 0 0.25rem;
+            z-index: 3;
+            padding: 0.9rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(3, 52, 33, 0.18);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
         }
 
         .reg-brand {
@@ -118,19 +133,20 @@
             display: inline-flex;
             align-items: center;
             gap: 0.45rem;
-            font-size: 0.84rem;
+            font-size: 0.83rem;
             font-weight: 600;
-            color: rgba(255, 255, 255, 0.9);
+            color: rgba(255, 255, 255, 0.94);
             text-decoration: none;
-            padding: 0.44rem 0.95rem;
-            border-radius: 999px;
+            padding: 0.46rem 1rem;
+            border-radius: 10px;
             background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            transition: background-color 0.15s ease;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
         .reg-back-link:hover {
-            background: rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.42);
             color: #FFFFFF;
         }
 
@@ -138,37 +154,46 @@
         .reg-page {
             position: relative;
             z-index: 2;
-            padding: 1.5rem 0 3.25rem;
+            padding: 1.85rem 0 3.25rem;
         }
 
         .reg-center-wrap {
             position: relative;
             z-index: 2;
-            max-width: 650px;
+            max-width: 640px;
             margin: 0 auto;
         }
 
         .reg-page-head {
             text-align: center;
-            margin-bottom: 1.45rem;
+            margin-bottom: 1.5rem;
         }
 
         .reg-head-pill {
             display: inline-flex;
             align-items: center;
-            gap: 0.4rem;
-            padding: 0.3rem 0.85rem;
+            gap: 0.45rem;
+            padding: 0.34rem 0.92rem;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #DCFCE7;
+            background: rgba(255, 255, 255, 0.13);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #ECFDF5;
             font-size: 0.76rem;
             font-weight: 600;
-            margin-bottom: 0.7rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .reg-head-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #4ADE80;
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.24);
+            flex-shrink: 0;
         }
 
         .reg-page-title {
-            font-size: clamp(1.5rem, 3.2vw, 1.95rem);
+            font-size: clamp(1.6rem, 3.3vw, 2.08rem);
             font-weight: 800;
             letter-spacing: -0.025em;
             color: #FFFFFF;
@@ -177,21 +202,21 @@
 
         .reg-page-sub {
             font-size: 0.9rem;
-            color: rgba(255, 255, 255, 0.84);
+            color: rgba(255, 255, 255, 0.85);
             margin: 0;
         }
 
         /* Kartu Formulir Putih */
         .reg-form-card {
             background: #FFFFFF;
-            border-radius: 26px;
+            border-radius: 20px;
             overflow: hidden;
-            box-shadow: 0 26px 60px rgba(2, 32, 20, 0.34);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
         }
 
         .reg-card-top-bar {
-            height: 4px;
-            background: linear-gradient(90deg, #F09A0A 0%, #10B981 55%, #097A4A 100%);
+            height: 6px;
+            background: linear-gradient(90deg, #0D9468 0%, #10B981 52%, #F59E0B 100%);
         }
 
         .reg-form-body {
@@ -276,9 +301,9 @@
         }
 
         .reg-prog-step.is-active .reg-prog-circle {
-            background: var(--reg-green);
+            background: #0D9468;
             color: #FFFFFF;
-            box-shadow: 0 4px 12px rgba(9, 122, 74, 0.28);
+            box-shadow: 0 0 0 3px #FFFFFF, 0 0 0 5px rgba(13, 148, 104, 0.35);
         }
 
         .reg-prog-step.is-done {
@@ -514,39 +539,41 @@
 
         /* Tombol Konsisten */
         .btn-reg-primary {
-            background-color: var(--reg-green);
-            border: 1.5px solid var(--reg-green);
+            background: linear-gradient(135deg, #16B37E 0%, #0D9468 58%, #097A52 100%);
+            border: 0;
             color: #FFFFFF;
             font-weight: 700;
-            font-size: 0.92rem;
-            padding: 0.68rem 1.55rem;
-            border-radius: 999px;
+            font-size: 0.9rem;
+            padding: 0.68rem 1.45rem;
+            border-radius: 10px;
             min-height: 46px;
+            text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 0.45rem;
-            transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 6px 16px rgba(13, 148, 104, 0.25);
+            transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
         }
 
         .btn-reg-primary:hover,
         .btn-reg-primary:focus {
-            background-color: var(--reg-green-hover);
-            border-color: var(--reg-green-hover);
+            filter: brightness(1.04);
             color: #FFFFFF;
             transform: translateY(-1px);
-            box-shadow: 0 8px 18px rgba(9, 122, 74, 0.22);
+            box-shadow: 0 10px 22px rgba(13, 148, 104, 0.32);
         }
 
         .btn-reg-secondary {
             background-color: #FFFFFF;
-            border: 1.5px solid #D1DFD7;
-            color: #334155;
+            border: 1.5px solid #D5E2DB;
+            color: #263B31;
             font-weight: 600;
-            font-size: 0.9rem;
-            padding: 0.68rem 1.35rem;
-            border-radius: 999px;
+            font-size: 0.88rem;
+            padding: 0.66rem 1.25rem;
+            border-radius: 10px;
             min-height: 46px;
+            text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -556,8 +583,8 @@
 
         .btn-reg-secondary:hover {
             background-color: #F4FAF6;
-            border-color: var(--reg-green);
-            color: var(--reg-green);
+            border-color: #0D9468;
+            color: #0D9468;
         }
 
         /* Responsive */
@@ -608,32 +635,149 @@
     }
 @endphp
 
-<div class="reg-bg-orb reg-bg-orb--1" aria-hidden="true"></div>
-<div class="reg-bg-orb reg-bg-orb--2" aria-hidden="true"></div>
-<div class="reg-bg-skyline d-none d-lg-flex" aria-hidden="true">
-    <svg width="210" height="140" viewBox="0 0 210 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M0 140V92H22V76L30 62L38 76V92H64V80L72 68L80 80V92H112V140H0Z" fill="#A7F3D0"/>
-        <path d="M148 140V38L155 18L160 4L165 18L172 38V140H148Z" fill="#D1FAE5"/>
-        <circle cx="160" cy="54" r="7" fill="#043C26"/>
+<!-- Aksen Gelombang Latar Belakang -->
+<div class="reg-bg-waves" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <path d="M960 -40C1060 150 1240 280 1500 320" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.3"/>
+        <path d="M990 -60C1090 130 1270 260 1510 295" stroke="#A7F3D0" stroke-opacity="0.1" stroke-width="1.2"/>
+        <path d="M1030 -70C1130 110 1300 235 1520 265" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1.2"/>
+        <path d="M-80 540C130 555 280 680 390 920" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.3"/>
+        <path d="M-90 585C110 600 250 715 350 930" stroke="#A7F3D0" stroke-opacity="0.1" stroke-width="1.2"/>
+        <path d="M-95 630C95 645 220 755 310 940" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1.1"/>
+        <circle cx="1160" cy="210" r="3" fill="#A7F3D0" fill-opacity="0.28"/>
+        <circle cx="240" cy="590" r="2.8" fill="#FDE047" fill-opacity="0.25"/>
     </svg>
-    <svg width="190" height="120" viewBox="0 0 190 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M18 120V74H44V58L54 44L64 58V74H98V62L108 48L118 62V74H156V86H190V120H18Z" fill="#A7F3D0"/>
+</div>
+
+<!-- Ilustrasi Sisi Kiri Bawah: Anak SD Merah-Putih & Pelajar SMP/SMA Membawa Buku -->
+<div class="reg-side-illus reg-side-illus--left" aria-hidden="true">
+    <svg viewBox="0 0 310 315" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- 1. Anak SD Berseragam Merah-Putih (Kiri) -->
+        <g transform="translate(18, 86)">
+            <!-- Tangan Kanan Melambai Ceria -->
+            <path d="M24 94L6 56" stroke="#FED7AA" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="5" cy="52" r="7" fill="#FED7AA"/>
+            <!-- Tas Ransel Pink/Merah -->
+            <rect x="24" y="84" width="66" height="68" rx="16" fill="#F43F5E"/>
+            <!-- Rambut Anak SD -->
+            <circle cx="29" cy="48" r="11" fill="#4A2E20"/>
+            <circle cx="91" cy="48" r="11" fill="#4A2E20"/>
+            <circle cx="60" cy="52" r="25" fill="#4A2E20"/>
+            <!-- Wajah -->
+            <circle cx="60" cy="55" r="21" fill="#FED7AA"/>
+            <path d="M39 46C43 34 52 30 60 30C68 30 77 34 81 46C75 41 68 39 60 39C52 39 45 41 39 46Z" fill="#4A2E20"/>
+            <circle cx="52" cy="55" r="2.4" fill="#1E293B"/>
+            <circle cx="68" cy="55" r="2.4" fill="#1E293B"/>
+            <path d="M54 64C57 68 63 68 66 64" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Kemeja Putih & Dasi Merah SD -->
+            <path d="M31 89C31 81 41 78 60 78C79 78 89 81 89 89V152H31V89Z" fill="#FFFFFF"/>
+            <!-- Tali Ransel -->
+            <path d="M38 82V132" stroke="#FB7185" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M82 82V132" stroke="#FB7185" stroke-width="6.5" stroke-linecap="round"/>
+            <polygon points="60,81 52,91 60,88 68,91" fill="#E2E8F0"/>
+            <polygon points="60,87 55,101 60,126 65,101" fill="#DC2626"/>
+            <!-- Rok Merah SD -->
+            <path d="M31 150H89L97 228H23L31 150Z" fill="#DC2626"/>
+            <line x1="50" y1="158" x2="46" y2="226" stroke="#B91C1C" stroke-width="2"/>
+            <line x1="70" y1="158" x2="74" y2="226" stroke="#B91C1C" stroke-width="2"/>
+        </g>
+
+        <!-- 2. Pelajar SMP/SMA/SMK Membawa Buku & Tas Selempang (Kanan) -->
+        <g transform="translate(132, 22)">
+            <!-- Ekor Kuda & Rambut -->
+            <path d="M86 38C102 36 112 52 106 76C99 67 93 58 86 52V38Z" fill="#292524"/>
+            <circle cx="62" cy="52" r="27" fill="#292524"/>
+            <!-- Wajah -->
+            <circle cx="62" cy="56" r="22" fill="#FED7AA"/>
+            <path d="M40 46C44 33 53 28 63 28C73 28 81 33 84 46C77 40 70 38 62 38C54 38 46 40 40 46Z" fill="#292524"/>
+            <circle cx="54" cy="55" r="2.4" fill="#1E293B"/>
+            <circle cx="70" cy="55" r="2.4" fill="#1E293B"/>
+            <path d="M56 65C59.2 68.8 65 68.8 68.2 65" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Kemeja Putih & Dasi Abu/Biru -->
+            <path d="M29 94C29 85 40 81 62 81C84 81 95 85 95 94V174H29V94Z" fill="#F8FAFC"/>
+            <polygon points="62,84 53,95 62,92 71,95" fill="#CBD5E1"/>
+            <polygon points="62,91 57,108 62,136 67,108" fill="#64748B"/>
+            <!-- Tali Tas Selempang -->
+            <path d="M82 83L32 172" stroke="#D97706" stroke-width="7" stroke-linecap="round"/>
+            <!-- Rok Biru/Abu SMA -->
+            <path d="M30 172H94L103 292H21L30 172Z" fill="#64748B"/>
+            <line x1="51" y1="180" x2="46" y2="290" stroke="#475569" stroke-width="2"/>
+            <line x1="73" y1="180" x2="78" y2="290" stroke="#475569" stroke-width="2"/>
+            <!-- Tas Selempang Cokelat Muda -->
+            <rect x="16" y="158" width="40" height="44" rx="8" transform="rotate(-6 16 158)" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+            <!-- Buku Modul Biru yang Dipeluk -->
+            <rect x="64" y="120" width="38" height="48" rx="5" transform="rotate(-12 64 120)" fill="#2563EB" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="67" cy="148" r="6.5" fill="#FED7AA"/>
+            <circle cx="98" cy="144" r="6.5" fill="#FED7AA"/>
+        </g>
+    </svg>
+</div>
+
+<!-- Ilustrasi Sisi Kanan Bawah: Peserta Umum/Mahasiswa dengan Laptop & Buku "English" -->
+<div class="reg-side-illus reg-side-illus--right" aria-hidden="true">
+    <svg viewBox="0 0 320 310" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- 1. Peserta Umum / Mahasiswi Membawa Laptop & Buku "English" (Kiri) -->
+        <g transform="translate(18, 28)">
+            <!-- Rambut Bob Rapi -->
+            <path d="M30 52C30 28 43 17 63 17C83 17 96 28 96 52V84C96 89 91 93 85 93H41C35 93 30 89 30 84V52Z" fill="#5C3A28"/>
+            <circle cx="63" cy="54" r="22" fill="#FED7AA"/>
+            <path d="M41 44C46 31 55 27 64 27C74 27 81 31 85 44C78 38 71 36 63 36C55 36 47 38 41 44Z" fill="#5C3A28"/>
+            <circle cx="55" cy="54" r="2.3" fill="#1E293B"/>
+            <circle cx="71" cy="54" r="2.3" fill="#1E293B"/>
+            <path d="M57 64C60 67.5 66 67.5 69 64" stroke="#9A3412" stroke-width="2.1" stroke-linecap="round"/>
+            <!-- Kaos Putih & Kardigan Kuning Emas -->
+            <path d="M30 94C30 85 41 81 63 81C85 81 96 85 96 94V182H30V94Z" fill="#FFFFFF"/>
+            <path d="M28 94C28 85 38 81 51 81V182H28V94Z" fill="#F59E0B"/>
+            <path d="M75 81C88 81 98 85 98 94V182H75V81Z" fill="#F59E0B"/>
+            <!-- Celana Jeans Biru -->
+            <rect x="33" y="180" width="60" height="102" rx="6" fill="#3B6998"/>
+            <line x1="63" y1="196" x2="63" y2="282" stroke="#2B4F75" stroke-width="2.2"/>
+            <!-- Buku Biru "English" -->
+            <rect x="64" y="114" width="36" height="48" rx="5" transform="rotate(6 64 114)" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.8"/>
+            <text x="83" y="140" text-anchor="middle" transform="rotate(6 83 140)" fill="#FFFFFF" font-size="8.5" font-weight="800" font-family="Plus Jakarta Sans, Arial, sans-serif">English</text>
+            <!-- Laptop Perak Terbuka -->
+            <path d="M4 118H50L58 158H12L4 118Z" fill="#CBD5E1" stroke="#94A3B8" stroke-width="1.6"/>
+            <circle cx="31" cy="138" r="3.5" fill="#64748B"/>
+            <rect x="12" y="158" width="58" height="5" rx="2.5" fill="#94A3B8"/>
+            <circle cx="52" cy="160" r="6" fill="#FED7AA"/>
+        </g>
+
+        <!-- 2. Peserta Umum / Mahasiswa Membawa Buku Catatan & Pensil (Kanan) -->
+        <g transform="translate(156, 36)">
+            <circle cx="66" cy="52" r="23" fill="#FDBA74"/>
+            <path d="M43 46C43 29 52 21 66 21C80 21 89 29 89 46C83 39 75 37 66 37C57 37 49 39 43 46Z" fill="#3F2A1D"/>
+            <circle cx="58" cy="53" r="2.4" fill="#1E293B"/>
+            <circle cx="74" cy="53" r="2.4" fill="#1E293B"/>
+            <path d="M59 63.5C62.5 67.5 69.5 67.5 73 63.5" stroke="#9A3412" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Kaos Hijau Tosca/Emerald -->
+            <path d="M28 95C28 85 41 81 66 81C91 81 104 85 104 95V186H28V95Z" fill="#10B981"/>
+            <path d="M53 81C57 88 75 88 79 81" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+            <!-- Celana Kasual Gelap -->
+            <rect x="34" y="184" width="64" height="92" rx="6" fill="#334155"/>
+            <line x1="66" y1="198" x2="66" y2="276" stroke="#1E293B" stroke-width="2.2"/>
+            <!-- Buku Catatan Kuning Terbuka -->
+            <path d="M12 126L38 118V166L12 172V126Z" fill="#FBBF24" stroke="#D97706" stroke-width="1.6"/>
+            <path d="M64 124L38 118V166L64 170V124Z" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+            <!-- Tangan & Pensil -->
+            <g transform="translate(76, 108) rotate(34)">
+                <rect x="0" y="0" width="5" height="26" rx="2" fill="#F59E0B"/>
+                <polygon points="0,26 5,26 2.5,32" fill="#1E293B"/>
+            </g>
+            <circle cx="76" cy="128" r="6.5" fill="#FDBA74"/>
+            <circle cx="28" cy="158" r="6.5" fill="#FDBA74"/>
+        </g>
     </svg>
 </div>
 
 <!-- Header Ringkas -->
 <header class="reg-topbar">
-    <div class="container d-flex align-items-center justify-content-between gap-2">
+    <div class="container d-flex align-items-center">
         <a href="{{ route('beranda') }}" class="reg-brand">
             <img src="{{ asset('images/logo-iec.png') }}" alt="Logo IEC">
             <span>
-                <span class="reg-brand-name">International English Course</span>
+                <span class="reg-brand-name">International English Course Parepare</span>
                 <span class="reg-brand-sub">Parepare &middot; Kursus Bahasa Inggris</span>
             </span>
-        </a>
-        <a href="{{ route('beranda') }}" class="reg-back-link">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i>
-            <span>Kembali ke Beranda</span>
         </a>
     </div>
 </header>
@@ -643,7 +787,7 @@
         <div class="reg-center-wrap">
             <div class="reg-page-head">
                 <div class="reg-head-pill">
-                    <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+                    <span class="reg-head-dot" aria-hidden="true"></span>
                     <span>Pendaftaran Online IEC Parepare</span>
                 </div>
                 <h1 class="reg-page-title">Pendaftaran Calon Siswa Baru</h1>
@@ -695,7 +839,7 @@
                         <div class="reg-field {{ $errors->has('nama_lengkap') ? 'is-error' : '' }}" data-field="nama_lengkap">
                             <label for="nama_lengkap" class="reg-label">Nama Lengkap <span class="text-danger">*</span></label>
                             <div class="reg-input-wrap">
-                                <i class="bi bi-person-fill reg-input-icon" aria-hidden="true"></i>
+                                <i class="bi bi-person reg-input-icon" aria-hidden="true"></i>
                                 <input
                                     type="text"
                                     id="nama_lengkap"
@@ -716,7 +860,7 @@
                         <div class="reg-field {{ $errors->has('no_whatsapp') ? 'is-error' : '' }}" data-field="no_whatsapp">
                             <label for="no_whatsapp" class="reg-label">Nomor WhatsApp <span class="text-danger">*</span></label>
                             <div class="reg-input-wrap">
-                                <i class="bi bi-phone-fill reg-input-icon" aria-hidden="true"></i>
+                                <i class="bi bi-telephone reg-input-icon" aria-hidden="true"></i>
                                 <input
                                     type="tel"
                                     id="no_whatsapp"
@@ -738,7 +882,7 @@
                         <div class="reg-field {{ $errors->has('email') ? 'is-error' : '' }}" data-field="email">
                             <label for="email" class="reg-label">Alamat Email Aktif <span class="text-danger">*</span></label>
                             <div class="reg-input-wrap">
-                                <i class="bi bi-envelope-fill reg-input-icon" aria-hidden="true"></i>
+                                <i class="bi bi-envelope reg-input-icon" aria-hidden="true"></i>
                                 <input
                                     type="email"
                                     id="email"
@@ -760,7 +904,7 @@
                         <div class="reg-field mb-4 {{ $errors->has('jenjang_pendidikan') ? 'is-error' : '' }}" data-field="jenjang_pendidikan">
                             <label for="jenjang_pendidikan" class="reg-label">Jenjang Pendidikan <span class="text-danger">*</span></label>
                             <div class="reg-input-wrap">
-                                <i class="bi bi-mortarboard-fill reg-input-icon" aria-hidden="true"></i>
+                                <i class="bi bi-mortarboard reg-input-icon" aria-hidden="true"></i>
                                 <select id="jenjang_pendidikan" name="jenjang_pendidikan" class="form-select reg-select" required>
                                     <option value="" disabled {{ old('jenjang_pendidikan') ? '' : 'selected' }}>Pilih jenjang pendidikan</option>
                                     @foreach(['SD', 'SMP', 'SMA', 'SMK', 'Umum'] as $jenjang)
@@ -775,7 +919,11 @@
                             </div>
                         </div>
 
-                        <div class="d-flex justify-content-end pt-1">
+                        <div class="reg-actions-row d-flex justify-content-between align-items-center gap-2 pt-2">
+                            <a href="{{ route('beranda') }}" class="btn-reg-secondary">
+                                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                                <span>Kembali ke Beranda</span>
+                            </a>
                             <button type="button" class="btn-reg-primary js-next-step" data-next="2">
                                 <span>Lanjut ke Riwayat Kursus</span>
                                 <i class="bi bi-arrow-right" aria-hidden="true"></i>

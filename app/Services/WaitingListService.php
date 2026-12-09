@@ -18,6 +18,82 @@ use InvalidArgumentException;
 
 class WaitingListService
 {
+    public const JALUR_SISWA_BARU = 'siswa_baru';
+    public const JALUR_PERNAH_KURSUS = 'pernah_kursus';
+
+    /**
+     * Resolves the official IEC Waiting List track strictly from riwayat_kursus:
+     * - 'pernah_kursus': students with prior English course history (placement test + Owner level decision)
+     * - 'siswa_baru': beginners who have never taken an English course before
+     */
+    public function resolveStudentTrack(?Pendaftaran $pendaftaran): string
+    {
+        if (!$pendaftaran) {
+            return self::JALUR_SISWA_BARU;
+        }
+
+        $raw = mb_strtolower(trim((string) $pendaftaran->riwayat_kursus));
+
+        return (str_contains($raw, 'pernah') && !str_contains($raw, 'belum'))
+            ? self::JALUR_PERNAH_KURSUS
+            : self::JALUR_SISWA_BARU;
+    }
+
+    public function getTrackLabel(string $jalur): string
+    {
+        return $jalur === self::JALUR_PERNAH_KURSUS
+            ? 'Siswa Pernah Kursus'
+            : 'Siswa Baru';
+    }
+
+    /**
+     * Applies a deterministic SQL filter on a Pendaftaran query for a specific student track.
+     */
+    public function applyTrackFilterToPendaftaranQuery($query, string $jalur): void
+    {
+        if ($jalur === self::JALUR_PERNAH_KURSUS) {
+            $query->whereRaw("LOWER(COALESCE(riwayat_kursus, '')) LIKE '%pernah%'")
+                ->whereRaw("LOWER(COALESCE(riwayat_kursus, '')) NOT LIKE '%belum%'");
+
+            return;
+        }
+
+        $query->where(function ($sub) {
+            $sub->whereNull('riwayat_kursus')
+                ->orWhereRaw("LOWER(riwayat_kursus) LIKE '%belum%'")
+                ->orWhereRaw("LOWER(riwayat_kursus) NOT LIKE '%pernah%'");
+        });
+    }
+
+    /**
+     * Single standard criteria evaluator used across BOTH tracks (Siswa Baru & Pernah Kursus)
+     * and BOTH backend SAW computation and Admin SAW preview so scales never diverge.
+     *
+     * @return array{C1: ?float, C2: ?float, C3: ?float}
+     */
+    public function resolveCriteriaForCandidate(WaitingList $wl, Kelas $kelas): array
+    {
+        // C1: Lama Menunggu — dihitung segar dari TANGGAL PENDAFTARAN (tgl_daftar), bukan tanggal bayar DP
+        $tglDaftar = $wl->pendaftaran?->tgl_daftar;
+        $c1 = $tglDaftar
+            ? (float) max(1, Carbon::parse($tglDaftar)->startOfDay()->diffInDays(now()->startOfDay()) + 1)
+            : ($wl->lama_menunggu > 0
+                ? (float) $wl->lama_menunggu
+                : ($wl->tgl_masuk ? (float) max(1, Carbon::parse($wl->tgl_masuk)->diffInDays(now()) + 1) : null));
+
+        // C2: Kecocokan Jadwal (skala seragam 1 / 3 / 5)
+        $c2 = $this->resolveScheduleMatchScore($wl, $kelas);
+
+        // C3: Ketersediaan Guru (skala seragam 1 / 2 / 3)
+        $c3 = $this->resolveTeacherAvailabilityScore($wl, $kelas);
+
+        return [
+            'C1' => $c1,
+            'C2' => $c2,
+            'C3' => $c3,
+        ];
+    }
+
     /**
      * Resolve official IEC DP tariff from server config based on jenis_kelas.
      * Students cannot override or manipulate this value.
@@ -317,7 +393,7 @@ class WaitingListService
         $payload = [
             'level_id' => (int) $data['level_id'],
             'jadwal_id' => (int) $data['jadwal_id'],
-            'kuota' => min(max(1, (int) ($data['kuota'] ?? 13)), 13),
+            'kuota' => min(max(5, (int) ($data['kuota'] ?? 13)), 13),
             'jumlah_siswa' => 0,
             'periode_mulai' => $periodeMulai,
             'status_periode' => $statusPeriode,
@@ -372,7 +448,13 @@ class WaitingListService
     /**
      * Computes SAW ranking strictly for official waiting list candidates in an eligible class group
      * using IEC's configured criteria & weights from kriteria_saws (C1:0.40, C2:0.35, C3:0.25, total=1.00).
-     * Persists C1/C2/C3 into nilai_saws and saves skor_saw & ranking to waiting_lists.
+     *
+     * Pemisahan jalur & normalisasi adil:
+     * - Data kandidat dan peringkat (#1..#N) dipisahkan antara Jalur Siswa Baru dan Jalur Siswa Pernah Kursus.
+     * - Dasar pembanding normalisasi (max/min C1, C2, C3) menggunakan referensi bersama kelompok kelas (kelas_id)
+     *   yang sama agar nilai akhir Vi kedua jalur berada pada skala identik dan dapat dibandingkan secara adil
+     *   ketika memperebutkan slot pada kelas yang sama.
+     * - Tidak pernah mengubah keputusan kategori/level Owner pada pendaftaran maupun tes penempatan.
      */
     public function computeSawForKelas(int $kelasId): array
     {
@@ -389,6 +471,108 @@ class WaitingListService
             throw new InvalidArgumentException('Kelompok kelas sudah penuh atau ditutup sehingga tidak dapat diproses SAW.');
         }
 
+        $kriteriaList = $this->loadValidatedSawCriteria();
+
+        $candidates = $this->loadOfficialSawCandidatesForKelas($kelasId);
+        if ($candidates->isEmpty()) {
+            throw new InvalidArgumentException('Belum ada siswa resmi dalam waiting list untuk kelompok ini.');
+        }
+
+        $evaluation = $this->evaluateSeparatedTracksWithSharedReference($candidates, $kelas, $kriteriaList, true);
+
+        $sawResults = [];
+        foreach ([self::JALUR_SISWA_BARU, self::JALUR_PERNAH_KURSUS] as $trackKey) {
+            foreach ($evaluation['tracks'][$trackKey] as $item) {
+                $sawResults[$item['wl_id']] = [
+                    'skor_saw' => $item['skor_saw'],
+                    'ranking' => $item['ranking'],
+                ];
+            }
+        }
+
+        $this->applySawRankings($sawResults);
+
+        return $sawResults;
+    }
+
+    /**
+     * Evaluates separated track rankings (Siswa Baru vs Pernah Kursus) on a class group using ONE
+     * shared normalization reference (max/min C1, C2, C3) and determines the fair cross-track
+     * priority winner for the next available seat without merging the two Waiting List queues.
+     *
+     * @return array{
+     *     weights: array{C1: float, C2: float, C3: float},
+     *     extrema: array{C1: array{max: float, min: float}, C2: array{max: float, min: float}, C3: array{max: float, min: float}},
+     *     tracks: array{siswa_baru: array<int, array<string, mixed>>, pernah_kursus: array<int, array<string, mixed>>},
+     *     top_siswa_baru: ?array<string, mixed>,
+     *     top_pernah_kursus: ?array<string, mixed>,
+     *     recommended_winner: ?array<string, mixed>
+     * }
+     */
+    public function getSawComparisonForKelas(int $kelasId): array
+    {
+        $kelas = Kelas::with(['level', 'jadwal'])->find($kelasId);
+        $defaultWeights = ['C1' => 0.40, 'C2' => 0.35, 'C3' => 0.25];
+        $emptyResult = [
+            'weights' => $defaultWeights,
+            'extrema' => [
+                'C1' => ['max' => 0.0, 'min' => 0.0],
+                'C2' => ['max' => 0.0, 'min' => 0.0],
+                'C3' => ['max' => 0.0, 'min' => 0.0],
+            ],
+            'tracks' => [
+                self::JALUR_SISWA_BARU => [],
+                self::JALUR_PERNAH_KURSUS => [],
+            ],
+            'top_siswa_baru' => null,
+            'top_pernah_kursus' => null,
+            'recommended_winner' => null,
+        ];
+
+        if (!$kelas) {
+            return $emptyResult;
+        }
+
+        $kriteriaList = KriteriaSaw::orderBy('kode')->get()->keyBy('kode');
+        if (!$kriteriaList->has('C1') || !$kriteriaList->has('C2') || !$kriteriaList->has('C3')) {
+            return $emptyResult;
+        }
+
+        $candidates = $this->loadOfficialSawCandidatesForKelas($kelasId);
+        if ($candidates->isEmpty()) {
+            return $emptyResult;
+        }
+
+        return $this->evaluateSeparatedTracksWithSharedReference($candidates, $kelas, $kriteriaList, false);
+    }
+
+    /**
+     * Returns the fair highest-priority ranked waiting candidate across BOTH tracks
+     * (Siswa Baru & Pernah Kursus) on the exact same class group (kelas_id) using
+     * the shared normalization reference and deterministic tie-breaker.
+     */
+    public function resolveNextPriorityCandidateForKelas(int $kelasId): ?array
+    {
+        $comparison = $this->getSawComparisonForKelas($kelasId);
+
+        $rankedTops = [];
+        foreach ([$comparison['top_siswa_baru'], $comparison['top_pernah_kursus']] as $top) {
+            if ($top !== null && $top['wl']->ranking !== null) {
+                $rankedTops[] = $top;
+            }
+        }
+
+        if (empty($rankedTops)) {
+            return null;
+        }
+
+        usort($rankedTops, fn (array $a, array $b) => $this->compareSawItems($a, $b));
+
+        return $rankedTops[0];
+    }
+
+    private function loadValidatedSawCriteria()
+    {
         $kriteriaList = KriteriaSaw::orderBy('kode')->get()->keyBy('kode');
         foreach (['C1', 'C2', 'C3'] as $kode) {
             if (!$kriteriaList->has($kode)) {
@@ -406,12 +590,17 @@ class WaitingListService
             throw new InvalidArgumentException("Total bobot kriteria SAW harus tepat 1,00 (saat ini: {$totalBobot}).");
         }
 
+        return $kriteriaList;
+    }
+
+    private function loadOfficialSawCandidatesForKelas(int $kelasId)
+    {
         $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')
             && Schema::hasColumn('pendaftarans', 'status_pembayaran');
 
         $placedWlIds = DB::table('penempatan_kelas')->pluck('waiting_list_id');
 
-        $candidates = WaitingList::with(['pendaftaran.siswa', 'pendaftaran.jadwal', 'kelas.jadwal'])
+        return WaitingList::with(['pendaftaran.siswa', 'pendaftaran.jadwal', 'pendaftaran.level', 'kelas.jadwal', 'kelas.level'])
             ->where('status', 'Menunggu')
             ->when(Schema::hasColumn('waiting_lists', 'waiting_list_type'), function ($q) {
                 $q->where('waiting_list_type', WaitingList::TYPE_PENEMPATAN);
@@ -427,38 +616,26 @@ class WaitingListService
                 }
             })
             ->get();
+    }
 
-        if ($candidates->isEmpty()) {
-            throw new InvalidArgumentException('Belum ada siswa resmi dalam waiting list untuk kelompok ini.');
-        }
-
+    /**
+     * Core single-standard SAW computation:
+     * 1) Evaluates C1, C2, C3 freshly for every candidate with the exact same definitions.
+     * 2) Computes ONE shared group extrema (max/min) across candidates competing for the same kelas_id.
+     * 3) Computes normalized values (rij), weighted sum (Vi, 4-decimal precision), and persists nilai_saws when $persistValues is true.
+     * 4) Ranks Jalur Siswa Baru (#1..#N) and Jalur Pernah Kursus (#1..#M) strictly separately.
+     * 5) Compares #1 of each track fairly on the identical scale to recommend the next seat recipient.
+     */
+    private function evaluateSeparatedTracksWithSharedReference($candidates, Kelas $kelas, $kriteriaList, bool $persistValues): array
+    {
         $rawScores = [];
         $incompleteNames = [];
 
         foreach ($candidates as $wl) {
-            $storedValues = DB::table('nilai_saws')
-                ->where('waiting_list_id', $wl->id)
-                ->pluck('nilai', 'kriteria_saw_id');
-
-            // C1: Lama Menunggu — dihitung dari TANGGAL PENDAFTARAN (tgl_daftar), bukan tanggal bayar DP
-            $tglDaftar = $wl->pendaftaran?->tgl_daftar;
-            $c1 = $storedValues->has($kriteriaList['C1']->id)
-                ? (float) $storedValues[$kriteriaList['C1']->id]
-                : ($tglDaftar
-                    ? (float) max(1, Carbon::parse($tglDaftar)->startOfDay()->diffInDays(now()->startOfDay()) + 1)
-                    : ($wl->lama_menunggu > 0
-                        ? (float) $wl->lama_menunggu
-                        : ($wl->tgl_masuk ? (float) max(1, Carbon::parse($wl->tgl_masuk)->diffInDays(now()) + 1) : null)));
-
-            // C2: Kecocokan Jadwal
-            $c2 = $storedValues->has($kriteriaList['C2']->id)
-                ? (float) $storedValues[$kriteriaList['C2']->id]
-                : $this->resolveScheduleMatchScore($wl, $kelas);
-
-            // C3: Ketersediaan Guru (berdasarkan ketersediaan jadwal & pengajar pada kelas tujuan)
-            $c3 = $storedValues->has($kriteriaList['C3']->id)
-                ? (float) $storedValues[$kriteriaList['C3']->id]
-                : $this->resolveTeacherAvailabilityScore($wl, $kelas);
+            $criteria = $this->resolveCriteriaForCandidate($wl, $kelas);
+            $c1 = $criteria['C1'];
+            $c2 = $criteria['C2'];
+            $c3 = $criteria['C3'];
 
             if ($c1 === null || $c1 <= 0 || $c2 === null || $c2 <= 0 || $c3 === null || $c3 <= 0) {
                 $incompleteNames[] = ($wl->pendaftaran && $wl->pendaftaran->siswa)
@@ -467,32 +644,71 @@ class WaitingListService
                 continue;
             }
 
+            $tglDaftarTs = ($wl->pendaftaran && $wl->pendaftaran->tgl_daftar)
+                ? Carbon::parse($wl->pendaftaran->tgl_daftar)->timestamp
+                : ($wl->tgl_masuk ? Carbon::parse($wl->tgl_masuk)->timestamp : 0);
+
             $rawScores[$wl->id] = [
                 'wl' => $wl,
+                'jalur' => $this->resolveStudentTrack($wl->pendaftaran),
                 'C1' => $c1,
                 'C2' => $c2,
                 'C3' => $c3,
+                'tgl_daftar_ts' => $tglDaftarTs,
+                'tgl_masuk_ts' => $wl->tgl_masuk ? Carbon::parse($wl->tgl_masuk)->timestamp : 0,
             ];
         }
 
-        if (!empty($incompleteNames)) {
+        if (!empty($incompleteNames) && $persistValues) {
             throw new InvalidArgumentException(
                 'Data kriteria SAW wajib belum lengkap untuk: ' . implode(', ', $incompleteNames) . '.'
             );
         }
 
+        $weights = [
+            'C1' => (float) $kriteriaList['C1']->bobot,
+            'C2' => (float) $kriteriaList['C2']->bobot,
+            'C3' => (float) $kriteriaList['C3']->bobot,
+        ];
+
+        if (empty($rawScores)) {
+            return [
+                'weights' => $weights,
+                'extrema' => [
+                    'C1' => ['max' => 0.0, 'min' => 0.0],
+                    'C2' => ['max' => 0.0, 'min' => 0.0],
+                    'C3' => ['max' => 0.0, 'min' => 0.0],
+                ],
+                'tracks' => [
+                    self::JALUR_SISWA_BARU => [],
+                    self::JALUR_PERNAH_KURSUS => [],
+                ],
+                'top_siswa_baru' => null,
+                'top_pernah_kursus' => null,
+                'recommended_winner' => null,
+            ];
+        }
+
+        // Referensi ekstremum bersama pada kelompok kelas (kelas_id) yang sama agar nilai lintas jalur sebanding
         $extrema = [];
         foreach (['C1', 'C2', 'C3'] as $kode) {
             $colVals = array_column($rawScores, $kode);
             $extrema[$kode] = [
-                'max' => max($colVals),
-                'min' => min($colVals),
+                'max' => (float) max($colVals),
+                'min' => (float) min($colVals),
             ];
         }
 
-        $scoredRows = [];
+        $trackBuckets = [
+            self::JALUR_SISWA_BARU => [],
+            self::JALUR_PERNAH_KURSUS => [],
+        ];
+
         foreach ($rawScores as $wlId => $row) {
             $vi = 0.0;
+            $norm = [];
+            $weighted = [];
+
             foreach (['C1', 'C2', 'C3'] as $kode) {
                 $kr = $kriteriaList[$kode];
                 $val = $row[$kode];
@@ -500,52 +716,98 @@ class WaitingListService
                 $normalized = $isCost
                     ? ($extrema[$kode]['min'] / $val)
                     : ($val / $extrema[$kode]['max']);
-                $vi += ((float) $kr->bobot) * $normalized;
+                $wVal = ((float) $kr->bobot) * $normalized;
 
-                DB::table('nilai_saws')->updateOrInsert(
-                    [
-                        'waiting_list_id' => $wlId,
-                        'kriteria_saw_id' => $kr->id,
-                    ],
-                    [
-                        'nilai' => round($val, 2),
-                        'updated_at' => now(),
-                        'created_at' => now(),
-                    ]
-                );
+                $norm[$kode] = round($normalized, 4);
+                $weighted[$kode] = round($wVal, 4);
+                $vi += $wVal;
+
+                if ($persistValues) {
+                    DB::table('nilai_saws')->updateOrInsert(
+                        [
+                            'waiting_list_id' => $wlId,
+                            'kriteria_saw_id' => $kr->id,
+                        ],
+                        [
+                            'nilai' => round($val, 2),
+                            'updated_at' => now(),
+                            'created_at' => now(),
+                        ]
+                    );
+                }
             }
 
-            $scoredRows[] = [
+            $trackBuckets[$row['jalur']][] = [
                 'wl_id' => $wlId,
+                'wl' => $row['wl'],
+                'jalur' => $row['jalur'],
+                'jalur_label' => $this->getTrackLabel($row['jalur']),
+                'c1' => round($row['C1'], 2),
+                'c2' => round($row['C2'], 2),
+                'c3' => round($row['C3'], 2),
+                'r1' => $norm['C1'],
+                'r2' => $norm['C2'],
+                'r3' => $norm['C3'],
+                'w1' => $weighted['C1'],
+                'w2' => $weighted['C2'],
+                'w3' => $weighted['C3'],
                 'vi' => round($vi, 4),
                 'skor_saw' => round($vi, 2),
-                'tgl_masuk' => $row['wl']->tgl_masuk ? Carbon::parse($row['wl']->tgl_masuk)->timestamp : 0,
+                'tgl_daftar_ts' => $row['tgl_daftar_ts'],
+                'tgl_masuk_ts' => $row['tgl_masuk_ts'],
             ];
         }
 
-        // Sort highest Vi to lowest Vi; deterministic tie-breaker by earliest tgl_masuk then id
-        usort($scoredRows, function (array $a, array $b) {
-            if ($b['vi'] !== $a['vi']) {
-                return $b['vi'] <=> $a['vi'];
+        // Pemeringkatan internal TERPISAH untuk masing-masing jalur (#1..#N per jalur)
+        foreach ([self::JALUR_SISWA_BARU, self::JALUR_PERNAH_KURSUS] as $trackKey) {
+            usort($trackBuckets[$trackKey], fn (array $a, array $b) => $this->compareSawItems($a, $b));
+            foreach ($trackBuckets[$trackKey] as $idx => &$item) {
+                $item['ranking'] = $idx + 1;
             }
-            if ($a['tgl_masuk'] !== $b['tgl_masuk']) {
-                return $a['tgl_masuk'] <=> $b['tgl_masuk'];
-            }
-            return $a['wl_id'] <=> $b['wl_id'];
-        });
-
-        $sawResults = [];
-        $rank = 1;
-        foreach ($scoredRows as $item) {
-            $sawResults[$item['wl_id']] = [
-                'skor_saw' => $item['skor_saw'],
-                'ranking' => $rank++,
-            ];
+            unset($item);
         }
 
-        $this->applySawRankings($sawResults);
+        $topBaru = $trackBuckets[self::JALUR_SISWA_BARU][0] ?? null;
+        $topPernah = $trackBuckets[self::JALUR_PERNAH_KURSUS][0] ?? null;
 
-        return $sawResults;
+        $recommendedWinner = null;
+        if ($topBaru && $topPernah) {
+            $cmp = $this->compareSawItems($topBaru, $topPernah);
+            $recommendedWinner = $cmp <= 0 ? $topBaru : $topPernah;
+        } else {
+            $recommendedWinner = $topBaru ?? $topPernah;
+        }
+
+        return [
+            'weights' => $weights,
+            'extrema' => $extrema,
+            'tracks' => $trackBuckets,
+            'top_siswa_baru' => $topBaru,
+            'top_pernah_kursus' => $topPernah,
+            'recommended_winner' => $recommendedWinner,
+        ];
+    }
+
+    /**
+     * Deterministic fair SAW comparator (no automatic bias toward either track):
+     * 1) Highest 4-decimal Vi
+     * 2) Longest waiting duration (earliest tgl_daftar / highest C1 — weight 40%)
+     * 3) Earliest Waiting List entry (tgl_masuk)
+     * 4) Smallest waiting_lists.id
+     */
+    private function compareSawItems(array $a, array $b): int
+    {
+        if ($b['vi'] !== $a['vi']) {
+            return $b['vi'] <=> $a['vi'];
+        }
+        if ($a['tgl_daftar_ts'] !== $b['tgl_daftar_ts']) {
+            return $a['tgl_daftar_ts'] <=> $b['tgl_daftar_ts'];
+        }
+        if ($a['tgl_masuk_ts'] !== $b['tgl_masuk_ts']) {
+            return $a['tgl_masuk_ts'] <=> $b['tgl_masuk_ts'];
+        }
+
+        return $a['wl_id'] <=> $b['wl_id'];
     }
 
     private function resolveScheduleMatchScore(WaitingList $wl, Kelas $kelas): ?float
@@ -596,16 +858,36 @@ class WaitingListService
             throw new InvalidArgumentException('Harap lakukan perhitungan SAW terlebih dahulu sebelum menempatkan siswa.');
         }
 
-        // Enforce SAW order: must place the highest-ranked waiting candidate in this class first
-        $topCandidate = WaitingList::where('status', 'Menunggu')
+        // Enforce fair SAW priority order across BOTH separated tracks (Siswa Baru & Pernah Kursus)
+        // on the same class group using the shared normalization reference & deterministic tie-breaker.
+        $targetTrack = $this->resolveStudentTrack($pendaftaran);
+        $topInSameTrack = WaitingList::where('status', 'Menunggu')
             ->where('kelas_id', $kelas->id)
+            ->when(Schema::hasColumn('waiting_lists', 'waiting_list_type'), function ($q) {
+                $q->where('waiting_list_type', WaitingList::TYPE_PENEMPATAN);
+            })
             ->whereNotNull('ranking')
+            ->whereHas('pendaftaran', function ($q) use ($targetTrack) {
+                $this->applyTrackFilterToPendaftaranQuery($q, $targetTrack);
+            })
             ->orderBy('ranking', 'asc')
             ->orderByDesc('skor_saw')
+            ->orderBy('id', 'asc')
             ->first();
 
-        if ($topCandidate && (int) $topCandidate->id !== (int) $waitingList->id) {
-            throw new InvalidArgumentException('Penempatan harus mengikuti urutan peringkat SAW tertinggi terlebih dahulu.');
+        if ($topInSameTrack && (int) $topInSameTrack->id !== (int) $waitingList->id) {
+            throw new InvalidArgumentException('Penempatan harus mengikuti urutan peringkat SAW tertinggi pada jalur siswa tersebut terlebih dahulu.');
+        }
+
+        $fairPriority = $this->resolveNextPriorityCandidateForKelas($kelas->id);
+        if ($fairPriority && (int) $fairPriority['wl_id'] !== (int) $waitingList->id) {
+            $winnerNama = ($fairPriority['wl']->pendaftaran && $fairPriority['wl']->pendaftaran->siswa)
+                ? $fairPriority['wl']->pendaftaran->siswa->nama
+                : 'Kandidat #' . $fairPriority['wl_id'];
+            throw new InvalidArgumentException(
+                'Penempatan harus mendahulukan kandidat dengan nilai SAW tertinggi lintas jalur pada kelompok ini (' .
+                $winnerNama . ' — ' . $fairPriority['jalur_label'] . ', nilai SAW ' . number_format((float) $fairPriority['vi'], 4, ',', '.') . ').'
+            );
         }
 
         $penempatanKelasId = DB::table('penempatan_kelas')->insertGetId([
@@ -792,8 +1074,37 @@ class WaitingListService
                 'offered_at' => now(),
             ]);
 
+            // Simpan preferensi jadwal awal siswa sebelum penawaran alternatif agar TIDAK PERNAH hilang / tertimpa
+            $jadwalAwalId = (int) ($pendaftaran->jadwal_id ?: $kelas->jadwal_id);
+            if (Schema::hasTable('tes_penempatans') && Schema::hasColumn('tes_penempatans', 'jadwal_awal_id')) {
+                $existingTes = \App\Models\TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->first();
+                if ($existingTes) {
+                    if (!$existingTes->jadwal_awal_id) {
+                        $existingTes->update(['jadwal_awal_id' => $jadwalAwalId]);
+                    } else {
+                        $jadwalAwalId = (int) $existingTes->jadwal_awal_id;
+                    }
+                } else {
+                    \App\Models\TesPenempatan::create([
+                        'pendaftaran_id' => $pendaftaran->id,
+                        'siswa_id' => $pendaftaran->siswa_id,
+                        'owner_id' => $ownerId,
+                        'level_id' => $kelas->level_id,
+                        'jadwal_id' => $jadwalAwalId,
+                        'jadwal_awal_id' => $jadwalAwalId,
+                        'status_jadwal_awal' => 'Belum Dibuka',
+                        'keputusan_siswa' => \App\Models\TesPenempatan::KEPUTUSAN_MENUNGGU,
+                        'status_hasil' => \App\Models\TesPenempatan::STATUS_SUDAH_DINILAI,
+                        'dinilai_at' => now(),
+                    ]);
+                }
+            }
+
             $pendaftaran->level_id = $kelas->level_id;
-            $pendaftaran->jadwal_id = $kelas->jadwal_id;
+            // JANGAN menimpa jadwal_id (preferensi awal siswa) sebelum siswa menyetujui penawaran alternatif!
+            if (!$pendaftaran->jadwal_id) {
+                $pendaftaran->jadwal_id = $jadwalAwalId;
+            }
             if (Schema::hasColumn('pendaftarans', 'kelas_id')) {
                 $pendaftaran->kelas_id = $kelas->id;
             }
@@ -924,6 +1235,13 @@ class WaitingListService
 
             $pendaftaran = $offer->pendaftaran;
             if ($pendaftaran) {
+                $existingTes = Schema::hasTable('tes_penempatans')
+                    ? \App\Models\TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->first()
+                    : null;
+                $jadwalAwalId = ($existingTes && $existingTes->jadwal_awal_id)
+                    ? (int) $existingTes->jadwal_awal_id
+                    : (int) ($pendaftaran->jadwal_id ?: $kelas->jadwal_id);
+
                 $pendaftaran->level_id = $kelas->level_id;
                 $pendaftaran->jadwal_id = $kelas->jadwal_id;
                 if (Schema::hasColumn('pendaftarans', 'kelas_id')) {
@@ -941,6 +1259,25 @@ class WaitingListService
                     $pendaftaran->batas_waktu_pilihan_at = null;
                 }
                 $pendaftaran->save();
+
+                // Simpan riwayat terpisah antara jadwal_awal_id dan jadwal_akhir_id (jadwal alternatif yang disetujui)
+                if (Schema::hasTable('tes_penempatans') && Schema::hasColumn('tes_penempatans', 'keputusan_siswa')) {
+                    \App\Models\TesPenempatan::updateOrCreate(
+                        ['pendaftaran_id' => $pendaftaran->id],
+                        [
+                            'siswa_id' => $pendaftaran->siswa_id,
+                            'level_id' => $kelas->level_id,
+                            'jadwal_id' => $kelas->jadwal_id,
+                            'jadwal_awal_id' => $jadwalAwalId,
+                            'jadwal_akhir_id' => $kelas->jadwal_id,
+                            'kelas_id' => $kelas->id,
+                            'keputusan_penempatan' => 'Jadwal Alternatif Disetujui Siswa',
+                            'keputusan_siswa' => \App\Models\TesPenempatan::KEPUTUSAN_PILIH_ALTERNATIF,
+                            'keputusan_siswa_at' => now(),
+                            'status_hasil' => \App\Models\TesPenempatan::STATUS_SELESAI_PENEMPATAN,
+                        ]
+                    );
+                }
             }
 
             return $offer->fresh();
@@ -1034,12 +1371,51 @@ class WaitingListService
      * 2) If an offer exists, the latest offer is explicitly approved by the student (not pending/rejected/cancelled/closed),
      * 3) The approved class & schedule are still valid and match the registration.
      */
+    public function isOptionBConfirmedForPreOpeningDp(Pendaftaran $pendaftaran): bool
+    {
+        if (
+            !Schema::hasColumn('pendaftarans', 'periode_pembukaan_id')
+            || !Schema::hasColumn('pendaftarans', 'konfirmasi_pembukaan_status')
+        ) {
+            return false;
+        }
+
+        return $pendaftaran->periode_pembukaan_id !== null
+            && $pendaftaran->konfirmasi_pembukaan_status === 'berminat'
+            && $pendaftaran->level_id !== null
+            && $pendaftaran->jadwal_id !== null;
+    }
+
+    public function isEligibleForOfficialWaitingList(Pendaftaran $pendaftaran): bool
+    {
+        return $this->hasOwnerPlacement($pendaftaran) || $this->isOptionBConfirmedForPreOpeningDp($pendaftaran);
+    }
+
     public function assertEligibleForDpPayment(Pendaftaran $pendaftaran): void
     {
         $pendaftaran->refresh();
         $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner');
+        $isOptionBConfirmed = $this->isOptionBConfirmedForPreOpeningDp($pendaftaran);
 
-        if ($hasEligibilityCols && (!$pendaftaran->penempatan_oleh_owner || !$pendaftaran->kelas_id || !$pendaftaran->level_id)) {
+        if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+            if ($pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN) {
+                throw new InvalidArgumentException('Silakan konfirmasi kesediaan Anda mengikuti kelas yang dibuka di Dashboard Siswa terlebih dahulu sebelum melakukan pembayaran DP.');
+            }
+            if ($pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_TIDAK_BERMINAT_PEMBUKAAN) {
+                throw new InvalidArgumentException('Anda telah memilih untuk tidak melanjutkan tawaran pembukaan kelas ini sehingga pembayaran DP tidak diperlukan.');
+            }
+            if ($pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_KEDALUWARSA) {
+                throw new InvalidArgumentException('Batas waktu konfirmasi atau pembayaran DP 48 jam telah berakhir (kedaluwarsa). Hubungi Admin atau tunggu perpanjangan periode oleh Owner IEC.');
+            }
+            if ($pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA) {
+                throw new InvalidArgumentException('Pendaftaran ini sudah dibatalkan oleh siswa sehingga pembayaran DP tidak dapat dilakukan.');
+            }
+            if ($pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS) {
+                throw new InvalidArgumentException('Kelas pilihan Anda belum dibuka sehingga Anda belum perlu membayar DP.');
+            }
+        }
+
+        if ($hasEligibilityCols && !$isOptionBConfirmed && (!$pendaftaran->penempatan_oleh_owner || !$pendaftaran->kelas_id || !$pendaftaran->level_id)) {
             throw new InvalidArgumentException('Pembayaran DP belum dapat dilakukan karena Owner IEC belum memberikan penawaran kelas dan jadwal.');
         }
 
@@ -1047,7 +1423,19 @@ class WaitingListService
             throw new InvalidArgumentException('Pembayaran DP belum dapat dilakukan sebelum Owner IEC menetapkan kelas Anda.');
         }
 
-        if (Schema::hasTable('penawaran_jadwals')) {
+        // Untuk Opsi B pra-pembukaan: cek masa berlaku periode konfirmasi & pembayaran 48 jam
+        if ($isOptionBConfirmed && !$this->isPaymentVerified($pendaftaran)) {
+            $deadline = $pendaftaran->batas_waktu_dp_at;
+            if (!$deadline && Schema::hasTable('periode_pembukaan_kelas') && $pendaftaran->periode_pembukaan_id) {
+                $periode = \App\Models\PeriodePembukaanKelas::find($pendaftaran->periode_pembukaan_id);
+                $deadline = $periode?->batas_akhir_at;
+            }
+            if ($deadline && now()->gt($deadline)) {
+                throw new InvalidArgumentException('Periode konfirmasi dan pembayaran DP 48 jam telah berakhir pada ' . $deadline->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA.');
+            }
+        }
+
+        if (!$isOptionBConfirmed && Schema::hasTable('penawaran_jadwals')) {
             $latestOffer = PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
                 ->orderByDesc('urutan_penawaran')
                 ->orderByDesc('id')
@@ -1066,18 +1454,6 @@ class WaitingListService
                 if ($pendaftaran->kelas_id && (int) $latestOffer->kelas_id !== (int) $pendaftaran->kelas_id) {
                     throw new InvalidArgumentException('Data kelas pada penawaran yang disetujui sudah berubah. Silakan periksa penawaran terbaru dari Owner.');
                 }
-            }
-        }
-
-        if (Schema::hasColumn('pendaftarans', 'status_alur')) {
-            if ($pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_KEDALUWARSA) {
-                throw new InvalidArgumentException('Batas waktu pembayaran DP telah habis (kedaluwarsa). Hubungi Admin IEC untuk pengiriman ulang notifikasi.');
-            }
-            if ($pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA) {
-                throw new InvalidArgumentException('Pendaftaran ini sudah dibatalkan oleh siswa sehingga pembayaran DP tidak dapat dilakukan.');
-            }
-            if ($pendaftaran->status_alur === Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS) {
-                throw new InvalidArgumentException('Kelas pilihan Anda belum dibuka sehingga Anda belum perlu membayar DP.');
             }
         }
 
@@ -1309,14 +1685,18 @@ class WaitingListService
 
             $createdTx = null;
             if (Schema::hasTable('pembayaran_transaksis')) {
-                $createdTx = PembayaranTransaksi::create([
+                $txPayload = [
                     'pendaftaran_id' => $pendaftaran->id,
                     'jenis_pembayaran' => $jenisPembayaran,
                     'metode_pembayaran' => $metode,
                     'nominal' => $nominal,
                     'bukti_pembayaran' => $buktiPath,
                     'status' => PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN,
-                ]);
+                ];
+                if (Schema::hasColumn('pembayaran_transaksis', 'tanggal_bayar')) {
+                    $txPayload['tanggal_bayar'] = now();
+                }
+                $createdTx = PembayaranTransaksi::create($txPayload);
             }
 
             $previousPayStatus = $pendaftaran->status_pembayaran ?? 'Menunggu Pembayaran';
@@ -1359,129 +1739,24 @@ class WaitingListService
     }
 
     /**
-     * TAHAP 2 — Pemeriksaan Administratif oleh Admin:
-     * - $teruskanKeOwner = true  -> status menjadi "Menunggu Konfirmasi Owner" (Admin TIDAK boleh set Terverifikasi!).
-     * - $teruskanKeOwner = false -> status menjadi "Perlu Perbaikan" (WAJIB isi alasan perbaikan).
+     * Pemeriksaan & Verifikasi Final Pembayaran oleh Admin (kompatibilitas alias).
+     * Tidak lagi meneruskan ke tahapan wajib "Menunggu Konfirmasi Owner".
+     * - $isValid = true  -> status langsung menjadi "Terverifikasi" oleh Admin.
+     * - $isValid = false -> status menjadi "Perlu Perbaikan" (WAJIB isi alasan perbaikan).
      */
     public function reviewPaymentByAdmin(
         Pendaftaran $pendaftaran,
-        bool $teruskanKeOwner,
+        bool $isValid,
         ?string $catatan,
         int $adminUserId,
         ?int $transaksiId = null
     ): Pendaftaran {
         $cleanNote = ($catatan !== null && trim($catatan) !== '') ? trim($catatan) : null;
-        if (!$teruskanKeOwner && ($cleanNote === null || mb_strlen($cleanNote) < 5)) {
+        if (!$isValid && ($cleanNote === null || mb_strlen($cleanNote) < 5)) {
             throw new InvalidArgumentException('Alasan perbaikan wajib diisi (minimal 5 karakter) apabila meminta perbaikan bukti pembayaran.');
         }
 
-        return DB::transaction(function () use ($pendaftaran, $teruskanKeOwner, $cleanNote, $adminUserId, $transaksiId) {
-            $pendaftaran = Pendaftaran::where('id', $pendaftaran->id)->lockForUpdate()->firstOrFail();
-
-            $targetTx = null;
-            if (Schema::hasTable('pembayaran_transaksis')) {
-                $txQuery = PembayaranTransaksi::where('pendaftaran_id', $pendaftaran->id)->lockForUpdate();
-                $targetTx = $transaksiId
-                    ? (clone $txQuery)->where('id', $transaksiId)->first()
-                    : (clone $txQuery)
-                        ->whereIn('status', [
-                            PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN,
-                            PembayaranTransaksi::STATUS_MENUNGGU_VERIFIKASI,
-                        ])
-                        ->latest('id')
-                        ->first();
-
-                if (!$targetTx) {
-                    throw new InvalidArgumentException('Tidak ada transaksi berstatus Menunggu Pemeriksaan Admin yang dapat diperiksa.');
-                }
-
-                if (!in_array($targetTx->status, [
-                    PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN,
-                    PembayaranTransaksi::STATUS_MENUNGGU_VERIFIKASI,
-                ], true)) {
-                    throw new InvalidArgumentException('Transaksi ini berstatus ' . $targetTx->status . ' dan tidak dapat diperiksa ulang oleh Admin.');
-                }
-            }
-
-            $prevStatus = $targetTx ? $targetTx->status : ($pendaftaran->status_pembayaran ?? 'Menunggu Pemeriksaan Admin');
-            $hasAdminCols = Schema::hasTable('pembayaran_transaksis') && Schema::hasColumn('pembayaran_transaksis', 'admin_reviewed_by');
-
-            if (!$teruskanKeOwner) {
-                if ($targetTx) {
-                    $txUpdate = [
-                        'status' => PembayaranTransaksi::STATUS_PERLU_PERBAIKAN,
-                        'catatan' => $cleanNote,
-                    ];
-                    if ($hasAdminCols) {
-                        $txUpdate['admin_reviewed_by'] = $adminUserId;
-                        $txUpdate['admin_reviewed_at'] = now();
-                        $txUpdate['admin_review_note'] = $cleanNote;
-                    }
-                    $targetTx->update($txUpdate);
-                }
-
-                $summaryAfter = $this->getPaymentSummary($pendaftaran->fresh());
-                $pendaftaran->catatan_pembayaran = $cleanNote;
-                if (!$summaryAfter['has_verified_dp']) {
-                    $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_PERLU_PERBAIKAN;
-                    $pendaftaran->verified_at = null;
-                    $pendaftaran->status = 'Perlu Perbaikan Pembayaran';
-                    if (Schema::hasColumn('pendaftarans', 'status_alur')) {
-                        $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
-                    }
-                }
-                $pendaftaran->save();
-
-                if (Schema::hasTable('pembayaran_status_histories')) {
-                    PembayaranStatusHistory::create([
-                        'pendaftaran_id' => $pendaftaran->id,
-                        'pembayaran_transaksi_id' => $targetTx?->id,
-                        'status_sebelumnya' => $prevStatus,
-                        'status_baru' => PembayaranTransaksi::STATUS_PERLU_PERBAIKAN,
-                        'catatan' => $cleanNote,
-                        'changed_by' => $adminUserId,
-                        'changed_at' => now(),
-                    ]);
-                }
-
-                return $pendaftaran->fresh();
-            }
-
-            // Bukti sesuai -> teruskan kepada Owner (Menunggu Konfirmasi Owner)
-            if ($targetTx) {
-                $txUpdate = [
-                    'status' => PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER,
-                    'catatan' => $cleanNote,
-                ];
-                if ($hasAdminCols) {
-                    $txUpdate['admin_reviewed_by'] = $adminUserId;
-                    $txUpdate['admin_reviewed_at'] = now();
-                    $txUpdate['admin_review_note'] = $cleanNote ?: 'Pemeriksaan administratif Admin selesai, diteruskan ke Owner.';
-                }
-                $targetTx->update($txUpdate);
-            }
-
-            $summaryAfter = $this->getPaymentSummary($pendaftaran->fresh());
-            if (!$summaryAfter['has_verified_dp']) {
-                $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER;
-                $pendaftaran->status = PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER;
-            }
-            $pendaftaran->save();
-
-            if (Schema::hasTable('pembayaran_status_histories')) {
-                PembayaranStatusHistory::create([
-                    'pendaftaran_id' => $pendaftaran->id,
-                    'pembayaran_transaksi_id' => $targetTx?->id,
-                    'status_sebelumnya' => $prevStatus,
-                    'status_baru' => PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER,
-                    'catatan' => $cleanNote ?: 'Lolos pemeriksaan administratif Admin, diteruskan ke Owner untuk konfirmasi dana.',
-                    'changed_by' => $adminUserId,
-                    'changed_at' => now(),
-                ]);
-            }
-
-            return $pendaftaran->fresh();
-        });
+        return $this->verifyPaymentByAdmin($pendaftaran, $isValid, $cleanNote, $adminUserId, $transaksiId);
     }
 
     /**
@@ -1716,9 +1991,11 @@ class WaitingListService
         bool $isValid,
         ?string $catatan = null,
         ?int $adminUserId = null,
-        ?int $transaksiId = null
+        ?int $transaksiId = null,
+        ?string $referensiTransaksi = null,
+        ?string $tanggalBayar = null
     ): Pendaftaran {
-        return DB::transaction(function () use ($pendaftaran, $isValid, $catatan, $adminUserId, $transaksiId) {
+        return DB::transaction(function () use ($pendaftaran, $isValid, $catatan, $adminUserId, $transaksiId, $referensiTransaksi, $tanggalBayar) {
             $pendaftaran = Pendaftaran::where('id', $pendaftaran->id)->lockForUpdate()->firstOrFail();
             $previousPayStatus = $pendaftaran->status_pembayaran ?? 'Belum Bayar';
 
@@ -1747,28 +2024,37 @@ class WaitingListService
                 }
             }
 
+            $cleanNote = ($catatan !== null && trim($catatan) !== '') ? trim($catatan) : null;
+            $hasAdminCols = Schema::hasTable('pembayaran_transaksis') && Schema::hasColumn('pembayaran_transaksis', 'admin_reviewed_by');
+
             if (!$isValid) {
-                $cleanNote = ($catatan !== null && trim($catatan) !== '') ? trim($catatan) : null;
                 $txPrevStatus = $targetTx ? $targetTx->status : $previousPayStatus;
                 if ($targetTx) {
-                    $targetTx->update([
+                    $txUpdate = [
                         'status' => PembayaranTransaksi::STATUS_PERLU_PERBAIKAN,
                         'catatan' => $cleanNote,
-                        'verified_by' => $adminUserId,
+                        'verified_by' => null,
                         'verified_at' => null,
-                    ]);
+                    ];
+                    if ($hasAdminCols) {
+                        $txUpdate['admin_reviewed_by'] = $adminUserId;
+                        $txUpdate['admin_reviewed_at'] = now();
+                        $txUpdate['admin_review_note'] = $cleanNote;
+                    }
+                    $targetTx->update($txUpdate);
                 }
 
                 $summaryAfterReject = $this->getPaymentSummary($pendaftaran->fresh());
                 $pendaftaran->catatan_pembayaran = $cleanNote;
-                if (Schema::hasColumn('pendaftarans', 'verified_by')) {
-                    $pendaftaran->verified_by = $adminUserId;
-                }
 
-                // Jika DP sebelumnya sudah terverifikasi (yang ditolak adalah pelunasan), JANGAN batalkan status verifikasi DP
+                // Jika DP sebelumnya sudah terverifikasi (yang ditolak adalah pelunasan), JANGAN batalkan status verifikasi DP.
+                // Untuk keputusan 'perbaikan', JANGAN mencatat verified_by / verified_at sebagai terverifikasi.
                 if (!$summaryAfterReject['has_verified_dp']) {
-                    $pendaftaran->status_pembayaran = 'Perlu Perbaikan';
+                    $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_PERLU_PERBAIKAN;
                     $pendaftaran->verified_at = null;
+                    if (Schema::hasColumn('pendaftarans', 'verified_by')) {
+                        $pendaftaran->verified_by = null;
+                    }
                     $pendaftaran->status = 'Perlu Perbaikan Pembayaran';
                     if (Schema::hasColumn('pendaftarans', 'status_alur')) {
                         $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
@@ -1781,29 +2067,59 @@ class WaitingListService
                         'pendaftaran_id' => $pendaftaran->id,
                         'pembayaran_transaksi_id' => $targetTx?->id,
                         'status_sebelumnya' => $txPrevStatus,
-                        'status_baru' => 'Perlu Perbaikan',
+                        'status_baru' => PembayaranTransaksi::STATUS_PERLU_PERBAIKAN,
                         'catatan' => $cleanNote,
                         'changed_by' => $adminUserId,
                         'changed_at' => now(),
                     ]);
                 }
 
+                $this->createNotificationOnce(
+                    $pendaftaran->siswa_id,
+                    'Pendaftaran',
+                    'Bukti pembayaran perlu perbaikan',
+                    'Admin IEC meminta perbaikan bukti pembayaran Anda' . ($cleanNote ? ': ' . $cleanNote : '.') . ' Silakan unggah ulang bukti pembayaran yang sesuai.'
+                );
+
                 return $pendaftaran->fresh();
             }
 
             $txPrevStatus = $targetTx ? $targetTx->status : $previousPayStatus;
-            if ($targetTx) {
-                $targetTx->update([
-                    'status' => PembayaranTransaksi::STATUS_TERVERIFIKASI,
-                    'catatan' => $catatan,
-                    'verified_by' => $adminUserId,
-                    'verified_at' => now(),
-                ]);
+            $verifiedNow = now();
+            $cleanRef = ($referensiTransaksi !== null && trim($referensiTransaksi) !== '') ? trim($referensiTransaksi) : null;
+            $parsedPayAt = null;
+            if ($tanggalBayar !== null && trim($tanggalBayar) !== '') {
+                try {
+                    $parsedPayAt = \Carbon\Carbon::parse($tanggalBayar);
+                } catch (\Throwable $e) {
+                    $parsedPayAt = null;
+                }
             }
 
-            $pendaftaran->status_pembayaran = 'Terverifikasi';
-            $pendaftaran->catatan_pembayaran = $catatan;
-            $pendaftaran->verified_at = now();
+            if ($targetTx) {
+                $txUpdate = [
+                    'status' => PembayaranTransaksi::STATUS_TERVERIFIKASI,
+                    'catatan' => $cleanNote,
+                    'verified_by' => $adminUserId,
+                    'verified_at' => $verifiedNow,
+                ];
+                if ($hasAdminCols) {
+                    $txUpdate['admin_reviewed_by'] = $adminUserId;
+                    $txUpdate['admin_reviewed_at'] = $verifiedNow;
+                    $txUpdate['admin_review_note'] = $cleanNote ?: 'Bukti pembayaran dicocokkan dan diverifikasi final oleh Admin IEC.';
+                }
+                if (Schema::hasColumn('pembayaran_transaksis', 'referensi_transaksi') && $cleanRef !== null) {
+                    $txUpdate['referensi_transaksi'] = $cleanRef;
+                }
+                if (Schema::hasColumn('pembayaran_transaksis', 'tanggal_bayar')) {
+                    $txUpdate['tanggal_bayar'] = $parsedPayAt ?? ($targetTx->tanggal_bayar ?? $targetTx->created_at ?? $verifiedNow);
+                }
+                $targetTx->update($txUpdate);
+            }
+
+            $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_TERVERIFIKASI;
+            $pendaftaran->catatan_pembayaran = $cleanNote;
+            $pendaftaran->verified_at = $verifiedNow;
             if (Schema::hasColumn('pendaftarans', 'verified_by')) {
                 $pendaftaran->verified_by = $adminUserId;
             }
@@ -1813,16 +2129,16 @@ class WaitingListService
                     'pendaftaran_id' => $pendaftaran->id,
                     'pembayaran_transaksi_id' => $targetTx?->id,
                     'status_sebelumnya' => $txPrevStatus,
-                    'status_baru' => 'Terverifikasi',
-                    'catatan' => $catatan,
+                    'status_baru' => PembayaranTransaksi::STATUS_TERVERIFIKASI,
+                    'catatan' => $cleanNote ?: 'Pembayaran diverifikasi final oleh Admin IEC setelah pencocokan riwayat transaksi.',
                     'changed_by' => $adminUserId,
-                    'changed_at' => now(),
+                    'changed_at' => $verifiedNow,
                 ]);
             }
 
             $summaryAfterVerify = $this->getPaymentSummary($pendaftaran->fresh());
 
-            if (!$this->hasOwnerPlacement($pendaftaran)) {
+            if (!$this->isEligibleForOfficialWaitingList($pendaftaran)) {
                 $pendaftaran->status = 'Menunggu Penempatan';
             } elseif ($summaryAfterVerify['is_lunas']) {
                 if ($pendaftaran->status !== 'Ditempatkan') {
@@ -1841,7 +2157,7 @@ class WaitingListService
                 : 'Pembayaran DP terverifikasi';
             $notifBody = $summaryAfterVerify['is_lunas']
                 ? 'Seluruh biaya kursus Anda telah terverifikasi Lunas oleh Admin IEC.'
-                : 'Pembayaran DP Anda telah berhasil diverifikasi. Sisa tagihan: Rp ' . number_format($summaryAfterVerify['sisa_tagihan'], 0, ',', '.') . '.';
+                : 'Pembayaran DP Anda telah diverifikasi final oleh Admin IEC. Sisa tagihan: Rp ' . number_format($summaryAfterVerify['sisa_tagihan'], 0, ',', '.') . '.';
 
             $this->createNotificationOnce(
                 $pendaftaran->siswa_id,
@@ -1858,6 +2174,204 @@ class WaitingListService
     }
 
     /**
+     * Pencatatan & Verifikasi Pembayaran Tunai (Cash) secara langsung oleh Admin IEC.
+     * Tidak membutuhkan unggah bukti QRIS; menggunakan nomor kuitansi & identitas petugas penerima uang.
+     * Nominal dihitung dan dikunci server-side dari tarif resmi IEC & sisa tagihan (anti-double-count).
+     */
+    public function recordAndVerifyCashPaymentByAdmin(
+        Pendaftaran $pendaftaran,
+        string $jenisPembayaran,
+        int $adminUserId,
+        ?string $penerimaTunai = null,
+        ?string $nomorKuitansi = null,
+        ?string $tanggalBayar = null,
+        ?string $catatan = null
+    ): PembayaranTransaksi {
+        if (!in_array($jenisPembayaran, [PembayaranTransaksi::JENIS_DP, PembayaranTransaksi::JENIS_LUNAS, PembayaranTransaksi::JENIS_PELUNASAN], true)) {
+            throw new InvalidArgumentException('Jenis pembayaran tunai tidak valid. Pilih DP, Lunas, atau Pelunasan.');
+        }
+
+        return DB::transaction(function () use (
+            $pendaftaran,
+            $jenisPembayaran,
+            $adminUserId,
+            $penerimaTunai,
+            $nomorKuitansi,
+            $tanggalBayar,
+            $catatan
+        ) {
+            $pendaftaran = Pendaftaran::where('id', $pendaftaran->id)->lockForUpdate()->firstOrFail();
+
+            // Pastikan pendaftaran berhak membayar (sudah ditetapkan kelas/jadwal atau siap bayar DP)
+            $this->assertEligibleForDpPayment($pendaftaran);
+
+            $summary = $this->getPaymentSummary($pendaftaran);
+
+            if ($summary['is_lunas'] || $summary['sisa_tagihan'] <= 0) {
+                throw new InvalidArgumentException('Seluruh biaya kursus siswa ini sudah Lunas. Tidak dapat mencatat pembayaran tambahan.');
+            }
+
+            if ($summary['has_pending_tx']) {
+                throw new InvalidArgumentException('Masih terdapat transaksi menunggu pemeriksaan untuk pendaftaran ini. Selesaikan transaksi tersebut terlebih dahulu.');
+            }
+
+            if ($jenisPembayaran === PembayaranTransaksi::JENIS_DP) {
+                if ($summary['has_verified_dp']) {
+                    throw new InvalidArgumentException('Pembayaran DP siswa ini sudah terverifikasi. Pilih Pelunasan untuk mencatat sisa tagihan.');
+                }
+                $nominal = min($summary['nominal_dp'], $summary['sisa_tagihan']);
+            } elseif ($jenisPembayaran === PembayaranTransaksi::JENIS_LUNAS) {
+                if ($summary['total_terverifikasi'] > 0) {
+                    throw new InvalidArgumentException('Siswa sudah memiliki DP terverifikasi. Gunakan jenis Pelunasan untuk sisa tagihan.');
+                }
+                $nominal = $summary['total_biaya'];
+            } else {
+                if (!$summary['has_verified_dp']) {
+                    throw new InvalidArgumentException('Pelunasan hanya dapat dicatat setelah pembayaran DP terverifikasi.');
+                }
+                $nominal = $summary['sisa_tagihan'];
+            }
+
+            if ($nominal <= 0 || $nominal > $summary['sisa_tagihan']) {
+                throw new InvalidArgumentException('Nominal pembayaran tunai tidak valid atau melebihi sisa tagihan.');
+            }
+
+            $now = now();
+            $parsedTanggalBayar = $now;
+            if ($tanggalBayar !== null && trim($tanggalBayar) !== '') {
+                try {
+                    $parsedTanggalBayar = \Carbon\Carbon::parse($tanggalBayar);
+                } catch (\Throwable $e) {
+                    $parsedTanggalBayar = $now;
+                }
+            }
+
+            $adminUser = \App\Models\User::find($adminUserId);
+            $cleanPenerima = ($penerimaTunai !== null && trim($penerimaTunai) !== '')
+                ? trim($penerimaTunai)
+                : ($adminUser ? $adminUser->name : 'Admin IEC');
+
+            $cleanKuitansi = ($nomorKuitansi !== null && trim($nomorKuitansi) !== '')
+                ? trim($nomorKuitansi)
+                : $this->generateUniqueReceiptNumber($parsedTanggalBayar);
+
+            if (Schema::hasColumn('pembayaran_transaksis', 'nomor_kuitansi')) {
+                $existsKwt = PembayaranTransaksi::where('nomor_kuitansi', $cleanKuitansi)->exists();
+                if ($existsKwt) {
+                    throw new InvalidArgumentException('Nomor kuitansi "' . $cleanKuitansi . '" sudah digunakan oleh transaksi lain. Gunakan nomor kuitansi yang berbeda.');
+                }
+            }
+
+            $cleanNote = ($catatan !== null && trim($catatan) !== '')
+                ? trim($catatan)
+                : 'Pembayaran tunai diterima langsung oleh ' . $cleanPenerima . ' (No. Kuitansi: ' . $cleanKuitansi . ').';
+
+            $txPayload = [
+                'pendaftaran_id' => $pendaftaran->id,
+                'jenis_pembayaran' => $jenisPembayaran,
+                'metode_pembayaran' => 'Tunai',
+                'nominal' => $nominal,
+                'bukti_pembayaran' => null,
+                'status' => PembayaranTransaksi::STATUS_TERVERIFIKASI,
+                'catatan' => $cleanNote,
+                'verified_by' => $adminUserId,
+                'verified_at' => $now,
+            ];
+
+            if (Schema::hasColumn('pembayaran_transaksis', 'admin_reviewed_by')) {
+                $txPayload['admin_reviewed_by'] = $adminUserId;
+                $txPayload['admin_reviewed_at'] = $now;
+                $txPayload['admin_review_note'] = $cleanNote;
+            }
+            if (Schema::hasColumn('pembayaran_transaksis', 'nomor_kuitansi')) {
+                $txPayload['nomor_kuitansi'] = $cleanKuitansi;
+            }
+            if (Schema::hasColumn('pembayaran_transaksis', 'penerima_tunai')) {
+                $txPayload['penerima_tunai'] = $cleanPenerima;
+            }
+            if (Schema::hasColumn('pembayaran_transaksis', 'tanggal_bayar')) {
+                $txPayload['tanggal_bayar'] = $parsedTanggalBayar;
+            }
+
+            $prevStatus = $pendaftaran->status_pembayaran ?? 'Belum Bayar';
+            $tx = PembayaranTransaksi::create($txPayload);
+
+            $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_TERVERIFIKASI;
+            $pendaftaran->catatan_pembayaran = $cleanNote;
+            $pendaftaran->verified_at = $now;
+            if (Schema::hasColumn('pendaftarans', 'verified_by')) {
+                $pendaftaran->verified_by = $adminUserId;
+            }
+            if (Schema::hasColumn('pendaftarans', 'metode_pembayaran')) {
+                $pendaftaran->metode_pembayaran = 'Tunai';
+            }
+            if (Schema::hasColumn('pendaftarans', 'nominal_dp') && $jenisPembayaran === PembayaranTransaksi::JENIS_DP) {
+                $pendaftaran->nominal_dp = $nominal;
+            } elseif (Schema::hasColumn('pendaftarans', 'nominal_dp') && !$pendaftaran->nominal_dp) {
+                $pendaftaran->nominal_dp = $summary['nominal_dp'];
+            }
+
+            $summaryAfter = $this->getPaymentSummary($pendaftaran->fresh());
+            if (!$this->isEligibleForOfficialWaitingList($pendaftaran)) {
+                $pendaftaran->status = 'Menunggu Penempatan';
+            } elseif ($summaryAfter['is_lunas']) {
+                if ($pendaftaran->status !== 'Ditempatkan') {
+                    $pendaftaran->status = 'Lunas';
+                }
+            } else {
+                if ($pendaftaran->status !== 'Ditempatkan') {
+                    $pendaftaran->status = 'DP Terverifikasi';
+                }
+            }
+            $pendaftaran->save();
+
+            if (Schema::hasTable('pembayaran_status_histories')) {
+                PembayaranStatusHistory::create([
+                    'pendaftaran_id' => $pendaftaran->id,
+                    'pembayaran_transaksi_id' => $tx->id,
+                    'status_sebelumnya' => $prevStatus,
+                    'status_baru' => PembayaranTransaksi::STATUS_TERVERIFIKASI,
+                    'catatan' => 'Pencatatan & verifikasi tunai (' . $jenisPembayaran . ') — Kuitansi ' . $cleanKuitansi . ', penerima: ' . $cleanPenerima . '.',
+                    'changed_by' => $adminUserId,
+                    'changed_at' => $now,
+                ]);
+            }
+
+            $notifTitle = $summaryAfter['is_lunas']
+                ? 'Pembayaran tunai Lunas terverifikasi'
+                : 'Pembayaran tunai DP terverifikasi';
+            $notifBody = $summaryAfter['is_lunas']
+                ? 'Pembayaran tunai Anda (No. Kuitansi: ' . $cleanKuitansi . ') telah dicatat dan diverifikasi Lunas oleh Admin IEC.'
+                : 'Pembayaran tunai DP Anda (No. Kuitansi: ' . $cleanKuitansi . ') telah dicatat dan diverifikasi Admin IEC. Sisa tagihan: Rp ' . number_format($summaryAfter['sisa_tagihan'], 0, ',', '.') . '.';
+
+            $this->createNotificationOnce(
+                $pendaftaran->siswa_id,
+                'Pendaftaran',
+                $notifTitle,
+                $notifBody
+            );
+
+            $this->tryEnrollWaitingList($pendaftaran->fresh());
+
+            return $tx->fresh(['pendaftaran.siswa', 'verifier', 'adminReviewer']);
+        });
+    }
+
+    private function generateUniqueReceiptNumber(\Carbon\Carbon $date): string
+    {
+        $prefix = 'KWT-' . $date->format('Ymd') . '-';
+        $seq = 1;
+        if (Schema::hasTable('pembayaran_transaksis') && Schema::hasColumn('pembayaran_transaksis', 'nomor_kuitansi')) {
+            $seq = PembayaranTransaksi::where('nomor_kuitansi', 'like', $prefix . '%')->count() + 1;
+            while (PembayaranTransaksi::where('nomor_kuitansi', $prefix . str_pad((string) $seq, 4, '0', STR_PAD_LEFT))->exists()) {
+                $seq++;
+            }
+        }
+
+        return $prefix . str_pad((string) $seq, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
      * Enrolls a student into waiting_lists ONLY when BOTH prerequisites are fulfilled:
      * 1) Owner has determined jenis kelas, level, and jadwal group.
      * 2) Admin has verified DP payment as valid.
@@ -1865,15 +2379,18 @@ class WaitingListService
      */
     public function tryEnrollWaitingList(Pendaftaran $pendaftaran): ?WaitingList
     {
-        if (!$this->hasOwnerPlacement($pendaftaran) || !$this->isPaymentVerified($pendaftaran)) {
+        if (!$this->isEligibleForOfficialWaitingList($pendaftaran) || !$this->isPaymentVerified($pendaftaran)) {
             return null;
         }
 
         $resolvedKelasId = (Schema::hasColumn('pendaftarans', 'kelas_id') && $pendaftaran->kelas_id)
             ? $pendaftaran->kelas_id
-            : Kelas::where('level_id', $pendaftaran->level_id)
+            : null;
+        if (!$resolvedKelasId && !$this->isOptionBConfirmedForPreOpeningDp($pendaftaran)) {
+            $resolvedKelasId = Kelas::where('level_id', $pendaftaran->level_id)
                 ->where('jadwal_id', $pendaftaran->jadwal_id)
                 ->value('id');
+        }
 
         $wlCreatePayload = [
             'kelas_id' => $resolvedKelasId,

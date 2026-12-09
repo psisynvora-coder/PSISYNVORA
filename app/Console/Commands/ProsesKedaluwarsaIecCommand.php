@@ -95,20 +95,20 @@ class ProsesKedaluwarsaIecCommand extends Command
             $choiceExpired++;
         }
 
-        // 3. Kedaluwarsa pembayaran DP setelah kelas dibuka (melewati batas_waktu_dp_at)
-        // Sesuai kesepakatan: status tetap 'kedaluwarsa', TIDAK dihitung ke syarat minimal 5
-        // sampai Admin mengirim ulang notifikasi (yang mengembalikannya ke 'menunggu_dp').
+        // 3. Kedaluwarsa periode konfirmasi & pembayaran DP 48 jam Opsi B (tanpa menjalankan SAW pada Daftar Minat)
+        $aturanService = app(\App\Services\AturanPembukaanService::class);
+        $periodSync = $aturanService->syncExpiredConfirmationPeriods();
+        $dpExpired += (int) ($periodSync['expired_konfirmasi'] ?? 0) + (int) ($periodSync['expired_dp'] ?? 0);
+
+        // 4. Kedaluwarsa pembayaran DP non-periode yang melewati batas_waktu_dp_at (lindungi yang sudah unggah bukti)
         $expiredDp = Pendaftaran::with('siswa')
             ->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_DP)
             ->whereNotNull('batas_waktu_dp_at')
             ->where('batas_waktu_dp_at', '<=', $now)
+            ->whereNull('bukti_pembayaran')
             ->get();
 
-        $affectedKelasIds = [];
         foreach ($expiredDp as $p) {
-            if ($p->kelas_id) {
-                $affectedKelasIds[] = (int) $p->kelas_id;
-            }
             $p->update([
                 'status_alur' => Pendaftaran::STATUS_ALUR_KEDALUWARSA,
                 'status' => 'Kedaluwarsa',
@@ -125,19 +125,7 @@ class ProsesKedaluwarsaIecCommand extends Command
             $dpExpired++;
         }
 
-        // Gantikan slot kosong akibat DP kedaluwarsa dengan kandidat berperingkat SAW tertinggi berikutnya
-        $promotedCount = 0;
-        if (!empty($affectedKelasIds)) {
-            $aturanService = app(\App\Services\AturanPembukaanService::class);
-            foreach (array_unique($affectedKelasIds) as $kelasId) {
-                $kelas = \App\Models\Kelas::with(['level', 'jadwal'])->find($kelasId);
-                if ($kelas) {
-                    $promotedCount += $aturanService->linkWaitingStudentsToNewClass($kelas);
-                }
-            }
-        }
-
-        $this->info("Selesai: pengingat={$reminderSent}, pilihan_kedaluwarsa={$choiceExpired}, dp_kedaluwarsa={$dpExpired}, pengganti_saw={$promotedCount}.");
+        $this->info("Selesai: pengingat={$reminderSent}, pilihan_kedaluwarsa={$choiceExpired}, dp_atau_konfirmasi_kedaluwarsa={$dpExpired}.");
 
         return self::SUCCESS;
     }
