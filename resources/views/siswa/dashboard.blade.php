@@ -10,8 +10,9 @@
 @push('styles')
 <style>
     .sd-wrap {
-        max-width: 1140px;
-        margin: 0 auto;
+        width: 100%;
+        max-width: 100%;
+        margin: 0;
         padding-top: 0.45rem;
         display: flex;
         flex-direction: column;

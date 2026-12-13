@@ -58,11 +58,23 @@ class PendaftaranController extends Controller
             }
         }
 
+        $openedScheduleSlots = [];
+        if (Schema::hasTable('kelas') && Schema::hasTable('jadwals')) {
+            $allOpened = Kelas::with('jadwal')->whereNotNull('jadwal_id')->get();
+            foreach ($allOpened as $ok) {
+                if (!$ok->jadwal) {
+                    continue;
+                }
+                $slotKey = $this->buildSlotKey((string) $ok->jadwal->hari, (string) $ok->jadwal->jam_mulai);
+                $openedScheduleSlots[$slotKey] = true;
+            }
+        }
+
         $loggedInSiswa = (Auth::check() && Auth::user()->hasRole('Siswa'))
             ? Siswa::where('user_id', Auth::id())->first()
             : null;
 
-        return view('public.pendaftaran', compact('scheduleAvailability', 'loggedInSiswa'));
+        return view('public.pendaftaran', compact('scheduleAvailability', 'openedScheduleSlots', 'loggedInSiswa'));
     }
 
     public function store(
@@ -120,7 +132,7 @@ class PendaftaranController extends Controller
             }
         }
 
-        // Map student's day & time preference to matching jadwal record
+        // Map student's day & time preference strictly to matching jadwal record
         $hariCompact = str_replace(' ', '', $validated['pilihan_hari']);
         $waktuStart = substr(str_replace('.', ':', $validated['pilihan_waktu']), 0, 5) . ':00';
 
@@ -132,16 +144,32 @@ class PendaftaranController extends Controller
                 $q->where('jam_mulai', $waktuStart)
                     ->orWhere('jam_mulai', substr($waktuStart, 0, 5));
             })
-            ->first()
-            ?? Jadwal::first();
+            ->first();
 
         if (!$jadwal) {
-            $jadwal = Jadwal::create([
-                'hari' => $hariCompact,
-                'jam_mulai' => '15:00:00',
-                'jam_selesai' => '16:30:00',
-                'deskripsi' => $validated['pilihan_hari'] . ' ' . $validated['pilihan_waktu'],
+            return back()->withInput()->withErrors([
+                'pilihan_waktu' => 'Jadwal yang dipilih belum tersedia atau belum dibuka di sistem IEC.',
             ]);
+        }
+
+        // Validasi backend wajib: siswa tidak boleh memilih jadwal yang belum dibuka
+        $beginnerAvailability = null;
+        if (Schema::hasTable('kelas')) {
+            if (!$isPriorCourse && $beginnerLevel) {
+                $beginnerAvailability = $aturanService->evaluateScheduleAvailability($beginnerLevel, (int) $jadwal->id);
+                if (($beginnerAvailability['status_jadwal'] ?? 'Belum Dibuka') === 'Belum Dibuka') {
+                    return back()->withInput()->withErrors([
+                        'pilihan_waktu' => 'Jadwal ' . $jadwal->deskripsi . ' belum dibuka untuk ' . $beginnerLevel->jenis_kelas . ' ' . $beginnerLevel->nama_level . '. Silakan pilih jadwal yang sudah dibuka.',
+                    ]);
+                }
+            } else {
+                $hasAnyOpenedClassOnSchedule = Kelas::where('jadwal_id', $jadwal->id)->exists();
+                if (!$hasAnyOpenedClassOnSchedule) {
+                    return back()->withInput()->withErrors([
+                        'pilihan_waktu' => 'Jadwal ' . $jadwal->deskripsi . ' belum dibuka di IEC. Silakan pilih jadwal yang sudah dibuka.',
+                    ]);
+                }
+            }
         }
 
         $hasConsent = $request->boolean('whatsapp_consent');
@@ -208,7 +236,7 @@ class PendaftaranController extends Controller
         // Belum pernah kursus -> otomatis Level 1 sesuai jenjang pendidikan + pemeriksaan ketersediaan kelas
         if (!$isPriorCourse && $beginnerLevel) {
             $pendaftaranData['level_id'] = $beginnerLevel->id;
-            $availability = $aturanService->evaluateScheduleAvailability($beginnerLevel, (int) $jadwal->id);
+            $availability = $beginnerAvailability ?? $aturanService->evaluateScheduleAvailability($beginnerLevel, (int) $jadwal->id);
 
             if ($availability['can_open'] && $availability['kelas']) {
                 // Kelas memenuhi ketentuan -> lanjut ke konfirmasi Owner (tanpa menentukan ulang Level 1)

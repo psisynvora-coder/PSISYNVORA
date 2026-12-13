@@ -1164,6 +1164,7 @@
         const autoText3 = document.getElementById('autoLevelTextStep3');
         const slotHint = document.getElementById('scheduleSlotStatusHint');
         const scheduleAvailability = @json($scheduleAvailability ?? ['Children' => [], 'Elementary' => []]);
+        const openedScheduleSlots = @json($openedScheduleSlots ?? []);
 
         function setFieldError(fieldName, message) {
             const wrap = document.querySelector('[data-field="' + fieldName + '"]');
@@ -1222,9 +1223,12 @@
                     const slot = slotMap[key];
                     if (slot && slot.accepting) {
                         slotHint.innerHTML = 'Status jadwal untuk <strong>' + info.label + '</strong>: <span class="badge bg-success-subtle text-success">Tersedia</span> — memenuhi ketentuan untuk dilanjutkan ke konfirmasi Owner.';
+                        clearFieldError('pilihan_waktu', false);
+                    } else if (slot && slot.status && slot.status !== 'Belum Dibuka') {
+                        slotHint.innerHTML = 'Status jadwal untuk <strong>' + info.label + '</strong>: <span class="badge bg-warning-subtle text-warning-emphasis">' + slot.status + '</span> — setelah mendaftar, Anda dapat memilih Opsi A, B, atau C di portal siswa.';
+                        clearFieldError('pilihan_waktu', false);
                     } else {
-                        const statusText = slot && slot.status ? slot.status : 'Belum Dibuka';
-                        slotHint.innerHTML = 'Status jadwal untuk <strong>' + info.label + '</strong>: <span class="badge bg-warning-subtle text-warning-emphasis">' + statusText + '</span> — setelah mendaftar, Anda dapat memilih Opsi A, B, atau C di portal siswa.';
+                        slotHint.innerHTML = 'Status jadwal untuk <strong>' + info.label + '</strong>: <span class="badge bg-danger-subtle text-danger">Belum Dibuka</span> — jadwal ini belum dibuka dan tidak dapat dipilih pada formulir pendaftaran.';
                     }
                 } else {
                     slotHint.textContent = 'Pilih hari dan jam belajar di bawah ini untuk melihat ketersediaan kelas (maks. 13 siswa).';
@@ -1346,6 +1350,23 @@
                     valid = false;
                 } else {
                     clearFieldError('pilihan_waktu', false);
+                }
+
+                if (valid && h && w) {
+                    const key = h.value.replace(/\s+/g, '').toLowerCase() + '|' + w.value.replace('.', ':').slice(0, 5);
+                    const isBelum = radioBelum && radioBelum.checked;
+                    if (isBelum) {
+                        const info = resolveAutoClassInfo();
+                        const slotMap = scheduleAvailability[info.jenis] || {};
+                        const slot = slotMap[key];
+                        if (!slot) {
+                            setFieldError('pilihan_waktu', 'Jadwal ini belum dibuka untuk ' + info.label + '. Silakan pilih jadwal yang sudah dibuka.');
+                            valid = false;
+                        }
+                    } else if (!openedScheduleSlots[key]) {
+                        setFieldError('pilihan_waktu', 'Jadwal ini belum dibuka di IEC. Silakan pilih jadwal yang sudah dibuka.');
+                        valid = false;
+                    }
                 }
 
                 if (valid) syncJadwal();

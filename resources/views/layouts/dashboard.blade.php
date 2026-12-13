@@ -159,10 +159,10 @@
                     min-height: calc(100vh - 64px);
                 }
                 body.iec-admin-theme .iec-main {
-                    padding: 12px 30px 44px;
-                    max-width: 1280px;
+                    padding: 12px 28px 44px;
+                    max-width: 100%;
                     width: 100%;
-                    margin: 0 auto;
+                    margin: 0;
                 }
             }
             @media (max-width: 991.98px) {
@@ -383,10 +383,10 @@
                     min-height: calc(100vh - 52px);
                 }
                 body.iec-siswa-theme .iec-main {
-                    padding: 10px 32px 44px;
-                    max-width: 1264px;
+                    padding: 10px 28px 44px;
+                    max-width: 100%;
                     width: 100%;
-                    margin: 0 auto;
+                    margin: 0;
                 }
             }
             body.iec-siswa-theme .iec-role-pill {
@@ -603,10 +603,10 @@
                 }
                 body.iec-owner-theme .iec-main {
                     padding: 10px 28px 42px;
-                    max-width: 1280px;
+                    max-width: 100%;
                     width: 100%;
                     min-width: 0;
-                    margin: 0 auto;
+                    margin: 0;
                 }
             }
             @media (max-width: 991.98px) {

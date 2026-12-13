@@ -511,7 +511,7 @@
                                             name="total_nilai"
                                             class="form-control iec-input"
                                             value="{{ old('total_nilai', $st?->total_nilai) }}"
-                                            placeholder="Kosongkan jika tidak perlu diubah"
+                                            placeholder="Contoh: 75 (opsional)"
                                         >
                                     </div>
                                     <div class="col-md-6">

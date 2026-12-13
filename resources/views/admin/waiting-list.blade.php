@@ -11,8 +11,8 @@
 <style>
     .wl-wrap {
         width: 100%;
-        max-width: 1220px;
-        margin: 0 auto;
+        max-width: 100%;
+        margin: 0;
         padding-top: 0.2rem;
         display: flex;
         flex-direction: column;

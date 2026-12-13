@@ -1043,14 +1043,25 @@ class WaitingListService
 
         $kelas->loadMissing(['level', 'jadwal']);
 
-        if ($isFollowUpOffer && $pendaftaran->level_id && (int) $kelas->level_id !== (int) $pendaftaran->level_id) {
-            throw new InvalidArgumentException('Jadwal alternatif harus tetap sesuai dengan jenis kelas dan level yang telah ditentukan Owner.');
+        if ($pendaftaran->level_id && (int) $kelas->level_id !== (int) $pendaftaran->level_id) {
+            throw new InvalidArgumentException('Jadwal alternatif harus tetap sesuai dengan jenis kelas dan level yang telah ditentukan untuk siswa.');
+        }
+
+        if (!$pendaftaran->level_id) {
+            $riwayatLower = mb_strtolower(trim((string) $pendaftaran->riwayat_kursus));
+            $isPrior = str_contains($riwayatLower, 'pernah') && !str_contains($riwayatLower, 'belum');
+            if (!$isPrior) {
+                $expectedJenis = mb_strtoupper(trim((string) $pendaftaran->jenjang_pendidikan)) === 'SD' ? 'Children' : 'Elementary';
+                if ($kelas->level && ($kelas->level->jenis_kelas !== $expectedJenis || $kelas->level->nama_level !== 'Level 1')) {
+                    throw new InvalidArgumentException('Siswa baru tanpa riwayat kursus hanya dapat ditawarkan kelompok ' . $expectedJenis . ' Level 1 sesuai jenjang pendidikan.');
+                }
+            }
         }
 
         $jenisKelas = $kelas->level ? $kelas->level->jenis_kelas : null;
 
         // Mark any previous rejected offers as followed up, and cancel any still-pending older offers
-        return DB::transaction(function () use ($pendaftaran, $kelas, $ownerId, $jenisKelas, $existingCount) {
+        $offer = DB::transaction(function () use ($pendaftaran, $kelas, $ownerId, $jenisKelas, $existingCount) {
             PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
                 ->where('status_pengajuan', PenawaranJadwal::PENGAJUAN_MENUNGGU_OWNER)
                 ->update(['status_pengajuan' => PenawaranJadwal::PENGAJUAN_SELESAI]);
@@ -1135,10 +1146,21 @@ class WaitingListService
                 'Owner IEC telah mengirimkan penawaran jadwal (' . ($kelas->level ? $kelas->level->jenis_kelas . ' ' . $kelas->level->nama_level : 'Kelas') . ' — ' . ($kelas->jadwal ? $kelas->jadwal->deskripsi : '-') . '). Silakan berikan respons melalui menu Penawaran Jadwal.'
             );
 
-            app(WhatsAppService::class)->queuePlacementNotification($pendaftaran->fresh(), $offer->id);
-
             return $offer->fresh();
         });
+
+        // Kirim notifikasi WhatsApp SETELAH penawaran berhasil disimpan/di-commit di database
+        try {
+            app(WhatsAppService::class)->queuePlacementNotification($pendaftaran->fresh(), $offer->id);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Gagal mengirim notifikasi WA setelah penawaran tersimpan', [
+                'penawaran_id' => $offer->id,
+                'pendaftaran_id' => $pendaftaran->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return $offer;
     }
 
     /**

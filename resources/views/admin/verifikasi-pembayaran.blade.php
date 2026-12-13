@@ -11,8 +11,8 @@
 <style>
     .vp-wrap {
         width: 100%;
-        max-width: 1260px;
-        margin: 0 auto;
+        max-width: 100%;
+        margin: 0;
         display: flex;
         flex-direction: column;
         gap: 1.15rem;

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ChatPesan;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\Level;
+use App\Models\Notifikasi;
 use App\Models\PembayaranStatusHistory;
 use App\Models\PembayaranTransaksi;
 use App\Models\PenawaranJadwal;
@@ -12,10 +14,13 @@ use App\Models\Pendaftaran;
 use App\Models\PeriodePembukaanKelas;
 use App\Models\QrisSetting;
 use App\Models\RekeningResmi;
+use App\Models\Siswa;
 use App\Models\TesPenempatan;
 use App\Models\WaitingList;
+use App\Models\WhatsappNotification;
 use App\Services\AturanPembukaanService;
 use App\Services\WaitingListService;
+use App\Services\WhatsAppService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -254,6 +259,75 @@ class OwnerDashboardController extends Controller
             }
         }
 
+        $chatSummaryBySiswa = [];
+        if (Schema::hasTable('chat_pesans') && $pendingOwnerCandidates->isNotEmpty()) {
+            $candidateSiswaIds = $pendingOwnerCandidates->pluck('siswa_id')->filter()->unique()->values();
+            if ($candidateSiswaIds->isNotEmpty()) {
+                $chatRows = ChatPesan::whereIn('siswa_id', $candidateSiswaIds)
+                    ->selectRaw("siswa_id, COUNT(*) as total, SUM(CASE WHEN pengirim_role = 'Siswa' AND dibaca_at IS NULL THEN 1 ELSE 0 END) as unread")
+                    ->groupBy('siswa_id')
+                    ->get();
+                foreach ($chatRows as $cr) {
+                    $chatSummaryBySiswa[(int) $cr->siswa_id] = [
+                        'total' => (int) $cr->total,
+                        'unread' => (int) $cr->unread,
+                    ];
+                }
+            }
+        }
+
+        $candidateMeta = [];
+        foreach ($pendingOwnerCandidates as $cand) {
+            $isPrior = $aturanService->isPriorCourseStudent($cand);
+            $resolvedLevel = $cand->level;
+            if (!$resolvedLevel && !$isPrior) {
+                $resolvedLevel = $aturanService->resolveEntryLevelForBeginner((string) $cand->jenjang_pendidikan);
+            }
+
+            $availStatus = 'Belum Ditentukan';
+            $availTone = 'amber';
+            $availDetail = 'Menunggu evaluasi tes penempatan offline';
+            $sisaSlot = 0;
+
+            if ($resolvedLevel && $cand->jadwal_id) {
+                $avail = $aturanService->evaluateScheduleAvailability($resolvedLevel, (int) $cand->jadwal_id);
+                $availStatus = $avail['status_jadwal'];
+                if ($avail['can_open'] && $avail['kelas']) {
+                    $kap = min((int) ($avail['kelas']->kuota ?? 13), 13);
+                    $sisaSlot = max(0, $kap - (int) $avail['kelas']->jumlah_siswa);
+                    $availTone = 'green';
+                    $availDetail = 'Kelompok aktif tersedia (sisa ' . $sisaSlot . ' slot)';
+                } elseif ($availStatus === 'Belum Dibuka') {
+                    $availTone = 'amber';
+                    $availDetail = 'Belum ada kelompok dibuka pada jadwal ini';
+                } elseif ($availStatus === 'Penuh') {
+                    $availTone = 'danger';
+                    $availDetail = 'Kelompok penuh (13/13 siswa)';
+                } else {
+                    $availTone = 'danger';
+                    $availDetail = 'Kelompok tidak menerima siswa baru (' . $availStatus . ')';
+                }
+            } elseif ($resolvedLevel) {
+                $availStatus = 'Belum Dibuka';
+                $availTone = 'amber';
+                $availDetail = 'Preferensi jadwal belum dipilih';
+            }
+
+            $candidateMeta[$cand->id] = [
+                'is_prior' => $isPrior,
+                'resolved_level_id' => $resolvedLevel ? (int) $resolvedLevel->id : null,
+                'resolved_level_label' => $resolvedLevel
+                    ? trim($resolvedLevel->jenis_kelas . ' ' . $resolvedLevel->nama_level)
+                    : null,
+                'avail_status' => $availStatus,
+                'avail_tone' => $availTone,
+                'avail_detail' => $availDetail,
+                'sisa_slot' => $sisaSlot,
+            ];
+        }
+
+        $fonnteConfigured = app(WhatsAppService::class)->isConfigured();
+
         return view('owner.dashboard', compact(
             'totalPendaftar',
             'waitingListCount',
@@ -270,7 +344,10 @@ class OwnerDashboardController extends Controller
             'recentVerifiedPayments',
             'pendingOwnerPayments',
             'openingRules',
-            'openingEligibilityMap'
+            'openingEligibilityMap',
+            'chatSummaryBySiswa',
+            'candidateMeta',
+            'fonnteConfigured'
         ));
     }
 
@@ -305,13 +382,27 @@ class OwnerDashboardController extends Controller
         $kelas = Kelas::with(['level', 'jadwal'])->findOrFail($validated['kelas_id']);
 
         try {
-            $service->sendScheduleOfferByOwner($pendaftaran, $kelas, Auth::id(), false);
+            $offer = $service->sendScheduleOfferByOwner($pendaftaran, $kelas, Auth::id(), false);
         } catch (InvalidArgumentException $e) {
             return redirect()->route('owner.dashboard')->withErrors(['penempatan' => $e->getMessage()]);
         }
 
+        $waNote = '';
+        if (Schema::hasTable('whatsapp_notifications')) {
+            $waLog = WhatsappNotification::where('idempotency_key', 'penempatan:penawaran:' . $offer->id)->first();
+            if ($waLog) {
+                if ($waLog->status_pengiriman === WhatsappNotification::STATUS_TERKIRIM) {
+                    $waNote = ' Notifikasi WhatsApp berhasil dikirim ke siswa.';
+                } elseif ($waLog->status_pengiriman === WhatsappNotification::STATUS_DILEWATI) {
+                    $waNote = ' Notifikasi WhatsApp dilewati karena siswa belum mengaktifkan izin WhatsApp.';
+                } elseif ($waLog->status_pengiriman === WhatsappNotification::STATUS_GAGAL) {
+                    $waNote = ' Notifikasi WhatsApp gagal dikirim (' . ($waLog->keterangan_kesalahan ?: 'periksa koneksi Fonnte') . '), namun penawaran tetap tersimpan di portal siswa.';
+                }
+            }
+        }
+
         return redirect()->route('owner.dashboard')
-            ->with('success', 'Penawaran jadwal pertama berhasil dikirim ke siswa (Status: Menunggu Respons Siswa).');
+            ->with('success', 'Penawaran jadwal pertama berhasil disimpan dan dikirim ke portal siswa (Status: Menunggu Respons Siswa).' . $waNote);
     }
 
     public function detailPengajuanJadwal(PenawaranJadwal $offer, WaitingListService $service)
@@ -1949,5 +2040,151 @@ class OwnerDashboardController extends Controller
             'wlSummaryRows',
             'qrisActive'
         ));
+    }
+
+    public function getChatSiswa(Siswa $siswa, WhatsAppService $whatsAppService)
+    {
+        $messages = collect();
+
+        if (Schema::hasTable('chat_pesans')) {
+            ChatPesan::where('siswa_id', $siswa->id)
+                ->where('pengirim_role', ChatPesan::ROLE_SISWA)
+                ->whereNull('dibaca_at')
+                ->update(['dibaca_at' => now()]);
+
+            $messages = ChatPesan::with('pengirim:id,name')
+                ->where('siswa_id', $siswa->id)
+                ->orderBy('created_at')
+                ->orderBy('id')
+                ->get()
+                ->map(function (ChatPesan $m) {
+                    return [
+                        'id' => $m->id,
+                        'pengirim_role' => $m->pengirim_role,
+                        'pengirim_nama' => $m->pengirim ? $m->pengirim->name : $m->pengirim_role,
+                        'topik' => $m->topik,
+                        'pesan' => $m->pesan,
+                        'kirim_whatsapp' => (bool) $m->kirim_whatsapp,
+                        'wa_status' => $m->wa_status,
+                        'wa_error' => $m->wa_error,
+                        'waktu' => $m->created_at
+                            ? $m->created_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA'
+                            : '-',
+                    ];
+                })
+                ->values();
+        }
+
+        return response()->json([
+            'siswa' => [
+                'id' => $siswa->id,
+                'nama' => $siswa->nama,
+                'no_whatsapp' => $siswa->no_whatsapp,
+                'jenjang_pendidikan' => $siswa->jenjang_pendidikan,
+                'whatsapp_consent' => $siswa->hasActiveWhatsappConsent(),
+            ],
+            'fonnte_configured' => $whatsAppService->isConfigured(),
+            'messages' => $messages,
+        ]);
+    }
+
+    public function kirimChatSiswa(Request $request, Siswa $siswa, WhatsAppService $whatsAppService)
+    {
+        $validated = $request->validate([
+            'pesan' => ['required', 'string', 'max:2000'],
+            'topik' => ['nullable', 'string', 'in:' . implode(',', ChatPesan::TOPIK_OPTIONS)],
+            'pendaftaran_id' => ['nullable', 'integer'],
+            'kirim_whatsapp' => ['nullable', 'boolean'],
+        ], [
+            'pesan.required' => 'Isi pesan wajib ditulis sebelum dikirim.',
+            'pesan.max' => 'Panjang pesan maksimal 2000 karakter.',
+        ]);
+
+        if (!Schema::hasTable('chat_pesans')) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Tabel chat belum tersedia. Jalankan migrasi database terlebih dahulu.'], 500);
+            }
+            return redirect()->route('owner.dashboard')->withErrors(['chat' => 'Tabel chat belum tersedia.']);
+        }
+
+        $pendaftaranId = null;
+        if (!empty($validated['pendaftaran_id'])) {
+            $ownedPendaftaran = Pendaftaran::where('id', (int) $validated['pendaftaran_id'])
+                ->where('siswa_id', $siswa->id)
+                ->first();
+            $pendaftaranId = $ownedPendaftaran ? $ownedPendaftaran->id : null;
+        }
+
+        $topik = $validated['topik'] ?? 'Pendaftaran';
+        $kirimWa = $request->boolean('kirim_whatsapp');
+
+        // 1. Simpan pesan internal terlebih dahulu
+        $chat = ChatPesan::create([
+            'siswa_id' => $siswa->id,
+            'pendaftaran_id' => $pendaftaranId,
+            'pengirim_user_id' => Auth::id(),
+            'pengirim_role' => ChatPesan::ROLE_OWNER,
+            'topik' => $topik,
+            'pesan' => trim($validated['pesan']),
+            'kirim_whatsapp' => $kirimWa,
+            'wa_status' => ChatPesan::WA_TIDAK_DIKIRIM,
+        ]);
+
+        // 2. Catat notifikasi in-app agar siswa melihat pemberitahuan di portal
+        if (Schema::hasTable('notifikasis')) {
+            Notifikasi::create([
+                'siswa_id' => $siswa->id,
+                'jenis_notifikasi' => 'Pendaftaran',
+                'judul' => 'Pesan dari Owner IEC (' . $topik . ')',
+                'pesan' => mb_substr(trim($validated['pesan']), 0, 250),
+                'tanggal_kirim' => now(),
+                'status_baca' => false,
+            ]);
+        }
+
+        // 3. Jika diminta kirim via WhatsApp/Fonnte, laporkan status pengiriman secara akurat
+        if ($kirimWa) {
+            $waResult = $whatsAppService->sendChatMessageViaFonnte($siswa, trim($validated['pesan']), $topik);
+            $chat->update([
+                'wa_nomor_tujuan' => $waResult['nomor_tujuan'],
+                'wa_status' => $waResult['status'],
+                'wa_message_id' => $waResult['message_id'],
+                'wa_error' => $waResult['error'],
+                'wa_sent_at' => $waResult['sent_at'],
+            ]);
+            $chat->refresh();
+        }
+
+        $feedback = 'Pesan internal berhasil disimpan untuk ' . $siswa->nama . '.';
+        if ($kirimWa) {
+            if ($chat->wa_status === ChatPesan::WA_TERKIRIM) {
+                $feedback .= ' Pesan WhatsApp via Fonnte berhasil terkirim.';
+            } elseif ($chat->wa_status === ChatPesan::WA_DILEWATI) {
+                $feedback .= ' Pengiriman WhatsApp dilewati: ' . $chat->wa_error;
+            } else {
+                $feedback .= ' Pengiriman WhatsApp GAGAL: ' . ($chat->wa_error ?: 'Fonnte gagal atau perangkat terputus.');
+            }
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $feedback,
+                'chat' => [
+                    'id' => $chat->id,
+                    'pengirim_role' => $chat->pengirim_role,
+                    'pengirim_nama' => Auth::user() ? Auth::user()->name : 'Owner',
+                    'topik' => $chat->topik,
+                    'pesan' => $chat->pesan,
+                    'kirim_whatsapp' => (bool) $chat->kirim_whatsapp,
+                    'wa_status' => $chat->wa_status,
+                    'wa_error' => $chat->wa_error,
+                    'waktu' => $chat->created_at
+                        ? $chat->created_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA'
+                        : '-',
+                ],
+            ], 201);
+        }
+
+        return redirect()->route('owner.dashboard')->with('success', $feedback);
     }
 }

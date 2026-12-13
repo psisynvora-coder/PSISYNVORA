@@ -49,4 +49,9 @@ class Siswa extends Model
     {
         return $this->hasMany(WhatsappNotification::class);
     }
+
+    public function chatPesans()
+    {
+        return $this->hasMany(ChatPesan::class);
+    }
 }

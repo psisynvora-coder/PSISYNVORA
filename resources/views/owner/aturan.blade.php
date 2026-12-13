@@ -332,9 +332,7 @@
         <header class="own-page-head">
             <div>
                 <h1 class="own-page-title">Aturan Pembukaan Kelas</h1>
-                <p class="own-page-sub">
-                    Pengaturan persyaratan pembukaan kelompok kelas serta prasyarat periode dan ujian IEC.
-                </p>
+                <p class="own-page-sub">Kuota kelompok, batas waktu, dan prasyarat periode IEC.</p>
             </div>
             <div class="own-head-links">
                 <a href="{{ route('owner.monitoring') }}" class="own-head-link">
@@ -365,7 +363,7 @@
                             aria-controls="pane-pengaturan"
                             aria-selected="true"
                         >
-                            Pengaturan Aturan Pembukaan Kelas
+                            Aturan Pembukaan
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
@@ -379,13 +377,13 @@
                             aria-controls="pane-peserta-tes"
                             aria-selected="false"
                         >
-                            Daftar Peserta Tes &amp; Alur Penempatan ({{ $placementCandidates->count() }})
+                            Peserta Tes ({{ $placementCandidates->count() }})
                         </button>
                     </li>
                 </ul>
 
                 <a href="{{ route('owner.tes-penempatan') }}" class="own-head-link">
-                    <span>Buka Menu Tes &amp; Penempatan Siswa</span>
+                    <span>Tes &amp; Penempatan</span>
                     <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
@@ -401,32 +399,32 @@
                             <div class="atr-col-section">
                                 <h2 class="atr-sec-heading">Jumlah Siswa untuk Pembukaan Kelompok</h2>
                                 <p class="atr-sec-desc">
-                                    Dihitung per kelompok yang sama (jenis kelas, level, dan jadwal) dengan batas resmi {{ $rules['min_siswa'] }}&ndash;{{ $rules['max_siswa'] }} siswa.
+                                    Batas resmi {{ $rules['min_siswa'] }}&ndash;{{ $rules['max_siswa'] }} siswa per kelompok.
                                 </p>
 
                                 <div class="row g-3">
                                     <div class="col-sm-6">
-                                        <label for="min_siswa" class="form-label iec-label">Minimal siswa membuka kelompok</label>
+                                        <label for="min_siswa" class="form-label iec-label">Minimal Siswa</label>
                                         <div class="input-group">
                                             <input type="number" id="min_siswa" name="min_siswa" class="form-control iec-input @error('min_siswa') is-invalid @enderror" value="{{ old('min_siswa', $rules['min_siswa']) }}" min="5" max="13" required>
-                                            <span class="input-group-text bg-light text-iec-muted">siswa (min. 5)</span>
+                                            <span class="input-group-text bg-light text-iec-muted">min. 5</span>
                                         </div>
                                         <div id="minSiswaError" class="atr-field-error {{ $errors->has('min_siswa') ? '' : 'd-none' }}" role="alert">
                                             @error('min_siswa'){{ $message }}@enderror
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
-                                        <label for="max_siswa" class="form-label iec-label">Maksimal siswa per kelompok</label>
+                                        <label for="max_siswa" class="form-label iec-label">Maksimal Siswa</label>
                                         <div class="input-group">
                                             <input type="number" id="max_siswa" name="max_siswa" class="form-control iec-input @error('max_siswa') is-invalid @enderror" value="{{ old('max_siswa', $rules['max_siswa']) }}" min="5" max="13" required>
-                                            <span class="input-group-text bg-light text-iec-muted">siswa (maks. 13)</span>
+                                            <span class="input-group-text bg-light text-iec-muted">maks. 13</span>
                                         </div>
                                         <div id="maxSiswaError" class="atr-field-error {{ $errors->has('max_siswa') ? '' : 'd-none' }}" role="alert">
                                             @error('max_siswa'){{ $message }}@enderror
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
-                                        <label for="batas_waktu_pilihan_jam" class="form-label iec-label">Batas waktu memilih opsi A/B/C</label>
+                                        <label for="batas_waktu_pilihan_jam" class="form-label iec-label">Batas Pilih Jadwal</label>
                                         <div class="input-group">
                                             <input type="number" id="batas_waktu_pilihan_jam" name="batas_waktu_pilihan_jam" class="form-control iec-input @error('batas_waktu_pilihan_jam') is-invalid @enderror" value="{{ old('batas_waktu_pilihan_jam', $rules['batas_waktu_pilihan_jam'] ?? 48) }}" min="1" max="168" required>
                                             <span class="input-group-text bg-light text-iec-muted">jam</span>
@@ -436,7 +434,7 @@
                                         </div>
                                     </div>
                                     <div class="col-sm-6">
-                                        <label for="batas_waktu_dp_jam" class="form-label iec-label">Batas waktu bayar DP setelah kelas dibuka</label>
+                                        <label for="batas_waktu_dp_jam" class="form-label iec-label">Batas Bayar DP</label>
                                         <div class="input-group">
                                             <input type="number" id="batas_waktu_dp_jam" name="batas_waktu_dp_jam" class="form-control iec-input @error('batas_waktu_dp_jam') is-invalid @enderror" value="{{ old('batas_waktu_dp_jam', $rules['batas_waktu_dp_jam'] ?? 48) }}" min="1" max="168" required>
                                             <span class="input-group-text bg-light text-iec-muted">jam</span>
@@ -449,27 +447,22 @@
 
                                 @if($statusInfo['queue_by_group']->isNotEmpty())
                                     <div class="atr-queue-block">
-                                        <div class="atr-queue-title">Ringkasan Antrean per Kelompok (Jenis, Level &amp; Jadwal)</div>
+                                        <div class="atr-queue-title">Antrean Kelompok Saat Ini</div>
                                         <div class="atr-flat-list">
                                             @foreach($statusInfo['queue_by_group'] as $grp)
                                                 @php
                                                     $grpMin = (int) ($grp['min_siswa'] ?? 5);
                                                     $grpKurang = (int) ($grp['kekurangan_siswa'] ?? max(0, $grpMin - (int) $grp['jumlah_antrean']));
-                                                    $grpStatus = $grp['status_pembukaan'] ?? ($grp['memenuhi_minimal'] ? 'Memenuhi Batas Minimum' : 'Tidak Dapat Dibuka');
+                                                    $grpStatus = $grp['memenuhi_minimal'] ? 'Layak' : ('Kurang ' . $grpKurang);
                                                     $grpTone = $grp['memenuhi_minimal'] ? 'green' : 'red';
                                                 @endphp
-                                                <div class="atr-flat-row" style="font-size: 0.82rem;">
+                                                <div class="atr-flat-row" style="font-size: 0.83rem;">
                                                     <div>
                                                         <span class="fw-semibold text-dark">{{ $grp['kelompok'] }}</span>
                                                         <span class="text-iec-muted"> &bull; {{ $grp['jadwal'] }}</span>
-                                                        @if($grpKurang > 0)
-                                                            <div class="text-danger" style="font-size: 0.74rem;">
-                                                                Saat ini {{ $grp['jumlah_antrean'] }} siswa (min. {{ $grpMin }} siswa, kekurangan {{ $grpKurang }} siswa) &mdash; Kelas tidak dapat dibuka karena jumlah siswa belum memenuhi batas minimum {{ $grpMin }} orang.
-                                                            </div>
-                                                        @endif
                                                     </div>
                                                     <div class="d-flex align-items-center gap-2">
-                                                        <span class="fw-bold">{{ $grp['jumlah_antrean'] }} / min. {{ $grpMin }}</span>
+                                                        <span class="fw-bold text-dark">{{ $grp['jumlah_antrean'] }}/{{ $grpMin }}</span>
                                                         @include('partials.status-badge', [
                                                             'status' => $grpStatus,
                                                             'tone' => $grpTone,
@@ -486,23 +479,21 @@
                             <!-- Kanan: Prasyarat Periode dan Ujian -->
                             <div class="atr-col-section">
                                 <h2 class="atr-sec-heading">Prasyarat Periode dan Ujian</h2>
-                                <p class="atr-sec-desc">
-                                    Kedua prasyarat di bawah wajib diperiksa sebelum evaluasi pembukaan kelompok kelas berikutnya.
-                                </p>
+                                <p class="atr-sec-desc">Syarat wajib sebelum membuka kelompok baru.</p>
 
                                 <div class="atr-flat-list">
                                     <div class="atr-flat-row">
                                         <div class="form-check mb-0">
                                             <input class="form-check-input" type="checkbox" id="prasyarat_periode_selesai" name="prasyarat_periode_selesai" value="1" {{ old('prasyarat_periode_selesai', $rules['prasyarat_periode_selesai']) ? 'checked' : '' }}>
                                             <label class="form-check-label fw-semibold" for="prasyarat_periode_selesai">
-                                                Periode pembelajaran sebelumnya selesai
+                                                Periode sebelumnya selesai
                                             </label>
-                                            <div class="text-iec-muted" style="font-size: 0.78rem;">
-                                                Tercatat {{ $statusInfo['periode_selesai_count'] }} dari {{ $statusInfo['total_kelas'] }} kelompok telah menyelesaikan periode.
+                                            <div class="text-iec-muted" style="font-size: 0.77rem;">
+                                                {{ $statusInfo['periode_selesai_count'] }}/{{ $statusInfo['total_kelas'] }} kelompok selesai
                                             </div>
                                         </div>
                                         @include('partials.status-badge', [
-                                            'status' => $statusInfo['periode_terpenuhi'] ? 'Tersedia Selesai' : 'Belum Terpenuhi',
+                                            'status' => $statusInfo['periode_terpenuhi'] ? 'Selesai' : 'Belum',
                                             'tone' => $statusInfo['periode_terpenuhi'] ? 'green' : 'yellow',
                                             'size' => 'sm',
                                         ])
@@ -514,12 +505,12 @@
                                             <label class="form-check-label fw-semibold" for="prasyarat_ujian_terlaksana">
                                                 Ujian periode sebelumnya terlaksana
                                             </label>
-                                            <div class="text-iec-muted" style="font-size: 0.78rem;">
-                                                Tercatat {{ $statusInfo['ujian_terlaksana_count'] }} dari {{ $statusInfo['total_kelas'] }} kelompok sudah melaksanakan ujian.
+                                            <div class="text-iec-muted" style="font-size: 0.77rem;">
+                                                {{ $statusInfo['ujian_terlaksana_count'] }}/{{ $statusInfo['total_kelas'] }} kelompok ujian
                                             </div>
                                         </div>
                                         @include('partials.status-badge', [
-                                            'status' => $statusInfo['ujian_terpenuhi'] ? 'Tersedia Terlaksana' : 'Belum Terpenuhi',
+                                            'status' => $statusInfo['ujian_terpenuhi'] ? 'Terlaksana' : 'Belum',
                                             'tone' => $statusInfo['ujian_terpenuhi'] ? 'green' : 'yellow',
                                             'size' => 'sm',
                                         ])
@@ -528,10 +519,7 @@
                             </div>
                         </div>
 
-                        <div class="atr-form-footer">
-                            <span class="text-iec-muted" style="font-size: 0.8rem;">
-                                Perubahan batas waktu dan prasyarat langsung berlaku pada evaluasi pembukaan kelas.
-                            </span>
+                        <div class="atr-form-footer justify-content-end">
                             <div class="d-flex align-items-center gap-2">
                                 <a href="{{ route('owner.aturan') }}" class="btn btn-sm btn-iec-outline px-3">Batal</a>
                                 <button type="submit" id="btnSimpanAturan" class="btn btn-sm btn-iec px-4">

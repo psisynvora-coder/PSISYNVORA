@@ -430,7 +430,7 @@
             <div>
                 <h1 class="own-page-title">Evaluasi Pembukaan Kelas</h1>
                 <p class="own-page-sub">
-                    Tinjau calon siswa baru (minimal {{ $minRule }} dan maksimal {{ $maxRule }} siswa) serta kesiapan ujian kelas lama sebelum membuka kelompok baru.
+                    Cek kelayakan antrean ({{ $minRule }}&ndash;{{ $maxRule }} siswa DP terverifikasi) sebelum membuka kelas.
                 </p>
             </div>
             <div class="own-head-actions">
@@ -462,22 +462,22 @@
             <div class="own-kpi-strip">
                 <div class="own-kpi-item">
                     <div>
-                        <div class="own-kpi-label">Kelompok Layak Dibuka</div>
-                        <div class="own-kpi-hint">Memenuhi {{ $minRule }}–{{ $maxRule }} siswa &amp; ujian terlaksana</div>
+                        <div class="own-kpi-label">Layak Dibuka</div>
+                        <div class="own-kpi-hint">Siap diresmikan sekarang</div>
                     </div>
                     <div class="own-kpi-num">{{ $layakGroupCount }}</div>
                 </div>
                 <div class="own-kpi-item">
                     <div>
-                        <div class="own-kpi-label">Belum Memenuhi Syarat</div>
-                        <div class="own-kpi-hint">Kurang siswa, melebihi kuota, atau tunggu ujian</div>
+                        <div class="own-kpi-label">Belum Memenuhi</div>
+                        <div class="own-kpi-hint">Kurang siswa atau tunggu ujian</div>
                     </div>
                     <div class="own-kpi-num {{ $belumLayakGroupCount > 0 ? 'is-amber' : '' }}">{{ $belumLayakGroupCount }}</div>
                 </div>
                 <div class="own-kpi-item">
                     <div>
-                        <div class="own-kpi-label">Batas Kuota Resmi IEC</div>
-                        <div class="own-kpi-hint">Ujian kelas lama wajib berstatus Terlaksana</div>
+                        <div class="own-kpi-label">Kuota Resmi</div>
+                        <div class="own-kpi-hint">Siswa per kelompok</div>
                     </div>
                     <div class="own-kpi-num">{{ $minRule }}&ndash;{{ $maxRule }}</div>
                 </div>
@@ -549,10 +549,10 @@
                             <table class="eval-table">
                                 <thead>
                                     <tr>
-                                        <th>Kelompok &amp; Jadwal Tujuan</th>
-                                        <th>Calon Siswa Baru (Belum Ditempatkan)</th>
-                                        <th>Status &amp; Syarat Rule-Based</th>
-                                        <th class="text-end">Keputusan Owner</th>
+                                        <th>Kelompok &amp; Jadwal</th>
+                                        <th>Progress DP</th>
+                                        <th>Status</th>
+                                        <th class="text-end">Aksi</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -563,7 +563,7 @@
                                             $jumlahSaatIni = (int) $grp['jumlah_calon_siswa'];
                                             $kekurangan = (int) ($grp['kekurangan_siswa'] ?? max(0, $minReq - $jumlahSaatIni));
                                             $statusLabel = $grp['status_pembukaan'] ?? ($grp['is_layak'] ? 'Layak Dibuka' : ($jumlahSaatIni < $minReq ? 'Tidak Dapat Dibuka' : 'Belum Memenuhi Prasyarat'));
-                                            $chipClass = $grp['is_layak']
+                                            $chipClass = ($grp['is_layak'] || $statusLabel === 'Sudah Dibuka')
                                                 ? 'eval-status-chip--green'
                                                 : (($jumlahSaatIni < $minReq || $jumlahSaatIni > $maxReq) ? 'eval-status-chip--red' : 'eval-status-chip--amber');
                                             $pctToMin = $minReq > 0 ? min(100, (int) round(($jumlahSaatIni / $minReq) * 100)) : 0;
@@ -571,54 +571,63 @@
                                                 ? 'is-short'
                                                 : ($jumlahSaatIni > $maxReq ? 'is-over' : '');
                                             $needsExamUpdate = $jumlahSaatIni >= $minReq && $jumlahSaatIni <= $maxReq && empty($grp['ujian_terpenuhi']);
+                                            $activePeriode = $grp['active_periode'] ?? null;
+                                            $dpVerifiedCount = (int) ($grp['jumlah_dp_terverifikasi'] ?? $jumlahSaatIni);
+                                            $konfBerminatCount = (int) ($grp['jumlah_konfirmasi_berminat'] ?? 0);
+
+                                            if ($grp['is_layak']) {
+                                                $shortReason = 'Syarat terpenuhi, siap dibuka.';
+                                            } elseif ($statusLabel === 'Sudah Dibuka') {
+                                                $shortReason = 'Kelas sudah aktif berjalan.';
+                                            } elseif ($needsExamUpdate) {
+                                                $shortReason = 'Tunggu ujian kelas lama terlaksana.';
+                                            } elseif ($dpVerifiedCount < $minReq) {
+                                                $shortReason = 'Belum mencapai minimal ' . $minReq . ' siswa DP.';
+                                            } else {
+                                                $shortReason = \Illuminate\Support\Str::limit((string) ($grp['alasan'] ?? ''), 85);
+                                            }
                                         @endphp
                                         <tr>
-                                            @php
-                                                $activePeriode = $grp['active_periode'] ?? null;
-                                                $dpVerifiedCount = (int) ($grp['jumlah_dp_terverifikasi'] ?? $jumlahSaatIni);
-                                                $konfBerminatCount = (int) ($grp['jumlah_konfirmasi_berminat'] ?? 0);
-                                            @endphp
                                             <td>
                                                 <div class="eval-class-name">{{ $grp['nama_kelompok'] }}</div>
                                                 <div class="eval-sub-text">{{ $grp['jadwal_deskripsi'] }}</div>
                                                 <div class="eval-sub-text">
-                                                    Daftar Minat (Opsi B): <strong>{{ $grp['jumlah_peminat'] }}</strong>
-                                                    &bull; Konfirmasi Berminat: <strong>{{ $konfBerminatCount }}</strong>
-                                                    &bull; DP Terverifikasi Admin: <strong>{{ $dpVerifiedCount }}</strong>
+                                                    Minat: <strong>{{ $grp['jumlah_peminat'] }}</strong>
+                                                    @if($konfBerminatCount > 0)
+                                                        &bull; Konfirmasi: <strong>{{ $konfBerminatCount }}</strong>
+                                                    @endif
+                                                    &bull; DP: <strong>{{ $dpVerifiedCount }}</strong>
                                                 </div>
                                                 @if($activePeriode)
                                                     <div class="eval-sub-text text-iec fw-semibold mt-1">
                                                         Periode 48 Jam:
-                                                        {{ $activePeriode->mulai_at ? $activePeriode->mulai_at->timezone('Asia/Makassar')->format('d M H.i') : '-' }}
-                                                        &ndash;
-                                                        {{ $activePeriode->batas_akhir_at ? $activePeriode->batas_akhir_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA' : '-' }}
+                                                        {{ $activePeriode->batas_akhir_at ? $activePeriode->batas_akhir_at->timezone('Asia/Makassar')->format('d M, H.i') . ' WITA' : '-' }}
                                                         ({{ $activePeriode->isActiveWindow() ? 'Aktif' : 'Berakhir' }})
                                                     </div>
                                                 @endif
                                             </td>
                                             <td>
-                                                <div class="fw-bold" style="font-size: 0.92rem;">{{ $dpVerifiedCount }} siswa DP Terverifikasi</div>
+                                                <div class="fw-bold" style="font-size: 0.9rem;">{{ $dpVerifiedCount }} / {{ $minReq }} DP</div>
                                                 <div class="eval-progress-track" aria-hidden="true">
                                                     <div class="eval-progress-fill {{ $fillClass }}" style="width: {{ max(6, $pctToMin) }}%;"></div>
                                                 </div>
-                                                <div class="eval-sub-text">Minimum pembukaan: {{ $minReq }} DP terverifikasi &bull; Kapasitas kelas: maks. {{ $maxReq }} siswa</div>
                                                 @if($kekurangan > 0)
-                                                    <div class="text-danger fw-semibold" style="font-size: 0.76rem;">Kekurangan {{ $kekurangan }} siswa DP terverifikasi</div>
+                                                    <div class="text-danger fw-semibold" style="font-size: 0.75rem;">Kekurangan {{ $kekurangan }} siswa</div>
                                                 @else
-                                                    <div class="text-success fw-semibold" style="font-size: 0.76rem;">Memenuhi batas minimum {{ $minReq }} DP terverifikasi</div>
+                                                    <div class="text-success fw-semibold" style="font-size: 0.75rem;">Memenuhi minimal</div>
                                                 @endif
                                             </td>
                                             <td>
                                                 <div>
                                                     <span class="eval-status-chip {{ $chipClass }}">{{ $statusLabel }}</span>
                                                 </div>
-                                                <div class="eval-reason {{ $dpVerifiedCount < $minReq ? 'text-danger fw-semibold' : 'text-iec-muted' }}">
-                                                    {{ $grp['alasan'] }}
+                                                <div class="eval-sub-text mt-1" title="{{ $grp['alasan'] }}">
+                                                    {{ $shortReason }}
                                                 </div>
                                                 @if($needsExamUpdate)
                                                     <div class="mt-1">
-                                                        <a href="{{ route('owner.monitoring') }}" class="own-back-link" style="font-size: 0.76rem;">
-                                                            <span>Perbarui status ujian di Monitoring</span>
+                                                        <a href="{{ route('owner.monitoring') }}" class="own-back-link" style="font-size: 0.75rem;">
+                                                            <span>Update di Monitoring</span>
                                                             <i class="bi bi-arrow-right" aria-hidden="true"></i>
                                                         </a>
                                                     </div>
@@ -632,7 +641,7 @@
                                                             <input type="hidden" name="level_id" value="{{ $grp['level_id'] }}">
                                                             <input type="hidden" name="jadwal_id" value="{{ $grp['jadwal_id'] }}">
                                                             <button type="submit" class="btn btn-sm btn-iec-outline px-3 fw-semibold">
-                                                                <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Buka Periode Konfirmasi 48 Jam
+                                                                <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Konfirmasi 48 Jam
                                                             </button>
                                                         </form>
                                                     @endif
@@ -655,14 +664,18 @@
                                                             <button
                                                                 type="submit"
                                                                 class="btn btn-sm btn-iec px-3"
-                                                                data-confirm="Resmikan pembukaan kelas {{ $grp['nama_kelompok'] }} ({{ $grp['jadwal_deskripsi'] }}) dengan {{ $dpVerifiedCount }} siswa DP terverifikasi sekarang?"
+                                                                data-confirm="Buka kelas {{ $grp['nama_kelompok'] }} ({{ $grp['jadwal_deskripsi'] }}) dengan {{ $dpVerifiedCount }} siswa DP terverifikasi?"
                                                             >
-                                                                <i class="bi bi-door-open me-1" aria-hidden="true"></i>Resmikan / Buka Kelas
+                                                                <i class="bi bi-door-open me-1" aria-hidden="true"></i>Buka Kelas
                                                             </button>
                                                         </form>
+                                                    @elseif($statusLabel === 'Sudah Dibuka')
+                                                        <button type="button" class="btn btn-sm btn-outline-success px-3" disabled title="Kelompok kelas pada level dan jadwal ini sudah dibuka dan sedang aktif.">
+                                                            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Sudah Dibuka
+                                                        </button>
                                                     @else
                                                         <button type="button" class="btn btn-sm btn-iec-outline px-3" disabled title="{{ $grp['alasan'] }}">
-                                                            <i class="bi bi-lock me-1" aria-hidden="true"></i>{{ $dpVerifiedCount < $minReq ? 'Tidak Dapat Dibuka' : 'Buka Kelas' }}
+                                                            <i class="bi bi-lock me-1" aria-hidden="true"></i>Tidak Dapat Dibuka
                                                         </button>
                                                     @endif
                                                 </div>
@@ -775,7 +788,7 @@
             <div class="own-panel-foot">
                 <span>
                     <i class="bi bi-info-circle me-1 text-iec" aria-hidden="true"></i>
-                    Tab <strong>Antrean per Jadwal</strong> hanya menghitung calon siswa baru (belum ditempatkan) per pasangan Level + Jadwal, terpisah dari siswa kelas berjalan.
+                    Menampilkan antrean calon siswa baru yang belum ditempatkan.
                 </span>
                 <a href="{{ route('owner.monitoring') }}" class="own-back-link">
                     <i class="bi bi-arrow-left" aria-hidden="true"></i>

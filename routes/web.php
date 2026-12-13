@@ -94,6 +94,8 @@ Route::middleware(['auth', 'role:Siswa'])->prefix('siswa')->name('siswa.')->grou
     Route::get('/notifikasi', [SiswaDashboardController::class, 'notifikasi'])->name('notifikasi');
     Route::post('/notifikasi/{id}/baca', [SiswaDashboardController::class, 'markNotifikasiRead'])->name('notifikasi.baca');
     Route::post('/notifikasi/whatsapp-consent', [SiswaDashboardController::class, 'updateWhatsappConsent'])->name('notifikasi.whatsapp-consent');
+    Route::get('/chat-owner', [SiswaDashboardController::class, 'chatOwner'])->name('chat.index');
+    Route::post('/chat-owner', [SiswaDashboardController::class, 'kirimChatOwner'])->name('chat.send');
 });
 
 /*
@@ -136,6 +138,8 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::post('/penempatan/{pendaftaran}', [OwnerDashboardController::class, 'tetapkanPenempatan'])->name('penempatan.tetapkan');
     Route::post('/penawaran/{pendaftaran}', [OwnerDashboardController::class, 'kirimPenawaranPertama'])->name('penawaran.kirim');
     Route::post('/penawaran/{offer}/batalkan', [OwnerDashboardController::class, 'batalkanPenawaran'])->name('penawaran.batalkan');
+    Route::get('/chat/{siswa}', [OwnerDashboardController::class, 'getChatSiswa'])->name('chat.show');
+    Route::post('/chat/{siswa}', [OwnerDashboardController::class, 'kirimChatSiswa'])->name('chat.send');
     Route::post('/kelas/buka-baru', [OwnerDashboardController::class, 'storeKelasBaru'])->name('kelas.store');
     Route::post('/kelas/buka-kelompok', [OwnerDashboardController::class, 'bukaKelompokKelas'])->name('kelas.buka-kelompok');
     Route::post('/kelas/buka-periode-konfirmasi', [OwnerDashboardController::class, 'bukaPeriodeKonfirmasi'])->name('kelas.buka-periode-konfirmasi');

@@ -11,8 +11,8 @@
 <style>
     .own-wrap {
         width: 100%;
-        max-width: 1220px;
-        margin: 0 auto;
+        max-width: 100%;
+        margin: 0;
         display: flex;
         flex-direction: column;
         gap: 1.2rem;
@@ -409,6 +409,94 @@
         gap: 12px;
     }
 
+    /* Grup 3 Tindakan pada Evaluasi & Penawaran Pertama */
+    .own-action-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .own-action-btn {
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 0.36rem 0.72rem;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        line-height: 1.25;
+        transition: all 0.15s ease;
+    }
+
+    .own-action-btn--open {
+        background: #ECFDF5;
+        color: #065F46;
+        border: 1px solid #A7F3D0;
+    }
+    .own-action-btn--open:hover {
+        background: #065F46;
+        color: #FFFFFF;
+        border-color: #065F46;
+    }
+
+    .own-action-btn--offer {
+        background: #EFF6FF;
+        color: #1D4ED8;
+        border: 1px solid #BFDBFE;
+    }
+    .own-action-btn--offer:hover {
+        background: #1D4ED8;
+        color: #FFFFFF;
+        border-color: #1D4ED8;
+    }
+
+    .own-action-btn--chat {
+        background: #FEF3C7;
+        color: #92400E;
+        border: 1px solid #FDE68A;
+    }
+    .own-action-btn--chat:hover {
+        background: #B45309;
+        color: #FFFFFF;
+        border-color: #B45309;
+    }
+
+    /* Chat Modal History */
+    .own-chat-history {
+        background: #F4F9F6;
+        border: 1px solid #DFECE4;
+        border-radius: 12px;
+        padding: 0.9rem;
+        max-height: 300px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+    }
+
+    .own-chat-bubble {
+        max-width: 85%;
+        padding: 0.65rem 0.85rem;
+        border-radius: 12px;
+        font-size: 0.83rem;
+        line-height: 1.45;
+    }
+
+    .own-chat-bubble--owner {
+        align-self: flex-end;
+        background: #097A4A;
+        color: #FFFFFF;
+    }
+
+    .own-chat-bubble--siswa {
+        align-self: flex-start;
+        background: #FFFFFF;
+        color: #132A3A;
+        border: 1px solid #DCEBE2;
+    }
+
     /* 7. RESPONSIVE BREAKPOINTS */
     @media (max-width: 1199.98px) {
         .own-row-mid {
@@ -685,196 +773,228 @@
             </div>
         </section>
 
-        <!-- 4. EVALUASI & PENAWARAN PERTAMA + PERUBAHAN JADWAL (2 KOLOM SEIMBANG) -->
-        <div class="own-row-mid">
-            <!-- Kiri: Evaluasi & Penawaran Penempatan Pertama -->
-            <section id="section-penawaran-pertama" class="own-card" aria-label="Evaluasi dan Penawaran Pertama">
-                <div class="own-card-head">
-                    <div>
-                        <h2 class="own-card-title">
-                            <i class="bi bi-check2-square" aria-hidden="true"></i>
-                            <span>Evaluasi &amp; Penawaran Pertama ({{ $menungguOwnerCount }})</span>
-                        </h2>
-                        <p class="own-card-sub">
-                            Bandingkan preferensi siswa dengan kelompok aktif (&lt; 13 siswa, belum berjalan 2 bulan).
-                        </p>
-                    </div>
-                    @if($menungguOwnerCount > 0)
-                        <span class="own-pill-soft own-pill-soft--rose">Tindakan</span>
-                    @endif
+        <!-- 4. EVALUASI & PENAWARAN PERTAMA (FULL-WIDTH AGAR 3 TINDAKAN RAPI & TIDAK PADAT) -->
+        <section id="section-penawaran-pertama" class="own-card" aria-label="Evaluasi dan Penawaran Pertama">
+            <div class="own-card-head">
+                <div>
+                    <h2 class="own-card-title">
+                        <i class="bi bi-check2-square" aria-hidden="true"></i>
+                        <span>Evaluasi &amp; Penawaran Pertama ({{ $menungguOwnerCount }})</span>
+                    </h2>
+                    <p class="own-card-sub">
+                        Periksa kebutuhan calon siswa, buka kelompok kelas jika syarat terpenuhi (min. {{ $openingRules['min_siswa'] ?? 5 }} siswa DP terverifikasi, maks. {{ $openingRules['max_siswa'] ?? 13 }} siswa), kirim penawaran jadwal aktif, atau hubungi siswa melalui chat.
+                    </p>
                 </div>
+                @if($menungguOwnerCount > 0)
+                    <span class="own-pill-soft own-pill-soft--rose">{{ $menungguOwnerCount }} Perlu Tindakan</span>
+                @endif
+            </div>
 
+            <div class="own-table-wrap">
+                <table class="own-table">
+                    <thead>
+                        <tr>
+                            <th>Identitas Siswa &amp; Jenjang</th>
+                            <th>Riwayat &amp; Level Tujuan</th>
+                            <th>Preferensi &amp; Ketersediaan</th>
+                            <th style="min-width: 290px;">Tindakan Owner</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($pendingOwnerCandidates as $p)
+                            @php
+                                $meta = $candidateMeta[$p->id] ?? [];
+                                $isPriorCandidate = (bool) ($meta['is_prior'] ?? (str_contains(mb_strtolower((string) $p->riwayat_kursus), 'pernah') && !str_contains(mb_strtolower((string) $p->riwayat_kursus), 'belum')));
+                                $resolvedLevelId = $meta['resolved_level_id'] ?? $p->level_id;
+                                $resolvedLevelLabel = $meta['resolved_level_label'] ?? ($p->level ? trim($p->level->jenis_kelas . ' ' . $p->level->nama_level) : null);
+                                $isAutoBeginnerWithClass = !$isPriorCandidate && $p->level_id !== null && $p->kelas_id !== null && $p->kelas !== null;
+                                $availStatus = $meta['avail_status'] ?? 'Belum Dibuka';
+                                $availTone = $meta['avail_tone'] ?? 'amber';
+                                $availDetail = $meta['avail_detail'] ?? '';
+                                $chatStat = $chatSummaryBySiswa[$p->siswa_id ?? 0] ?? ['total' => 0, 'unread' => 0];
+                                $siswaNama = $p->siswa ? $p->siswa->nama : '-';
+                                $siswaWa = $p->siswa ? $p->siswa->no_whatsapp : '-';
+                                $siswaWaConsent = $p->siswa ? $p->siswa->hasActiveWhatsappConsent() : false;
+                                $jadwalLabel = $p->jadwal ? $p->jadwal->deskripsi : '-';
+                            @endphp
+                            <tr>
+                                <td>
+                                    <div class="d-flex flex-wrap align-items-center gap-1">
+                                        <span class="fw-bold text-dark">{{ $siswaNama }}</span>
+                                        <span class="badge bg-light text-dark border" style="font-size: 0.72rem;">{{ $p->jenjang_pendidikan }}</span>
+                                    </div>
+                                    <div class="text-iec-muted mt-1" style="font-size: 0.75rem;">
+                                        <i class="bi bi-whatsapp me-1 text-success" aria-hidden="true"></i>{{ $siswaWa }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-size: 0.78rem;" class="fw-semibold text-dark">
+                                        {{ $isPriorCandidate ? 'Pernah Kursus' : 'Belum Pernah Kursus' }}
+                                    </div>
+                                    <div class="mt-1">
+                                        @if($isPriorCandidate && !$resolvedLevelId)
+                                            <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold" style="font-size: 0.72rem;">
+                                                Wajib Tes Penempatan Offline
+                                            </span>
+                                        @elseif($resolvedLevelLabel)
+                                            <span class="badge bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">
+                                                {{ !$isPriorCandidate ? 'Otomatis: ' : '' }}{{ $resolvedLevelLabel }}
+                                            </span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold" style="font-size: 0.81rem;">{{ $jadwalLabel }}</div>
+                                    <div class="mt-1">
+                                        @include('partials.status-badge', ['status' => $availStatus, 'tone' => $availTone, 'size' => 'sm'])
+                                    </div>
+                                    @if($availDetail !== '')
+                                        <div class="text-iec-muted mt-1" style="font-size: 0.72rem;">{{ $availDetail }}</div>
+                                    @endif
+                                </td>
+                                <td>
+                                    <div class="own-action-group">
+                                        {{-- 1. Tombol Buka Kelompok Kelas (Selalu tersedia, membuka #modalBukaKelasBaru) --}}
+                                        <button
+                                            type="button"
+                                            class="btn own-action-btn own-action-btn--open js-open-buka-kelas"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalBukaKelasBaru"
+                                            data-siswa-nama="{{ $siswaNama }}"
+                                            data-jenjang="{{ $p->jenjang_pendidikan }}"
+                                            data-level-id="{{ $resolvedLevelId ?? '' }}"
+                                            data-level-label="{{ $resolvedLevelLabel ?? 'Belum ditentukan (Tes Offline)' }}"
+                                            data-jadwal-id="{{ $p->jadwal_id ?? '' }}"
+                                            data-jadwal-label="{{ $jadwalLabel }}"
+                                        >
+                                            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                                            <span>Buka Kelompok Kelas</span>
+                                        </button>
+
+                                        {{-- 2. Tombol Kirim Penawaran Jadwal (1 klik: simpan penawaran & kirim otomatis ke WA siswa) --}}
+                                        <button
+                                            type="button"
+                                            class="btn own-action-btn own-action-btn--offer js-open-penawaran-modal"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalKirimPenawaranJadwal"
+                                            data-pendaftaran-id="{{ $p->id }}"
+                                            data-action-url="{{ route('owner.penawaran.kirim', $p->id) }}"
+                                            data-siswa-nama="{{ $siswaNama }}"
+                                            data-siswa-wa="{{ $siswaWa }}"
+                                            data-jenjang="{{ $p->jenjang_pendidikan }}"
+                                            data-level-id="{{ $resolvedLevelId ?? '' }}"
+                                            data-level-label="{{ $resolvedLevelLabel ?? 'Belum ditentukan (Tes Offline)' }}"
+                                            data-jadwal-label="{{ $jadwalLabel }}"
+                                            data-is-prior="{{ $isPriorCandidate ? '1' : '0' }}"
+                                            data-wa-consent="{{ $siswaWaConsent ? '1' : '0' }}"
+                                        >
+                                            <i class="bi bi-send" aria-hidden="true"></i>
+                                            <span>Kirim Penawaran Jadwal</span>
+                                        </button>
+                                    </div>
+
+                                    {{-- Tindakan kontekstual tambahan tanpa mengganti 3 tombol utama --}}
+                                    @if($isPriorCandidate && !$resolvedLevelId)
+                                        <div class="mt-2">
+                                            <a href="{{ route('owner.tes-penempatan') }}" class="btn btn-sm btn-iec-outline rounded-pill px-3" style="font-size: 0.74rem;">
+                                                <i class="bi bi-clipboard2-check me-1" aria-hidden="true"></i>Input Hasil Tes Penempatan
+                                            </a>
+                                        </div>
+                                    @elseif($isAutoBeginnerWithClass)
+                                        <form action="{{ route('owner.penempatan.tetapkan', $p->id) }}" method="POST" class="mt-2 m-0">
+                                            @csrf
+                                            <input type="hidden" name="kelas_id" value="{{ $p->kelas_id }}">
+                                            <button type="submit" class="btn btn-sm btn-iec rounded-pill px-3" style="font-size: 0.74rem;">
+                                                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Konfirmasi Kelas
+                                            </button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4">
+                                    <div class="own-empty-box">
+                                        <i class="bi bi-check-circle" aria-hidden="true"></i>
+                                        <span>Seluruh calon siswa yang terdaftar sudah mendapatkan penawaran penempatan Owner.</span>
+                                        <a href="{{ route('owner.laporan') }}" class="btn btn-sm btn-iec-outline rounded-pill px-3 mt-1">Lihat Laporan Operasional</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Pengajuan Perubahan Jadwal -->
+        <section id="section-ubah-jadwal" class="own-card" aria-label="Pengajuan Perubahan Jadwal">
+            <div class="own-card-head">
+                <div>
+                    <h2 class="own-card-title">
+                        <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                        <span>Perubahan Jadwal ({{ $scheduleChangeRequests->count() }})</span>
+                    </h2>
+                    <p class="own-card-sub">
+                        Siswa yang menolak penawaran sebelumnya dan menunggu jadwal alternatif.
+                    </p>
+                </div>
+            </div>
+
+            @if($scheduleChangeRequests->isEmpty())
+                <div class="own-empty-box">
+                    <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+                    <span>Tidak ada pengajuan perubahan jadwal yang menunggu.</span>
+                </div>
+            @else
                 <div class="own-table-wrap">
                     <table class="own-table">
                         <thead>
                             <tr>
-                                <th>Calon Siswa</th>
-                                <th>Preferensi</th>
-                                <th>Penawaran</th>
+                                <th>Siswa &amp; Kelas</th>
+                                <th>Alasan &amp; Alternatif</th>
+                                <th class="text-end">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @forelse($pendingOwnerCandidates as $p)
+                            @foreach($scheduleChangeRequests as $req)
                                 @php
-                                    $isPriorCandidate = str_contains(mb_strtolower((string) $p->riwayat_kursus), 'pernah')
-                                        && !str_contains(mb_strtolower((string) $p->riwayat_kursus), 'belum');
-                                    $isAutoBeginnerWithClass = !$isPriorCandidate && $p->level_id !== null && $p->kelas_id !== null && $p->kelas !== null;
-                                    $candidateEligibleKelas = ($p->level_id !== null)
-                                        ? $eligibleKelasList->where('level_id', (int) $p->level_id)->values()
-                                        : $eligibleKelasList;
+                                    $sNama = $req->pendaftaran && $req->pendaftaran->siswa ? $req->pendaftaran->siswa->nama : '-';
+                                    $lvlText = $req->kelas && $req->kelas->level ? $req->kelas->level->jenis_kelas . ' ' . $req->kelas->level->nama_level : '-';
+                                    $jdwPrev = $req->kelas && $req->kelas->jadwal ? $req->kelas->jadwal->deskripsi : '-';
                                 @endphp
                                 <tr>
                                     <td>
-                                        <div class="d-flex flex-wrap align-items-center gap-1">
-                                            <span class="fw-bold text-dark">{{ $p->siswa ? $p->siswa->nama : '-' }}</span>
-                                            <span class="text-iec-muted" style="font-size: 0.76rem;">&bull; {{ $p->jenjang_pendidikan }}</span>
-                                        </div>
-                                        <div class="text-iec-muted" style="font-size: 0.74rem;">
-                                            {{ $p->siswa ? $p->siswa->no_whatsapp : '-' }} &bull; {{ $p->riwayat_kursus }}
-                                        </div>
+                                        <div class="fw-bold text-dark">{{ $sNama }}</div>
+                                        <div class="text-iec-muted" style="font-size: 0.75rem;">{{ $lvlText }}</div>
+                                        <div class="text-iec-muted" style="font-size: 0.72rem;">Sebelumnya: {{ $jdwPrev }}</div>
                                         <div class="mt-1">
-                                            @if($isPriorCandidate && !$p->level_id)
-                                                <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold" style="font-size: 0.72rem;">
-                                                    Wajib Tes Penempatan Offline
-                                                </span>
-                                            @elseif($p->level)
-                                                <span class="badge bg-success-subtle text-success fw-semibold" style="font-size: 0.72rem;">
-                                                    {{ $p->level->jenis_kelas }} {{ $p->level->nama_level }}
-                                                </span>
-                                            @endif
+                                            @include('partials.status-badge', ['status' => $req->status_pengajuan, 'size' => 'sm'])
                                         </div>
                                     </td>
-                                    <td>
-                                        <div class="fw-semibold" style="font-size: 0.82rem;">{{ $p->jadwal ? $p->jadwal->deskripsi : '-' }}</div>
-                                        <div class="text-iec-muted" style="font-size: 0.73rem;">
-                                            {{ $isAutoBeginnerWithClass ? 'Jadwal tersedia — siap dikonfirmasi' : 'Preferensi ketersediaan' }}
-                                        </div>
-                                    </td>
-                                    <td>
-                                        @if($isPriorCandidate && !$p->level_id)
-                                            <a href="{{ route('owner.tes-penempatan') }}" class="btn btn-sm btn-iec-outline rounded-pill px-3">
-                                                <i class="bi bi-clipboard2-check me-1" aria-hidden="true"></i>Evaluasi Tes
-                                            </a>
-                                        @elseif($isAutoBeginnerWithClass)
-                                            <form action="{{ route('owner.penempatan.tetapkan', $p->id) }}" method="POST" class="d-flex flex-wrap align-items-center gap-2 m-0">
-                                                @csrf
-                                                <input type="hidden" name="kelas_id" value="{{ $p->kelas_id }}">
-                                                <button type="submit" class="btn btn-sm btn-iec rounded-pill px-3">
-                                                    <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Konfirmasi Kelas
-                                                </button>
-                                            </form>
-                                        @elseif($candidateEligibleKelas->isNotEmpty())
-                                            <form action="{{ route('owner.penawaran.kirim', $p->id) }}" method="POST" class="d-flex flex-column gap-2 m-0" style="min-width: 175px;">
-                                                @csrf
-                                                <select name="kelas_id" class="form-select form-select-sm" required>
-                                                    <option value="" disabled selected>Pilih kelompok kelas aktif</option>
-                                                    @foreach($candidateEligibleKelas as $k)
-                                                        <option value="{{ $k->id }}">
-                                                            {{ $k->level ? $k->level->jenis_kelas . ' ' . $k->level->nama_level : 'Kelas #' . $k->id }}
-                                                            &mdash; {{ $k->jadwal ? $k->jadwal->deskripsi : '-' }}
-                                                            (Sisa {{ max(0, min((int) ($k->kuota ?? 13), 13) - (int) $k->jumlah_siswa) }})
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                                <button type="submit" class="btn btn-sm btn-iec-outline rounded-pill">
-                                                    Kirim Penawaran <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
-                                                </button>
-                                            </form>
-                                        @else
-                                            <div class="d-flex flex-column align-items-start gap-1">
-                                                <span class="text-iec-muted small">Belum ada kelompok aktif (&lt; 2 bln &amp; &lt; 13 siswa) untuk level ini.</span>
-                                                <a href="{{ route('owner.monitoring') }}" class="btn btn-sm btn-iec-outline rounded-pill px-3" style="font-size: 0.75rem;">
-                                                    <i class="bi bi-sliders me-1" aria-hidden="true"></i>Kelola Periode Kelas
-                                                </a>
+                                    <td style="font-size: 0.8rem; max-width: 320px;">
+                                        <div>{{ $req->alasan_penolakan }}</div>
+                                        @if($req->alternatif_hari || $req->alternatif_waktu)
+                                            <div class="text-iec mt-1">
+                                                Alternatif: <strong>{{ trim(($req->alternatif_hari ?? '') . ' ' . ($req->alternatif_waktu ?? '')) }}</strong>
                                             </div>
                                         @endif
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="3">
-                                        <div class="own-empty-box">
-                                            <i class="bi bi-check-circle" aria-hidden="true"></i>
-                                            <span>Seluruh calon siswa yang terdaftar sudah mendapatkan penawaran penempatan Owner.</span>
-                                            <a href="{{ route('owner.laporan') }}" class="btn btn-sm btn-iec-outline rounded-pill px-3 mt-1">Lihat Laporan Operasional</a>
+                                        <div class="text-iec-muted mt-1" style="font-size: 0.72rem;">
+                                            {{ $req->responded_at ? $req->responded_at->format('d M Y, H.i') . ' WITA' : '-' }}
                                         </div>
                                     </td>
+                                    <td class="text-end">
+                                        <a href="{{ route('owner.pengajuan-jadwal.detail', $req->id) }}" class="btn btn-sm btn-iec rounded-pill px-3 text-nowrap">
+                                            Tawarkan Baru
+                                        </a>
+                                    </td>
                                 </tr>
-                            @endforelse
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
-            </section>
-
-            <!-- Kanan: Pengajuan Perubahan Jadwal -->
-            <section id="section-ubah-jadwal" class="own-card" aria-label="Pengajuan Perubahan Jadwal">
-                <div class="own-card-head">
-                    <div>
-                        <h2 class="own-card-title">
-                            <i class="bi bi-calendar-event" aria-hidden="true"></i>
-                            <span>Perubahan Jadwal ({{ $scheduleChangeRequests->count() }})</span>
-                        </h2>
-                        <p class="own-card-sub">
-                            Siswa yang menolak penawaran sebelumnya dan menunggu jadwal alternatif.
-                        </p>
-                    </div>
-                </div>
-
-                @if($scheduleChangeRequests->isEmpty())
-                    <div class="own-empty-box">
-                        <i class="bi bi-calendar2-check" aria-hidden="true"></i>
-                        <span>Tidak ada pengajuan perubahan jadwal yang menunggu.</span>
-                    </div>
-                @else
-                    <div class="own-table-wrap">
-                        <table class="own-table">
-                            <thead>
-                                <tr>
-                                    <th>Siswa &amp; Kelas</th>
-                                    <th>Alasan &amp; Alternatif</th>
-                                    <th class="text-end">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($scheduleChangeRequests as $req)
-                                    @php
-                                        $sNama = $req->pendaftaran && $req->pendaftaran->siswa ? $req->pendaftaran->siswa->nama : '-';
-                                        $lvlText = $req->kelas && $req->kelas->level ? $req->kelas->level->jenis_kelas . ' ' . $req->kelas->level->nama_level : '-';
-                                        $jdwPrev = $req->kelas && $req->kelas->jadwal ? $req->kelas->jadwal->deskripsi : '-';
-                                    @endphp
-                                    <tr>
-                                        <td>
-                                            <div class="fw-bold text-dark">{{ $sNama }}</div>
-                                            <div class="text-iec-muted" style="font-size: 0.75rem;">{{ $lvlText }}</div>
-                                            <div class="text-iec-muted" style="font-size: 0.72rem;">Sebelumnya: {{ $jdwPrev }}</div>
-                                            <div class="mt-1">
-                                                @include('partials.status-badge', ['status' => $req->status_pengajuan, 'size' => 'sm'])
-                                            </div>
-                                        </td>
-                                        <td style="font-size: 0.8rem; max-width: 210px;">
-                                            <div>{{ $req->alasan_penolakan }}</div>
-                                            @if($req->alternatif_hari || $req->alternatif_waktu)
-                                                <div class="text-iec mt-1">
-                                                    Alternatif: <strong>{{ trim(($req->alternatif_hari ?? '') . ' ' . ($req->alternatif_waktu ?? '')) }}</strong>
-                                                </div>
-                                            @endif
-                                            <div class="text-iec-muted mt-1" style="font-size: 0.72rem;">
-                                                {{ $req->responded_at ? $req->responded_at->format('d M Y, H.i') . ' WITA' : '-' }}
-                                            </div>
-                                        </td>
-                                        <td class="text-end">
-                                            <a href="{{ route('owner.pengajuan-jadwal.detail', $req->id) }}" class="btn btn-sm btn-iec rounded-pill px-3 text-nowrap">
-                                                Tawarkan Baru
-                                            </a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @endif
-            </section>
-        </div>
+            @endif
+        </section>
 
         <!-- Penawaran Kelas Aktif (Tampil saat ada penawaran aktif) -->
         @if(isset($activeOffers) && $activeOffers->isNotEmpty())
@@ -1074,8 +1194,12 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    <div id="bukaKelasContextInfo" class="alert alert-light border d-none mb-3" style="border-radius: 10px; font-size: 0.82rem;">
+                        <div class="fw-bold text-iec mb-1"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Data Referensi Calon Siswa</div>
+                        <div id="bukaKelasContextText"></div>
+                    </div>
                     <p class="text-iec-muted mb-3" style="font-size: 0.82rem;">
-                        Pembukaan kelompok baru wajib memenuhi aturan Rule-Based IEC: minimum <strong>{{ $openingRules['min_siswa'] ?? 5 }} siswa</strong>, maksimum <strong>{{ $openingRules['max_siswa'] ?? 13 }} siswa</strong>, dan ujian kelas sebelumnya wajib berstatus <strong>Terlaksana</strong>.
+                        Pembukaan kelompok baru wajib memenuhi aturan Rule-Based IEC: minimum <strong>{{ $openingRules['min_siswa'] ?? 5 }} siswa</strong> dengan DP terverifikasi Admin, maksimum <strong>{{ $openingRules['max_siswa'] ?? 13 }} siswa</strong>, dan ujian kelas sebelumnya wajib berstatus <strong>Terlaksana</strong>.
                     </p>
                     <div class="mb-3">
                         <label for="bukaKelasLevelId" class="form-label iec-label">Jenis Kelas &amp; Level</label>
@@ -1086,7 +1210,7 @@
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label for="bukaKelasJadwalId" class="form-label iec-label">Jadwal</label>
+                        <label for="bukaKelasJadwalId" class="form-label iec-label">Jadwal (Kelompok Hari &amp; Waktu)</label>
                         <select id="bukaKelasJadwalId" name="jadwal_id" class="form-select iec-select" required>
                             @foreach($jadwals as $jdw)
                                 <option value="{{ $jdw->id }}">{{ $jdw->deskripsi }}</option>
@@ -1100,6 +1224,11 @@
                         </div>
                         <div id="bukaKelasMetrics" class="mb-1">Jumlah siswa saat ini: 0 siswa &bull; Minimum: 5 siswa &bull; Kekurangan: 5 siswa</div>
                         <div id="bukaKelasReason">Kelas tidak dapat dibuka karena jumlah siswa belum memenuhi batas minimum 5 orang.</div>
+                        <div id="bukaKelasEvalWrap" class="mt-2">
+                            <a href="{{ route('owner.evaluasi') }}" class="btn btn-sm btn-outline-dark rounded-pill px-3" style="font-size: 0.76rem;">
+                                <i class="bi bi-clipboard2-data me-1" aria-hidden="true"></i>Buka Halaman Evaluasi Pembukaan Kelas
+                            </a>
+                        </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label iec-label">Nama Guru</label>
@@ -1121,24 +1250,94 @@
             </form>
         </div>
     </div>
+
+    <!-- Modal Kirim Penawaran Jadwal -->
+    <div class="modal fade" id="modalKirimPenawaranJadwal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <form id="formKirimPenawaranJadwal" action="#" method="POST" class="modal-content" style="border-radius: 14px;">
+                @csrf
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold text-iec">
+                        <i class="bi bi-send me-2" aria-hidden="true"></i>Kirim Penawaran Jadwal
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-light border mb-3" style="border-radius: 10px; font-size: 0.82rem;">
+                        <div class="fw-bold text-dark" id="penawaranSiswaNama">-</div>
+                        <div class="text-iec-muted mt-1" id="penawaranSiswaMeta">-</div>
+                        <div class="text-iec-muted mt-1" style="font-size: 0.76rem;">
+                            <i class="bi bi-whatsapp text-success me-1" aria-hidden="true"></i>WhatsApp Siswa: <strong id="penawaranSiswaWa">-</strong>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="penawaranKelasSelect" class="form-label iec-label">Pilih Kelompok Kelas Aktif (Sesuai Level &amp; Syarat)</label>
+                        <select id="penawaranKelasSelect" name="kelas_id" class="form-select iec-select" required>
+                            <option value="" disabled selected>Pilih kelompok kelas aktif</option>
+                        </select>
+                        <div id="penawaranEmptyHint" class="alert alert-warning border-0 mt-2 d-none" style="border-radius: 10px; font-size: 0.8rem;">
+                            Belum ada kelompok kelas aktif (&lt; 13 siswa dan berjalan &lt; 2 bulan) yang sesuai untuk level siswa ini.
+                            <div class="mt-2">
+                                <a href="{{ route('owner.evaluasi') }}" class="btn btn-sm btn-outline-dark rounded-pill px-3" style="font-size: 0.75rem;">
+                                    Cek Evaluasi Pembukaan Kelas
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="penawaranWaInfo" class="text-iec-muted" style="font-size: 0.78rem;">
+                        Penawaran disimpan terlebih dahulu di sistem lalu otomatis dikirim ke WhatsApp siswa via Fonnte. Siswa akan memilih Opsi A, B, atau C sebelum ditempatkan.
+                    </div>
+                </div>
+                <div class="modal-footer border-top">
+                    <button type="button" class="btn btn-iec-outline" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" id="btnSubmitPenawaranJadwal" class="btn btn-iec">
+                        <i class="bi bi-send me-1" aria-hidden="true"></i>Kirim Penawaran
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
+@php
+    $eligibleClassesPayload = $eligibleKelasList->map(function ($k) {
+        $kap = min((int) ($k->kuota ?? 13), 13);
+        $sisa = max(0, $kap - (int) $k->jumlah_siswa);
+        return [
+            'id' => (int) $k->id,
+            'level_id' => (int) $k->level_id,
+            'level_label' => $k->level ? trim($k->level->jenis_kelas . ' ' . $k->level->nama_level) : ('Kelas #' . $k->id),
+            'jadwal_label' => $k->jadwal ? $k->jadwal->deskripsi : '-',
+            'nama_guru' => $k->nama_guru ?: 'Belum ditetapkan',
+            'sisa' => $sisa,
+            'terisi' => (int) $k->jumlah_siswa,
+            'kuota' => $kap,
+        ];
+    })->values();
+@endphp
 <script>
-
     (function () {
         const eligibilityMap = @json($openingEligibilityMap ?? []);
+        const eligibleClassesData = @json($eligibleClassesPayload);
+        const fonnteConfigured = @json((bool) ($fonnteConfigured ?? false));
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+        // 1. MODAL BUKA KELOMPOK KELAS (#modalBukaKelasBaru) + AUTO-PREFILL
         const levelSel = document.getElementById('bukaKelasLevelId');
         const jadwalSel = document.getElementById('bukaKelasJadwalId');
         const boxEl = document.getElementById('bukaKelasEligibilityBox');
         const badgeEl = document.getElementById('bukaKelasStatusBadge');
         const metricsEl = document.getElementById('bukaKelasMetrics');
         const reasonEl = document.getElementById('bukaKelasReason');
+        const evalWrapEl = document.getElementById('bukaKelasEvalWrap');
         const submitBtn = document.getElementById('btnSubmitBukaKelas');
-
-        if (!levelSel || !jadwalSel || !boxEl || !submitBtn) return;
+        const contextBoxEl = document.getElementById('bukaKelasContextInfo');
+        const contextTextEl = document.getElementById('bukaKelasContextText');
 
         function refreshBukaKelasState() {
+            if (!levelSel || !jadwalSel || !boxEl || !submitBtn) return;
+
             const key = String(levelSel.value || '') + ':' + String(jadwalSel.value || '');
             const info = eligibilityMap[key] || {
                 jumlah_calon_siswa: 0,
@@ -1165,7 +1364,7 @@
             }
 
             if (metricsEl) {
-                let text = 'Jumlah siswa saat ini: ' + jumlah + ' siswa \u2022 Minimum: ' + minReq + ' siswa \u2022 Maksimum: ' + maxReq + ' siswa';
+                let text = 'Jumlah siswa DP terverifikasi: ' + jumlah + ' siswa \u2022 Minimum: ' + minReq + ' siswa \u2022 Maksimum: ' + maxReq + ' siswa';
                 if (kurang > 0) {
                     text += ' \u2022 Kekurangan: ' + kurang + ' siswa';
                 } else if (jumlah > maxReq) {
@@ -1177,9 +1376,13 @@
             }
 
             if (reasonEl) {
-                reasonEl.textContent = jumlah < minReq
+                reasonEl.textContent = info.alasan || (jumlah < minReq
                     ? 'Kelas tidak dapat dibuka karena jumlah siswa belum memenuhi batas minimum ' + minReq + ' orang.'
-                    : (info.alasan || '');
+                    : '');
+            }
+
+            if (evalWrapEl) {
+                evalWrapEl.classList.toggle('d-none', Boolean(info.is_layak));
             }
 
             boxEl.className = 'alert border-0 mb-3 ' + (info.is_layak
@@ -1192,9 +1395,305 @@
                 : (jumlah < minReq ? 'Tidak Dapat Dibuka' : 'Buka Kelompok Baru');
         }
 
-        levelSel.addEventListener('change', refreshBukaKelasState);
-        jadwalSel.addEventListener('change', refreshBukaKelasState);
-        refreshBukaKelasState();
+        if (levelSel && jadwalSel) {
+            levelSel.addEventListener('change', refreshBukaKelasState);
+            jadwalSel.addEventListener('change', refreshBukaKelasState);
+            refreshBukaKelasState();
+        }
+
+        const modalBukaEl = document.getElementById('modalBukaKelasBaru');
+        if (modalBukaEl) {
+            modalBukaEl.addEventListener('show.bs.modal', function (event) {
+                const trigger = event.relatedTarget;
+                if (trigger && trigger.classList.contains('js-open-buka-kelas')) {
+                    const sNama = trigger.getAttribute('data-siswa-nama') || '';
+                    const jenjang = trigger.getAttribute('data-jenjang') || '';
+                    const lvlId = trigger.getAttribute('data-level-id') || '';
+                    const lvlLabel = trigger.getAttribute('data-level-label') || '';
+                    const jdwId = trigger.getAttribute('data-jadwal-id') || '';
+                    const jdwLabel = trigger.getAttribute('data-jadwal-label') || '';
+
+                    if (lvlId && levelSel && levelSel.querySelector('option[value="' + lvlId + '"]')) {
+                        levelSel.value = lvlId;
+                    }
+                    if (jdwId && jadwalSel && jadwalSel.querySelector('option[value="' + jdwId + '"]')) {
+                        jadwalSel.value = jdwId;
+                    }
+                    if (contextBoxEl && contextTextEl) {
+                        contextTextEl.textContent = sNama + ' (' + jenjang + ') \u2022 Target: ' + lvlLabel + ' \u2022 Preferensi: ' + jdwLabel;
+                        contextBoxEl.classList.remove('d-none');
+                    }
+                } else if (contextBoxEl) {
+                    contextBoxEl.classList.add('d-none');
+                }
+                refreshBukaKelasState();
+            });
+        }
+
+        // 2. MODAL KIRIM PENAWARAN JADWAL (#modalKirimPenawaranJadwal)
+        const modalPenawaranEl = document.getElementById('modalKirimPenawaranJadwal');
+        const formPenawaran = document.getElementById('formKirimPenawaranJadwal');
+        const penawaranSelect = document.getElementById('penawaranKelasSelect');
+        const penawaranEmptyHint = document.getElementById('penawaranEmptyHint');
+        const penawaranSiswaNama = document.getElementById('penawaranSiswaNama');
+        const penawaranSiswaMeta = document.getElementById('penawaranSiswaMeta');
+        const penawaranSiswaWa = document.getElementById('penawaranSiswaWa');
+        const penawaranWaInfo = document.getElementById('penawaranWaInfo');
+        const btnSubmitPenawaran = document.getElementById('btnSubmitPenawaranJadwal');
+
+        if (modalPenawaranEl && formPenawaran && penawaranSelect) {
+            modalPenawaranEl.addEventListener('show.bs.modal', function (event) {
+                const trigger = event.relatedTarget;
+                if (!trigger) return;
+
+                const actionUrl = trigger.getAttribute('data-action-url') || '#';
+                const siswaNama = trigger.getAttribute('data-siswa-nama') || '-';
+                const siswaWa = trigger.getAttribute('data-siswa-wa') || '-';
+                const jenjang = trigger.getAttribute('data-jenjang') || '-';
+                const levelId = trigger.getAttribute('data-level-id') || '';
+                const levelLabel = trigger.getAttribute('data-level-label') || '-';
+                const jadwalLabel = trigger.getAttribute('data-jadwal-label') || '-';
+                const waConsent = trigger.getAttribute('data-wa-consent') === '1';
+
+                formPenawaran.setAttribute('action', actionUrl);
+                if (penawaranSiswaNama) penawaranSiswaNama.textContent = siswaNama + ' (' + jenjang + ')';
+                if (penawaranSiswaMeta) penawaranSiswaMeta.textContent = 'Target: ' + levelLabel + ' \u2022 Preferensi: ' + jadwalLabel;
+                if (penawaranSiswaWa) penawaranSiswaWa.textContent = siswaWa;
+
+                const filtered = levelId
+                    ? eligibleClassesData.filter(function (c) { return String(c.level_id) === String(levelId); })
+                    : eligibleClassesData;
+
+                penawaranSelect.innerHTML = '<option value="" disabled selected>Pilih kelompok kelas aktif</option>';
+                filtered.forEach(function (c) {
+                    const opt = document.createElement('option');
+                    opt.value = String(c.id);
+                    opt.textContent = c.level_label + ' \u2014 ' + c.jadwal_label + ' (Sisa ' + c.sisa + ' slot, Guru: ' + c.nama_guru + ')';
+                    penawaranSelect.appendChild(opt);
+                });
+
+                const hasOptions = filtered.length > 0;
+                penawaranSelect.disabled = !hasOptions;
+                if (btnSubmitPenawaran) btnSubmitPenawaran.disabled = !hasOptions;
+                if (penawaranEmptyHint) penawaranEmptyHint.classList.toggle('d-none', hasOptions);
+
+                if (penawaranWaInfo) {
+                    if (waConsent && fonnteConfigured) {
+                        penawaranWaInfo.textContent = 'Penawaran akan disimpan di sistem terlebih dahulu, lalu pemberitahuan WhatsApp dikirim via Fonnte (izin WhatsApp siswa aktif).';
+                    } else if (!waConsent) {
+                        penawaranWaInfo.textContent = 'Penawaran akan disimpan di portal siswa. Notifikasi WhatsApp tidak dikirim karena izin WhatsApp siswa belum aktif.';
+                    } else {
+                        penawaranWaInfo.textContent = 'Penawaran akan disimpan di portal siswa. Integrasi Fonnte belum aktif sehingga notifikasi WhatsApp tidak diklaim terkirim.';
+                    }
+                }
+            });
+        }
+
+        // 3. MODAL CHAT SISWA (#modalChatSiswa)
+        const modalChatEl = document.getElementById('modalChatSiswa');
+        const chatNamaEl = document.getElementById('chatModalSiswaNama');
+        const chatWaEl = document.getElementById('chatModalSiswaWa');
+        const chatConsentBadge = document.getElementById('chatModalWaConsentBadge');
+        const chatHistoryEl = document.getElementById('chatModalHistory');
+        const chatFeedbackEl = document.getElementById('chatModalFeedback');
+        const formChat = document.getElementById('formChatSiswa');
+        const chatPendaftaranInput = document.getElementById('chatModalPendaftaranId');
+        const chatPesanInput = document.getElementById('chatModalPesan');
+        const chatTopikInput = document.getElementById('chatModalTopik');
+        const chatKirimWaInput = document.getElementById('chatModalKirimWa');
+        const btnSubmitChat = document.getElementById('btnSubmitChatSiswa');
+        const btnApplyChatTemplate = document.getElementById('btnApplyChatTemplate');
+        let currentChatSendUrl = '#';
+        let currentChatContext = { nama: '-', level: 'kelas tujuan Anda', jadwal: '-', availStatus: 'Belum Dibuka' };
+        let lastAppliedTemplate = '';
+
+        function buildChatTemplate(topik) {
+            const nama = currentChatContext.nama || 'Calon Siswa';
+            const level = currentChatContext.level || 'kelas tujuan Anda';
+            const jadwal = currentChatContext.jadwal || 'jadwal pilihan Anda';
+            const status = currentChatContext.availStatus || 'Belum Dibuka';
+
+            switch (topik) {
+                case 'Ketersediaan Jadwal':
+                    return 'Halo ' + nama + ', terkait pilihan jadwal Anda (' + jadwal + ') untuk ' + level + ', status kelompok saat ini: ' + status + '. Mohon konfirmasi apakah Anda ingin menunggu jadwal tersebut atau bersedia memilih jadwal aktif lainnya.';
+                case 'Jadwal Alternatif':
+                    return 'Halo ' + nama + ', karena jadwal pilihan awal Anda (' + jadwal + ') untuk ' + level + ' belum tersedia, kami dapat menawarkan jadwal alternatif pada kelompok kelas aktif yang sesuai. Silakan buka menu Penawaran Jadwal di portal siswa IEC untuk memilih Opsi A, B, atau C.';
+                case 'Konfirmasi Keikutsertaan':
+                    return 'Halo ' + nama + ', mohon konfirmasi keikutsertaan Anda untuk kelompok ' + level + ' (jadwal ' + jadwal + ') melalui portal siswa IEC agar proses pembayaran DP dan penempatan kelas dapat segera dilanjutkan. Terima kasih.';
+                case 'Pendaftaran':
+                default:
+                    return 'Halo ' + nama + ', terima kasih telah mendaftar di International English Course (IEC) untuk ' + level + '. Data pendaftaran Anda telah kami terima dan sedang kami evaluasi. Silakan balas pesan ini jika ada pertanyaan.';
+            }
+        }
+
+        function applyChatTemplate(force) {
+            if (!chatPesanInput || !chatTopikInput) return;
+            const currentVal = chatPesanInput.value.trim();
+            if (force || currentVal === '' || currentVal === lastAppliedTemplate.trim()) {
+                const tpl = buildChatTemplate(chatTopikInput.value);
+                chatPesanInput.value = tpl;
+                lastAppliedTemplate = tpl;
+            }
+        }
+
+        if (chatTopikInput) {
+            chatTopikInput.addEventListener('change', function () {
+                applyChatTemplate(false);
+            });
+        }
+        if (btnApplyChatTemplate) {
+            btnApplyChatTemplate.addEventListener('click', function () {
+                applyChatTemplate(true);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function renderWaStatusBadge(msg) {
+            if (!msg.kirim_whatsapp && msg.wa_status === 'Tidak Dikirim') {
+                return '<span class="badge bg-light text-dark border" style="font-size: 0.68rem;">Chat Internal</span>';
+            }
+            if (msg.wa_status === 'Terkirim') {
+                return '<span class="badge bg-success-subtle text-success" style="font-size: 0.68rem;">WA: Terkirim</span>';
+            }
+            if (msg.wa_status === 'Dilewati') {
+                return '<span class="badge bg-warning-subtle text-warning-emphasis" style="font-size: 0.68rem;" title="' + escapeHtml(msg.wa_error || '') + '">WA: Dilewati</span>';
+            }
+            return '<span class="badge bg-danger-subtle text-danger" style="font-size: 0.68rem;" title="' + escapeHtml(msg.wa_error || '') + '">WA: Gagal</span>';
+        }
+
+        function renderChatMessages(messages) {
+            if (!chatHistoryEl) return;
+            if (!messages || messages.length === 0) {
+                chatHistoryEl.innerHTML = '<div class="text-center text-iec-muted py-4 small">Belum ada riwayat percakapan dengan siswa ini.</div>';
+                return;
+            }
+            chatHistoryEl.innerHTML = messages.map(function (m) {
+                const isOwner = m.pengirim_role === 'Owner';
+                const errHtml = (m.wa_status === 'Gagal' || m.wa_status === 'Dilewati') && m.wa_error
+                    ? '<div class="mt-1" style="font-size: 0.7rem; opacity: 0.9;">' + escapeHtml(m.wa_error) + '</div>'
+                    : '';
+                return '<div class="own-chat-bubble ' + (isOwner ? 'own-chat-bubble--owner' : 'own-chat-bubble--siswa') + '">'
+                    + '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1" style="font-size: 0.72rem; opacity: 0.9;">'
+                    + '<strong>' + escapeHtml(isOwner ? 'Owner IEC' : m.pengirim_nama) + '</strong>'
+                    + '<span class="badge ' + (isOwner ? 'bg-light text-dark' : 'bg-success-subtle text-success') + '" style="font-size: 0.67rem;">' + escapeHtml(m.topik) + '</span>'
+                    + '</div>'
+                    + '<div style="white-space: pre-line;">' + escapeHtml(m.pesan) + '</div>'
+                    + '<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-2" style="font-size: 0.7rem; opacity: 0.85;">'
+                    + '<span>' + escapeHtml(m.waktu) + '</span>'
+                    + (isOwner ? renderWaStatusBadge(m) : '')
+                    + '</div>'
+                    + errHtml
+                    + '</div>';
+            }).join('');
+            chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
+        }
+
+        function showChatFeedback(message, isError) {
+            if (!chatFeedbackEl) return;
+            chatFeedbackEl.textContent = message;
+            chatFeedbackEl.className = 'alert border-0 py-2 px-3 mb-3 ' + (isError ? 'alert-warning' : 'alert-success');
+            chatFeedbackEl.classList.remove('d-none');
+        }
+
+        if (modalChatEl && formChat) {
+            modalChatEl.addEventListener('show.bs.modal', function (event) {
+                const trigger = event.relatedTarget;
+                if (!trigger) return;
+
+                const chatUrl = trigger.getAttribute('data-chat-url') || '';
+                currentChatSendUrl = trigger.getAttribute('data-send-url') || '#';
+                const siswaNama = trigger.getAttribute('data-siswa-nama') || '-';
+                const siswaWa = trigger.getAttribute('data-siswa-wa') || '-';
+                const pendaftaranId = trigger.getAttribute('data-pendaftaran-id') || '';
+                const waConsent = trigger.getAttribute('data-wa-consent') === '1';
+
+                currentChatContext = {
+                    nama: siswaNama,
+                    level: trigger.getAttribute('data-level-label') || 'kelas tujuan Anda',
+                    jadwal: trigger.getAttribute('data-jadwal-label') || '-',
+                    availStatus: trigger.getAttribute('data-avail-status') || 'Belum Dibuka'
+                };
+
+                formChat.setAttribute('action', currentChatSendUrl);
+                if (chatNamaEl) chatNamaEl.textContent = siswaNama;
+                if (chatWaEl) chatWaEl.textContent = siswaWa;
+                if (chatPendaftaranInput) chatPendaftaranInput.value = pendaftaranId;
+                if (chatTopikInput) chatTopikInput.value = 'Pendaftaran';
+                if (chatPesanInput) chatPesanInput.value = '';
+                lastAppliedTemplate = '';
+                applyChatTemplate(true);
+                if (chatKirimWaInput) chatKirimWaInput.checked = Boolean(fonnteConfigured && waConsent);
+                if (chatFeedbackEl) chatFeedbackEl.classList.add('d-none');
+
+                if (chatConsentBadge) {
+                    chatConsentBadge.textContent = waConsent ? 'Izin WA: Aktif' : 'Izin WA: Belum Aktif';
+                    chatConsentBadge.className = 'badge ms-2 ' + (waConsent ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary');
+                }
+
+                if (chatHistoryEl) {
+                    chatHistoryEl.innerHTML = '<div class="text-center text-iec-muted py-4 small">Memuat riwayat percakapan...</div>';
+                }
+
+                if (chatUrl) {
+                    fetch(chatUrl, { headers: { 'Accept': 'application/json' } })
+                        .then(function (res) { return res.json(); })
+                        .then(function (data) { renderChatMessages(data.messages || []); })
+                        .catch(function () {
+                            if (chatHistoryEl) {
+                                chatHistoryEl.innerHTML = '<div class="text-center text-danger py-3 small">Gagal memuat riwayat percakapan.</div>';
+                            }
+                        });
+                }
+            });
+
+            formChat.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const pesan = (chatPesanInput ? chatPesanInput.value.trim() : '');
+                if (!pesan || !currentChatSendUrl || currentChatSendUrl === '#') return;
+
+                if (btnSubmitChat) btnSubmitChat.disabled = true;
+
+                const payload = new FormData(formChat);
+                fetch(currentChatSendUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: payload
+                })
+                    .then(function (res) { return res.json().then(function (body) { return { ok: res.ok, body: body }; }); })
+                    .then(function (result) {
+                        if (!result.ok) {
+                            showChatFeedback(result.body.message || 'Gagal mengirim pesan.', true);
+                            return;
+                        }
+                        if (chatPesanInput) chatPesanInput.value = '';
+                        const waFailed = result.body.chat && (result.body.chat.wa_status === 'Gagal' || result.body.chat.wa_status === 'Dilewati');
+                        showChatFeedback(result.body.message || 'Pesan terkirim.', waFailed);
+
+                        // Reload full conversation to stay accurately synced
+                        const loadUrl = currentChatSendUrl;
+                        fetch(loadUrl, { headers: { 'Accept': 'application/json' } })
+                            .then(function (res) { return res.json(); })
+                            .then(function (data) { renderChatMessages(data.messages || []); });
+                    })
+                    .catch(function () {
+                        showChatFeedback('Terjadi kesalahan jaringan saat mengirim pesan.', true);
+                    })
+                    .finally(function () {
+                        if (btnSubmitChat) btnSubmitChat.disabled = false;
+                    });
+            });
+        }
     })();
 </script>
 @endpush

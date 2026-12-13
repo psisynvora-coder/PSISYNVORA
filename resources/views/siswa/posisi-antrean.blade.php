@@ -11,8 +11,8 @@
 <style>
     .qa-wrap {
         width: 100%;
-        max-width: 1160px;
-        margin: 0 auto;
+        max-width: 100%;
+        margin: 0;
         padding-top: 0.45rem;
         display: flex;
         flex-direction: column;

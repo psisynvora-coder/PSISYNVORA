@@ -1815,4 +1815,57 @@ class SiswaDashboardController extends Controller
                 return ['pending', 'pending', 'pending', 'pending'];
         }
     }
+
+    public function chatOwner()
+    {
+        $siswa = \App\Models\Siswa::where('user_id', Auth::id())->first();
+        $messages = collect();
+
+        if ($siswa && Schema::hasTable('chat_pesans')) {
+            \App\Models\ChatPesan::where('siswa_id', $siswa->id)
+                ->where('pengirim_role', \App\Models\ChatPesan::ROLE_OWNER)
+                ->whereNull('dibaca_at')
+                ->update(['dibaca_at' => now()]);
+
+            $messages = \App\Models\ChatPesan::with('pengirim:id,name')
+                ->where('siswa_id', $siswa->id)
+                ->orderBy('created_at')
+                ->orderBy('id')
+                ->get();
+        }
+
+        return view('siswa.chat', compact('siswa', 'messages'));
+    }
+
+    public function kirimChatOwner(Request $request)
+    {
+        $validated = $request->validate([
+            'pesan' => ['required', 'string', 'max:2000'],
+            'topik' => ['nullable', 'string', 'in:' . implode(',', \App\Models\ChatPesan::TOPIK_OPTIONS)],
+        ], [
+            'pesan.required' => 'Tulis pesan terlebih dahulu sebelum mengirim.',
+        ]);
+
+        $siswa = \App\Models\Siswa::where('user_id', Auth::id())->first();
+        if (!$siswa) {
+            return redirect()->route('siswa.dashboard')
+                ->withErrors(['chat' => 'Profil siswa tidak ditemukan. Silakan lengkapi pendaftaran terlebih dahulu.']);
+        }
+
+        $latestPendaftaran = $siswa->pendaftarans()->latest('id')->first();
+
+        \App\Models\ChatPesan::create([
+            'siswa_id' => $siswa->id,
+            'pendaftaran_id' => $latestPendaftaran ? $latestPendaftaran->id : null,
+            'pengirim_user_id' => Auth::id(),
+            'pengirim_role' => \App\Models\ChatPesan::ROLE_SISWA,
+            'topik' => $validated['topik'] ?? 'Pendaftaran',
+            'pesan' => trim($validated['pesan']),
+            'kirim_whatsapp' => false,
+            'wa_status' => \App\Models\ChatPesan::WA_TIDAK_DIKIRIM,
+        ]);
+
+        return redirect()->route('siswa.chat.index')
+            ->with('success', 'Pesan Anda berhasil dikirim ke Owner IEC.');
+    }
 }

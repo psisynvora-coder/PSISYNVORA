@@ -658,6 +658,112 @@ class WhatsAppService
         return $record->fresh();
     }
 
+    /**
+     * Sends a direct Owner-to-Student chat message via Fonnte WhatsApp API.
+     * Always reports accurate delivery status: never claims success when unconfigured,
+     * disconnected, or when Fonnte returns status=false / non-2xx.
+     *
+     * @return array{status: string, nomor_tujuan: ?string, message_id: ?string, error: ?string, sent_at: ?\Illuminate\Support\Carbon}
+     */
+    public function sendChatMessageViaFonnte(\App\Models\Siswa $siswa, string $pesan, string $topik = 'Pendaftaran'): array
+    {
+        $normalizedPhone = $this->normalizeIndonesianPhone($siswa->no_whatsapp);
+
+        if (!$siswa->hasActiveWhatsappConsent()) {
+            $alasan = $siswa->whatsapp_consent_revoked_at
+                ? 'Dilewati karena siswa telah mencabut persetujuan notifikasi WhatsApp.'
+                : 'Dilewati karena siswa belum memberikan persetujuan notifikasi WhatsApp.';
+
+            return [
+                'status' => \App\Models\ChatPesan::WA_DILEWATI,
+                'nomor_tujuan' => $normalizedPhone ?: (string) ($siswa->no_whatsapp ?? '-'),
+                'message_id' => null,
+                'error' => $alasan,
+                'sent_at' => null,
+            ];
+        }
+
+        if (!$normalizedPhone) {
+            return [
+                'status' => \App\Models\ChatPesan::WA_GAGAL,
+                'nomor_tujuan' => (string) ($siswa->no_whatsapp ?? '-'),
+                'message_id' => null,
+                'error' => 'Format nomor WhatsApp siswa tidak valid.',
+                'sent_at' => null,
+            ];
+        }
+
+        $fonnteToken = (string) (config('whatsapp.fonnte_token') ?: env('FONNTE_TOKEN', ''));
+        if ($fonnteToken === '') {
+            return [
+                'status' => \App\Models\ChatPesan::WA_GAGAL,
+                'nomor_tujuan' => $normalizedPhone,
+                'message_id' => null,
+                'error' => 'Integrasi Fonnte belum dikonfigurasi (FONNTE_TOKEN kosong). Pesan hanya tersimpan pada chat internal.',
+                'sent_at' => null,
+            ];
+        }
+
+        $waBody = "Halo {$siswa->nama},\n"
+            . "Pesan dari Owner IEC ({$topik}):\n\n"
+            . trim($pesan) . "\n\n"
+            . "Anda juga dapat membalas pesan ini melalui portal siswa IEC.";
+
+        try {
+            $response = Http::withHeaders([
+                'Authorization' => $fonnteToken,
+            ])
+                ->asForm()
+                ->timeout((int) config('whatsapp.timeout', 15))
+                ->post('https://api.fonnte.com/send', [
+                    'target' => $normalizedPhone,
+                    'message' => $waBody,
+                ]);
+
+            $responseData = $response->json() ?? [];
+            $isSent = $response->successful() && (data_get($responseData, 'status') === true);
+
+            if ($isSent) {
+                $fonnteMessageId = data_get($responseData, 'id.0')
+                    ?? data_get($responseData, 'data.id.0')
+                    ?? null;
+
+                return [
+                    'status' => \App\Models\ChatPesan::WA_TERKIRIM,
+                    'nomor_tujuan' => $normalizedPhone,
+                    'message_id' => $fonnteMessageId ? (string) $fonnteMessageId : null,
+                    'error' => null,
+                    'sent_at' => now(),
+                ];
+            }
+
+            $apiError = data_get($responseData, 'reason')
+                ?: data_get($responseData, 'message')
+                ?: ('Fonnte API gagal (HTTP ' . $response->status() . ').');
+
+            return [
+                'status' => \App\Models\ChatPesan::WA_GAGAL,
+                'nomor_tujuan' => $normalizedPhone,
+                'message_id' => null,
+                'error' => mb_substr((string) $apiError, 0, 500),
+                'sent_at' => null,
+            ];
+        } catch (Throwable $e) {
+            Log::error('Fonnte WhatsApp chat delivery exception', [
+                'siswa_id' => $siswa->id,
+                'topik' => $topik,
+            ]);
+
+            return [
+                'status' => \App\Models\ChatPesan::WA_GAGAL,
+                'nomor_tujuan' => $normalizedPhone,
+                'message_id' => null,
+                'error' => mb_substr('Gagal terhubung ke Fonnte API: ' . $e->getMessage(), 0, 500),
+                'sent_at' => null,
+            ];
+        }
+    }
+
     private function dispatchLoggedNotification(\App\Models\Siswa $siswa, Pendaftaran $pendaftaran, string $idempotencyKey, string $jenisNotifikasi, string $pesan): WhatsappNotification
     {
         $nomorTujuan = $this->normalizeIndonesianPhone($siswa->no_whatsapp);
