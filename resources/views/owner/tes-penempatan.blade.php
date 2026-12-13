@@ -9,278 +9,290 @@
 
 @push('styles')
 <style>
-    .own-page-wrap {
+    .tp-wrap {
         display: flex;
         flex-direction: column;
         gap: 1.25rem;
     }
 
-    /* Header operasional bersih (selaras Monitoring, Evaluasi, & Aturan IEC) */
-    .own-page-head {
+    /* Header Halaman */
+    .tp-header {
         background: #FFFFFF;
-        border: 1px solid #DFECE4;
+        border: 1px solid #E2ECE7;
         border-radius: 16px;
-        padding: 1.2rem 1.4rem;
+        padding: 1.15rem 1.4rem;
         display: flex;
         flex-wrap: wrap;
-        justify-content: space-between;
         align-items: center;
+        justify-content: space-between;
         gap: 1rem;
+        box-shadow: 0 2px 10px rgba(13, 110, 78, 0.04);
     }
 
-    .own-page-title {
-        font-size: 1.38rem;
+    .tp-header-main {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+    }
+
+    .tp-header-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #E8F6EF;
+        color: #0B6E4F;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+
+    .tp-title {
+        font-size: 1.35rem;
         font-weight: 800;
         color: #102A1E;
         letter-spacing: -0.02em;
-        margin: 0 0 0.25rem 0;
-        line-height: 1.25;
-    }
-
-    .own-page-sub {
-        font-size: 0.86rem;
-        color: #566B60;
         margin: 0;
-        max-width: 640px;
     }
 
-    /* Ringkasan angka inline tenang (mengganti 2 kartu ikon besar) */
-    .tp-inline-stats {
-        display: inline-flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 1.15rem;
-        background: #F6FAF7;
-        border: 1px solid #DFECE4;
-        border-radius: 12px;
-        padding: 0.65rem 1rem;
+    .tp-subtitle {
+        font-size: 0.87rem;
+        color: #5A7065;
+        margin: 0.15rem 0 0;
     }
 
-    .tp-inline-stat {
-        display: flex;
-        align-items: baseline;
-        gap: 0.5rem;
-    }
-
-    .tp-inline-stat + .tp-inline-stat {
-        padding-left: 1.15rem;
-        border-left: 1px solid #D5E4DC;
-    }
-
-    .tp-inline-stat-label {
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: #566B60;
-    }
-
-    .tp-inline-stat-val {
-        font-size: 1.25rem;
-        font-weight: 800;
-        color: #06523A;
-        line-height: 1;
-    }
-
-    .tp-inline-stat-val.is-amber {
-        color: #B45309;
-    }
-
-    /* Panel kerja Split-View tunggal (mengurangi card bertumpuk) */
-    .own-panel {
-        background: #FFFFFF;
-        border: 1px solid #DFECE4;
-        border-radius: 16px;
-        overflow: hidden;
-    }
-
-    .tp-split {
+    /* 4 Kartu Ringkasan Pastel */
+    .tp-kpi-grid {
         display: grid;
-        grid-template-columns: 350px minmax(0, 1fr);
-        min-height: 410px;
-    }
-
-    .tp-pane-left {
-        border-right: 1px solid #E8F0EB;
-        display: flex;
-        flex-direction: column;
-        background: #FCFDFC;
-    }
-
-    .tp-pane-head {
-        padding: 1rem 1.25rem;
-        border-bottom: 1px solid #E8F0EB;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .tp-pane-title {
-        font-size: 0.92rem;
-        font-weight: 800;
-        color: #102A1E;
-        margin: 0;
-    }
-
-    /* Daftar kandidat datar bersekat garis tipis */
-    .tp-candidate-list {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .tp-candidate-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 0.75rem;
-        padding: 0.95rem 1.25rem;
-        border-bottom: 1px solid #EEF4F0;
-        border-left: 3px solid transparent;
-        text-decoration: none;
-        color: #132A1F;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .tp-candidate-row:hover {
-        background: #F4FAF6;
-    }
-
-    .tp-candidate-row.is-selected {
-        background: #EDF7F1;
-        border-left-color: #06523A;
-    }
-
-    .tp-candidate-name {
-        font-size: 0.9rem;
-        font-weight: 700;
-        color: #102A1E;
-    }
-
-    .tp-candidate-meta {
-        font-size: 0.78rem;
-        color: #5E7368;
-        margin-top: 2px;
-    }
-
-    .tp-score-pill {
-        font-size: 0.74rem;
-        font-weight: 700;
-        color: #085A34;
-        background: #E4F4EB;
-        padding: 0.2rem 0.58rem;
-        border-radius: 999px;
-        white-space: nowrap;
-    }
-
-    .tp-pending-pill {
-        font-size: 0.74rem;
-        font-weight: 700;
-        color: #92400E;
-        background: #FEF3C7;
-        padding: 0.2rem 0.58rem;
-        border-radius: 999px;
-        white-space: nowrap;
-    }
-
-    /* Panel Kanan: Detail metadata datar + Form keputusan */
-    .tp-pane-right {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .tp-pane-body {
-        padding: 1.35rem 1.5rem;
-        flex: 1;
-    }
-
-    .tp-meta-bar {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: flex-start;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 1rem;
-        padding-bottom: 1.15rem;
-        margin-bottom: 1.25rem;
-        border-bottom: 1px solid #E8F0EB;
     }
 
-    .tp-meta-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.85rem 1.75rem;
-        flex: 1;
-        min-width: 240px;
+    .tp-kpi-card {
+        border-radius: 14px;
+        padding: 1.05rem 1.15rem;
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        border: 1px solid transparent;
+        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
     }
 
-    .tp-meta-label {
-        font-size: 0.72rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        color: #6B7F74;
-        margin-bottom: 2px;
+    .tp-kpi-card--blue {
+        background: linear-gradient(135deg, #F0F7FF 0%, #E6F0FD 100%);
+        border-color: #D6E4FB;
     }
 
-    .tp-meta-val {
-        font-size: 0.88rem;
-        font-weight: 700;
-        color: #102A1E;
+    .tp-kpi-card--green {
+        background: linear-gradient(135deg, #ECFDF5 0%, #DFF7EB 100%);
+        border-color: #C6EEDB;
     }
 
-    .tp-recorded-score {
-        padding: 0.65rem 1rem;
-        border-left: 3px solid #097A4A;
-        background: #F4FAF6;
-        border-radius: 0 10px 10px 0;
-        min-width: 145px;
+    .tp-kpi-card--amber {
+        background: linear-gradient(135deg, #FFFBEB 0%, #FEF3D1 100%);
+        border-color: #F6DF9F;
     }
 
-    .tp-recorded-score-num {
-        font-size: 1.4rem;
+    .tp-kpi-card--purple {
+        background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%);
+        border-color: #DDD6FE;
+    }
+
+    .tp-kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+        background: rgba(255, 255, 255, 0.85);
+    }
+
+    .tp-kpi-card--blue .tp-kpi-icon { color: #2563EB; border: 1.5px solid #BFDBFE; }
+    .tp-kpi-card--green .tp-kpi-icon { color: #059669; border: 1.5px solid #A7F3D0; }
+    .tp-kpi-card--amber .tp-kpi-icon { color: #D97706; border: 1.5px solid #FDE68A; }
+    .tp-kpi-card--purple .tp-kpi-icon { color: #7C3AED; border: 1.5px solid #DDD6FE; }
+
+    .tp-kpi-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 0.15rem;
+    }
+
+    .tp-kpi-val {
+        font-size: 1.45rem;
         font-weight: 800;
-        color: #06523A;
+        color: #0F172A;
         line-height: 1.1;
     }
 
-    /* Tabel Riwayat Evaluasi */
-    .tp-table-head {
-        padding: 1.1rem 1.35rem;
-        border-bottom: 1px solid #E8F0EB;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 0.75rem;
+    .tp-kpi-val small {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #475569;
+        margin-left: 2px;
     }
 
+    /* Tab Navigasi */
+    .tp-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        align-items: center;
+    }
+
+    .tp-tab-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.58rem 1.15rem;
+        border-radius: 10px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        text-decoration: none;
+        border: 1px solid #D5E2DA;
+        background: #FFFFFF;
+        color: #243B30;
+        cursor: pointer;
+        transition: all 0.15s ease;
+    }
+
+    .tp-tab-btn:hover {
+        border-color: #0B6E4F;
+        color: #0B6E4F;
+    }
+
+    .tp-tab-btn.active {
+        background: #0B6E4F;
+        border-color: #0B6E4F;
+        color: #FFFFFF;
+        box-shadow: 0 3px 10px rgba(11, 110, 79, 0.22);
+    }
+
+    /* Card Konten */
+    .tp-card {
+        background: #FFFFFF;
+        border: 1px solid #DFEBE4;
+        border-radius: 16px;
+        padding: 1.25rem 1.35rem;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .tp-card-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.85rem;
+        margin-bottom: 1rem;
+    }
+
+    .tp-card-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #102A1E;
+        margin: 0;
+    }
+
+    .tp-card-title i {
+        color: #0B6E4F;
+    }
+
+    /* Empty State Ringkas (sesuai gambar referensi) */
+    .tp-empty-state {
+        text-align: center;
+        padding: 2.35rem 1rem;
+    }
+
+    .tp-empty-title {
+        font-size: 1.08rem;
+        font-weight: 800;
+        color: #0F172A;
+        margin: 0.85rem 0 0.25rem;
+    }
+
+    .tp-empty-sub {
+        font-size: 0.86rem;
+        color: #64748B;
+        margin: 0;
+    }
+
+    /* Filter Bar Riwayat */
+    .tp-filter-form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .tp-search-box {
+        position: relative;
+        min-width: 220px;
+    }
+
+    .tp-search-box i {
+        position: absolute;
+        left: 11px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #64748B;
+        font-size: 0.86rem;
+    }
+
+    .tp-search-box input {
+        padding-left: 32px;
+        border-radius: 10px;
+        border: 1px solid #D5E2DA;
+        font-size: 0.84rem;
+        height: 36px;
+    }
+
+    .tp-filter-select {
+        border-radius: 10px;
+        border: 1px solid #D5E2DA;
+        font-size: 0.84rem;
+        height: 36px;
+        min-width: 155px;
+    }
+
+    /* Tabel Bersih & Nyaman Dibaca */
     .tp-table-wrap {
         width: 100%;
         overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
+        border-radius: 12px;
+        border: 1px solid #E5EFE9;
     }
 
     .tp-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.84rem;
         margin: 0;
+        font-size: 0.86rem;
     }
 
     .tp-table thead th {
-        background: #F4F9F6;
-        color: #264837;
+        background: #EEF8F2;
+        color: #0B5D3F;
         font-weight: 700;
-        font-size: 0.74rem;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        padding: 0.78rem 1.25rem;
-        border-bottom: 1px solid #DFECE4;
+        font-size: 0.8rem;
+        padding: 0.78rem 0.9rem;
+        border-bottom: 1px solid #D7EAE0;
         white-space: nowrap;
+        text-align: left;
     }
 
     .tp-table tbody td {
-        padding: 0.92rem 1.25rem;
-        vertical-align: middle;
+        padding: 0.82rem 0.9rem;
         border-bottom: 1px solid #EEF4F0;
-        color: #1A2F24;
+        color: #1E293B;
+        vertical-align: middle;
     }
 
     .tp-table tbody tr:last-child td {
@@ -288,58 +300,117 @@
     }
 
     .tp-table tbody tr:hover td {
-        background: #FAFCFB;
+        background: #F9FCFA;
     }
 
-    .tp-detail-link {
+    .tp-level-pill {
+        display: inline-block;
+        padding: 0.28rem 0.65rem;
+        border-radius: 8px;
+        background: #ECFDF5;
+        border: 1px solid #B7EAD2;
+        color: #065F46;
+        font-size: 0.78rem;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .tp-btn-detail {
         display: inline-flex;
         align-items: center;
-        gap: 0.3rem;
-        font-size: 0.8rem;
-        font-weight: 700;
-        color: #06523A;
-        text-decoration: none;
-        padding: 0.3rem 0.65rem;
+        gap: 0.35rem;
+        padding: 0.36rem 0.78rem;
         border-radius: 8px;
-        border: 1px solid #D5E4DC;
+        border: 1px solid #CBD8D1;
         background: #FFFFFF;
-        transition: all 0.15s ease;
+        color: #102A1E;
+        font-size: 0.79rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.14s ease;
     }
 
-    .tp-detail-link:hover {
-        border-color: #097A4A;
-        background: #F3FAF6;
-        color: #06523A;
+    .tp-btn-detail:hover {
+        border-color: #0B6E4F;
+        color: #0B6E4F;
+        background: #F4FBF7;
     }
 
-    @media (max-width: 991.98px) {
-        .tp-split {
-            grid-template-columns: 1fr;
-            min-height: 0;
+    /* Blok Detail di Modal */
+    .tp-detail-section {
+        border: 1px solid #E2ECE6;
+        border-radius: 12px;
+        padding: 1rem 1.1rem;
+        background: #FFFFFF;
+        margin-bottom: 0.95rem;
+    }
+
+    .tp-detail-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .tp-detail-sec-title {
+        font-size: 0.84rem;
+        font-weight: 800;
+        color: #0B5D3F;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .tp-info-kv {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem 1rem;
+    }
+
+    .tp-kv-label {
+        font-size: 0.74rem;
+        color: #64748B;
+        font-weight: 600;
+    }
+
+    .tp-kv-val {
+        font-size: 0.88rem;
+        color: #0F172A;
+        font-weight: 700;
+    }
+
+    @media (max-width: 1199.98px) {
+        .tp-kpi-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .tp-card {
+            padding: 1rem;
         }
 
-        .tp-pane-left {
-            border-right: none;
-            border-bottom: 1px solid #E8F0EB;
+        .tp-filter-form {
+            width: 100%;
+        }
+
+        .tp-search-box,
+        .tp-filter-select {
+            flex: 1 1 100%;
+            min-width: 0;
         }
     }
 
     @media (max-width: 575.98px) {
-        .own-page-head,
-        .tp-pane-head,
-        .tp-pane-body,
-        .tp-table-head {
-            padding-left: 1.05rem;
-            padding-right: 1.05rem;
-        }
-
-        .tp-meta-grid {
+        .tp-kpi-grid {
             grid-template-columns: 1fr;
         }
-
-        .tp-inline-stats {
-            width: 100%;
-            justify-content: space-between;
+        .tp-info-kv {
+            grid-template-columns: 1fr;
+        }
+        .tp-filter-form .btn {
+            flex: 1 1 auto;
         }
     }
 </style>
@@ -348,241 +419,287 @@
 @section('content')
     @php
         $kategoriOptions = $levels->pluck('jenis_kelas')->unique()->values();
-        $levelOptions = $levels->pluck('nama_level')->unique()->values();
+        $levelNameOptions = $levels->pluck('nama_level')->unique()->values();
+        $selectedId = $selectedItem ? (int) $selectedItem['pendaftaran']->id : null;
+        $statusFilterOptions = [
+            'Menunggu Penawaran Jadwal',
+            'Menunggu Konfirmasi Siswa',
+            'Konfirmasi 48 Jam Dibuka',
+            'Menunggu Pembayaran DP',
+            'Menunggu Verifikasi DP',
+            'Masuk Waiting List',
+            'Sudah Ditempatkan',
+            'Menunggu Pembukaan Kelas',
+            'Dibatalkan Siswa',
+            'Kedaluwarsa',
+        ];
     @endphp
 
-    <div class="own-page-wrap">
-        <!-- 1. Header Bersih + Ringkasan Inline -->
-        <header class="own-page-head">
-            <div>
-                <h1 class="own-page-title">Tes &amp; Penempatan Siswa</h1>
-                <p class="own-page-sub">
-                    Evaluasi hasil tes penempatan dan tetapkan kategori kelas serta level bagi calon siswa yang pernah kursus sebelumnya.
-                </p>
-            </div>
-            <div class="tp-inline-stats" aria-label="Ringkasan Evaluasi Tes Penempatan">
-                <div class="tp-inline-stat">
-                    <span class="tp-inline-stat-label">Belum Dievaluasi</span>
-                    <span class="tp-inline-stat-val {{ $pendingCandidates->count() > 0 ? 'is-amber' : '' }}">{{ $pendingCandidates->count() }}</span>
+    <div class="tp-wrap">
+        <!-- 1. HEADER HALAMAN -->
+        <section class="tp-header" aria-label="Header Tes dan Penempatan Siswa">
+            <div class="tp-header-main">
+                <div class="tp-header-icon" aria-hidden="true">
+                    <i class="bi bi-clipboard2-check"></i>
                 </div>
-                <div class="tp-inline-stat">
-                    <span class="tp-inline-stat-label">Sudah Dievaluasi Owner</span>
-                    <span class="tp-inline-stat-val">{{ $evaluatedCandidates->count() }}</span>
-                </div>
-            </div>
-        </header>
-
-        @include('partials.flash-alerts')
-
-        <!-- 2. Panel Kerja Split-View (Daftar Kiri & Detail/Form Kanan) -->
-        <section class="own-panel" aria-label="Evaluasi Calon Siswa Pernah Kursus">
-            <div class="tp-split">
-                <!-- Kiri: Daftar Menunggu Evaluasi -->
-                <div class="tp-pane-left">
-                    <div class="tp-pane-head">
-                        <h2 class="tp-pane-title">Menunggu Evaluasi ({{ $pendingCandidates->count() }})</h2>
-                    </div>
-
-                    @if($pendingCandidates->isEmpty())
-                        <div class="text-center text-iec-muted px-4 py-5" style="font-size: 0.86rem;">
-                            <i class="bi bi-check-circle d-block fs-3 text-success mb-2" aria-hidden="true"></i>
-                            Semua calon siswa dengan riwayat <strong>Pernah</strong> kursus sudah selesai dievaluasi.
-                        </div>
-                    @else
-                        <div class="tp-candidate-list">
-                            @foreach($pendingCandidates as $item)
-                                @php
-                                    $p = $item['pendaftaran'];
-                                    $t = $item['tes'];
-                                    $isSelected = $selectedItem && (int) $selectedItem['pendaftaran']->id === (int) $p->id;
-                                @endphp
-                                <a href="{{ route('owner.tes-penempatan', ['pendaftaran_id' => $p->id]) }}" class="tp-candidate-row {{ $isSelected ? 'is-selected' : '' }}">
-                                    <div class="min-w-0">
-                                        <div class="tp-candidate-name">{{ $p->siswa ? $p->siswa->nama : 'Siswa #' . $p->siswa_id }}</div>
-                                        <div class="tp-candidate-meta">
-                                            {{ $p->jenjang_pendidikan }} &bull; {{ $p->jadwal ? $p->jadwal->deskripsi : 'Belum ada jadwal' }}
-                                        </div>
-                                    </div>
-                                    @if($t && $t->total_nilai !== null)
-                                        <span class="tp-score-pill">Nilai: {{ rtrim(rtrim((string) $t->total_nilai, '0'), '.') }}</span>
-                                    @else
-                                        <span class="tp-pending-pill">Belum Dinilai</span>
-                                    @endif
-                                </a>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-
-                <!-- Kanan: Detail Siswa & Formulir Keputusan Owner -->
-                <div class="tp-pane-right">
-                    <div class="tp-pane-head">
-                        <h2 class="tp-pane-title">Detail Siswa &amp; Keputusan Penempatan</h2>
-                    </div>
-
-                    <div class="tp-pane-body">
-                        @if(!$selectedItem)
-                            <div class="text-center text-iec-muted py-5" style="font-size: 0.88rem;">
-                                <i class="bi bi-person-lines-fill d-block fs-2 mb-2" aria-hidden="true"></i>
-                                Pilih calon siswa dari daftar di sebelah kiri atau dari tabel riwayat di bawah untuk melihat detail dan menentukan kategori kelas serta levelnya.
-                            </div>
-                        @else
-                            @php
-                                $sp = $selectedItem['pendaftaran'];
-                                $st = $selectedItem['tes'];
-                                $currentJenis = old('jenis_kelas', $st?->level?->jenis_kelas ?? $sp->level?->jenis_kelas ?? '');
-                                $currentLevel = old('nama_level', $st?->level?->nama_level ?? $sp->level?->nama_level ?? '');
-                            @endphp
-
-                            <!-- Detail Metadata Datar + Nilai Tercatat (Jika Ada) -->
-                            <div class="tp-meta-bar">
-                                <div class="tp-meta-grid">
-                                    <div>
-                                        <div class="tp-meta-label">Nama Siswa</div>
-                                        <div class="tp-meta-val">{{ $sp->siswa ? $sp->siswa->nama : '-' }}</div>
-                                    </div>
-                                    <div>
-                                        <div class="tp-meta-label">Jenjang Pendidikan</div>
-                                        <div class="tp-meta-val">{{ $sp->jenjang_pendidikan }}</div>
-                                    </div>
-                                    <div>
-                                        <div class="tp-meta-label">Nomor WhatsApp</div>
-                                        <div class="tp-meta-val">{{ $sp->siswa ? $sp->siswa->no_whatsapp : '-' }}</div>
-                                    </div>
-                                    <div>
-                                        <div class="tp-meta-label">Riwayat Kursus</div>
-                                        <div class="tp-meta-val">{{ $sp->riwayat_kursus }}</div>
-                                    </div>
-                                    <div style="grid-column: 1 / -1;">
-                                        <div class="tp-meta-label">Preferensi Jadwal Awal Siswa</div>
-                                        <div class="tp-meta-val text-iec">{{ $sp->jadwal ? $sp->jadwal->deskripsi : 'Belum memilih jadwal' }}</div>
-                                    </div>
-                                </div>
-
-                                @if($st && ($st->total_nilai !== null || !empty($st->komponen_nilai)))
-                                    <div class="tp-recorded-score">
-                                        <div class="tp-meta-label text-success">Nilai Tes Tercatat</div>
-                                        @if($st->total_nilai !== null)
-                                            <div class="tp-recorded-score-num">
-                                                {{ rtrim(rtrim((string) $st->total_nilai, '0'), '.') }}
-                                            </div>
-                                        @endif
-                                        @if(!empty($st->komponen_nilai) && is_array($st->komponen_nilai))
-                                            <div class="text-iec-muted mt-1" style="font-size: 0.76rem;">
-                                                @foreach($st->komponen_nilai as $komp)
-                                                    <div>{{ $komp['nama'] ?? 'Komponen' }}: <strong>{{ $komp['nilai'] ?? '-' }}</strong></div>
-                                                @endforeach
-                                            </div>
-                                        @endif
-                                    </div>
-                                @endif
-                            </div>
-
-                            <!-- Formulir Evaluasi Owner (Backend Eksisting) -->
-                            <form action="{{ route('owner.tes-penempatan.simpan', $sp->id) }}" method="POST">
-                                @csrf
-                                <div class="row g-3 mb-3">
-                                    <div class="col-md-6">
-                                        <label for="jenis_kelas" class="form-label iec-label">Kategori Kelas <span class="text-danger">*</span></label>
-                                        <select id="jenis_kelas" name="jenis_kelas" class="form-select iec-select" required>
-                                            <option value="">-- Pilih Kategori Kelas --</option>
-                                            @foreach($kategoriOptions as $kat)
-                                                <option value="{{ $kat }}" {{ $currentJenis === $kat ? 'selected' : '' }}>{{ $kat }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="nama_level" class="form-label iec-label">Level <span class="text-danger">*</span></label>
-                                        <select id="nama_level" name="nama_level" class="form-select iec-select" required>
-                                            <option value="">-- Pilih Level --</option>
-                                            @foreach($levelOptions as $lvl)
-                                                <option value="{{ $lvl }}" {{ $currentLevel === $lvl ? 'selected' : '' }}>{{ $lvl }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="total_nilai" class="form-label iec-label">Nilai Tes (opsional)</label>
-                                        <input
-                                            type="number"
-                                            step="0.01"
-                                            min="0"
-                                            max="100"
-                                            id="total_nilai"
-                                            name="total_nilai"
-                                            class="form-control iec-input"
-                                            value="{{ old('total_nilai', $st?->total_nilai) }}"
-                                            placeholder="Contoh: 75 (opsional)"
-                                        >
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label for="catatan_owner" class="form-label iec-label">Catatan Evaluasi (opsional)</label>
-                                        <input
-                                            type="text"
-                                            id="catatan_owner"
-                                            name="catatan_owner"
-                                            class="form-control iec-input"
-                                            value="{{ old('catatan_owner', $st?->catatan_owner) }}"
-                                            placeholder="Catatan singkat hasil tes"
-                                        >
-                                    </div>
-                                </div>
-
-                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-3 border-top">
-                                    <span class="text-iec-muted" style="font-size: 0.79rem;">
-                                        Kategori &amp; level langsung diterapkan ke akun siswa dan pantauan Admin.
-                                    </span>
-                                    <button type="submit" class="btn btn-iec px-4">
-                                        <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Simpan Keputusan Penempatan
-                                    </button>
-                                </div>
-                            </form>
-                        @endif
-                    </div>
+                <div>
+                    <h1 class="tp-title">Tes &amp; Penempatan Siswa</h1>
+                    <p class="tp-subtitle">Evaluasi hasil tes dan penetapan kategori kelas serta level bagi siswa yang pernah kursus sebelumnya.</p>
                 </div>
             </div>
         </section>
 
-        <!-- 3. Tabel Riwayat Evaluasi Siswa Pernah Kursus -->
-        <section class="own-panel" aria-label="Riwayat Evaluasi Siswa Pernah Kursus">
-            <div class="tp-table-head">
-                <h2 class="tp-pane-title">Riwayat Evaluasi Siswa Pernah Kursus ({{ $evaluatedCandidates->count() }})</h2>
+        @include('partials.flash-alerts')
+
+        @if($errors->has('tes'))
+            <div class="alert alert-danger rounded-3 border-0 shadow-sm mb-0" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ $errors->first('tes') }}
             </div>
+        @endif
+        @if($errors->has('whatsapp'))
+            <div class="alert alert-warning rounded-3 border-0 shadow-sm mb-0" role="alert">
+                <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>{{ $errors->first('whatsapp') }}
+            </div>
+        @endif
+
+        <!-- 2. RINGKASAN EVALUASI (4 KARTU REAL DATABASE) -->
+        <section class="tp-kpi-grid" aria-label="Ringkasan Evaluasi Tes Penempatan">
+            <div class="tp-kpi-card tp-kpi-card--blue">
+                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="tp-kpi-label">Belum Dievaluasi</div>
+                    <div class="tp-kpi-val">{{ $belumDievaluasiCount }} <small>siswa</small></div>
+                </div>
+            </div>
+
+            <div class="tp-kpi-card tp-kpi-card--green">
+                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-check-circle"></i></div>
+                <div>
+                    <div class="tp-kpi-label">Sudah Dievaluasi</div>
+                    <div class="tp-kpi-val">{{ $sudahDievaluasiCount }} <small>siswa</small></div>
+                </div>
+            </div>
+
+            <div class="tp-kpi-card tp-kpi-card--amber">
+                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                    <div class="tp-kpi-label">Menunggu Konfirmasi</div>
+                    <div class="tp-kpi-val">{{ $menungguKonfirmasiCount }} <small>siswa</small></div>
+                </div>
+            </div>
+
+            <div class="tp-kpi-card tp-kpi-card--purple">
+                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-check2-circle"></i></div>
+                <div>
+                    <div class="tp-kpi-label">Selesai Penawaran</div>
+                    <div class="tp-kpi-val">{{ $selesaiPenawaranCount }} <small>siswa</small></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. NAVIGASI TAB -->
+        <nav class="tp-tabs" aria-label="Tab Tes Penempatan">
+            <a href="#section-menunggu-evaluasi"
+               class="tp-tab-btn {{ $activeTab === 'menunggu' ? 'active' : '' }}"
+               data-tp-tab="menunggu">
+                <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+                <span>Menunggu Evaluasi ({{ $belumDievaluasiCount }})</span>
+            </a>
+            <a href="#section-riwayat-evaluasi"
+               class="tp-tab-btn {{ $activeTab === 'riwayat' ? 'active' : '' }}"
+               data-tp-tab="riwayat">
+                <i class="bi bi-clock-history" aria-hidden="true"></i>
+                <span>Riwayat Evaluasi ({{ $sudahDievaluasiCount }})</span>
+            </a>
+        </nav>
+
+        <!-- 4. DAFTAR SISWA YANG MENUNGGU EVALUASI (RINGKAS & BERSIH) -->
+        <section id="section-menunggu-evaluasi" class="tp-card" aria-label="Daftar Siswa Menunggu Evaluasi">
+            @if($pendingCandidates->isEmpty())
+                <div class="tp-empty-state">
+                    <svg width="86" height="78" viewBox="0 0 86 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <circle cx="43" cy="39" r="34" fill="#ECFDF5"/>
+                        <rect x="26" y="16" width="34" height="44" rx="6" fill="#FFFFFF" stroke="#B7EAD2" stroke-width="2"/>
+                        <rect x="35" y="12" width="16" height="8" rx="3" fill="#0B6E4F"/>
+                        <path d="M33 30H53M33 38H48M33 46H44" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="56" cy="54" r="11" fill="#0B6E4F"/>
+                        <path d="M51.5 54L54.5 57L61 50.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <h2 class="tp-empty-title">Belum ada siswa yang perlu dievaluasi.</h2>
+                    <p class="tp-empty-sub">Semua calon siswa yang pernah kursus sudah selesai dievaluasi.</p>
+                </div>
+            @else
+                <div class="tp-card-head">
+                    <h2 class="tp-card-title">
+                        <i class="bi bi-list-check" aria-hidden="true"></i>
+                        <span>Daftar Siswa Menunggu Evaluasi ({{ $belumDievaluasiCount }})</span>
+                    </h2>
+                </div>
+                <div class="tp-table-wrap">
+                    <table class="tp-table">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Siswa</th>
+                                <th>Jenjang Pendidikan</th>
+                                <th>Nilai Tes</th>
+                                <th>Status Evaluasi</th>
+                                <th class="text-end">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($pendingCandidates as $idx => $item)
+                                @php
+                                    $p = $item['pendaftaran'];
+                                    $tes = $item['tes'];
+                                @endphp
+                                <tr>
+                                    <td>{{ $idx + 1 }}</td>
+                                    <td class="fw-bold text-dark">{{ $p->siswa ? $p->siswa->nama : '-' }}</td>
+                                    <td>{{ $p->jenjang_pendidikan ?: '-' }}</td>
+                                    <td>
+                                        @if($tes && $tes->total_nilai !== null)
+                                            <span class="fw-bold">{{ number_format((float) $tes->total_nilai, 2) }}</span>
+                                        @else
+                                            <span class="text-muted">Belum diinput</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        @include('partials.status-badge', ['status' => 'Belum Dievaluasi', 'tone' => 'yellow', 'size' => 'sm'])
+                                    </td>
+                                    <td class="text-end">
+                                        <button type="button"
+                                                class="btn btn-sm btn-iec rounded-pill px-3 fw-semibold"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#modalDetailTes{{ $p->id }}">
+                                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Evaluasi / Detail
+                                        </button>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </section>
+
+        <!-- 5. RIWAYAT EVALUASI SISWA PERNAH KURSUS -->
+        <section id="section-riwayat-evaluasi" class="tp-card" aria-label="Riwayat Evaluasi Siswa Pernah Kursus">
+            <div class="tp-card-head">
+                <h2 class="tp-card-title">
+                    <i class="bi bi-clock-history" aria-hidden="true"></i>
+                    <span>Riwayat Evaluasi Siswa Pernah Kursus</span>
+                </h2>
+
+                <form action="{{ route('owner.tes-penempatan') }}" method="GET" class="tp-filter-form">
+                    <input type="hidden" name="tab" value="riwayat">
+                    <div class="tp-search-box">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="text"
+                               name="q"
+                               value="{{ $search }}"
+                               class="form-control"
+                               placeholder="Cari nama siswa...">
+                    </div>
+                    <select name="status" class="form-select tp-filter-select" aria-label="Filter Status Penawaran">
+                        <option value="">Semua Status</option>
+                        @foreach($statusFilterOptions as $optStatus)
+                            <option value="{{ $optStatus }}" {{ $statusFilter === $optStatus ? 'selected' : '' }}>
+                                {{ $optStatus }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="btn btn-sm btn-iec rounded-3 px-3" style="height: 36px;">Terapkan</button>
+                    @if($search !== '' || $statusFilter !== '')
+                        <a href="{{ route('owner.tes-penempatan') }}" class="btn btn-sm btn-outline-secondary rounded-3 px-2" style="height: 36px; line-height: 24px;">Reset</a>
+                    @endif
+                </form>
+            </div>
+
             <div class="tp-table-wrap">
                 <table class="tp-table">
                     <thead>
                         <tr>
+                            <th>No</th>
                             <th>Nama Siswa</th>
                             <th>Jenjang</th>
                             <th>Nilai Tes</th>
-                            <th>Kategori &amp; Level Ditetapkan</th>
-                            <th>Status Penempatan</th>
+                            <th>Jadwal Pilihan Awal</th>
+                            <th>Hasil Penempatan</th>
+                            <th>Status Penawaran</th>
+                            <th>Tgl Evaluasi</th>
                             <th class="text-end">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse($evaluatedCandidates as $ev)
+                        @forelse($filteredEvaluatedCandidates as $idx => $item)
                             @php
-                                $ep = $ev['pendaftaran'];
-                                $et = $ev['tes'];
-                                $evLevel = $et && $et->level ? trim($et->level->jenis_kelas . ' ' . $et->level->nama_level) : ($ep->level ? trim($ep->level->jenis_kelas . ' ' . $ep->level->nama_level) : '-');
-                                $evStatus = \App\Models\Pendaftaran::legacyStatusForAlur((string) ($ep->status_alur ?? '')) ?: ($ep->status ?? '-');
+                                $p = $item['pendaftaran'];
+                                $tes = $item['tes'];
+                                $lvl = $item['target_level'];
+                                $jdwAwal = $item['jadwal_awal'];
                             @endphp
                             <tr>
-                                <td class="fw-semibold text-dark">{{ $ep->siswa ? $ep->siswa->nama : '-' }}</td>
-                                <td>{{ $ep->jenjang_pendidikan }}</td>
-                                <td>{{ $et && $et->total_nilai !== null ? rtrim(rtrim((string) $et->total_nilai, '0'), '.') : '—' }}</td>
-                                <td class="fw-semibold text-iec">{{ $evLevel }}</td>
-                                <td>@include('partials.status-badge', ['status' => $evStatus, 'size' => 'sm'])</td>
+                                <td>{{ $idx + 1 }}</td>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ $p->siswa ? $p->siswa->nama : '-' }}</div>
+                                    <div class="text-muted" style="font-size: 0.74rem;">{{ $p->riwayat_kursus }}</div>
+                                </td>
+                                <td>{{ $p->jenjang_pendidikan ?: '-' }}</td>
+                                <td class="fw-semibold">
+                                    {{ ($tes && $tes->total_nilai !== null) ? number_format((float) $tes->total_nilai, 2) : '-' }}
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-start gap-1">
+                                        <i class="bi bi-calendar3 text-muted mt-1" style="font-size: 0.78rem;" aria-hidden="true"></i>
+                                        <span>{{ $jdwAwal ? $jdwAwal->deskripsi : '-' }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    @if($lvl)
+                                        <span class="tp-level-pill">{{ $lvl->jenis_kelas }} {{ $lvl->nama_level }}</span>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @include('partials.status-badge', [
+                                        'status' => $item['offer_status_label'],
+                                        'tone' => $item['offer_status_tone'],
+                                        'size' => 'sm',
+                                    ])
+                                    @php $rowWa = $item['latest_wa'] ?? null; @endphp
+                                    <div class="text-muted mt-1" style="font-size: 0.72rem;">
+                                        <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>
+                                        WA:
+                                        @if(!$rowWa)
+                                            <span>Belum dikirim</span>
+                                        @elseif($rowWa->status_pengiriman === \App\Models\WhatsappNotification::STATUS_GAGAL)
+                                            <span class="text-danger fw-semibold">Gagal</span>
+                                        @elseif(in_array($rowWa->status_pengiriman, [\App\Models\WhatsappNotification::STATUS_TERKIRIM, \App\Models\WhatsappNotification::STATUS_DITERIMA, \App\Models\WhatsappNotification::STATUS_DIBACA], true))
+                                            <span class="text-success fw-semibold">{{ $rowWa->status_pengiriman }}</span>
+                                        @else
+                                            <span>{{ $rowWa->status_pengiriman }}</span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="text-nowrap">
+                                    {{ ($tes && $tes->dinilai_at) ? $tes->dinilai_at->timezone('Asia/Makassar')->format('d M Y') : '-' }}
+                                </td>
                                 <td class="text-end">
-                                    <a href="{{ route('owner.tes-penempatan', ['pendaftaran_id' => $ep->id]) }}" class="tp-detail-link">
-                                        Lihat Detail
-                                    </a>
+                                    <button type="button"
+                                            class="tp-btn-detail"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalDetailTes{{ $p->id }}">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                        <span>Lihat Detail</span>
+                                    </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="text-center text-iec-muted py-4">
-                                    Belum ada siswa pernah kursus yang selesai dievaluasi.
+                                <td colspan="9" class="text-center py-4 text-muted">
+                                    Belum ada riwayat evaluasi siswa yang sesuai filter.
                                 </td>
                             </tr>
                         @endforelse
@@ -591,4 +708,361 @@
             </div>
         </section>
     </div>
+
+    <!-- 6. MODAL DETAIL & KEPUTUSAN PENEMPATAN (TERSTRUKTUR PER SISWA) -->
+    @foreach($allPriorStudents as $item)
+        @php
+            $p = $item['pendaftaran'];
+            $tes = $item['tes'];
+            $lvl = $item['target_level'];
+            $jdwAwal = $item['jadwal_awal'];
+            $isEval = $item['is_evaluated'];
+            $acceptingClass = $item['accepting_initial_class'];
+            $altClasses = $item['alternative_classes'];
+            $paySummary = $item['payment_summary'];
+            $offersHistory = $item['offers_history'];
+            $selectedJenis = old('jenis_kelas', $lvl?->jenis_kelas ?? '');
+            $selectedNamaLevel = old('nama_level', $lvl?->nama_level ?? '');
+            $hasAcceptedOrLater = in_array($item['stage_bucket'], ['selesai_penawaran'], true)
+                && !in_array($item['offer_status_label'], ['Dibatalkan Siswa', 'Kedaluwarsa', 'Tidak Berminat'], true);
+        @endphp
+        <div class="modal fade" id="modalDetailTes{{ $p->id }}" tabindex="-1" aria-labelledby="modalLabelTes{{ $p->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                <div class="modal-content border-0 shadow-lg rounded-4">
+                    <div class="modal-header bg-light border-bottom px-4 py-3">
+                        <div>
+                            <h2 class="modal-title fs-5 fw-bold text-dark mb-0" id="modalLabelTes{{ $p->id }}">
+                                Detail Evaluasi &amp; Penempatan — {{ $p->siswa ? $p->siswa->nama : '-' }}
+                            </h2>
+                            @php
+                                $jenjangNorm = \App\Models\Kelas::normalizeJenjangGroup($p->jenjang_pendidikan);
+                            @endphp
+                            <div class="text-muted small">
+                                {{ $p->jenjang_pendidikan ?: '-' }}@if($jenjangNorm && $jenjangNorm !== $p->jenjang_pendidikan) (Kelompok {{ $jenjangNorm }})@endif &bull; {{ $p->riwayat_kursus }}
+                                &bull; @include('partials.status-badge', ['status' => $item['offer_status_label'], 'tone' => $item['offer_status_tone'], 'size' => 'sm'])
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+
+                    <div class="modal-body p-4" style="background: #F8FBFA;">
+                        <!-- Bagian A: Identitas & Hasil Tes -->
+                        <div class="tp-detail-section">
+                            <div class="tp-detail-sec-title">
+                                <i class="bi bi-person-vcard" aria-hidden="true"></i>
+                                <span>1. Identitas Siswa &amp; Preferensi Awal</span>
+                            </div>
+                            <div class="tp-info-kv">
+                                <div>
+                                    <div class="tp-kv-label">Nama Lengkap &amp; WhatsApp</div>
+                                    <div class="tp-kv-val">{{ $p->siswa?->nama ?? '-' }} ({{ $p->siswa?->no_whatsapp ?? '-' }})</div>
+                                </div>
+                                <div>
+                                    <div class="tp-kv-label">Jenjang &amp; Riwayat Kursus</div>
+                                    <div class="tp-kv-val">{{ $p->jenjang_pendidikan ?: '-' }}@if($jenjangNorm && $jenjangNorm !== $p->jenjang_pendidikan) <span class="text-muted fw-normal small">(Kelompok {{ $jenjangNorm }})</span>@endif &bull; {{ $p->riwayat_kursus }}</div>
+                                </div>
+                                <div>
+                                    <div class="tp-kv-label">Jadwal Pilihan Awal Siswa</div>
+                                    <div class="tp-kv-val text-success">{{ $jdwAwal ? $jdwAwal->deskripsi : '-' }}</div>
+                                </div>
+                                <div>
+                                    <div class="tp-kv-label">Tanggal &amp; Nilai Tes</div>
+                                    <div class="tp-kv-val">
+                                        {{ ($tes && $tes->total_nilai !== null) ? number_format((float) $tes->total_nilai, 2) : 'Belum diinput' }}
+                                        @if($tes && $tes->dinilai_at)
+                                            <span class="text-muted fw-normal small">({{ $tes->dinilai_at->timezone('Asia/Makassar')->format('d M Y H.i') }})</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bagian B: Keputusan Penempatan Owner -->
+                        <div class="tp-detail-section">
+                            <div class="tp-detail-sec-title">
+                                <i class="bi bi-award" aria-hidden="true"></i>
+                                <span>2. Keputusan Penempatan Owner (Kategori &amp; Level)</span>
+                            </div>
+                            <form action="{{ route('owner.tes-penempatan.simpan', $p->id) }}" method="POST">
+                                @csrf
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label for="jenis_kelas_{{ $p->id }}" class="form-label iec-label">Kategori Kelas <span class="text-danger">*</span></label>
+                                        <select id="jenis_kelas_{{ $p->id }}" name="jenis_kelas" class="form-select iec-select" required {{ $hasAcceptedOrLater ? 'disabled' : '' }}>
+                                            <option value="" disabled {{ $selectedJenis === '' ? 'selected' : '' }}>Pilih kategori</option>
+                                            @foreach($kategoriOptions as $kat)
+                                                <option value="{{ $kat }}" {{ $selectedJenis === $kat ? 'selected' : '' }}>{{ $kat }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="nama_level_{{ $p->id }}" class="form-label iec-label">Level <span class="text-danger">*</span></label>
+                                        <select id="nama_level_{{ $p->id }}" name="nama_level" class="form-select iec-select" required {{ $hasAcceptedOrLater ? 'disabled' : '' }}>
+                                            <option value="" disabled {{ $selectedNamaLevel === '' ? 'selected' : '' }}>Pilih level</option>
+                                            @foreach($levelNameOptions as $nl)
+                                                <option value="{{ $nl }}" {{ $selectedNamaLevel === $nl ? 'selected' : '' }}>{{ $nl }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label for="total_nilai_{{ $p->id }}" class="form-label iec-label">Nilai Tes (0–100)</label>
+                                        <input type="number" step="0.01" min="0" max="100" id="total_nilai_{{ $p->id }}" name="total_nilai"
+                                               value="{{ old('total_nilai', $tes && $tes->total_nilai !== null ? (float) $tes->total_nilai : '') }}"
+                                               class="form-control iec-input" placeholder="Opsional" {{ $hasAcceptedOrLater ? 'disabled' : '' }}>
+                                    </div>
+                                    <div class="col-12">
+                                        <label for="catatan_owner_{{ $p->id }}" class="form-label iec-label">Catatan Evaluasi Owner</label>
+                                        <textarea id="catatan_owner_{{ $p->id }}" name="catatan_owner" rows="2" class="form-control iec-input"
+                                                  placeholder="Catatan kemampuan peserta..." {{ $hasAcceptedOrLater ? 'disabled' : '' }}>{{ old('catatan_owner', $tes?->catatan_owner) }}</textarea>
+                                    </div>
+                                </div>
+
+                                @if(!$hasAcceptedOrLater)
+                                    <div class="mt-3 d-flex justify-content-end">
+                                        <button type="submit" class="btn btn-iec rounded-pill px-4 fw-semibold">
+                                            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Simpan Keputusan Penempatan
+                                        </button>
+                                    </div>
+                                @else
+                                    <div class="small text-muted mt-2">
+                                        <i class="bi bi-lock me-1" aria-hidden="true"></i>Keputusan kategori &amp; level Owner terkunci setelah siswa masuk tahap pembayaran / Waiting List.
+                                    </div>
+                                @endif
+                            </form>
+                        </div>
+
+                        <!-- Bagian C: Pemeriksaan Ketersediaan Jadwal & Kirim Penawaran -->
+                        @if($isEval && $lvl)
+                            <div class="tp-detail-section">
+                                <div class="tp-detail-sec-title">
+                                    <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+                                    <span>3. Ketersediaan Jadwal &amp; Pengiriman Penawaran</span>
+                                </div>
+
+                                <div class="p-3 rounded-3 mb-3" style="background: #F4FAF6; border: 1px solid #D5ECE0;">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <div>
+                                            <div class="tp-kv-label">Status Jadwal Pilihan Awal ({{ $lvl->jenis_kelas }} {{ $lvl->nama_level }})</div>
+                                            <div class="tp-kv-val">{{ $jdwAwal ? $jdwAwal->deskripsi : '-' }}</div>
+                                        </div>
+                                        @include('partials.status-badge', [
+                                            'status' => $item['status_jadwal_awal'],
+                                            'tone' => $acceptingClass ? 'green' : 'yellow',
+                                            'size' => 'sm',
+                                        ])
+                                    </div>
+                                </div>
+
+                                @if(in_array($item['stage_bucket'], ['menunggu_penawaran', 'menunggu_konfirmasi'], true))
+                                    @if($acceptingClass)
+                                        <form action="{{ route('owner.tes-penempatan.kirim-penawaran', $p->id) }}" method="POST" class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 rounded-3 border bg-white">
+                                            @csrf
+                                            <input type="hidden" name="mode" value="kirim_kelas">
+                                            <input type="hidden" name="kelas_id" value="{{ $acceptingClass->id }}">
+                                            <div class="small">
+                                                <div class="fw-bold text-success">Kelompok Jadwal Awal Tersedia ({{ $acceptingClass->displayGroupName() }})</div>
+                                                <div class="text-muted">
+                                                    {{ $acceptingClass->nama_guru ? 'Guru: ' . $acceptingClass->nama_guru . ' • ' : '' }}
+                                                    Terisi {{ (int) $acceptingClass->jumlah_siswa }}/{{ min((int) ($acceptingClass->kuota ?? 13), 13) }} siswa
+                                                </div>
+                                            </div>
+                                            <button type="submit" class="btn btn-sm btn-iec rounded-pill px-3 fw-semibold">
+                                                <i class="bi bi-send-check me-1" aria-hidden="true"></i>{{ $item['has_pending_offer'] ? 'Kirim Ulang Penawaran Konfirmasi' : 'Kirim Penawaran & WhatsApp' }}
+                                            </button>
+                                        </form>
+                                    @else
+                                        @if($altClasses->isNotEmpty())
+                                            <form action="{{ route('owner.tes-penempatan.kirim-penawaran', $p->id) }}" method="POST" class="p-3 rounded-3 border bg-white mb-2">
+                                                @csrf
+                                                <input type="hidden" name="mode" value="kirim_kelas">
+                                                <label class="form-label iec-label">Kirim Jadwal Alternatif ({{ $lvl->jenis_kelas }} {{ $lvl->nama_level }})</label>
+                                                <div class="d-flex flex-wrap gap-2">
+                                                    <select name="kelas_id" class="form-select form-select-sm flex-grow-1" required>
+                                                        <option value="" disabled selected>Pilih kelompok jadwal alternatif aktif...</option>
+                                                        @foreach($altClasses as $alt)
+                                                            <option value="{{ $alt->id }}">
+                                                                {{ $alt->displayGroupName() }} &mdash; {{ $alt->jadwal ? $alt->jadwal->deskripsi : '-' }}
+                                                                ({{ $alt->nama_guru ?: 'Guru IEC' }} &bull; Sisa {{ max(0, min((int) ($alt->kuota ?? 13), 13) - (int) $alt->jumlah_siswa) }} slot)
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                    <button type="submit" class="btn btn-sm btn-iec rounded-pill px-3 fw-semibold">
+                                                        <i class="bi bi-send me-1" aria-hidden="true"></i>Kirim Penawaran &amp; WhatsApp
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        @endif
+
+                                        <form action="{{ route('owner.tes-penempatan.kirim-penawaran', $p->id) }}" method="POST" class="p-3 rounded-3 border bg-white d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                            @csrf
+                                            <input type="hidden" name="mode" value="kirim_tidak_tersedia">
+                                            <div class="small text-muted">
+                                                @if($altClasses->isEmpty())
+                                                    Belum ada jadwal alternatif aktif pada level ini. Kirim pemberitahuan agar siswa memilih <strong>Opsi B (Tunggu Kelas Dibuka)</strong> atau <strong>Opsi C (Batalkan)</strong>.
+                                                @else
+                                                    Atau buka langsung pilihan <strong>Opsi B / Opsi C</strong> jika siswa tetap ingin menunggu jadwal pilihan awal.
+                                                @endif
+                                            </div>
+                                            <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                                                <i class="bi bi-bell me-1" aria-hidden="true"></i>Kirim Pemberitahuan &amp; WhatsApp (Opsi B / C)
+                                            </button>
+                                        </form>
+                                    @endif
+                                @else
+                                    <div class="small text-muted">
+                                        Status penawaran saat ini: <strong>{{ $item['offer_status_label'] }}</strong>.
+                                    </div>
+                                @endif
+                            </div>
+                        @endif
+
+                        <!-- Bagian D: Informasi Penawaran, Status Pengiriman WhatsApp & Pembayaran -->
+                        @php
+                            $latestWa = $item['latest_wa'] ?? null;
+                            $waHistory = $item['wa_history'] ?? collect();
+                            $latestOfferRow = $item['latest_offer'] ?? null;
+                            $jadwalAlternatifText = ($latestOfferRow && $latestOfferRow->kelas && $latestOfferRow->kelas->jadwal && (!$jdwAwal || (int) $latestOfferRow->kelas->jadwal->id !== (int) $jdwAwal->id))
+                                ? $latestOfferRow->kelas->jadwal->deskripsi
+                                : (($tes && $tes->jadwalAkhir && (!$jdwAwal || (int) $tes->jadwalAkhir->id !== (int) $jdwAwal->id))
+                                    ? $tes->jadwalAkhir->deskripsi
+                                    : '-');
+                        @endphp
+                        <div class="tp-detail-section">
+                            <div class="tp-detail-sec-title">
+                                <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                                <span>4. Informasi Penawaran &amp; Status Pengiriman WhatsApp</span>
+                            </div>
+
+                            <div class="tp-info-kv mb-3">
+                                <div>
+                                    <div class="tp-kv-label">Nama Siswa &amp; Kategori/Level</div>
+                                    <div class="tp-kv-val">
+                                        {{ $p->siswa?->nama ?? '-' }} &bull;
+                                        {{ $lvl ? ($lvl->jenis_kelas . ' ' . $lvl->nama_level) : 'Belum ditentukan' }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="tp-kv-label">Jadwal Pilihan Awal / Alternatif</div>
+                                    <div class="tp-kv-val">
+                                        {{ $jdwAwal ? $jdwAwal->deskripsi : '-' }}
+                                        @if($jadwalAlternatifText !== '-')
+                                            <div class="text-success small">Alternatif: {{ $jadwalAlternatifText }}</div>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="tp-kv-label">Status Penawaran &amp; Konfirmasi Siswa</div>
+                                    <div class="tp-kv-val">
+                                        {{ $item['offer_status_label'] }}
+                                        <span class="text-muted fw-normal small">({{ $tes?->keputusan_siswa ?? $p->status }})</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="tp-kv-label">Status Pembayaran</div>
+                                    <div class="tp-kv-val">
+                                        {{ $p->status_pembayaran ?: 'Belum Bayar' }}
+                                        @if(($paySummary['total_terverifikasi'] ?? 0) > 0)
+                                            <span class="text-success small">(Terverifikasi Rp {{ number_format((int) $paySummary['total_terverifikasi'], 0, ',', '.') }})</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Status WhatsApp -->
+                            <div class="p-3 rounded-3 border bg-light mb-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                                    <div>
+                                        <div class="tp-kv-label">Pemberitahuan WhatsApp (Fonnte)</div>
+                                        @if($latestWa)
+                                            <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                                                @php
+                                                    $waTone = match($latestWa->status_pengiriman) {
+                                                        \App\Models\WhatsappNotification::STATUS_TERKIRIM,
+                                                        \App\Models\WhatsappNotification::STATUS_DITERIMA,
+                                                        \App\Models\WhatsappNotification::STATUS_DIBACA => 'green',
+                                                        \App\Models\WhatsappNotification::STATUS_GAGAL => 'red',
+                                                        \App\Models\WhatsappNotification::STATUS_DILEWATI => 'gray',
+                                                        default => 'yellow',
+                                                    };
+                                                @endphp
+                                                @include('partials.status-badge', ['status' => $latestWa->status_pengiriman, 'tone' => $waTone, 'size' => 'sm'])
+                                                <span class="text-muted small">
+                                                    Terakhir: {{ ($latestWa->sent_at ?? $latestWa->created_at)?->timezone('Asia/Makassar')->format('d M Y, H.i') ?? '-' }} WITA
+                                                </span>
+                                            </div>
+                                            @if($latestWa->status_pengiriman === \App\Models\WhatsappNotification::STATUS_GAGAL && $latestWa->keterangan_kesalahan)
+                                                <div class="text-danger small mt-1">
+                                                    <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $latestWa->keterangan_kesalahan }}
+                                                </div>
+                                            @elseif($latestWa->status_pengiriman === \App\Models\WhatsappNotification::STATUS_DILEWATI && $latestWa->keterangan_kesalahan)
+                                                <div class="text-muted small mt-1">{{ $latestWa->keterangan_kesalahan }}</div>
+                                            @endif
+                                        @else
+                                            <div class="small text-muted mt-1">Pemberitahuan WhatsApp belum dikirim.</div>
+                                        @endif
+                                    </div>
+
+                                    @if($latestWa && $latestWa->status_pengiriman === \App\Models\WhatsappNotification::STATUS_GAGAL)
+                                        <form action="{{ route('owner.whatsapp.retry', $latestWa->id) }}" method="POST" class="m-0">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">
+                                                <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Coba Kirim Ulang WhatsApp
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </div>
+
+                            @if($offersHistory->isNotEmpty())
+                                <div class="small fw-bold text-dark mb-2">Riwayat Penawaran Jadwal ({{ $offersHistory->count() }})</div>
+                                <div class="d-flex flex-column gap-2">
+                                    @foreach($offersHistory as $off)
+                                        <div class="p-2 px-3 rounded-3 border bg-light d-flex flex-wrap justify-content-between align-items-center gap-2" style="font-size: 0.82rem;">
+                                            <div>
+                                                <span class="fw-bold">#{{ $off->urutan_penawaran }}</span> &bull;
+                                                <span>{{ $off->kelas?->level?->jenis_kelas }} {{ $off->kelas?->level?->nama_level }}</span>
+                                                ({{ $off->kelas?->jadwal?->deskripsi ?? '-' }})
+                                                <div class="text-muted" style="font-size: 0.74rem;">
+                                                    Dikirim: {{ $off->offered_at ? $off->offered_at->timezone('Asia/Makassar')->format('d M Y H.i') : '-' }}
+                                                    @if($off->alasan_penolakan)
+                                                        &bull; Catatan: {{ $off->alasan_penolakan }}
+                                                    @endif
+                                                </div>
+                                            </div>
+                                            <div class="d-flex align-items-center gap-2">
+                                                @include('partials.status-badge', ['status' => $off->status_penawaran, 'size' => 'sm'])
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="small text-muted">Belum ada riwayat penawaran jadwal yang dikirimkan untuk siswa ini.</div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endforeach
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        @if($selectedId)
+            const modalEl = document.getElementById('modalDetailTes{{ $selectedId }}');
+            if (modalEl && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+        @endif
+
+        const tabBtns = document.querySelectorAll('[data-tp-tab]');
+        tabBtns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                tabBtns.forEach(function (b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+            });
+        });
+    })();
+</script>
+@endpush

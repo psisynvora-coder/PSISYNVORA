@@ -69,6 +69,7 @@ class PembayaranLimaKondisiMultiAkunTest extends TestCase
         $this->kelas = Kelas::create([
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMP',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 5,
@@ -143,7 +144,7 @@ class PembayaranLimaKondisiMultiAkunTest extends TestCase
         [$uDpTunai, , $pDpTunai] = $this->makeReadyStudent('pay_dp_tunai', 'Siswa DP Tunai');
         [$uLunasTunai, , $pLunasTunai] = $this->makeReadyStudent('pay_lunas_tunai', 'Siswa Lunas Tunai');
 
-        // KONDISI 1: Belum Bayar — pastikan istilah baru "Pembayaran" & tidak ada "Pembayaran DP" / "Simpan Metode Saja"
+        // KONDISI 1: Belum Bayar â€” pastikan istilah baru "Pembayaran" & tidak ada "Pembayaran DP" / "Simpan Metode Saja"
         $this->actingAs($uDpQris)->get(route('siswa.pembayaran'))
             ->assertOk()
             ->assertSee('Pembayaran Biaya Kursus')
@@ -229,12 +230,9 @@ class PembayaranLimaKondisiMultiAkunTest extends TestCase
         $tx3 = PembayaranTransaksi::where('pendaftaran_id', $pDpQris->id)->latest('id')->first();
         $this->assertSame(3, PembayaranTransaksi::where('pendaftaran_id', $pDpQris->id)->count());
 
-        // 5. Admin selesaikan pemeriksaan awal -> KONDISI 4 (Menunggu Konfirmasi Owner)
-        $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $pDpQris->id), [
-            'keputusan' => 'teruskan_owner',
-            'catatan_pembayaran' => 'Bukti ketiga jelas dan nominal sesuai.',
-            'transaksi_id' => $tx3->id,
-        ])->assertRedirect();
+        // 5. Legacy Kondisi 4 (jika ada transaksi berstatus Menunggu Konfirmasi Owner) tetap tampil dengan badge biru pada halaman siswa, lalu Admin melakukan verifikasi final (Kondisi 5)
+        $tx3->update(['status' => PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER]);
+        $pDpQris->update(['status_pembayaran' => PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER]);
 
         $this->actingAs($uDpQris)->get(route('siswa.pembayaran'))
             ->assertOk()
@@ -242,9 +240,9 @@ class PembayaranLimaKondisiMultiAkunTest extends TestCase
             ->assertDontSee('Pembayaran Terverifikasi')
             ->assertDontSee('Kirim Ulang Bukti Pembayaran');
 
-        // 6. Owner konfirmasi final -> KONDISI 5 (Pembayaran Terverifikasi + Detail + Terima Kasih, tanpa form unggah / QRIS)
-        $this->actingAs($this->owner)->post(route('owner.verifikasi-pembayaran.proses', $pDpQris->id), [
-            'keputusan' => 'konfirmasi',
+        // 6. Admin melakukan verifikasi final -> KONDISI 5 (Pembayaran Terverifikasi + Detail + Terima Kasih, tanpa form unggah / QRIS)
+        $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $pDpQris->id), [
+            'keputusan' => 'valid',
             'catatan_pembayaran' => 'Dana masuk rekening IEC.',
             'transaksi_id' => $tx3->id,
         ])->assertRedirect();
@@ -267,14 +265,8 @@ class PembayaranLimaKondisiMultiAkunTest extends TestCase
 
         $txLunas = PembayaranTransaksi::where('pendaftaran_id', $pLunasQris->id)->latest('id')->first();
         $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $pLunasQris->id), [
-            'keputusan' => 'teruskan_owner',
+            'keputusan' => 'valid',
             'catatan_pembayaran' => 'Lunas QRIS sesuai.',
-            'transaksi_id' => $txLunas->id,
-        ])->assertRedirect();
-
-        $this->actingAs($this->owner)->post(route('owner.verifikasi-pembayaran.proses', $pLunasQris->id), [
-            'keputusan' => 'konfirmasi',
-            'catatan_pembayaran' => 'Dana lunas diterima.',
             'transaksi_id' => $txLunas->id,
         ])->assertRedirect();
 
@@ -341,7 +333,7 @@ class PembayaranLimaKondisiMultiAkunTest extends TestCase
             ->assertSee('Tindakan Pendaftaran')
             ->assertSee('Menunggu Pembayaran')
             ->assertSee('Jadwal alternatif tersedia')
-            ->assertSee('Opsi A — Pilih jadwal aktif lain')
+            ->assertSee('Opsi A — Menerima Jadwal Alternatif dari Owner')
             ->assertSee('Lanjutkan Pembayaran')
             ->assertSee('Ubah Pilihan Pendaftaran');
         $this->assertSame(1, substr_count($resp15->getContent(), 'Lanjutkan Pembayaran'));
@@ -401,11 +393,8 @@ class PembayaranLimaKondisiMultiAkunTest extends TestCase
         // 20. Siswa mencoba mengubah pilihan SETELAH pembayaran terverifikasi -> DITOLAK
         $tx19 = PembayaranTransaksi::where('pendaftaran_id', $p19->id)->latest('id')->first();
         $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $p19->id), [
-            'keputusan' => 'teruskan_owner',
-            'transaksi_id' => $tx19->id,
-        ])->assertRedirect();
-        $this->actingAs($this->owner)->post(route('owner.verifikasi-pembayaran.proses', $p19->id), [
-            'keputusan' => 'konfirmasi',
+            'keputusan' => 'valid',
+            'catatan_pembayaran' => 'Pembayaran DP terverifikasi Admin.',
             'transaksi_id' => $tx19->id,
         ])->assertRedirect();
 

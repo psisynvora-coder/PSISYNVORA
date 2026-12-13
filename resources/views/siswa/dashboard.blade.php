@@ -794,6 +794,7 @@
         // Identitas jenjang pendidikan dinamis dari database (SD, SMP, SMK/SMA, Umum)
         $jenjangRaw = $pendaftaran?->jenjang_pendidikan ?? $siswa?->jenjang_pendidikan ?? null;
         $jenjangLabel = $jenjangRaw ? trim((string) $jenjangRaw) : null;
+        $jenjangGroupLabel = \App\Models\Kelas::normalizeJenjangGroup($jenjangLabel);
 
         $hasPendingOffer = isset($latestOffer) && $latestOffer && $latestOffer->status_penawaran === 'Menunggu Respons Siswa';
         $isOfferClosed = !empty($offerIsClosed);
@@ -912,16 +913,6 @@
                 'cta_label' => 'Konfirmasi Jadwal',
                 'cta_url' => route('siswa.konfirmasi'),
             ];
-        } elseif ($stateKey === 'menunggu_pembayaran' || $statusAlurAktif === \App\Models\Pendaftaran::STATUS_ALUR_MENUNGGU_DP) {
-            $actionCard = [
-                'tone' => 'yellow',
-                'badge' => 'Menunggu Pembayaran',
-                'judul' => 'Lanjutkan pembayaran biaya kursus',
-                'pesan' => 'Jadwal kelasmu sudah siap. Selesaikan pembayaran (Bayar DP ' . $nominalDpFormatted . ' atau Bayar Lunas) untuk masuk Waiting List.',
-                'cta_label' => 'Lihat Pembayaran',
-                'cta_url' => route('siswa.pembayaran'),
-            ];
-            $deadlineChip = $batasDpChip;
         } elseif ($stateKey === 'perlu_perbaikan_pembayaran') {
             $actionCard = [
                 'tone' => 'red',
@@ -940,6 +931,16 @@
                 'cta_label' => null,
                 'cta_url' => null,
             ];
+        } elseif ($stateKey === 'menunggu_pembayaran' || $statusAlurAktif === \App\Models\Pendaftaran::STATUS_ALUR_MENUNGGU_DP) {
+            $actionCard = [
+                'tone' => 'yellow',
+                'badge' => 'Menunggu Pembayaran',
+                'judul' => 'Lanjutkan pembayaran biaya kursus',
+                'pesan' => 'Jadwal kelasmu sudah siap. Selesaikan pembayaran (Bayar DP ' . $nominalDpFormatted . ' atau Bayar Lunas) untuk masuk Waiting List.',
+                'cta_label' => 'Lihat Pembayaran',
+                'cta_url' => route('siswa.pembayaran'),
+            ];
+            $deadlineChip = $batasDpChip;
         } elseif ($isWaitingOpenStrict) {
             $actionCard = [
                 'tone' => 'yellow',
@@ -966,6 +967,15 @@
                 'pesan' => 'Pendaftaran dan konfirmasimu selesai. Pantau detail jadwal belajarmu kapan saja.',
                 'cta_label' => 'Lihat Informasi Kelas',
                 'cta_url' => route('siswa.informasi-kelas'),
+            ];
+        } elseif ($stateKey === 'menunggu_penawaran_jadwal') {
+            $actionCard = [
+                'tone' => 'yellow',
+                'badge' => 'Menunggu Penawaran Jadwal',
+                'judul' => 'Hasil tes ditetapkan — menunggu penawaran jadwal Owner',
+                'pesan' => 'Owner IEC telah menetapkan kategori kelas dan level Anda. Tunggu hingga penawaran jadwal dikirim agar Anda dapat melakukan konfirmasi.',
+                'cta_label' => 'Lihat Status Penawaran',
+                'cta_url' => route('siswa.penawaran-jadwal'),
             ];
         } elseif ($stateKey === 'menunggu_konfirmasi_owner' || (!empty($isAutoLevelBeginner) && !$hasOwnerPlacement && !$isWaitingOpenStrict && !$isWaitingChoice && !$isCancelled && !$isKedaluwarsa && !$isPlaced)) {
             $actionCard = [
@@ -1088,7 +1098,7 @@
                 @if($jenjangLabel)
                     <div class="sd-jenjang-pill">
                         <i class="bi bi-mortarboard-fill" aria-hidden="true"></i>
-                        <span>Jenjang {{ $jenjangLabel }}</span>
+                        <span>Jenjang {{ $jenjangLabel }}@if($jenjangGroupLabel && $jenjangGroupLabel !== $jenjangLabel) (Kelompok {{ $jenjangGroupLabel }})@endif</span>
                     </div>
                 @endif
             </div>
@@ -1313,6 +1323,9 @@
                         <i class="bi bi-book" aria-hidden="true"></i>
                         <span>Informasi Kelas</span>
                     </h2>
+                    @if($jenjangGroupLabel)
+                        <span class="sd-badge-soft me-1">Kelompok {{ $jenjangGroupLabel }}</span>
+                    @endif
                     @if(!empty($isAutoLevelBeginner))
                         <span class="sd-badge-soft">Otomatis</span>
                     @elseif($isPriorAssignedByOwner)

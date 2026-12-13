@@ -1793,3 +1793,47 @@ textarea:focus-visible,
     font-size: 14px;
     margin-bottom: 12px;
 }
+
+/* ==================== EXPO UI/UX RESPONSIVE POLISH ==================== */
+@media (max-width: 767.98px) {
+    .iec-status-badge--sm,
+    .iec-table .iec-status-badge {
+        white-space: normal;
+        text-align: left;
+    }
+
+    .iec-banner {
+        border-radius: 14px;
+    }
+
+    .iec-card,
+    .iec-card-soft {
+        border-radius: 14px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .modal-dialog {
+        margin: 0.75rem auto;
+        max-width: calc(100vw - 1.5rem) !important;
+    }
+
+    .modal-content {
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .modal-body {
+        max-height: calc(100dvh - 175px);
+        overflow-y: auto;
+    }
+
+    .modal-footer {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .modal-footer > .btn {
+        flex: 1 1 auto;
+    }
+}

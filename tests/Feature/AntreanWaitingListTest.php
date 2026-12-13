@@ -24,11 +24,12 @@ class AntreanWaitingListTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
         $kelas = Kelas::create([
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMP',
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 5,

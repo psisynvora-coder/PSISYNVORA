@@ -70,19 +70,19 @@ class PenawaranJadwalSiswaPernahKursusTest extends TestCase
             'hari' => 'Selasa / Kamis / Sabtu',
             'jam_mulai' => '19:00:00',
             'jam_selesai' => '20:30:00',
-            'deskripsi' => 'Selasa / Kamis / Sabtu 19.00–20.30',
+            'deskripsi' => 'Selasa / Kamis / Sabtu 19.00â€“20.30',
         ]);
         $this->jdwAltAktif = Jadwal::create([
             'hari' => 'Senin / Rabu / Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Senin / Rabu / Jumat 15.00–16.30',
+            'deskripsi' => 'Senin / Rabu / Jumat 15.00â€“16.30',
         ]);
         $this->jdwAltDuaBulan = Jadwal::create([
             'hari' => 'Senin / Rabu / Jumat',
             'jam_mulai' => '17:00:00',
             'jam_selesai' => '18:30:00',
-            'deskripsi' => 'Senin / Rabu / Jumat 17.00–18.30',
+            'deskripsi' => 'Senin / Rabu / Jumat 17.00â€“18.30',
         ]);
 
         DB::table('kriteria_saws')->insert([
@@ -149,6 +149,7 @@ class PenawaranJadwalSiswaPernahKursusTest extends TestCase
         Kelas::create([
             'level_id' => $this->lvlConv1->id,
             'jadwal_id' => $this->jdwAltDuaBulan->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Lama',
             'kuota' => 13,
             'jumlah_siswa' => 6,
@@ -185,12 +186,28 @@ class PenawaranJadwalSiswaPernahKursusTest extends TestCase
         ])->assertRedirect(route('owner.tes-penempatan'))->assertSessionHas('success');
 
         $p1->refresh();
-        // WAJIB: status BUKAN Menunggu Pembukaan Kelas, TIDAK masuk Daftar Minat sebelum klik Opsi B!
-        $this->assertSame('Menunggu Keputusan Siswa', $p1->status);
-        $this->assertSame(Pendaftaran::STATUS_ALUR_PENAWARAN_DIKIRIM, $p1->status_alur);
+        // WAJIB: status menjadi Menunggu Penawaran Jadwal terlebih dahulu sebelum Owner kirim penawaran!
+        // BUKAN Menunggu Keputusan Siswa maupun Menunggu Pembukaan Kelas sebelum penawaran dikirim!
+        $this->assertSame('Menunggu Penawaran Jadwal', $p1->status);
+        $this->assertSame(Pendaftaran::STATUS_ALUR_MENUNGGU_PENENTUAN_OWNER, $p1->status_alur);
         $this->assertSame($this->lvlConv1->id, (int) $p1->level_id);
         $this->assertSame($this->jdwAwal->id, (int) $p1->jadwal_id);
         $this->assertNull(WaitingList::where('pendaftaran_id', $p1->id)->first());
+
+        // Sebelum Owner mengirim penawaran, Siswa melihat status Menunggu Penawaran Jadwal (tanpa Opsi A/B/C premature)
+        $this->actingAs($u1)->get(route('siswa.penawaran-jadwal'))
+            ->assertOk()
+            ->assertSee('Menunggu Penawaran Jadwal')
+            ->assertDontSee('Tetap Tunggu Jadwal Pilihan Saya');
+
+        // Karena tidak ada jadwal alternatif aktif, Owner mengirim pemberitahuan Opsi B / Opsi C
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $p1->id), [
+            'mode' => 'kirim_tidak_tersedia',
+        ])->assertSessionHas('success');
+
+        $p1->refresh();
+        $this->assertSame('Menunggu Konfirmasi Siswa', $p1->status);
+        $this->assertSame(Pendaftaran::STATUS_ALUR_PENAWARAN_DIKIRIM, $p1->status_alur);
 
         // Halaman Penawaran Jadwal menampilkan pilihan Opsi B & C (kelas >= 2 bulan TIDAK ditawarkan!)
         $this->actingAs($u1)->get(route('siswa.penawaran-jadwal'))
@@ -200,7 +217,7 @@ class PenawaranJadwalSiswaPernahKursusTest extends TestCase
             ->assertSee('Tetap Tunggu Jadwal Pilihan Saya')
             ->assertSee('Batalkan Pendaftaran')
             ->assertDontSee('Kamu masuk Daftar Minat')
-            ->assertDontSee('17.00–18.30');
+            ->assertDontSee('17.00â€“18.30');
 
         // Dashboard siswa menampilkan Perlu Tindakan (BUKAN Menunggu Pembukaan Kelas)
         $this->actingAs($u1)->get(route('siswa.dashboard'))
@@ -229,6 +246,7 @@ class PenawaranJadwalSiswaPernahKursusTest extends TestCase
         $kelasAltAktif = Kelas::create([
             'level_id' => $this->lvlInter1->id,
             'jadwal_id' => $this->jdwAltAktif->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 5,
@@ -242,6 +260,11 @@ class PenawaranJadwalSiswaPernahKursusTest extends TestCase
             'jenis_kelas' => 'Intermediate',
             'nama_level' => 'Level 1',
             'total_nilai' => 68,
+        ])->assertSessionHas('success');
+
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $pA->id), [
+            'mode' => 'kirim_kelas',
+            'kelas_id' => $kelasAltAktif->id,
         ])->assertSessionHas('success');
 
         $this->actingAs($uA)->get(route('siswa.penawaran-jadwal'))
@@ -266,6 +289,10 @@ class PenawaranJadwalSiswaPernahKursusTest extends TestCase
             'jenis_kelas' => 'Intermediate',
             'nama_level' => 'Level 1',
             'total_nilai' => 65,
+        ])->assertSessionHas('success');
+
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $pC->id), [
+            'mode' => 'kirim_tidak_tersedia',
         ])->assertSessionHas('success');
 
         $this->actingAs($uC)->post(route('siswa.penawaran-jadwal.pilih'), [
@@ -298,6 +325,10 @@ class PenawaranJadwalSiswaPernahKursusTest extends TestCase
                 'jenis_kelas' => 'Conversation',
                 'nama_level' => 'Level 1',
                 'total_nilai' => 80 + $i,
+            ])->assertSessionHas('success');
+
+            $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $p->id), [
+                'mode' => 'kirim_tidak_tersedia',
             ])->assertSessionHas('success');
 
             // Setiap siswa secara sadar memilih Opsi B

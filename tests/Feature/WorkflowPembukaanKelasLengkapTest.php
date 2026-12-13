@@ -63,13 +63,13 @@ class WorkflowPembukaanKelasLengkapTest extends TestCase
             'hari' => 'Senin / Rabu / Jumat',
             'jam_mulai' => '16:30',
             'jam_selesai' => '18:00',
-            'deskripsi' => 'Senin / Rabu / Jumat (16.30 – 18.00 WITA)',
+            'deskripsi' => 'Senin / Rabu / Jumat (16.30 â€“ 18.00 WITA)',
         ]);
         $this->jdw2 = Jadwal::create([
             'hari' => 'Selasa / Kamis / Sabtu',
             'jam_mulai' => '19:00',
             'jam_selesai' => '20:30',
-            'deskripsi' => 'Selasa / Kamis / Sabtu (19.00 – 20.30 WITA)',
+            'deskripsi' => 'Selasa / Kamis / Sabtu (19.00 â€“ 20.30 WITA)',
         ]);
 
         // Kriteria SAW standar (tidak diubah rumus/bobotnya)
@@ -125,6 +125,7 @@ class WorkflowPembukaanKelasLengkapTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 5,
@@ -167,6 +168,7 @@ class WorkflowPembukaanKelasLengkapTest extends TestCase
         $kelasAktifLain = Kelas::create([
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw2->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Mr Budi',
             'kuota' => 13,
             'jumlah_siswa' => 3,
@@ -233,63 +235,94 @@ class WorkflowPembukaanKelasLengkapTest extends TestCase
             'jadwal_id' => $this->jdw1->id,
         ])->assertForbidden();
 
-        // 2. Kasus tepi: jumlah < 5 (baru 4) dicoba dibuka oleh Owner -> ditolak dengan alasan
+        // 2. Kasus tepi: 4 maupun 5 peminat belum bayar DP dicoba dibuka langsung oleh Owner -> ditolak!
         $this->actingAs($this->owner)->post(route('owner.kelas.buka-kelompok'), [
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
         ])->assertSessionHasErrors('kelas');
 
-        $this->assertSame(0, Kelas::count());
-
-        // Tambah peminat ke-5 -> layak dibuka!
+        // Tambah peminat ke-5 (masih Opsi B tanpa DP) -> tetap belum layak dibuka langsung!
         [$u5, $s5, $p5] = $this->createStudent('peminat_5', 'Peminat 5');
         $aturanService->processOneStepStudentScheduleChoice($p5, 'tunggu_kelas');
         $students[] = [$u5, $s5, $p5];
 
-        // 3. Owner tekan "Buka kelas" pertama kali -> sukses walau WA gagal
         $this->actingAs($this->owner)->post(route('owner.kelas.buka-kelompok'), [
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
+        ])->assertSessionHasErrors('kelas');
+        $this->assertSame(0, Kelas::count());
+
+        // 3. Tahap A: Owner buka periode konfirmasi 48 jam -> siswa konfirmasi -> bayar DP -> Admin verifikasi
+        $this->actingAs($this->owner)->post(route('owner.kelas.buka-periode-konfirmasi'), [
+            'level_id' => $this->lvlElem1->id,
+            'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
+        ])->assertSessionHas('success');
+
+        foreach ($students as [$u, , $p]) {
+            $fresh = $p->fresh();
+            $this->assertSame(Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN, $fresh->status_alur);
+            $this->assertTrue((bool) $fresh->sumber_dp_pembukaan_kelas);
+
+            $this->actingAs($u)->post(route('siswa.penawaran-jadwal.konfirmasi-pembukaan'), [
+                'konfirmasi' => 'bersedia',
+            ])->assertRedirect(route('siswa.pembayaran'));
+
+            $this->assertSame(Pendaftaran::STATUS_ALUR_MENUNGGU_DP, $p->fresh()->status_alur);
+            $this->assertNotNull($p->fresh()->batas_waktu_dp_at);
+
+            $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.tunai', $p->id), [
+                'jenis_pembayaran' => 'DP',
+                'konfirmasi_tunai_diterima' => '1',
+            ])->assertSessionHas('success');
+
+            $this->assertSame('Terverifikasi', $p->fresh()->status_pembayaran);
+        }
+
+        // Notifikasi WA saat periode 48 jam (termasuk kegagalan gateway yang tercatat tanpa menggagalkan proses)
+        $this->assertSame(5, WhatsappNotification::count());
+        $this->assertSame(5, WhatsappNotification::where('status_pengiriman', WhatsappNotification::STATUS_GAGAL)->count());
+
+        // 4. Tahap B: Owner tekan "Resmikan / Buka Kelas" pertama kali -> sukses walau WA gagal
+        $this->actingAs($this->owner)->post(route('owner.kelas.buka-kelompok'), [
+            'level_id' => $this->lvlElem1->id,
+            'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Sari',
         ])->assertSessionHas('success');
 
         $this->assertSame(1, Kelas::count());
         $openedClass = Kelas::firstOrFail();
 
-        // Semua 5 peminat berubah ke menunggu_dp dengan batas_waktu_dp_at terisi
+        // Semua 5 siswa DP terverifikasi terhubung ke kelas baru dalam status Waiting List (Menunggu untuk SAW)
         foreach ($students as [, , $p]) {
             $fresh = $p->fresh();
-            $this->assertSame(Pendaftaran::STATUS_ALUR_MENUNGGU_DP, $fresh->status_alur);
-            $this->assertNotNull($fresh->batas_waktu_dp_at);
-            $this->assertTrue((bool) $fresh->sumber_dp_pembukaan_kelas);
+            $this->assertSame($openedClass->id, (int) $fresh->kelas_id);
+            $this->assertSame(Pendaftaran::STATUS_ALUR_WAITING_LIST, $fresh->status_alur);
+            $this->assertSame(
+                'Menunggu',
+                WaitingList::where('pendaftaran_id', $p->id)->value('status')
+            );
         }
 
-        // Notifikasi Admin dibuat tepat 1x (in-app + status WA gagal tercatat tanpa batalkan pembukaan)
-        $this->assertSame(1, NotifikasiAdmin::where('user_id', $this->admin->id)->count());
-        $admNotif = NotifikasiAdmin::firstOrFail();
-        $this->assertStringContainsString('sudah dibuka oleh Owner', $admNotif->judul);
-        $this->assertSame(5, $admNotif->jumlah_peminat);
-        $this->assertSame(WhatsappNotification::STATUS_GAGAL, $admNotif->wa_status_pengiriman);
-
-        // WA peminat tercatat 5 baris (1 per siswa) berstatus Gagal (bisa dikirim ulang)
-        $this->assertSame(5, WhatsappNotification::count());
-        $this->assertSame(5, WhatsappNotification::where('status_pengiriman', WhatsappNotification::STATUS_GAGAL)->count());
-
-        // 4. Kasus tepi: Owner klik "Buka kelas" KEDUA kali -> tidak ada kelas ganda / notifikasi ganda!
+        // 5. Kasus tepi: Owner klik "Buka kelas" KEDUA kali -> tidak ada kelas ganda!
         $this->actingAs($this->owner)->post(route('owner.kelas.buka-kelompok'), [
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Sari',
         ])->assertSessionHas('success');
 
         $this->assertSame(1, Kelas::count());
-        $this->assertSame(1, NotifikasiAdmin::where('user_id', $this->admin->id)->count());
-        $this->assertSame(5, WhatsappNotification::count());
 
-        // 5. Kasus tepi: Kelompok ditutup kembali sebelum siswa bayar DP -> upload DP ditolak!
+        // 6. Kasus tepi: Siswa baru yang ditempatkan ke kelas lalu kelas ditutup sebelum bayar DP -> upload DP ditolak!
+        [$uClosed, , $pClosed] = $this->createStudent('s_closed_dp', 'Siswa Kelas Tutup');
+        app(WaitingListService::class)->assignPlacementByOwner($pClosed, $openedClass);
         $openedClass->update(['status' => 'Ditutup']);
         $this->expectException(\InvalidArgumentException::class);
-        app(WaitingListService::class)->submitPaymentProof($students[0][2]->fresh(), 'bukti/closed.jpg', 'QRIS', 'DP');
+        app(WaitingListService::class)->submitPaymentProof($pClosed->fresh(), 'bukti/closed.jpg', 'QRIS', 'DP');
     }
 
     public function test_scheduler_reminder_expiry_and_admin_resend_dp(): void
@@ -318,6 +351,7 @@ class WorkflowPembukaanKelasLengkapTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 0,

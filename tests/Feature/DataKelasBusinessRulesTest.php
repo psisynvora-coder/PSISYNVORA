@@ -5,9 +5,13 @@ namespace Tests\Feature;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\Level;
+use App\Models\Pendaftaran;
+use App\Models\Siswa;
 use App\Models\User;
+use App\Services\AturanPembukaanService;
 use App\Services\WaitingListService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -57,7 +61,7 @@ class DataKelasBusinessRulesTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
 
         $levelNoSchedule = Level::create([
@@ -87,6 +91,7 @@ class DataKelasBusinessRulesTest extends TestCase
         $upcoming = Kelas::create([
             'level_id' => $level1->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 4,
@@ -103,6 +108,7 @@ class DataKelasBusinessRulesTest extends TestCase
         $fullClass = Kelas::create([
             'level_id' => $level1->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 13,
             'periode_mulai' => now()->subWeeks(3)->toDateString(),
@@ -118,6 +124,7 @@ class DataKelasBusinessRulesTest extends TestCase
         $twoMonthsClass = Kelas::create([
             'level_id' => $level2->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 5,
             'periode_mulai' => now()->subMonths(2)->subDays(5)->toDateString(),
@@ -133,11 +140,12 @@ class DataKelasBusinessRulesTest extends TestCase
         $finishedClass = Kelas::create([
             'level_id' => $level2->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 8,
             'periode_mulai' => now()->subMonths(4)->toDateString(),
             'status_periode' => 'Selesai',
-            'status_ujian' => 'Sudah',
+            'status_ujian' => 'Terlaksana',
             'status' => 'Dibuka',
         ]);
         $this->assertSame('Selesai', $service->resolveClassStatus($finishedClass));
@@ -146,14 +154,8 @@ class DataKelasBusinessRulesTest extends TestCase
 
         $resp = $this->actingAs($admin)->get(route('admin.data-kelas'));
         $resp->assertOk()->assertDontSee('Tambah Kelompok Jadwal');
-        $resp->assertSee('Belum Dimulai');
-        $resp->assertSee('Berjalan');
-        $resp->assertSee('Selesai');
-        $resp->assertSee('Aktif');
-        $resp->assertSee('Penuh');
-        $resp->assertSee('Ditutup');
+        $resp->assertDontSee('Data Historis');
         $resp->assertSee('Belum Tersedia');
-        $resp->assertSee('Miss Clara');
     }
 
     public function test_student_withdrawal_keeps_admission_full_until_owner_approves_reopen(): void
@@ -173,12 +175,13 @@ class DataKelasBusinessRulesTest extends TestCase
             'hari' => 'Selasa/Kamis/Sabtu',
             'jam_mulai' => '16:30:00',
             'jam_selesai' => '18:00:00',
-            'deskripsi' => 'Sel/Kam/Sab 16.30–18.00',
+            'deskripsi' => 'Sel/Kam/Sab 16.30â€“18.00',
         ]);
 
         $kelas = Kelas::create([
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 13,
             'periode_mulai' => now()->subWeeks(4)->toDateString(),
@@ -223,12 +226,13 @@ class DataKelasBusinessRulesTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '18:30:00',
             'jam_selesai' => '20:00:00',
-            'deskripsi' => 'Sen/Rab/Jum 18.30–20.00',
+            'deskripsi' => 'Sen/Rab/Jum 18.30â€“20.00',
         ]);
 
         $oldClosedClass = Kelas::create([
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Mr. Andi',
             'kuota' => 13,
             'jumlah_siswa' => 7,
@@ -264,9 +268,21 @@ class DataKelasBusinessRulesTest extends TestCase
             'kuota' => 13,
         ])->assertForbidden();
 
-        // Siapkan minimal 5 calon siswa yang menunggu pembukaan kelompok baru
+        // Siapkan minimal 5 calon siswa Opsi B lalu ikuti alur konfirmasi 48 jam + bayar DP + verifikasi Admin
+        Role::firstOrCreate(['name' => 'Siswa']);
+        $aturanService = app(AturanPembukaanService::class);
+        $calonUsers = [];
         for ($i = 1; $i <= 5; $i++) {
-            $s = \App\Models\Siswa::create([
+            $u = User::create([
+                'name' => 'Calon Baru ' . $i,
+                'username' => 'calon_baru_dk_' . $i,
+                'email' => 'calon_dk_' . $i . '@iec.test',
+                'status' => 'aktif',
+                'password' => Hash::make('Password@123'),
+            ]);
+            $u->assignRole('Siswa');
+            $s = Siswa::create([
+                'user_id' => $u->id,
                 'nama' => 'Calon Baru ' . $i,
                 'no_whatsapp' => '08128888000' . $i,
                 'jenjang_pendidikan' => 'SMA',
@@ -274,23 +290,54 @@ class DataKelasBusinessRulesTest extends TestCase
                 'tgl_daftar' => now()->toDateString(),
                 'status' => 'Menunggu',
             ]);
-            \App\Models\Pendaftaran::create([
+            $p = Pendaftaran::create([
                 'siswa_id' => $s->id,
                 'jenjang_pendidikan' => 'SMA',
                 'riwayat_kursus' => 'Belum pernah',
                 'level_id' => $level->id,
                 'jadwal_id' => $jadwal->id,
                 'tgl_daftar' => now(),
-                'status' => 'Menunggu Pembukaan Kelas',
-                'status_alur' => \App\Models\Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS,
+                'status' => 'Menunggu Keputusan Siswa',
+                'status_alur' => Pendaftaran::STATUS_ALUR_PENAWARAN_DIKIRIM,
                 'status_pembayaran' => 'Belum Bayar',
             ]);
+            $aturanService->processOneStepStudentScheduleChoice($p, 'tunggu_kelas');
+            $calonUsers[] = [$u, $p];
+        }
+
+        // Peminat tanpa DP terverifikasi TIDAK boleh bisa membuka kelas baru
+        $this->actingAs($owner)->post(route('owner.kelas.store'), [
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
+            'nama_guru' => 'Miss Sarah',
+            'periode_mulai' => now()->addDays(5)->toDateString(),
+            'kuota' => 13,
+        ])->assertSessionHasErrors('kelas');
+
+        // Tahap A: Owner buka periode konfirmasi 48 jam -> seluruh 5 siswa konfirmasi & Admin verifikasi DP
+        $this->actingAs($owner)->post(route('owner.kelas.buka-periode-konfirmasi'), [
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
+        ])->assertSessionHas('success');
+
+        foreach ($calonUsers as [$u, $p]) {
+            $this->actingAs($u)->post(route('siswa.penawaran-jadwal.konfirmasi-pembukaan'), [
+                'konfirmasi' => 'bersedia',
+            ])->assertRedirect(route('siswa.pembayaran'));
+
+            $this->actingAs($admin)->post(route('admin.verifikasi-pembayaran.tunai', $p->id), [
+                'jenis_pembayaran' => 'DP',
+                'konfirmasi_tunai_diterima' => '1',
+            ])->assertSessionHas('success');
         }
 
         // Kelas lama berstatus Ditutup (>= 2 bulan) TETAPI status_ujian masih Belum -> pembukaan kelompok baru WAJIB ditolak
         $blockedExamResp = $this->actingAs($owner)->post(route('owner.kelas.store'), [
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Sarah',
             'periode_mulai' => now()->addDays(5)->toDateString(),
             'kuota' => 13,
@@ -305,6 +352,7 @@ class DataKelasBusinessRulesTest extends TestCase
         $newGroupResp = $this->actingAs($owner)->post(route('owner.kelas.store'), [
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Sarah',
             'periode_mulai' => now()->addDays(5)->toDateString(),
             'kuota' => 13,
@@ -328,5 +376,55 @@ class DataKelasBusinessRulesTest extends TestCase
         $this->assertSame('Belum Dimulai', $service->resolveClassStatus($newClass));
         $this->assertSame('Aktif', $service->resolveAdmissionStatus($newClass));
         $this->assertTrue($service->isClassAcceptingStudents($newClass));
+    }
+
+    public function test_unscheduled_level_shows_belum_tersedia_not_data_historis_while_legacy_null_jenjang_shows_data_historis(): void
+    {
+        $admin = $this->createUser('Admin', 'admin-datakelas-historis@iec.test');
+
+        $lvlUnscheduled = Level::create([
+            'jenis_kelas' => 'Conversation',
+            'nama_level' => 'Level 2',
+            'biaya_pendaftaran' => 70000,
+            'biaya_kursus' => 550000,
+            'biaya_dp' => 270000,
+        ]);
+
+        $lvlLegacy = Level::create([
+            'jenis_kelas' => 'Children',
+            'nama_level' => 'Level 1',
+            'biaya_pendaftaran' => 70000,
+            'biaya_kursus' => 450000,
+            'biaya_dp' => 270000,
+        ]);
+
+        $jadwal = Jadwal::create([
+            'hari' => 'Selasa/Kamis/Sabtu',
+            'jam_mulai' => '16:30:00',
+            'jam_selesai' => '18:00:00',
+            'deskripsi' => 'Sel/Kam/Sab 16.30–18.00',
+        ]);
+
+        Kelas::create([
+            'level_id' => $lvlLegacy->id,
+            'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => null,
+            'kuota' => 13,
+            'jumlah_siswa' => 10,
+            'periode_mulai' => now()->subMonths(3)->toDateString(),
+            'status_periode' => 'Selesai',
+            'status_ujian' => 'Terlaksana',
+            'status' => 'Dibuka',
+        ]);
+
+        $resp = $this->actingAs($admin)->get(route('admin.data-kelas'));
+        $resp->assertOk();
+        $resp->assertSee('Belum Tersedia');
+        $resp->assertSee('Data Historis');
+
+        $rows = $resp->viewData('filteredRows')->keyBy('level_id');
+        $this->assertFalse((bool) $rows[$lvlUnscheduled->id]['is_kelas_historis']);
+        $this->assertSame('Belum Tersedia', $rows[$lvlUnscheduled->id]['status_penerimaan']);
+        $this->assertTrue((bool) $rows[$lvlLegacy->id]['is_kelas_historis']);
     }
 }

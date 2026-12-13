@@ -60,13 +60,13 @@ class RevisiAturanPembukaanKelasTest extends TestCase
             'hari' => 'Senin / Rabu / Jumat',
             'jam_mulai' => '16:30',
             'jam_selesai' => '18:00',
-            'deskripsi' => 'Sen/Rab/Jum 16.30–18.00',
+            'deskripsi' => 'Sen/Rab/Jum 16.30â€“18.00',
         ]);
         $this->jdw2 = Jadwal::create([
             'hari' => 'Selasa / Kamis / Sabtu',
             'jam_mulai' => '19:00',
             'jam_selesai' => '20:30',
-            'deskripsi' => 'Sel/Kam/Sab 19.00–20.30',
+            'deskripsi' => 'Sel/Kam/Sab 19.00â€“20.30',
         ]);
 
         DB::table('kriteria_saws')->insert([
@@ -116,31 +116,130 @@ class RevisiAturanPembukaanKelasTest extends TestCase
         }
     }
 
+    private function addVerifiedDpCandidates(int $count, Level $level, Jadwal $jadwal, string $prefix = 'dp', string $jenjang = 'SMA'): void
+    {
+        $aturanService = app(AturanPembukaanService::class);
+        $existingPeriode = \App\Models\PeriodePembukaanKelas::where('level_id', $level->id)
+            ->where('jadwal_id', $jadwal->id)
+            ->whereIn('status', [
+                \App\Models\PeriodePembukaanKelas::STATUS_AKTIF,
+                \App\Models\PeriodePembukaanKelas::STATUS_DIPERPANJANG,
+            ])
+            ->where('batas_akhir_at', '>', now())
+            ->first();
+
+        for ($i = 1; $i <= $count; $i++) {
+            $uname = $prefix . '_' . $level->id . '_' . $jadwal->id . '_' . $i . '_' . uniqid();
+            $user = User::create([
+                'name' => 'Siswa ' . $prefix . ' ' . $i,
+                'username' => $uname,
+                'email' => $uname . '@iec.test',
+                'status' => 'aktif',
+                'password' => Hash::make('Siswa@123'),
+            ]);
+            $user->assignRole('Siswa');
+
+            $siswa = Siswa::create([
+                'user_id' => $user->id,
+                'nama' => 'Siswa ' . $prefix . ' ' . $i,
+                'no_whatsapp' => '0812' . str_pad((string) $user->id, 8, '0', STR_PAD_LEFT),
+                'jenjang_pendidikan' => $jenjang,
+                'riwayat_kursus' => 'Belum pernah',
+                'tgl_daftar' => now()->subDays($i)->toDateString(),
+                'status' => 'Menunggu',
+            ]);
+
+            $pendaftaran = Pendaftaran::create([
+                'siswa_id' => $siswa->id,
+                'jenjang_pendidikan' => $jenjang,
+                'riwayat_kursus' => 'Belum pernah',
+                'level_id' => $level->id,
+                'jadwal_id' => $jadwal->id,
+                'tgl_daftar' => now()->subDays($i),
+                'status' => 'Menunggu Keputusan Siswa',
+                'status_alur' => Pendaftaran::STATUS_ALUR_PENAWARAN_DIKIRIM,
+                'status_pembayaran' => 'Belum Bayar',
+            ]);
+
+            $aturanService->processOneStepStudentScheduleChoice($pendaftaran, 'tunggu_kelas');
+
+            if (!$existingPeriode) {
+                $periodeResult = $aturanService->openConfirmationPeriodByOwner(
+                    $level->id,
+                    $jadwal->id,
+                    $this->owner->id,
+                    null,
+                    \App\Models\Kelas::normalizeJenjangGroup($jenjang)
+                );
+                $existingPeriode = $periodeResult['periode'] ?? \App\Models\PeriodePembukaanKelas::where('level_id', $level->id)
+                    ->where('jadwal_id', $jadwal->id)
+                    ->latest('id')
+                    ->firstOrFail();
+            } else {
+                $pendaftaran->update([
+                    'status' => 'Menunggu Konfirmasi Keikutsertaan',
+                    'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN,
+                    'periode_pembukaan_id' => $existingPeriode->id,
+                    'sumber_dp_pembukaan_kelas' => true,
+                    'konfirmasi_pembukaan_at' => null,
+                ]);
+            }
+
+            $this->actingAs($user)->post(route('siswa.penawaran-jadwal.konfirmasi-pembukaan'), [
+                'konfirmasi' => 'bersedia',
+            ])->assertRedirect(route('siswa.pembayaran'));
+
+            $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.tunai', $pendaftaran->id), [
+                'jenis_pembayaran' => 'DP',
+                'konfirmasi_tunai_diterima' => '1',
+            ])->assertSessionHas('success');
+        }
+    }
+
     public function test_three_and_four_students_are_rejected_with_shortfall_and_disabled_button(): void
     {
         $aturanService = app(AturanPembukaanService::class);
 
-        // 3 siswa -> Tidak Dapat Dibuka, kekurangan 2 siswa
-        $this->addPeminat(3, $this->lvlElem1, $this->jdw1, 'tiga');
-        $eval3 = $aturanService->evaluateGroupEligibility($this->lvlElem1->id, $this->jdw1->id);
+        // 5 peminat Opsi B yang BELUM membayar DP tidak boleh dihitung sebagai pemenuhan syarat buka kelas
+        $this->addPeminat(5, $this->lvlElem1, $this->jdw1, 'unpaid');
+        $evalUnpaid = $aturanService->evaluateGroupEligibility($this->lvlElem1->id, $this->jdw1->id, null, 'SMA/SMK');
+        $this->assertFalse($evalUnpaid['is_layak']);
+        $this->assertSame(0, $evalUnpaid['jumlah_dp_terverifikasi']);
+        $this->assertSame(5, $evalUnpaid['kekurangan_siswa']);
+
+        // 3 siswa DP terverifikasi -> Tidak Dapat Dibuka, kekurangan 2 siswa
+        $this->addVerifiedDpCandidates(3, $this->lvlElem1, $this->jdw1, 'tiga');
+        $eval3 = $aturanService->evaluateGroupEligibility($this->lvlElem1->id, $this->jdw1->id, null, 'SMA/SMK');
 
         $this->assertFalse($eval3['is_layak']);
         $this->assertSame(3, $eval3['jumlah_calon_siswa']);
+        $this->assertSame(3, $eval3['jumlah_dp_terverifikasi']);
         $this->assertSame(5, $eval3['min_siswa']);
         $this->assertSame(13, $eval3['max_siswa']);
         $this->assertSame(2, $eval3['kekurangan_siswa']);
-        $this->assertSame('Tidak Dapat Dibuka', $eval3['status_pembukaan']);
+        // Saat periode konfirmasi 48 jam masih aktif, status evaluasi menampilkan 'Periode Konfirmasi 48 Jam Aktif' dan tombol tetap disabled
+        $this->assertSame('Periode Konfirmasi 48 Jam Aktif', $eval3['status_pembukaan']);
         $this->assertStringContainsString(
             'Kelas tidak dapat dibuka karena jumlah siswa belum memenuhi batas minimum 5 orang.',
             $eval3['alasan']
         );
 
-        // UI Evaluasi tampil status Tidak Dapat Dibuka, pesan wajib, kekurangan 2 siswa, dan tombol disabled
+        // Setelah jendela 48 jam selesai dengan baru 3 DP terverifikasi -> status menjadi 'Tidak Dapat Dibuka'
+        \App\Models\PeriodePembukaanKelas::where('level_id', $this->lvlElem1->id)
+            ->where('jadwal_id', $this->jdw1->id)
+            ->update([
+                'status' => \App\Models\PeriodePembukaanKelas::STATUS_DITUTUP_BELUM_MINIMUM,
+                'batas_akhir_at' => now()->subMinute(),
+            ]);
+        $eval3AfterWindow = $aturanService->evaluateGroupEligibility($this->lvlElem1->id, $this->jdw1->id, null, 'SMA/SMK');
+        $this->assertSame('Tidak Dapat Dibuka', $eval3AfterWindow['status_pembukaan']);
+
+        // UI Evaluasi tampil status Tidak Dapat Dibuka, pesan wajib, kekurangan 2 DP terverifikasi, dan tombol disabled
         $this->actingAs($this->owner)->get(route('owner.evaluasi'))
             ->assertOk()
             ->assertSee('Tidak Dapat Dibuka')
             ->assertSee('Kelas tidak dapat dibuka karena jumlah siswa belum memenuhi batas minimum 5 orang.')
-            ->assertSee('Kekurangan 2 siswa')
+            ->assertSee('Kekurangan 2 siswa DP terverifikasi')
             ->assertSee('disabled', false);
 
         // UI Dashboard modal tombol buka kelas awalnya disabled
@@ -148,24 +247,32 @@ class RevisiAturanPembukaanKelasTest extends TestCase
             ->assertOk()
             ->assertSee('id="btnSubmitBukaKelas" class="btn btn-iec" disabled', false);
 
-        // Kedua jalur pembukaan kelas Owner menolak 3 siswa dengan pesan wajib
+        // Kedua jalur pembukaan kelas Owner menolak 3 siswa DP terverifikasi dengan pesan wajib
         $this->actingAs($this->owner)->post(route('owner.kelas.buka-kelompok'), [
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
         ])->assertSessionHasErrors('kelas');
 
         $this->actingAs($this->owner)->post(route('owner.kelas.store'), [
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Sarah',
             'periode_mulai' => now()->toDateString(),
             'kuota' => 13,
         ])->assertSessionHasErrors('kelas');
         $this->assertSame(0, Kelas::count());
 
-        // Tambah 1 siswa lagi -> 4 siswa: Tidak Dapat Dibuka, kekurangan 1 siswa
-        $this->addPeminat(1, $this->lvlElem1, $this->jdw1, 'empat');
-        $eval4 = $aturanService->evaluateGroupEligibility($this->lvlElem1->id, $this->jdw1->id);
+        // Tambah 1 siswa DP terverifikasi lagi -> 4 siswa: Tidak Dapat Dibuka, kekurangan 1 siswa
+        $this->addVerifiedDpCandidates(1, $this->lvlElem1, $this->jdw1, 'empat');
+        \App\Models\PeriodePembukaanKelas::where('level_id', $this->lvlElem1->id)
+            ->where('jadwal_id', $this->jdw1->id)
+            ->update([
+                'status' => \App\Models\PeriodePembukaanKelas::STATUS_DITUTUP_BELUM_MINIMUM,
+                'batas_akhir_at' => now()->subMinute(),
+            ]);
+        $eval4 = $aturanService->evaluateGroupEligibility($this->lvlElem1->id, $this->jdw1->id, null, 'SMA/SMK');
 
         $this->assertFalse($eval4['is_layak']);
         $this->assertSame(4, $eval4['jumlah_calon_siswa']);
@@ -178,12 +285,13 @@ class RevisiAturanPembukaanKelasTest extends TestCase
 
         $this->actingAs($this->owner)->get(route('owner.evaluasi'))
             ->assertOk()
-            ->assertSee('Kekurangan 1 siswa')
+            ->assertSee('Kekurangan 1 siswa DP terverifikasi')
             ->assertSee('Tidak Dapat Dibuka');
 
         $this->actingAs($this->owner)->post(route('owner.kelas.buka-kelompok'), [
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
         ])->assertSessionHasErrors('kelas');
         $this->assertSame(0, Kelas::count());
     }
@@ -192,9 +300,9 @@ class RevisiAturanPembukaanKelasTest extends TestCase
     {
         $aturanService = app(AturanPembukaanService::class);
 
-        // 5 siswa -> memenuhi batas minimum & layak dibuka
-        $this->addPeminat(5, $this->lvlElem1, $this->jdw1, 'lima');
-        $eval5 = $aturanService->evaluateGroupEligibility($this->lvlElem1->id, $this->jdw1->id);
+        // 5 siswa DP terverifikasi -> memenuhi batas minimum & layak dibuka
+        $this->addVerifiedDpCandidates(5, $this->lvlElem1, $this->jdw1, 'lima');
+        $eval5 = $aturanService->evaluateGroupEligibility($this->lvlElem1->id, $this->jdw1->id, null, 'SMA/SMK');
 
         $this->assertTrue($eval5['memenuhi_batas_minimum']);
         $this->assertFalse($eval5['melebihi_kuota_maksimal']);
@@ -205,13 +313,14 @@ class RevisiAturanPembukaanKelasTest extends TestCase
         $this->actingAs($this->owner)->post(route('owner.kelas.buka-kelompok'), [
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Clara',
         ])->assertSessionHas('success');
         $this->assertSame(1, Kelas::where('level_id', $this->lvlElem1->id)->where('jadwal_id', $this->jdw1->id)->count());
 
-        // 13 siswa pada kelompok lain -> memenuhi batas maksimum 13 & layak dibuka
-        $this->addPeminat(13, $this->lvlElem1, $this->jdw2, 'tigabelas');
-        $eval13 = $aturanService->evaluateGroupEligibility($this->lvlElem1->id, $this->jdw2->id);
+        // 13 siswa DP terverifikasi pada kelompok lain -> memenuhi batas & layak dibuka
+        $this->addVerifiedDpCandidates(13, $this->lvlElem1, $this->jdw2, 'tigabelas');
+        $eval13 = $aturanService->evaluateGroupEligibility($this->lvlElem1->id, $this->jdw2->id, null, 'SMA/SMK');
 
         $this->assertTrue($eval13['memenuhi_batas_minimum']);
         $this->assertFalse($eval13['melebihi_kuota_maksimal']);
@@ -220,33 +329,35 @@ class RevisiAturanPembukaanKelasTest extends TestCase
         $this->actingAs($this->owner)->post(route('owner.kelas.store'), [
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw2->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Mr Budi',
             'periode_mulai' => now()->toDateString(),
             'kuota' => 13,
         ])->assertRedirect(route('owner.dashboard'))->assertSessionHas('success');
         $this->assertSame(1, Kelas::where('level_id', $this->lvlElem1->id)->where('jadwal_id', $this->jdw2->id)->count());
 
-        // 14 siswa pada kelompok ketiga -> melebihi batas maksimum 13 & DITOLAK di kedua jalur
-        $this->addPeminat(14, $this->lvlInter1, $this->jdw1, 'empatbelas');
-        $eval14 = $aturanService->evaluateGroupEligibility($this->lvlInter1->id, $this->jdw1->id);
+        // 14 siswa DP terverifikasi pada kelompok ketiga -> TETAP layak dibuka, kapasitas kelas 13, kelebihan tetap di Waiting List!
+        $this->addVerifiedDpCandidates(14, $this->lvlInter1, $this->jdw1, 'empatbelas');
+        $eval14 = $aturanService->evaluateGroupEligibility($this->lvlInter1->id, $this->jdw1->id, null, 'SMA/SMK');
 
-        $this->assertTrue($eval14['melebihi_kuota_maksimal']);
-        $this->assertFalse($eval14['is_layak']);
+        $this->assertSame(14, $eval14['jumlah_dp_terverifikasi']);
+        $this->assertFalse($eval14['melebihi_kuota_maksimal']);
+        $this->assertTrue($eval14['is_layak']);
+        $this->assertSame('Layak Dibuka', $eval14['status_pembukaan']);
 
         $this->actingAs($this->owner)->post(route('owner.kelas.buka-kelompok'), [
             'level_id' => $this->lvlInter1->id,
             'jadwal_id' => $this->jdw1->id,
-        ])->assertSessionHasErrors('kelas');
-
-        $this->actingAs($this->owner)->post(route('owner.kelas.store'), [
-            'level_id' => $this->lvlInter1->id,
-            'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Ana',
-            'periode_mulai' => now()->toDateString(),
-            'kuota' => 13,
-        ])->assertSessionHasErrors('kelas');
+        ])->assertSessionHas('success');
 
-        $this->assertSame(0, Kelas::where('level_id', $this->lvlInter1->id)->where('jadwal_id', $this->jdw1->id)->count());
+        $openedInter = Kelas::where('level_id', $this->lvlInter1->id)->where('jadwal_id', $this->jdw1->id)->firstOrFail();
+        $this->assertSame(13, (int) $openedInter->kuota);
+        $this->assertSame(
+            14,
+            \App\Models\WaitingList::where('kelas_id', $openedInter->id)->where('status', 'Menunggu')->count()
+        );
     }
 
     public function test_closed_two_month_class_with_unexecuted_exam_blocks_new_group_until_exam_is_terlaksana(): void
@@ -258,6 +369,7 @@ class RevisiAturanPembukaanKelasTest extends TestCase
         $oldClass = Kelas::create([
             'level_id' => $this->lvlInter1->id,
             'jadwal_id' => $this->jdw2->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Mr Andi',
             'kuota' => 13,
             'jumlah_siswa' => 8,
@@ -270,25 +382,48 @@ class RevisiAturanPembukaanKelasTest extends TestCase
         // Aturan 2 bulan tetap Ditutup
         $this->assertSame('Ditutup', $wlService->resolveAdmissionStatus($oldClass));
 
-        // 5 siswa menunggu pembukaan kelompok baru
-        $this->addPeminat(5, $this->lvlInter1, $this->jdw2, 'ujian');
+        // 5 siswa DP terverifikasi menunggu pembukaan kelompok baru
+        $this->addVerifiedDpCandidates(5, $this->lvlInter1, $this->jdw2, 'ujian');
 
-        // Evaluasi: ujian_terpenuhi HARUS false & is_layak HARUS false meski kelas lama Ditutup >= 2 bulan
-        $evalBeforeExam = $aturanService->evaluateGroupEligibility($this->lvlInter1->id, $this->jdw2->id);
-        $this->assertTrue($evalBeforeExam['memenuhi_batas_minimum']);
-        $this->assertFalse($evalBeforeExam['ujian_terpenuhi']);
-        $this->assertFalse($evalBeforeExam['is_layak']);
-        $this->assertSame('Menunggu Ujian Terlaksana', $evalBeforeExam['status_pembukaan']);
+        // Temuan 6: meskipun ada baris di hasil_ujians saat status_ujian = Belum, tetap TIDAK lolos prasyarat!
+        $dummySiswa = Siswa::firstOrFail();
+        DB::table('hasil_ujians')->insert([
+            'siswa_id' => $dummySiswa->id,
+            'kelas_id' => $oldClass->id,
+            'level_id' => $this->lvlInter1->id,
+            'tgl_ujian' => now()->toDateString(),
+            'status_hasil' => 'Lulus',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
 
-        // Kedua jalur pembukaan kelas WAJIB menolak ketika ujian belum terlaksana
+        $evalWithExamRowsOnly = $aturanService->evaluateGroupEligibility($this->lvlInter1->id, $this->jdw2->id, null, 'SMA/SMK');
+        $this->assertTrue($evalWithExamRowsOnly['memenuhi_batas_minimum']);
+        $this->assertFalse($evalWithExamRowsOnly['ujian_terpenuhi']);
+        $this->assertFalse($evalWithExamRowsOnly['is_layak']);
+        $this->assertSame('Menunggu Ujian Terlaksana', $evalWithExamRowsOnly['status_pembukaan']);
+
+        // Temuan 6: status non-standar 'Sudah' maupun 'Selesai' TIDAK boleh diterima sebagai pengganti 'Terlaksana'
+        foreach (['Sudah', 'Selesai'] as $legacyExamStatus) {
+            $oldClass->update(['status_ujian' => $legacyExamStatus]);
+            $evalLegacy = $aturanService->evaluateGroupEligibility($this->lvlInter1->id, $this->jdw2->id, null, 'SMA/SMK');
+            $this->assertFalse($evalLegacy['ujian_terpenuhi'], "Status ujian {$legacyExamStatus} tidak boleh lolos");
+            $this->assertFalse($evalLegacy['is_layak']);
+        }
+
+        // Kembalikan ke Belum & verifikasi kedua jalur pembukaan kelas WAJIB menolak ketika ujian belum Terlaksana
+        $oldClass->update(['status_ujian' => 'Belum']);
+
         $this->actingAs($this->owner)->post(route('owner.kelas.buka-kelompok'), [
             'level_id' => $this->lvlInter1->id,
             'jadwal_id' => $this->jdw2->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
         ])->assertSessionHasErrors('kelas');
 
         $this->actingAs($this->owner)->post(route('owner.kelas.store'), [
             'level_id' => $this->lvlInter1->id,
             'jadwal_id' => $this->jdw2->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Dina',
             'periode_mulai' => now()->toDateString(),
             'kuota' => 13,
@@ -313,7 +448,7 @@ class RevisiAturanPembukaanKelasTest extends TestCase
         ])->assertRedirect(route('owner.monitoring'))->assertSessionHas('success');
 
         // Setelah ujian Terlaksana -> pemeriksaan Rule-Based berlanjut & layak dibuka!
-        $evalAfterExam = $aturanService->evaluateGroupEligibility($this->lvlInter1->id, $this->jdw2->id);
+        $evalAfterExam = $aturanService->evaluateGroupEligibility($this->lvlInter1->id, $this->jdw2->id, null, 'SMA/SMK');
         $this->assertTrue($evalAfterExam['ujian_terpenuhi']);
         $this->assertTrue($evalAfterExam['periode_terpenuhi']);
         $this->assertTrue($evalAfterExam['is_layak']);
@@ -321,6 +456,7 @@ class RevisiAturanPembukaanKelasTest extends TestCase
         $this->actingAs($this->owner)->post(route('owner.kelas.buka-kelompok'), [
             'level_id' => $this->lvlInter1->id,
             'jadwal_id' => $this->jdw2->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Dina',
         ])->assertSessionHas('success');
 
@@ -334,6 +470,7 @@ class RevisiAturanPembukaanKelasTest extends TestCase
         Kelas::create([
             'level_id' => $this->lvlInter1->id,
             'jadwal_id' => $this->jdw2->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Mr Andi',
             'kuota' => 13,
             'jumlah_siswa' => 8,
@@ -343,10 +480,16 @@ class RevisiAturanPembukaanKelasTest extends TestCase
             'status' => 'Dibuka',
         ]);
 
-        // Baru 4 siswa meski ujian sudah Terlaksana -> tetap Tidak Dapat Dibuka (kurang 1 siswa)
-        $this->addPeminat(4, $this->lvlInter1, $this->jdw2, 'ujian_empat');
+        // Baru 4 siswa DP terverifikasi meski ujian sudah Terlaksana -> tetap Tidak Dapat Dibuka (kurang 1 siswa)
+        $this->addVerifiedDpCandidates(4, $this->lvlInter1, $this->jdw2, 'ujian_empat');
+        \App\Models\PeriodePembukaanKelas::where('level_id', $this->lvlInter1->id)
+            ->where('jadwal_id', $this->jdw2->id)
+            ->update([
+                'status' => \App\Models\PeriodePembukaanKelas::STATUS_DITUTUP_BELUM_MINIMUM,
+                'batas_akhir_at' => now()->subMinute(),
+            ]);
 
-        $eval = $aturanService->evaluateGroupEligibility($this->lvlInter1->id, $this->jdw2->id);
+        $eval = $aturanService->evaluateGroupEligibility($this->lvlInter1->id, $this->jdw2->id, null, 'SMA/SMK');
         $this->assertTrue($eval['ujian_terpenuhi']);
         $this->assertFalse($eval['memenuhi_batas_minimum']);
         $this->assertFalse($eval['is_layak']);

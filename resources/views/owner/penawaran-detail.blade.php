@@ -15,6 +15,61 @@
 
     @include('partials.flash-alerts')
 
+    @if($errors->has('whatsapp'))
+        <div class="alert alert-warning rounded-3 border-0 shadow-sm mb-3" role="alert">
+            <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>{{ $errors->first('whatsapp') }}
+        </div>
+    @endif
+
+    <!-- Status Pemberitahuan WhatsApp & Penawaran -->
+    <div class="iec-card mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="iec-card-title mb-1">Status Pemberitahuan WhatsApp (Fonnte)</div>
+                <div class="small text-iec-muted">
+                    Status Penawaran: <strong>{{ $offer->status_penawaran }}</strong> &bull;
+                    Status Siswa: <strong>{{ $pendaftaran->status }}</strong>
+                </div>
+                @if(!empty($latestWa))
+                    <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                        @php
+                            $waToneDetail = match($latestWa->status_pengiriman) {
+                                \App\Models\WhatsappNotification::STATUS_TERKIRIM,
+                                \App\Models\WhatsappNotification::STATUS_DITERIMA,
+                                \App\Models\WhatsappNotification::STATUS_DIBACA => 'green',
+                                \App\Models\WhatsappNotification::STATUS_GAGAL => 'red',
+                                \App\Models\WhatsappNotification::STATUS_DILEWATI => 'gray',
+                                default => 'yellow',
+                            };
+                        @endphp
+                        @include('partials.status-badge', ['status' => $latestWa->status_pengiriman, 'tone' => $waToneDetail, 'size' => 'sm'])
+                        <span class="small text-iec-muted">
+                            Waktu kirim terakhir: {{ ($latestWa->sent_at ?? $latestWa->created_at)?->timezone('Asia/Makassar')->format('d M Y, H.i') ?? '-' }} WITA
+                        </span>
+                    </div>
+                    @if($latestWa->status_pengiriman === \App\Models\WhatsappNotification::STATUS_GAGAL && $latestWa->keterangan_kesalahan)
+                        <div class="small text-danger mt-1">
+                            <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $latestWa->keterangan_kesalahan }}
+                        </div>
+                    @endif
+                @else
+                    <div class="small text-iec-muted mt-1">Pemberitahuan WhatsApp belum pernah dikirim untuk pendaftaran ini.</div>
+                @endif
+            </div>
+
+            @if(!empty($latestWa) && $latestWa->status_pengiriman === \App\Models\WhatsappNotification::STATUS_GAGAL)
+                <form action="{{ route('owner.whatsapp.retry', $latestWa->id) }}" method="POST" class="m-0">
+                    @csrf
+                    <input type="hidden" name="redirect_to" value="penawaran_detail">
+                    <input type="hidden" name="offer_id" value="{{ $offer->id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Coba Kirim Ulang WhatsApp
+                    </button>
+                </form>
+            @endif
+        </div>
+    </div>
+
     <div class="row g-3 mb-4">
         <div class="col-lg-6">
             <div class="iec-card h-100">

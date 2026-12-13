@@ -21,7 +21,7 @@
             <select name="kelompok" class="form-select iec-select" onchange="this.form.submit()">
                 @forelse($kelasOptions as $opt)
                     <option value="{{ $opt['option_key'] }}" {{ $selectedOption && $selectedOption['option_key'] === $opt['option_key'] ? 'selected' : '' }}>
-                        {{ $opt['nama'] }} &mdash; {{ $opt['jadwal'] }} &mdash; {{ $opt['status_kelompok'] }}
+                        {{ $opt['nama_kelompok'] ?? $opt['nama'] }}@if(!empty($opt['is_kelas_historis'])) [Data Historis] @endif &mdash; {{ $opt['jadwal'] }} &mdash; {{ $opt['status_kelompok'] }}
                     </option>
                 @empty
                     <option value="">Belum ada kelompok kelas</option>
@@ -54,6 +54,12 @@
             </div>
         </div>
     </div>
+
+    @if(!empty($selectedOption['is_kelas_historis']))
+        <div class="alert alert-secondary border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
+            Kelompok kelas ini merupakan <strong>Data Historis (jenjang NULL)</strong> sehingga tidak menerima penempatan siswa baru.
+        </div>
+    @endif
 
     @if($terkunciDuaBulan)
         <div class="alert alert-warning border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
@@ -113,9 +119,18 @@
                     </thead>
                     <tbody>
                         @forelse($candidatesBaru as $c)
+                            @php
+                                $cJenjang = $c->pendaftaran?->jenjang_pendidikan;
+                                $cJenjangNorm = \App\Models\Kelas::normalizeJenjangGroup($cJenjang);
+                            @endphp
                             <tr>
                                 <td class="fw-bold text-iec">{{ $c->ranking !== null ? '#' . $c->ranking : 'Belum dihitung' }}</td>
-                                <td class="fw-semibold">{{ $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-' }}</td>
+                                <td class="fw-semibold">
+                                    <div>{{ $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-' }}</div>
+                                    @if($cJenjang)
+                                        <div class="text-iec-muted" style="font-size: 0.72rem;">Jenjang: {{ $cJenjang }}@if($cJenjangNorm && $cJenjangNorm !== $cJenjang) ({{ $cJenjangNorm }})@endif</div>
+                                    @endif
+                                </td>
                                 <td>{{ $c->ranking !== null ? number_format((float) ($c->vi_precise ?? $c->skor_saw), 4, ',', '.') : '—' }}</td>
                                 <td>@include('partials.status-badge', ['status' => $c->status, 'size' => 'sm'])</td>
                                 <td>
@@ -172,9 +187,18 @@
                     </thead>
                     <tbody>
                         @forelse($candidatesPernah as $c)
+                            @php
+                                $cJenjang = $c->pendaftaran?->jenjang_pendidikan;
+                                $cJenjangNorm = \App\Models\Kelas::normalizeJenjangGroup($cJenjang);
+                            @endphp
                             <tr>
                                 <td class="fw-bold" style="color: #1E3A5F;">{{ $c->ranking !== null ? '#' . $c->ranking : 'Belum dihitung' }}</td>
-                                <td class="fw-semibold">{{ $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-' }}</td>
+                                <td class="fw-semibold">
+                                    <div>{{ $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-' }}</div>
+                                    @if($cJenjang)
+                                        <div class="text-iec-muted" style="font-size: 0.72rem;">Jenjang: {{ $cJenjang }}@if($cJenjangNorm && $cJenjangNorm !== $cJenjang) ({{ $cJenjangNorm }})@endif</div>
+                                    @endif
+                                </td>
                                 <td>{{ $c->ranking !== null ? number_format((float) ($c->vi_precise ?? $c->skor_saw), 4, ',', '.') : '—' }}</td>
                                 <td>@include('partials.status-badge', ['status' => $c->status, 'size' => 'sm'])</td>
                                 <td>

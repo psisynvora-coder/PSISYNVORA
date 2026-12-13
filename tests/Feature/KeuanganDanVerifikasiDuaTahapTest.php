@@ -61,11 +61,12 @@ class KeuanganDanVerifikasiDuaTahapTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Senin / Rabu / Jumat 15.00–16.30',
+            'deskripsi' => 'Senin / Rabu / Jumat 15.00â€“16.30',
         ]);
         $this->kelas = Kelas::create([
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 4,
@@ -144,18 +145,18 @@ class KeuanganDanVerifikasiDuaTahapTest extends TestCase
         $oldProofPath = $tx1->bukti_pembayaran;
         $this->assertTrue(Storage::disk('local')->exists($oldProofPath));
 
-        // 2. Owner TIDAK BOLEH langsung konfirmasi transaksi yang belum diperiksa Admin
-        $this->actingAs($this->owner)->post(route('owner.verifikasi-pembayaran.proses', $p->id), [
-            'keputusan' => 'konfirmasi',
-            'transaksi_id' => $tx1->id,
-        ])->assertSessionHasErrors('verifikasi');
-        $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, $tx1->fresh()->status);
-
-        // 3. Admin TIDAK BOLEH memberikan status Terverifikasi secara final (403 Forbidden)
-        $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $p->id), [
+        // 2. Siswa tidak boleh mengakses route verifikasi Admin maupun Owner (RBAC)
+        $this->actingAs($uSiswa)->post(route('admin.verifikasi-pembayaran.proses', $p->id), [
             'keputusan' => 'valid',
             'transaksi_id' => $tx1->id,
         ])->assertForbidden();
+        $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, $tx1->fresh()->status);
+
+        // 3. Pengajuan legacy teruskan_owner oleh Admin sudah dinonaktifkan (wajib valid atau perbaikan)
+        $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $p->id), [
+            'keputusan' => 'teruskan_owner',
+            'transaksi_id' => $tx1->id,
+        ])->assertSessionHasErrors('keputusan');
 
         // 4. Admin meminta Perlu Perbaikan tanpa alasan -> ditolak validasi
         $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $p->id), [
@@ -191,56 +192,17 @@ class KeuanganDanVerifikasiDuaTahapTest extends TestCase
         $this->assertNotSame($oldProofPath, $tx2->bukti_pembayaran);
         $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, $tx2->status);
 
-        // 7. Admin memeriksa bukti kedua & meneruskan kepada Owner -> Menunggu Konfirmasi Owner
+        // 7. Admin melakukan verifikasi final langsung (alur terbaru pasca-penghapusan 2-tahap wajib Owner) -> Terverifikasi (DP)
         $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $p->id), [
-            'keputusan' => 'teruskan_owner',
-            'catatan_pembayaran' => 'Bukti sesuai nominal Rp 270.000.',
+            'keputusan' => 'valid',
+            'catatan_pembayaran' => 'Dana Rp 270.000 cocok dengan mutasi kas IEC.',
             'transaksi_id' => $tx2->id,
         ])->assertRedirect(route('admin.verifikasi-pembayaran'))->assertSessionHas('success');
 
-        $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER, $tx2->fresh()->status);
-        $this->assertSame($this->admin->id, (int) $tx2->fresh()->admin_reviewed_by);
-        $this->assertNull($tx2->fresh()->verified_by);
-
-        // Muncul pada daftar Menunggu Konfirmasi Owner
-        $ownerList = $this->actingAs($this->owner)->get(route('owner.verifikasi-pembayaran'))->assertOk()->json();
-        $this->assertCount(1, $ownerList['menunggu_konfirmasi_owner']);
-        $this->assertSame($tx2->id, $ownerList['menunggu_konfirmasi_owner'][0]['id']);
-
-        // 8. Owner menahan konfirmasi (dana belum masuk mutasi) -> tetap belum terverifikasi + catatan internal wajib
-        $this->actingAs($this->owner)->post(route('owner.verifikasi-pembayaran.proses', $p->id), [
-            'keputusan' => 'tahan',
-            'catatan_pembayaran' => 'Belum masuk mutasi rekening per hari ini.',
-            'transaksi_id' => $tx2->id,
-        ])->assertRedirect(route('owner.dashboard'))->assertSessionHas('success');
-
-        $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER, $tx2->fresh()->status);
-        $this->assertSame('Belum masuk mutasi rekening per hari ini.', $tx2->fresh()->owner_internal_note);
-
-        // 9. Owner mengembalikan ke Admin untuk pemeriksaan ulang -> status kembali Menunggu Pemeriksaan Admin
-        $this->actingAs($this->owner)->post(route('owner.verifikasi-pembayaran.proses', $p->id), [
-            'keputusan' => 'kembalikan_admin',
-            'catatan_pembayaran' => 'Mohon cocokkan tanggal kuitansi dengan kas kantor.',
-            'transaksi_id' => $tx2->id,
-        ])->assertRedirect(route('owner.dashboard'))->assertSessionHas('success');
-
-        $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, $tx2->fresh()->status);
-
-        // 10. Admin teruskan kembali -> Owner konfirmasi final penerimaan dana -> Terverifikasi (DP)
-        $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $p->id), [
-            'keputusan' => 'teruskan_owner',
-            'transaksi_id' => $tx2->id,
-        ])->assertSessionHas('success');
-
-        $this->actingAs($this->owner)->post(route('owner.verifikasi-pembayaran.proses', $p->id), [
-            'keputusan' => 'konfirmasi',
-            'catatan_pembayaran' => 'Dana Rp 270.000 terkonfirmasi di kas IEC.',
-            'transaksi_id' => $tx2->id,
-        ])->assertSessionHas('success');
-
         $tx2->refresh();
         $this->assertSame(PembayaranTransaksi::STATUS_TERVERIFIKASI, $tx2->status);
-        $this->assertSame($this->owner->id, (int) $tx2->verified_by);
+        $this->assertSame($this->admin->id, (int) $tx2->admin_reviewed_by);
+        $this->assertSame($this->admin->id, (int) $tx2->verified_by);
         $this->assertNotNull($tx2->verified_at);
 
         // DP terverifikasi BUKAN berarti Lunas (Elementary total = 480.000, DP = 270.000, sisa = 210.000)
@@ -252,7 +214,7 @@ class KeuanganDanVerifikasiDuaTahapTest extends TestCase
         $this->assertSame(210000, $summaryDp['sisa_tagihan']);
         $this->assertSame('DP Terverifikasi', $summaryDp['status_tagihan']);
 
-        // 11. Pelunasan sisa Rp 210.000 -> melalui 2 tahap sama -> Lunas!
+        // 8. Pelunasan sisa Rp 210.000 -> Admin verifikasi final -> Lunas!
         $this->actingAs($uSiswa)->post(route('siswa.pembayaran.submit'), [
             'jenis_pembayaran' => 'Pelunasan',
             'metode_pembayaran' => 'Tunai',
@@ -265,12 +227,8 @@ class KeuanganDanVerifikasiDuaTahapTest extends TestCase
         $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, $txPelunasan->status);
 
         $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $p->id), [
-            'keputusan' => 'teruskan_owner',
-            'transaksi_id' => $txPelunasan->id,
-        ])->assertSessionHas('success');
-
-        $this->actingAs($this->owner)->post(route('owner.verifikasi-pembayaran.proses', $p->id), [
-            'keputusan' => 'konfirmasi',
+            'keputusan' => 'valid',
+            'catatan_pembayaran' => 'Pelunasan tunai cocok mutasi kas.',
             'transaksi_id' => $txPelunasan->id,
         ])->assertSessionHas('success');
 
@@ -280,8 +238,8 @@ class KeuanganDanVerifikasiDuaTahapTest extends TestCase
         $this->assertSame(0, $summaryLunas['sisa_tagihan']);
         $this->assertSame('Lunas', $summaryLunas['status_tagihan']);
 
-        // Seluruh riwayat audit tercatat lengkap tanpa ada yang hilang
-        $this->assertGreaterThanOrEqual(8, PembayaranStatusHistory::where('pendaftaran_id', $p->id)->count());
+        // Seluruh riwayat audit tercatat lengkap tanpa ada yang hilang (DP upload, perbaikan, upload ulang, verif DP, pelunasan upload, verif pelunasan)
+        $this->assertGreaterThanOrEqual(6, PembayaranStatusHistory::where('pendaftaran_id', $p->id)->count());
     }
 
     /**
@@ -370,7 +328,7 @@ class KeuanganDanVerifikasiDuaTahapTest extends TestCase
         $txA = PembayaranTransaksi::where('pendaftaran_id', $pA->id)->latest('id')->firstOrFail();
         $txB = PembayaranTransaksi::where('pendaftaran_id', $pB->id)->latest('id')->firstOrFail();
 
-        // Admin minta perbaikan untuk Siswa A, dan teruskan Siswa B ke Owner
+        // Admin minta perbaikan untuk Siswa A, dan verifikasi final Siswa B -> Terverifikasi
         $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $pA->id), [
             'keputusan' => 'perbaikan',
             'catatan_pembayaran' => 'Khusus Siswa A: foto kuitansi terbalik.',
@@ -378,13 +336,8 @@ class KeuanganDanVerifikasiDuaTahapTest extends TestCase
         ])->assertSessionHas('success');
 
         $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $pB->id), [
-            'keputusan' => 'teruskan_owner',
-            'transaksi_id' => $txB->id,
-        ])->assertSessionHas('success');
-
-        // Owner konfirmasi Siswa B -> Terverifikasi
-        $this->actingAs($this->owner)->post(route('owner.verifikasi-pembayaran.proses', $pB->id), [
-            'keputusan' => 'konfirmasi',
+            'keputusan' => 'valid',
+            'catatan_pembayaran' => 'Bukti Siswa B cocok.',
             'transaksi_id' => $txB->id,
         ])->assertSessionHas('success');
 

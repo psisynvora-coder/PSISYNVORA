@@ -63,11 +63,12 @@ class LaporanKeuanganOwnerDanTunaiTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Senin / Rabu / Jumat 15.00–16.30',
+            'deskripsi' => 'Senin / Rabu / Jumat 15.00â€“16.30',
         ]);
         $this->kelas = Kelas::create([
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 2,

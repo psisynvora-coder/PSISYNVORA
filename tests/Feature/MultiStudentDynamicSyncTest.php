@@ -96,6 +96,7 @@ class MultiStudentDynamicSyncTest extends TestCase
         $kelasConvJdw2 = Kelas::create([
             'level_id' => $this->lvlConv1->id,
             'jadwal_id' => $this->jdw2->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 4,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -108,6 +109,7 @@ class MultiStudentDynamicSyncTest extends TestCase
         $kelasElemJdw1 = Kelas::create([
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMP',
             'kuota' => 13,
             'jumlah_siswa' => 5,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),

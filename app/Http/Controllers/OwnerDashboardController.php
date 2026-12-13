@@ -37,7 +37,13 @@ class OwnerDashboardController extends Controller
 
         $totalPendaftar = Pendaftaran::count();
 
+        $placedWlIds = DB::table('penempatan_kelas')->pluck('waiting_list_id');
+
         $officialWlQuery = WaitingList::where('status', 'Menunggu')
+            ->when(Schema::hasColumn('waiting_lists', 'waiting_list_type'), function ($q) {
+                $q->where('waiting_list_type', WaitingList::TYPE_PENEMPATAN);
+            })
+            ->whereNotIn('id', $placedWlIds)
             ->whereHas('pendaftaran', function ($q) use ($hasEligibilityCols) {
                 if ($hasEligibilityCols) {
                     $q->where('penempatan_oleh_owner', true)
@@ -103,7 +109,6 @@ class OwnerDashboardController extends Controller
         });
 
         // Candidates waiting for Owner's confirmation or first schedule offer
-        $placedWlIds = DB::table('penempatan_kelas')->pluck('waiting_list_id');
         $hasAlurCol = Schema::hasColumn('pendaftarans', 'status_alur');
         $hasOffersTable = Schema::hasTable('penawaran_jadwals');
 
@@ -236,26 +241,30 @@ class OwnerDashboardController extends Controller
 
         $openingRules = $aturanService->getRules();
         $openingEligibilityMap = [];
+        $kelolaJenjangOptions = Kelas::KELOMPOK_JENJANG;
         foreach ($levels as $lvl) {
             foreach ($jadwals as $jdw) {
-                $eval = $aturanService->evaluateGroupEligibility((int) $lvl->id, (int) $jdw->id, $openingRules);
-                $openingEligibilityMap[$lvl->id . ':' . $jdw->id] = [
-                    'jumlah_calon_siswa' => $eval['jumlah_calon_siswa'],
-                    'jumlah_peminat' => $eval['jumlah_peminat'],
-                    'jumlah_waiting_list' => $eval['jumlah_waiting_list'],
-                    'min_siswa' => $eval['min_siswa'],
-                    'max_siswa' => $eval['max_siswa'],
-                    'kekurangan_siswa' => $eval['kekurangan_siswa'],
-                    'memenuhi_batas_minimum' => $eval['memenuhi_batas_minimum'],
-                    'melebihi_kuota_maksimal' => $eval['melebihi_kuota_maksimal'],
-                    'status_pembukaan' => $eval['status_pembukaan'],
-                    'pesan_minimum' => $eval['pesan_minimum'],
-                    'periode_terpenuhi' => $eval['periode_terpenuhi'],
-                    'ujian_terpenuhi' => $eval['ujian_terpenuhi'],
-                    'kelas_tersedia' => $eval['kelas_tersedia'],
-                    'is_layak' => $eval['is_layak'],
-                    'alasan' => $eval['alasan'],
-                ];
+                foreach ($kelolaJenjangOptions as $jenjangGroup) {
+                    $evalJenjang = $aturanService->evaluateGroupEligibility((int) $lvl->id, (int) $jdw->id, $openingRules, $jenjangGroup);
+                    $openingEligibilityMap[$lvl->id . ':' . $jdw->id . ':' . $jenjangGroup] = [
+                        'jenjang_pendidikan' => $jenjangGroup,
+                        'jumlah_calon_siswa' => $evalJenjang['jumlah_calon_siswa'],
+                        'jumlah_peminat' => $evalJenjang['jumlah_peminat'],
+                        'jumlah_waiting_list' => $evalJenjang['jumlah_waiting_list'],
+                        'min_siswa' => $evalJenjang['min_siswa'],
+                        'max_siswa' => $evalJenjang['max_siswa'],
+                        'kekurangan_siswa' => $evalJenjang['kekurangan_siswa'],
+                        'memenuhi_batas_minimum' => $evalJenjang['memenuhi_batas_minimum'],
+                        'melebihi_kuota_maksimal' => $evalJenjang['melebihi_kuota_maksimal'],
+                        'status_pembukaan' => $evalJenjang['status_pembukaan'],
+                        'pesan_minimum' => $evalJenjang['pesan_minimum'],
+                        'periode_terpenuhi' => $evalJenjang['periode_terpenuhi'],
+                        'ujian_terpenuhi' => $evalJenjang['ujian_terpenuhi'],
+                        'kelas_tersedia' => $evalJenjang['kelas_tersedia'],
+                        'is_layak' => $evalJenjang['is_layak'],
+                        'alasan' => $evalJenjang['alasan'],
+                    ];
+                }
             }
         }
 
@@ -347,7 +356,8 @@ class OwnerDashboardController extends Controller
             'openingEligibilityMap',
             'chatSummaryBySiswa',
             'candidateMeta',
-            'fonnteConfigured'
+            'fonnteConfigured',
+            'kelolaJenjangOptions'
         ));
     }
 
@@ -362,13 +372,15 @@ class OwnerDashboardController extends Controller
         $kelas = Kelas::with(['level', 'jadwal'])->findOrFail($validated['kelas_id']);
 
         try {
-            $service->assignPlacementByOwner($pendaftaran, $kelas);
+            // Owner tidak boleh melewati konfirmasi siswa: kelas final & tagihan DP baru ada
+            // setelah siswa menerima penawaran. Endpoint ini hanya mengirim penawaran.
+            $service->sendScheduleOfferByOwner($pendaftaran, $kelas, Auth::id(), false);
         } catch (InvalidArgumentException $e) {
             return redirect()->route('owner.dashboard')->withErrors(['penempatan' => $e->getMessage()]);
         }
 
         return redirect()->route('owner.dashboard')
-            ->with('success', 'Penempatan Owner berhasil ditetapkan. Tagihan DP kini tersedia di portal siswa.');
+            ->with('success', 'Penawaran konfirmasi jadwal berhasil dikirim. Siswa perlu mengonfirmasi sebelum masuk ke pembayaran DP.');
     }
 
     public function kirimPenawaranPertama(Request $request, Pendaftaran $pendaftaran, WaitingListService $service)
@@ -416,21 +428,34 @@ class OwnerDashboardController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        // Only eligible classes matching the SAME jenis kelas & level (level_id)
+        // Only eligible classes matching the SAME jenis kelas, level (level_id), AND jenjang group
         $targetLevelId = $offer->kelas ? $offer->kelas->level_id : $pendaftaran->level_id;
+        $studentJenjang = $pendaftaran->jenjang_pendidikan;
         $alternativeClasses = Kelas::with(['level', 'jadwal'])
             ->where('level_id', $targetLevelId)
+            ->when($studentJenjang && Schema::hasColumn('kelas', 'jenjang_pendidikan'), function ($q) use ($studentJenjang) {
+                $q->forJenjangGroup($studentJenjang);
+            })
             ->whereNotNull('jadwal_id')
             ->orderBy('jadwal_id')
             ->get()
-            ->filter(fn (Kelas $k) => $service->isClassAcceptingStudents($k) && $k->jadwal !== null)
+            ->filter(fn (Kelas $k) => $service->isClassAcceptingStudents($k, $studentJenjang) && $k->jadwal !== null)
             ->values();
+
+        $waHistory = Schema::hasTable('whatsapp_notifications')
+            ? WhatsappNotification::where('pendaftaran_id', $pendaftaran->id)
+                ->orderByDesc('id')
+                ->get()
+            : collect();
+        $latestWa = $waHistory->first();
 
         return view('owner.penawaran-detail', compact(
             'offer',
             'pendaftaran',
             'history',
-            'alternativeClasses'
+            'alternativeClasses',
+            'waHistory',
+            'latestWa'
         ));
     }
 
@@ -472,17 +497,24 @@ class OwnerDashboardController extends Controller
         $validated = $request->validate([
             'level_id' => ['required', 'exists:levels,id'],
             'jadwal_id' => ['required', 'exists:jadwals,id'],
+            'jenjang_pendidikan' => ['nullable', 'in:SD,SMP,SMA,SMK,SMA/SMK,Umum'],
+            'nama_kelompok' => ['nullable', 'string', 'max:120'],
             'nama_guru' => ['required', 'string', 'max:120'],
             'periode_mulai' => ['required', 'date'],
             'kuota' => ['nullable', 'integer', 'min:5', 'max:13'],
         ], [
             'level_id.required' => 'Pilih jenis kelas dan level.',
             'jadwal_id.required' => 'Pilih jadwal kelas.',
+            'jenjang_pendidikan.in' => 'Kelompok jenjang harus salah satu dari SD, SMP, SMA/SMK, atau Umum.',
             'nama_guru.required' => 'Nama guru pengajar wajib diisi.',
             'periode_mulai.required' => 'Tanggal mulai kelas wajib diisi.',
             'kuota.min' => 'Kapasitas kelas minimal adalah 5 siswa.',
             'kuota.max' => 'Kapasitas maksimal kelas adalah 13 siswa.',
         ]);
+
+        if (!empty($validated['jenjang_pendidikan'])) {
+            $validated['jenjang_pendidikan'] = Kelas::normalizeJenjangGroup((string) $validated['jenjang_pendidikan']);
+        }
 
         try {
             $result = $aturanService->openEligibleGroupByOwner(
@@ -514,15 +546,22 @@ class OwnerDashboardController extends Controller
         $validated = $request->validate([
             'level_id' => ['required', 'exists:levels,id'],
             'jadwal_id' => ['required', 'exists:jadwals,id'],
+            'jenjang_pendidikan' => ['nullable', 'in:SD,SMP,SMA,SMK,SMA/SMK,Umum'],
+            'nama_kelompok' => ['nullable', 'string', 'max:120'],
             'nama_guru' => ['nullable', 'string', 'max:120'],
             'periode_mulai' => ['nullable', 'date'],
             'kuota' => ['nullable', 'integer', 'min:5', 'max:13'],
         ], [
             'level_id.required' => 'Pilih jenis kelas dan level.',
             'jadwal_id.required' => 'Pilih jadwal kelompok kelas.',
+            'jenjang_pendidikan.in' => 'Kelompok jenjang harus salah satu dari SD, SMP, SMA/SMK, atau Umum.',
             'kuota.min' => 'Kapasitas minimal kelompok kelas adalah 5 siswa.',
             'kuota.max' => 'Kapasitas maksimal kelompok kelas adalah 13 siswa.',
         ]);
+
+        if (!empty($validated['jenjang_pendidikan'])) {
+            $validated['jenjang_pendidikan'] = Kelas::normalizeJenjangGroup((string) $validated['jenjang_pendidikan']);
+        }
 
         try {
             $result = $aturanService->openEligibleGroupByOwner(
@@ -551,27 +590,61 @@ class OwnerDashboardController extends Controller
         $validated = $request->validate([
             'level_id' => ['required', 'exists:levels,id'],
             'jadwal_id' => ['required', 'exists:jadwals,id'],
+            'jenjang_pendidikan' => ['nullable', 'in:SD,SMP,SMA,SMK,SMA/SMK,Umum'],
             'catatan' => ['nullable', 'string', 'max:500'],
+        ], [
+            'jenjang_pendidikan.in' => 'Kelompok jenjang harus salah satu dari SD, SMP, SMA/SMK, atau Umum.',
         ]);
+
+        $jenjangGroup = !empty($validated['jenjang_pendidikan'])
+            ? Kelas::normalizeJenjangGroup((string) $validated['jenjang_pendidikan'])
+            : null;
 
         try {
             $result = $aturanService->openConfirmationPeriodByOwner(
                 (int) $validated['level_id'],
                 (int) $validated['jadwal_id'],
                 (int) Auth::id(),
-                $validated['catatan'] ?? null
+                $validated['catatan'] ?? null,
+                $jenjangGroup
             );
         } catch (InvalidArgumentException $e) {
             return redirect()->back()->withErrors(['kelas' => $e->getMessage()]);
         }
 
         $periode = $result['periode'];
-        $namaKelas = $periode->level ? trim($periode->level->jenis_kelas . ' ' . $periode->level->nama_level) : 'Kelas IEC';
+        $namaKelas = $periode->displayGroupName();
         $namaJadwal = $periode->jadwal ? $periode->jadwal->deskripsi : '-';
 
         return redirect()->back()->with(
             'success',
             'Periode konfirmasi & pembayaran DP selama 48 jam untuk ' . $namaKelas . ' (' . $namaJadwal . ') berhasil dibuka hingga ' . $periode->batas_akhir_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA. Permintaan konfirmasi telah ditampilkan di Dashboard ' . $result['invited_count'] . ' siswa Daftar Minat.'
+        );
+    }
+
+    public function tetapkanJenjangKelasLama(Request $request, Kelas $kelas, AturanPembukaanService $aturanService)
+    {
+        $validated = $request->validate([
+            'jenjang_pendidikan' => ['required', 'in:SD,SMP,SMA,SMK,SMA/SMK,Umum'],
+            'nama_kelompok' => ['nullable', 'string', 'max:120'],
+        ], [
+            'jenjang_pendidikan.required' => 'Pilih kelompok jenjang untuk kelas ini.',
+            'jenjang_pendidikan.in' => 'Kelompok jenjang harus salah satu dari SD, SMP, SMA/SMK, atau Umum.',
+        ]);
+
+        try {
+            $updated = $aturanService->assignJenjangToLegacyClassByOwner(
+                $kelas,
+                $validated['jenjang_pendidikan'],
+                $validated['nama_kelompok'] ?? null
+            );
+        } catch (InvalidArgumentException $e) {
+            return redirect()->back()->withErrors(['kelas' => $e->getMessage()]);
+        }
+
+        return redirect()->back()->with(
+            'success',
+            'Kelompok jenjang ' . $updated->jenjang_pendidikan . ' berhasil ditetapkan untuk kelas ' . $updated->displayGroupName() . '.'
         );
     }
 
@@ -717,8 +790,7 @@ class OwnerDashboardController extends Controller
 
             $examStat = $examStatsByKelas->get($k->id);
             $rawUjian = mb_strtolower(trim((string) $k->status_ujian));
-            $isUjianTerlaksana = in_array($rawUjian, ['terlaksana', 'sudah', 'selesai'], true)
-                || ($examStat && (int) $examStat->total_peserta > 0);
+            $isUjianTerlaksana = $rawUjian === 'terlaksana';
 
             $statusUjian = $isUjianTerlaksana ? 'Terlaksana' : 'Belum Terlaksana';
             $statusUjianTone = $isUjianTerlaksana ? 'green' : 'gray';
@@ -769,9 +841,17 @@ class OwnerDashboardController extends Controller
                 $catatanEvaluasi = 'Belum ada catatan evaluasi untuk kelompok kelas ini.';
             }
 
+            $legacyInspection = $k->requiresOwnerJenjangAssignment()
+                ? $service->inspectLegacyClassJenjangEligibility($k)
+                : null;
+
             return [
                 'id' => $k->id,
+                'jenjang_pendidikan' => $k->jenjang_pendidikan,
+                'is_kelas_historis' => $k->requiresOwnerJenjangAssignment(),
+                'legacy_inspection' => $legacyInspection,
                 'nama_kelompok' => $namaKelompok,
+                'nama_kelompok_lengkap' => $k->displayGroupName(),
                 'jadwal' => $jadwalText,
                 'nama_guru' => $k->nama_guru ?: '—',
                 'raw_nama_guru' => $k->nama_guru ?: '',
@@ -885,6 +965,9 @@ class OwnerDashboardController extends Controller
     {
         $selectedLevelId = $request->query('level_id') ? (int) $request->query('level_id') : null;
         $selectedHasil = trim((string) $request->query('hasil', ''));
+        $selectedJenjang = $request->query('jenjang')
+            ? Kelas::normalizeJenjangGroup((string) $request->query('jenjang'))
+            : null;
 
         $levels = Level::with(['kelas.jadwal'])
             ->orderByRaw("CASE jenis_kelas WHEN 'Children' THEN 1 WHEN 'Elementary' THEN 2 WHEN 'Intermediate' THEN 3 WHEN 'Conversation' THEN 4 ELSE 5 END ASC")
@@ -904,7 +987,7 @@ class OwnerDashboardController extends Controller
             return true;
         })->values();
 
-        // Evaluasi per kelompok (level + jadwal) berbasis peminat + waiting_list untuk tombol "Buka kelas" Owner
+        // Evaluasi per kelompok (jenjang_group + level + jadwal) berbasis peminat + waiting_list untuk tombol "Buka kelas" Owner
         $hasAlurCol = Schema::hasColumn('pendaftarans', 'status_alur');
         $groupPairs = Pendaftaran::with(['level', 'jadwal'])
             ->whereNotNull('level_id')
@@ -922,16 +1005,25 @@ class OwnerDashboardController extends Controller
                 $q->where('status', 'Menunggu Pembukaan Kelas');
             })
             ->get()
-            ->unique(fn (Pendaftaran $p) => $p->level_id . ':' . $p->jadwal_id);
+            ->unique(function (Pendaftaran $p) {
+                $jg = Kelas::normalizeJenjangGroup($p->jenjang_pendidikan) ?? 'Umum';
+                return $p->level_id . ':' . $p->jadwal_id . ':' . $jg;
+            });
 
         $groupEvaluations = $groupPairs->map(function (Pendaftaran $p) use ($aturanService, $rules) {
-            $eval = $aturanService->evaluateGroupEligibility((int) $p->level_id, (int) $p->jadwal_id, $rules);
-            $eval['nama_kelompok'] = $p->level ? trim($p->level->jenis_kelas . ' ' . $p->level->nama_level) : 'Kelompok #' . $p->level_id;
+            $jenjangGroup = Kelas::normalizeJenjangGroup($p->jenjang_pendidikan) ?? 'Umum';
+            $eval = $aturanService->evaluateGroupEligibility((int) $p->level_id, (int) $p->jadwal_id, $rules, $jenjangGroup);
+            $levelNama = $p->level ? trim($p->level->jenis_kelas . ' ' . $p->level->nama_level) : 'Kelompok #' . $p->level_id;
+            $eval['jenjang_pendidikan'] = $jenjangGroup;
+            $eval['nama_kelompok'] = $levelNama . ' – ' . $jenjangGroup;
             $eval['jadwal_deskripsi'] = $p->jadwal ? $p->jadwal->deskripsi : 'Jadwal #' . $p->jadwal_id;
 
             return $eval;
-        })->filter(function (array $g) use ($selectedLevelId, $selectedHasil) {
+        })->filter(function (array $g) use ($selectedLevelId, $selectedHasil, $selectedJenjang) {
             if ($selectedLevelId !== null && (int) $g['level_id'] !== $selectedLevelId) {
+                return false;
+            }
+            if ($selectedJenjang !== null && ($g['jenjang_pendidikan'] ?? null) !== $selectedJenjang) {
                 return false;
             }
             if ($selectedHasil === 'Layak' && !$g['is_layak']) {
@@ -950,6 +1042,7 @@ class OwnerDashboardController extends Controller
             'groupEvaluations',
             'selectedLevelId',
             'selectedHasil',
+            'selectedJenjang',
             'rules'
         ));
     }
@@ -1010,32 +1103,32 @@ class OwnerDashboardController extends Controller
 
             $hasAlurCol = Schema::hasColumn('pendaftarans', 'status_alur');
 
-            // Peminat yang belum bayar DP (status_alur = menunggu_pembukaan_kelas, kedaluwarsa TIDAK dihitung)
+            // Peminat Daftar Minat Opsi B (belum bayar DP — TIDAK dihitung sebagai syarat minimal buka kelas)
             $peminatCount = Pendaftaran::where('level_id', $level->id)
                 ->when($hasAlurCol, function ($q) {
-                    $q->where('status_alur', Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS);
+                    $q->whereIn('status_alur', [
+                        Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS,
+                        Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN,
+                    ]);
                 }, function ($q) {
                     $q->where('status', 'Menunggu Pembukaan Kelas');
                 })
                 ->count();
 
-            $waitingListCount = $kelasIds->isEmpty()
-                ? 0
-                : WaitingList::where('status', 'Menunggu')
-                    ->whereIn('kelas_id', $kelasIds)
-                    ->whereNotIn('id', $placedWlIds)
-                    ->whereHas('pendaftaran', function ($q) use ($hasEligibilityCols, $hasAlurCol) {
-                        if ($hasAlurCol) {
-                            $q->where('status_alur', Pendaftaran::STATUS_ALUR_WAITING_LIST);
-                        } elseif ($hasEligibilityCols) {
-                            $q->where('penempatan_oleh_owner', true)
-                                ->whereNotNull('kelas_id')
-                                ->where('status_pembayaran', 'Terverifikasi');
-                        }
-                    })
-                    ->count();
+            // Hanya siswa dengan DP Terverifikasi Admin yang dihitung sebagai syarat minimal 5 pembukaan kelas
+            $waitingListCount = Pendaftaran::where('level_id', $level->id)
+                ->where('status_pembayaran', 'Terverifikasi')
+                ->where('status', '!=', 'Ditempatkan')
+                ->whereHas('waitingList', function ($wq) use ($placedWlIds) {
+                    $wq->where('status', 'Menunggu')
+                        ->whereNotIn('id', $placedWlIds);
+                    if (Schema::hasColumn('waiting_lists', 'waiting_list_type')) {
+                        $wq->where('waiting_list_type', WaitingList::TYPE_PENEMPATAN);
+                    }
+                })
+                ->count();
 
-            $antreanCount = $peminatCount + $waitingListCount;
+            $antreanCount = $waitingListCount;
 
             $latestKelas = $level->kelas->sortByDesc('id')->first();
             $periodeSelesai = false;
@@ -1047,8 +1140,7 @@ class OwnerDashboardController extends Controller
             } else {
                 $periodeSelesai = mb_strtolower(trim((string) $latestKelas->status_periode)) === 'selesai';
                 $rawUjian = mb_strtolower(trim((string) $latestKelas->status_ujian));
-                $ujianTerlaksana = in_array($rawUjian, ['terlaksana', 'sudah', 'selesai'], true)
-                    || ((int) ($examCountsByKelas->get($latestKelas->id, 0)) > 0);
+                $ujianTerlaksana = $rawUjian === 'terlaksana';
                 $berjalanDuaBulan = $service->isClassRunningTwoMonths($latestKelas);
 
                 if ($periodeSelesai && $ujianTerlaksana) {
@@ -1068,16 +1160,15 @@ class OwnerDashboardController extends Controller
             $periodeOk = (!$latestKelas) || !$wajibPeriode || $periodeSelesai || $berjalanDuaBulan;
             $ujianOk = (!$latestKelas) || $ujianTerlaksana;
             $kesiapanPeriode = $periodeOk && $ujianOk;
-            $kekuranganSiswa = max(0, $minSiswa - $antreanCount);
-            $memenuhiBatasMinimum = $antreanCount >= $minSiswa;
-            $melebihiKuotaMaksimal = $antreanCount > $maxSiswa;
-            $memenuhiKuotaMinimal = $memenuhiBatasMinimum && !$melebihiKuotaMaksimal;
+            $kekuranganSiswa = max(0, $minSiswa - $waitingListCount);
+            $memenuhiBatasMinimum = $waitingListCount >= $minSiswa;
+            // Kandidat DP terverifikasi boleh > 13; kapasitas kelas maks 13 diterapkan saat penempatan SAW
+            $melebihiKuotaMaksimal = false;
+            $memenuhiKuotaMinimal = $memenuhiBatasMinimum;
             $isLayak = $memenuhiKuotaMinimal && $kesiapanPeriode;
 
             $hasil = $isLayak ? 'Layak' : 'Belum';
             if (!$memenuhiBatasMinimum) {
-                $status = AturanPembukaanService::STATUS_TIDAK_DAPAT_DIBUKA;
-            } elseif ($melebihiKuotaMaksimal) {
                 $status = AturanPembukaanService::STATUS_TIDAK_DAPAT_DIBUKA;
             } elseif ($isLayak) {
                 $status = 'Siap Dibuka';
@@ -1088,12 +1179,10 @@ class OwnerDashboardController extends Controller
             }
 
             if ($isLayak) {
-                $catatan = "Memenuhi syarat pembukaan kelompok baru ({$antreanCount} calon siswa: {$peminatCount} peminat + {$waitingListCount} waiting list, batas {$minSiswa}–{$maxSiswa} siswa, periode & ujian siap).";
+                $catatan = "Memenuhi syarat pembukaan kelompok baru ({$waitingListCount} siswa DP terverifikasi Admin; Daftar Minat Opsi B: {$peminatCount} siswa; kapasitas kelas maks. {$maxSiswa} siswa saat penempatan SAW; periode & ujian siap).";
             } elseif (!$memenuhiBatasMinimum) {
                 $catatan = AturanPembukaanService::PESAN_BELUM_MINIMUM
-                    . " Saat ini {$antreanCount} siswa (minimum {$minSiswa} siswa, kekurangan {$kekuranganSiswa} siswa).";
-            } elseif ($melebihiKuotaMaksimal) {
-                $catatan = "Calon siswa melebihi batas maksimal {$maxSiswa} siswa ({$antreanCount} siswa). Pembukaan kelompok tidak dapat diproses melebihi kuota.";
+                    . " Saat ini {$waitingListCount} siswa DP terverifikasi (minimum {$minSiswa} siswa DP terverifikasi, kekurangan {$kekuranganSiswa} siswa; Daftar Minat Opsi B: {$peminatCount} siswa).";
             } elseif (!$ujianOk) {
                 $catatan = 'Ujian kelas sebelumnya belum terlaksana (pembukaan kelompok baru wajib menunggu status ujian Terlaksana meskipun kelas sebelumnya sudah Ditutup).';
             } else {
@@ -1107,7 +1196,8 @@ class OwnerDashboardController extends Controller
                 'jumlah_kelompok' => $level->kelas->count(),
                 'peminat' => $peminatCount,
                 'waiting_list' => $waitingListCount,
-                'antrean' => $antreanCount,
+                'dp_terverifikasi' => $waitingListCount,
+                'antrean' => $waitingListCount,
                 'min_siswa' => $minSiswa,
                 'max_siswa' => $maxSiswa,
                 'kekurangan_siswa' => $kekuranganSiswa,
@@ -1116,7 +1206,7 @@ class OwnerDashboardController extends Controller
                 'ujian_terpenuhi' => $ujianOk,
                 'periode_terpenuhi' => $periodeOk,
                 'pesan_minimum' => !$memenuhiBatasMinimum ? AturanPembukaanService::PESAN_BELUM_MINIMUM : null,
-                'pendaftaran_ditutup' => $antreanCount >= $maxSiswa,
+                'pendaftaran_ditutup' => false,
                 'periode_ujian' => $periodeUjianLabel,
                 'hasil' => $hasil,
                 'status' => $status,
@@ -1260,33 +1350,54 @@ class OwnerDashboardController extends Controller
         }
 
         $kelasLabel = $tes->level ? trim($tes->level->jenis_kelas . ' ' . $tes->level->nama_level) : 'Kelompok tujuan';
+        $isInitialTersedia = ($tes->status_jadwal_awal ?? '') === 'Tersedia';
 
-        $msg = $tes->status_hasil === TesPenempatan::STATUS_SELESAI_PENEMPATAN
-            ? "Nilai tersimpan. Sistem menetapkan kelas {$kelasLabel} dan menghubungkan siswa ke kelompok jadwal pilihan awal yang tersedia."
-            : "Nilai tersimpan. Kategori & level {$kelasLabel} ditetapkan. Karena jadwal pilihan awal belum tersedia, penawaran pilihan jadwal (Opsi A/B/C) telah dikirim dan menunggu keputusan siswa.";
+        $msg = $isInitialTersedia
+            ? "Nilai tersimpan. Kategori & level {$kelasLabel} ditetapkan. Jadwal pilihan awal siswa tersedia — silakan kirim penawaran konfirmasi jadwal kepada siswa."
+            : "Nilai tersimpan. Kategori & level {$kelasLabel} ditetapkan (Status: Menunggu Penawaran Jadwal). Silakan kirim jadwal alternatif atau pemberitahuan pilihan jadwal kepada siswa.";
 
         return redirect()->route('owner.aturan')->with('success', $msg);
     }
 
-    public function tesPenempatan(Request $request)
+    public function tesPenempatan(Request $request, AturanPembukaanService $aturanService, WaitingListService $waitingListService)
     {
         $levels = Level::orderByRaw("CASE jenis_kelas WHEN 'Children' THEN 1 WHEN 'Elementary' THEN 2 WHEN 'Intermediate' THEN 3 WHEN 'Conversation' THEN 4 ELSE 5 END ASC")
             ->orderBy('nama_level')
             ->get();
 
         $existingTestsByPendaftaran = Schema::hasTable('tes_penempatans')
-            ? TesPenempatan::with(['level', 'jadwal', 'kelas', 'owner'])
+            ? TesPenempatan::with(['level', 'jadwal', 'jadwalAwal', 'jadwalAkhir', 'kelas.level', 'kelas.jadwal', 'owner'])
                 ->get()
                 ->keyBy('pendaftaran_id')
             : collect();
 
+        $allActiveClasses = Kelas::with(['level', 'jadwal'])
+            ->whereNotNull('jadwal_id')
+            ->orderByDesc('id')
+            ->get();
+
+        $waByPendaftaran = Schema::hasTable('whatsapp_notifications')
+            ? WhatsappNotification::orderByDesc('id')
+                ->get()
+                ->groupBy('pendaftaran_id')
+            : collect();
+
         // Hanya calon siswa dengan riwayat_kursus = Pernah (Belum Pernah tidak mengikuti tes penempatan)
-        $allPriorStudents = Pendaftaran::with(['siswa', 'level', 'jadwal', 'kelas.level', 'kelas.jadwal'])
+        $allPriorStudents = Pendaftaran::with([
+            'siswa',
+            'level',
+            'jadwal',
+            'kelas.level',
+            'kelas.jadwal',
+            'waitingList',
+            'penawaranJadwals.kelas.level',
+            'penawaranJadwals.kelas.jadwal',
+        ])
             ->whereRaw("LOWER(riwayat_kursus) LIKE '%pernah%'")
             ->whereRaw("LOWER(riwayat_kursus) NOT LIKE '%belum%'")
             ->orderByDesc('id')
             ->get()
-            ->map(function (Pendaftaran $p) use ($existingTestsByPendaftaran) {
+            ->map(function (Pendaftaran $p) use ($existingTestsByPendaftaran, $allActiveClasses, $waByPendaftaran, $aturanService, $waitingListService) {
                 $tes = $existingTestsByPendaftaran->get($p->id);
                 $isEvaluated = $tes !== null
                     && $tes->dinilai_at !== null
@@ -1296,27 +1407,187 @@ class OwnerDashboardController extends Controller
                         TesPenempatan::STATUS_SELESAI_PENEMPATAN,
                     ], true);
 
+                $jadwalAwal = ($tes && $tes->jadwalAwal) ? $tes->jadwalAwal : $p->jadwal;
+                $targetLevel = ($tes && $tes->level) ? $tes->level : $p->level;
+
+                $statusJadwalAwal = $tes && $tes->status_jadwal_awal
+                    ? $tes->status_jadwal_awal
+                    : 'Belum Dicek';
+                $acceptingInitialClass = null;
+                $alternativeClasses = collect();
+
+                if ($targetLevel && $jadwalAwal) {
+                    $matchingInitial = $allActiveClasses
+                        ->where('level_id', (int) $targetLevel->id)
+                        ->where('jadwal_id', (int) $jadwalAwal->id)
+                        ->filter(fn (Kelas $k) => $k->matchesStudentJenjang($p->jenjang_pendidikan))
+                        ->values();
+
+                    $acceptingInitialClass = $matchingInitial->first(
+                        fn (Kelas $k) => $waitingListService->isClassAcceptingStudents($k, $p->jenjang_pendidikan)
+                    );
+
+                    if ($acceptingInitialClass) {
+                        $statusJadwalAwal = 'Tersedia';
+                    } elseif ($matchingInitial->isNotEmpty()) {
+                        $statusJadwalAwal = $waitingListService->resolveAdmissionStatus($matchingInitial->first());
+                    } else {
+                        $statusJadwalAwal = 'Belum Dibuka';
+                    }
+
+                    $alternativeClasses = $allActiveClasses
+                        ->where('level_id', (int) $targetLevel->id)
+                        ->filter(fn (Kelas $k) => (int) $k->jadwal_id !== (int) $jadwalAwal->id
+                            && $k->matchesStudentJenjang($p->jenjang_pendidikan)
+                            && $waitingListService->isClassAcceptingStudents($k, $p->jenjang_pendidikan))
+                        ->values();
+                }
+
+                $offersHistory = $p->penawaranJadwals->sortByDesc('id')->values();
+                $latestOffer = $offersHistory->first();
+                $hasPendingOffer = $latestOffer && $latestOffer->status_penawaran === PenawaranJadwal::STATUS_MENUNGGU_RESPONS;
+
+                $statusAlur = Schema::hasColumn('pendaftarans', 'status_alur') ? (string) ($p->status_alur ?? '') : '';
+                $statusLower = mb_strtolower(trim((string) $p->status));
+                $paySummary = $waitingListService->getPaymentSummary($p);
+
+                // Tentukan status penawaran & kategori ringkasan yang akurat
+                if (!$isEvaluated) {
+                    $offerStatusLabel = 'Menunggu Evaluasi Owner';
+                    $offerStatusTone = 'blue';
+                    $stageBucket = 'menunggu_evaluasi';
+                } elseif (
+                    $statusAlur === Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA
+                    || in_array($statusLower, ['dibatalkan', 'dibatalkan oleh siswa', 'dibatalkan siswa'], true)
+                ) {
+                    $offerStatusLabel = 'Dibatalkan Siswa';
+                    $offerStatusTone = 'red';
+                    $stageBucket = 'selesai_penawaran';
+                } elseif ($statusAlur === Pendaftaran::STATUS_ALUR_KEDALUWARSA) {
+                    $offerStatusLabel = 'Kedaluwarsa';
+                    $offerStatusTone = 'red';
+                    $stageBucket = 'selesai_penawaran';
+                } elseif ($statusAlur === Pendaftaran::STATUS_ALUR_TIDAK_BERMINAT_PEMBUKAAN) {
+                    $offerStatusLabel = 'Tidak Berminat';
+                    $offerStatusTone = 'gray';
+                    $stageBucket = 'selesai_penawaran';
+                } elseif (
+                    $statusAlur === Pendaftaran::STATUS_ALUR_DITEMPATKAN
+                    || $statusAlur === Pendaftaran::STATUS_ALUR_DIKONFIRMASI
+                    || $statusLower === 'ditempatkan'
+                ) {
+                    $offerStatusLabel = 'Sudah Ditempatkan';
+                    $offerStatusTone = 'green';
+                    $stageBucket = 'selesai_penawaran';
+                } elseif ($statusAlur === Pendaftaran::STATUS_ALUR_WAITING_LIST || ($p->waitingList && $p->waitingList->waiting_list_type === WaitingList::TYPE_PENEMPATAN)) {
+                    $offerStatusLabel = 'Masuk Waiting List';
+                    $offerStatusTone = 'green';
+                    $stageBucket = 'selesai_penawaran';
+                } elseif ($statusAlur === Pendaftaran::STATUS_ALUR_MENUNGGU_VERIFIKASI_DP) {
+                    $offerStatusLabel = 'Menunggu Verifikasi DP';
+                    $offerStatusTone = 'yellow';
+                    $stageBucket = 'selesai_penawaran';
+                } elseif ($statusAlur === Pendaftaran::STATUS_ALUR_MENUNGGU_DP) {
+                    $offerStatusLabel = 'Menunggu Pembayaran DP';
+                    $offerStatusTone = 'blue';
+                    $stageBucket = 'selesai_penawaran';
+                } elseif ($statusAlur === Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS) {
+                    $offerStatusLabel = 'Menunggu Pembukaan Kelas';
+                    $offerStatusTone = 'yellow';
+                    $stageBucket = 'selesai_penawaran';
+                } elseif ($statusAlur === Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN) {
+                    $offerStatusLabel = 'Konfirmasi 48 Jam Dibuka';
+                    $offerStatusTone = 'yellow';
+                    $stageBucket = 'menunggu_konfirmasi';
+                } elseif (
+                    $hasPendingOffer
+                    || $statusAlur === Pendaftaran::STATUS_ALUR_PENAWARAN_DIKIRIM
+                    || ($tes && $tes->keputusan_siswa === TesPenempatan::KEPUTUSAN_MENUNGGU)
+                ) {
+                    $offerStatusLabel = 'Menunggu Konfirmasi Siswa';
+                    $offerStatusTone = 'yellow';
+                    $stageBucket = 'menunggu_konfirmasi';
+                } else {
+                    $offerStatusLabel = 'Menunggu Penawaran Jadwal';
+                    $offerStatusTone = 'blue';
+                    $stageBucket = 'menunggu_penawaran';
+                }
+
+                $waHistory = $waByPendaftaran->get($p->id, collect());
+                $latestWa = $waHistory->first();
+
                 return [
                     'pendaftaran' => $p,
                     'tes' => $tes,
                     'is_evaluated' => $isEvaluated,
-                    'status_evaluasi' => $isEvaluated ? $tes->status_hasil : TesPenempatan::STATUS_BELUM_DINILAI,
+                    'status_evaluasi' => $isEvaluated ? 'Sudah Dievaluasi' : 'Belum Dievaluasi',
+                    'jadwal_awal' => $jadwalAwal,
+                    'target_level' => $targetLevel,
+                    'status_jadwal_awal' => $statusJadwalAwal,
+                    'accepting_initial_class' => $acceptingInitialClass,
+                    'alternative_classes' => $alternativeClasses,
+                    'offers_history' => $offersHistory,
+                    'latest_offer' => $latestOffer,
+                    'has_pending_offer' => $hasPendingOffer,
+                    'offer_status_label' => $offerStatusLabel,
+                    'offer_status_tone' => $offerStatusTone,
+                    'stage_bucket' => $stageBucket,
+                    'payment_summary' => $paySummary,
+                    'wa_history' => $waHistory,
+                    'latest_wa' => $latestWa,
                 ];
             });
 
         $pendingCandidates = $allPriorStudents->where('is_evaluated', false)->values();
         $evaluatedCandidates = $allPriorStudents->where('is_evaluated', true)->values();
 
+        $belumDievaluasiCount = $pendingCandidates->count();
+        $sudahDievaluasiCount = $evaluatedCandidates->count();
+        $menungguKonfirmasiCount = $evaluatedCandidates->where('stage_bucket', 'menunggu_konfirmasi')->count();
+        $selesaiPenawaranCount = $evaluatedCandidates->where('stage_bucket', 'selesai_penawaran')->count();
+
+        $search = trim((string) $request->query('q', ''));
+        $statusFilter = trim((string) $request->query('status', ''));
+        $activeTab = trim((string) $request->query('tab', $pendingCandidates->isNotEmpty() ? 'menunggu' : 'riwayat'));
+        if (!in_array($activeTab, ['menunggu', 'riwayat'], true)) {
+            $activeTab = 'menunggu';
+        }
+
+        $filteredEvaluatedCandidates = $evaluatedCandidates->filter(function (array $item) use ($search, $statusFilter) {
+            if ($search !== '') {
+                $nama = mb_strtolower((string) ($item['pendaftaran']->siswa?->nama ?? ''));
+                $wa = mb_strtolower((string) ($item['pendaftaran']->siswa?->no_whatsapp ?? ''));
+                $qLower = mb_strtolower($search);
+                if (!str_contains($nama, $qLower) && !str_contains($wa, $qLower)) {
+                    return false;
+                }
+            }
+            if ($statusFilter !== '' && $item['offer_status_label'] !== $statusFilter) {
+                return false;
+            }
+
+            return true;
+        })->values();
+
         $selectedId = $request->query('pendaftaran_id') ? (int) $request->query('pendaftaran_id') : null;
         $selectedItem = $selectedId
             ? $allPriorStudents->first(fn (array $item) => (int) $item['pendaftaran']->id === $selectedId)
-            : $pendingCandidates->first();
+            : null;
 
         return view('owner.tes-penempatan', compact(
             'levels',
+            'allPriorStudents',
             'pendingCandidates',
             'evaluatedCandidates',
-            'selectedItem'
+            'filteredEvaluatedCandidates',
+            'selectedItem',
+            'belumDievaluasiCount',
+            'sudahDievaluasiCount',
+            'menungguKonfirmasiCount',
+            'selesaiPenawaranCount',
+            'search',
+            'statusFilter',
+            'activeTab'
         ));
     }
 
@@ -1348,7 +1619,14 @@ class OwnerDashboardController extends Controller
                 ->withErrors(['tes' => 'Kombinasi kategori kelas dan level tidak ditemukan di database.']);
         }
 
-        if (!$pendaftaran->jadwal_id) {
+        $existingTes = Schema::hasTable('tes_penempatans')
+            ? TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->first()
+            : null;
+        $jadwalAcuanId = ($existingTes && $existingTes->jadwal_awal_id)
+            ? (int) $existingTes->jadwal_awal_id
+            : (int) $pendaftaran->jadwal_id;
+
+        if (!$jadwalAcuanId) {
             return redirect()->route('owner.tes-penempatan', ['pendaftaran_id' => $pendaftaran->id])
                 ->withErrors(['tes' => 'Siswa belum memiliki preferensi jadwal pilihan awal.']);
         }
@@ -1357,7 +1635,7 @@ class OwnerDashboardController extends Controller
             $tes = $aturanService->saveOwnerPlacementTest($pendaftaran, [
                 'explicit_level_selection' => true,
                 'level_id' => $targetLevel->id,
-                'jadwal_id' => (int) $pendaftaran->jadwal_id,
+                'jadwal_id' => $jadwalAcuanId,
                 'total_nilai' => $validated['total_nilai'] ?? null,
                 'catatan_owner' => $validated['catatan_owner'] ?? null,
             ], (int) Auth::id());
@@ -1369,13 +1647,93 @@ class OwnerDashboardController extends Controller
 
         $siswaNama = $pendaftaran->siswa ? $pendaftaran->siswa->nama : 'Siswa #' . $pendaftaran->siswa_id;
         $levelNama = $tes->level ? trim($tes->level->jenis_kelas . ' ' . $tes->level->nama_level) : trim($targetLevel->jenis_kelas . ' ' . $targetLevel->nama_level);
+        $isInitialTersedia = ($tes->status_jadwal_awal ?? '') === 'Tersedia';
 
-        $msg = $tes->status_hasil === TesPenempatan::STATUS_SELESAI_PENEMPATAN
-            ? "Keputusan penempatan untuk {$siswaNama} ({$levelNama}) berhasil disimpan dan terhubung ke jadwal pilihan awal yang tersedia."
-            : "Keputusan penempatan untuk {$siswaNama} ({$levelNama}) berhasil disimpan. Karena jadwal pilihan awal belum tersedia, penawaran jadwal (Opsi A/B/C) kini menunggu keputusan siswa.";
+        $msg = $isInitialTersedia
+            ? "Keputusan penempatan untuk {$siswaNama} ({$levelNama}) berhasil disimpan. Jadwal pilihan awal tersedia — buka Detail untuk mengirim penawaran konfirmasi kepada siswa."
+            : "Keputusan penempatan untuk {$siswaNama} ({$levelNama}) berhasil disimpan (Status: Menunggu Penawaran Jadwal). Buka Detail untuk mengirim jadwal alternatif atau pemberitahuan Opsi B/C.";
 
         return redirect()->route('owner.tes-penempatan')
             ->with('success', $msg);
+    }
+
+    public function kirimPenawaranDariTes(
+        Request $request,
+        Pendaftaran $pendaftaran,
+        WaitingListService $waitingListService,
+        AturanPembukaanService $aturanService
+    ) {
+        if (!$aturanService->isPriorCourseStudent($pendaftaran)) {
+            return redirect()->route('owner.tes-penempatan')
+                ->withErrors(['tes' => 'Pengiriman penawaran dari halaman ini khusus untuk siswa yang pernah kursus.']);
+        }
+
+        $validated = $request->validate([
+            'mode' => ['required', 'in:kirim_kelas,kirim_tidak_tersedia'],
+            'kelas_id' => ['nullable', 'required_if:mode,kirim_kelas', 'exists:kelas,id'],
+        ], [
+            'kelas_id.required_if' => 'Pilih kelompok kelas yang akan ditawarkan kepada siswa.',
+        ]);
+
+        try {
+            if ($validated['mode'] === 'kirim_tidak_tersedia') {
+                $aturanService->sendUnavailableScheduleNoticeByOwner($pendaftaran, (int) Auth::id());
+                $msg = 'Pemberitahuan jadwal belum tersedia berhasil dikirim ke siswa (Status: Menunggu Konfirmasi Siswa — Opsi B / Opsi C).';
+            } else {
+                $kelas = Kelas::with(['level', 'jadwal'])->findOrFail((int) $validated['kelas_id']);
+                $hasExisting = Schema::hasTable('penawaran_jadwals')
+                    && PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)
+                        ->whereIn('status_penawaran', [
+                            PenawaranJadwal::STATUS_TIDAK_SESUAI,
+                            PenawaranJadwal::STATUS_MENUNGGU_RESPONS,
+                        ])
+                        ->exists();
+                $waitingListService->sendScheduleOfferByOwner($pendaftaran, $kelas, Auth::id(), $hasExisting);
+                $msg = 'Penawaran jadwal berhasil dikirim ke siswa (Status: Menunggu Konfirmasi Siswa).';
+            }
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('owner.tes-penempatan', ['pendaftaran_id' => $pendaftaran->id])
+                ->withErrors(['tes' => $e->getMessage()]);
+        }
+
+        $latestWa = Schema::hasTable('whatsapp_notifications')
+            ? WhatsappNotification::where('pendaftaran_id', $pendaftaran->id)->latest('id')->first()
+            : null;
+        if ($latestWa) {
+            if ($latestWa->status_pengiriman === WhatsappNotification::STATUS_TERKIRIM) {
+                $msg .= ' Pemberitahuan WhatsApp berhasil terkirim.';
+            } elseif ($latestWa->status_pengiriman === WhatsappNotification::STATUS_GAGAL) {
+                $msg .= ' Catatan: pengiriman WhatsApp gagal (' . ($latestWa->keterangan_kesalahan ?: 'periksa konfigurasi Fonnte') . ') dan dapat dicoba ulang pada detail siswa.';
+            } elseif ($latestWa->status_pengiriman === WhatsappNotification::STATUS_DILEWATI) {
+                $msg .= ' Pemberitahuan WhatsApp dilewati karena siswa belum mengaktifkan izin notifikasi WA.';
+            }
+        }
+
+        return redirect()->route('owner.tes-penempatan', ['pendaftaran_id' => $pendaftaran->id])
+            ->with('success', $msg);
+    }
+
+    public function retryWhatsapp(Request $request, WhatsappNotification $notification, WhatsAppService $whatsAppService)
+    {
+        try {
+            $updated = $whatsAppService->retryFailedNotification($notification);
+        } catch (InvalidArgumentException $e) {
+            return redirect()->back()->withErrors(['whatsapp' => $e->getMessage()]);
+        }
+
+        $redirectTo = $request->input('redirect_to') === 'penawaran_detail' && $request->filled('offer_id')
+            ? redirect()->route('owner.pengajuan-jadwal.detail', (int) $request->input('offer_id'))
+            : ($notification->pendaftaran_id
+                ? redirect()->route('owner.tes-penempatan', ['pendaftaran_id' => $notification->pendaftaran_id])
+                : redirect()->route('owner.tes-penempatan'));
+
+        if ($updated->status_pengiriman === WhatsappNotification::STATUS_GAGAL) {
+            return $redirectTo->withErrors([
+                'whatsapp' => 'Pengiriman ulang WhatsApp masih gagal: ' . ($updated->keterangan_kesalahan ?: 'Periksa konfigurasi gateway Fonnte.'),
+            ]);
+        }
+
+        return $redirectTo->with('success', 'Pengiriman ulang pemberitahuan WhatsApp berhasil diproses (Status: ' . $updated->status_pengiriman . ').');
     }
 
     // =========================================================================

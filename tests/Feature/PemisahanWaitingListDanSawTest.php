@@ -148,6 +148,7 @@ class PemisahanWaitingListDanSawTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $this->lvlEl1->id,
             'jadwal_id' => $this->jdwSesi1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 5,
@@ -202,6 +203,7 @@ class PemisahanWaitingListDanSawTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $this->lvlEl1->id,
             'jadwal_id' => $this->jdwSesi1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 12,
@@ -287,6 +289,7 @@ class PemisahanWaitingListDanSawTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $this->lvlEl1->id,
             'jadwal_id' => $this->jdwSesi1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 12,
@@ -321,6 +324,7 @@ class PemisahanWaitingListDanSawTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $this->lvlEl1->id,
             'jadwal_id' => $this->jdwSesi1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 0,
@@ -385,6 +389,7 @@ class PemisahanWaitingListDanSawTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $this->lvlEl1->id,
             'jadwal_id' => $this->jdwSesi1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 12,

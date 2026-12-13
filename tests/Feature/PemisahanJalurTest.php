@@ -19,7 +19,7 @@ class PemisahanJalurTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testJumlahPerJalur()
+    public function testKunciJalurWaitingList()
     {
         KriteriaSaw::create(['kode' => 'C1', 'nama_kriteria' => 'Lama Menunggu', 'jenis' => 'Benefit', 'bobot' => 0.40]);
         KriteriaSaw::create(['kode' => 'C2', 'nama_kriteria' => 'Kecocokan Jadwal', 'jenis' => 'Benefit', 'bobot' => 0.35]);
@@ -35,6 +35,7 @@ class PemisahanJalurTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 5,
@@ -43,52 +44,49 @@ class PemisahanJalurTest extends TestCase
             'status' => 'Dibuka',
         ]);
 
-        foreach (['sb1', 'sb2', 'pk1'] as $idx => $uname) {
-            $riwayat = $uname === 'pk1' ? 'Pernah' : 'Belum pernah';
-            $u = User::create([
-                'name' => 'Siswa ' . $uname,
-                'username' => $uname,
-                'email' => $uname . '@iec.test',
-                'status' => 'aktif',
-                'password' => Hash::make('Password@123'),
-            ]);
-            $s = Siswa::create([
-                'user_id' => $u->id,
-                'nama' => 'Siswa ' . $uname,
-                'no_whatsapp' => '08120000010' . $idx,
-                'jenjang_pendidikan' => 'SMA',
-                'riwayat_kursus' => $riwayat,
-                'tgl_daftar' => now()->subDays(4)->toDateString(),
-                'status' => 'Menunggu',
-            ]);
-            $p = Pendaftaran::create([
-                'siswa_id' => $s->id,
-                'jenjang_pendidikan' => 'SMA',
-                'riwayat_kursus' => $riwayat,
-                'level_id' => $level->id,
-                'jadwal_id' => $jadwal->id,
-                'kelas_id' => $kelas->id,
-                'penempatan_oleh_owner' => true,
-                'status_pembayaran' => 'Terverifikasi',
-                'tgl_daftar' => now()->subDays(4),
-                'status' => 'Menunggu dalam Waiting List',
-            ]);
-            WaitingList::create([
-                'pendaftaran_id' => $p->id,
-                'waiting_list_type' => WaitingList::TYPE_PENEMPATAN,
-                'kelas_id' => $kelas->id,
-                'level_id' => $level->id,
-                'jadwal_id' => $jadwal->id,
-                'tgl_masuk' => now()->subDays(2),
-                'lama_menunggu' => 5,
-                'status' => 'Menunggu',
-            ]);
-        }
+        $u = User::create([
+            'name' => 'Siswa Baru Key',
+            'username' => 'sb_key',
+            'email' => 'sb_key@iec.test',
+            'status' => 'aktif',
+            'password' => Hash::make('Password@123'),
+        ]);
+        $s = Siswa::create([
+            'user_id' => $u->id,
+            'nama' => 'Siswa Baru Key',
+            'no_whatsapp' => '081200000109',
+            'jenjang_pendidikan' => 'SMA',
+            'riwayat_kursus' => 'Belum pernah',
+            'tgl_daftar' => now()->subDays(4)->toDateString(),
+            'status' => 'Menunggu',
+        ]);
+        $p = Pendaftaran::create([
+            'siswa_id' => $s->id,
+            'jenjang_pendidikan' => 'SMA',
+            'riwayat_kursus' => 'Belum pernah',
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'kelas_id' => $kelas->id,
+            'penempatan_oleh_owner' => true,
+            'status_pembayaran' => 'Terverifikasi',
+            'tgl_daftar' => now()->subDays(4),
+            'status' => 'Menunggu dalam Waiting List',
+        ]);
+        WaitingList::create([
+            'pendaftaran_id' => $p->id,
+            'waiting_list_type' => WaitingList::TYPE_PENEMPATAN,
+            'kelas_id' => $kelas->id,
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'tgl_masuk' => now()->subDays(2),
+            'lama_menunggu' => 5,
+            'status' => 'Menunggu',
+        ]);
 
         $service = new WaitingListService();
         $hasil = $service->getSawComparisonForKelas($kelas->id);
 
-        $this->assertCount(2, $hasil['tracks']['siswa_baru']);
-        $this->assertCount(1, $hasil['tracks']['pernah_kursus']);
+        $this->assertArrayHasKey('siswa_baru', $hasil['tracks']);
+        $this->assertArrayNotHasKey('jalur_gabungan', $hasil['tracks']);
     }
 }

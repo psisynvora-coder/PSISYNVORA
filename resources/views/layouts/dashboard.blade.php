@@ -370,9 +370,10 @@
                     margin-left: 242px;
                     background-color: #F6FAF7;
                     border-bottom: none;
-                    min-height: 52px;
-                    padding: 0.7rem 2rem 0.2rem;
-                    position: relative;
+                    min-height: 60px;
+                    padding: 0.65rem 2rem 0.25rem;
+                    position: sticky;
+                    top: 0;
                     z-index: 1020;
                 }
                 body.iec-siswa-theme .iec-navbar .iec-brand {
@@ -656,7 +657,7 @@
                     : (int) ($adminPlacementToastCount ?? 0);
             @endphp
 
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 pe-1">
                 @if(Auth::check() && Auth::user()->hasRole('Admin'))
                     <form action="{{ route('admin.calon-siswa') }}" method="GET" class="iec-admin-search d-none d-md-block m-0">
                         <i class="bi bi-search" aria-hidden="true"></i>
@@ -828,7 +829,7 @@
     <!-- Mobile Sidebar Offcanvas -->
     <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel" style="width: min(280px, 84vw);">
         <div class="offcanvas-header border-bottom">
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 pe-1">
                 <img src="{{ asset('images/logo-iec.png') }}" alt="Logo IEC" class="iec-logo-img" style="width: 34px; height: 34px;">
                 <span class="fw-bold" id="mobileSidebarLabel">Menu IEC</span>
             </div>

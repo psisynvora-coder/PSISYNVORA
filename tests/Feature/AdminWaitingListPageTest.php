@@ -67,6 +67,7 @@ class AdminWaitingListPageTest extends TestCase
         $this->kelasEl1 = Kelas::create([
             'level_id' => $this->levelEl1->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 4,
             'periode_mulai' => now()->subDays(5)->toDateString(),
@@ -79,6 +80,7 @@ class AdminWaitingListPageTest extends TestCase
         $this->kelasCh1 = Kelas::create([
             'level_id' => $this->levelCh1->id,
             'jadwal_id' => $this->jadwal2->id,
+            'jenjang_pendidikan' => 'SD',
             'kuota' => 13,
             'jumlah_siswa' => 3,
             'periode_mulai' => now()->subDays(5)->toDateString(),
@@ -184,5 +186,125 @@ class AdminWaitingListPageTest extends TestCase
         ]));
         $placePage->assertOk();
         $placePage->assertSeeInOrder(['Dummy Prioritas Utama', 'Dummy Prioritas Kedua']);
+    }
+
+    public function test_jenjang_filter_applies_consistently_across_all_waiting_list_tabs(): void
+    {
+        $createByStage = function (string $nama, string $jenjang, string $stage, string $riwayat = 'Belum pernah'): void {
+            $siswa = Siswa::create([
+                'nama' => $nama,
+                'no_whatsapp' => '081299' . str_pad((string) random_int(1000, 9999), 6, '0', STR_PAD_LEFT),
+                'jenjang_pendidikan' => $jenjang,
+                'riwayat_kursus' => $riwayat,
+                'tgl_daftar' => now()->subDays(5)->toDateString(),
+                'status' => 'Menunggu',
+            ]);
+
+            $kelas = $jenjang === 'SD' ? $this->kelasCh1 : $this->kelasEl1;
+            $jadwal = $jenjang === 'SD' ? $this->jadwal2 : $this->jadwal1;
+
+            if ($stage === 'resmi') {
+                $p = Pendaftaran::create([
+                    'siswa_id' => $siswa->id,
+                    'jenjang_pendidikan' => $jenjang,
+                    'riwayat_kursus' => $riwayat,
+                    'level_id' => $kelas->level_id,
+                    'jadwal_id' => $jadwal->id,
+                    'kelas_id' => $kelas->id,
+                    'penempatan_oleh_owner' => true,
+                    'status_pembayaran' => 'Terverifikasi',
+                    'tgl_daftar' => now()->subDays(5),
+                    'status' => 'Menunggu dalam Waiting List',
+                    'status_alur' => Pendaftaran::STATUS_ALUR_WAITING_LIST,
+                ]);
+                WaitingList::create([
+                    'pendaftaran_id' => $p->id,
+                    'waiting_list_type' => WaitingList::TYPE_PENEMPATAN,
+                    'kelas_id' => $kelas->id,
+                    'level_id' => $kelas->level_id,
+                    'jadwal_id' => $jadwal->id,
+                    'tgl_masuk' => now()->subDays(5),
+                    'lama_menunggu' => 5,
+                    'status' => 'Menunggu',
+                ]);
+            } elseif ($stage === 'menunggu_dp') {
+                Pendaftaran::create([
+                    'siswa_id' => $siswa->id,
+                    'jenjang_pendidikan' => $jenjang,
+                    'riwayat_kursus' => $riwayat,
+                    'level_id' => $kelas->level_id,
+                    'jadwal_id' => $jadwal->id,
+                    'kelas_id' => $kelas->id,
+                    'penempatan_oleh_owner' => true,
+                    'status_pembayaran' => 'Belum Bayar',
+                    'tgl_daftar' => now()->subDays(5),
+                    'status' => 'Menunggu Pembayaran DP',
+                    'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_DP,
+                ]);
+            } else {
+                $p = Pendaftaran::create([
+                    'siswa_id' => $siswa->id,
+                    'jenjang_pendidikan' => $jenjang,
+                    'riwayat_kursus' => $riwayat,
+                    'level_id' => $kelas->level_id,
+                    'jadwal_id' => $jadwal->id,
+                    'penempatan_oleh_owner' => false,
+                    'status_pembayaran' => 'Belum Bayar',
+                    'tgl_daftar' => now()->subDays(5),
+                    'status' => 'Menunggu Pembukaan Kelas',
+                    'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS,
+                ]);
+                WaitingList::create([
+                    'pendaftaran_id' => $p->id,
+                    'waiting_list_type' => WaitingList::TYPE_PEMBUKAAN_KELAS,
+                    'level_id' => $kelas->level_id,
+                    'jadwal_id' => $jadwal->id,
+                    'tgl_masuk' => now()->subDays(5),
+                    'lama_menunggu' => 5,
+                    'status' => 'Menunggu Pembukaan Kelas',
+                ]);
+            }
+        };
+
+        // Resmi Siswa Baru & Pernah Kursus
+        $createByStage('Resmi Baru SMA', 'SMA', 'resmi', 'Belum pernah');
+        $createByStage('Resmi Baru SMK', 'SMK', 'resmi', 'Belum pernah');
+        $createByStage('Resmi Baru SD', 'SD', 'resmi', 'Belum pernah');
+        $createByStage('Resmi Pernah SMK', 'SMK', 'resmi', 'Pernah');
+        $createByStage('Resmi Pernah SMP', 'SMP', 'resmi', 'Pernah');
+
+        // Menunggu DP
+        $createByStage('DP Pending SMA', 'SMA', 'menunggu_dp');
+        $createByStage('DP Pending SMK', 'SMK', 'menunggu_dp');
+        $createByStage('DP Pending SD', 'SD', 'menunggu_dp');
+
+        // Daftar Minat Opsi B
+        $createByStage('Minat Opsi B SMA', 'SMA', 'daftar_minat');
+        $createByStage('Minat Opsi B SMK', 'SMK', 'daftar_minat');
+        $createByStage('Minat Opsi B Umum', 'Umum', 'daftar_minat');
+
+        // Filter SMA/SMK harus mencakup SMA dan SMK serta menyembunyikan SD/SMP/Umum di SEMUA tab
+        $this->actingAs($this->admin)->get(route('admin.waiting-list', ['tab' => 'resmi', 'jenjang' => 'SMA/SMK']))
+            ->assertOk()
+            ->assertSee('Resmi Baru SMA')
+            ->assertSee('Resmi Baru SMK')
+            ->assertDontSee('Resmi Baru SD');
+
+        $this->actingAs($this->admin)->get(route('admin.waiting-list', ['tab' => 'pernah_kursus', 'jenjang' => 'SMA/SMK']))
+            ->assertOk()
+            ->assertSee('Resmi Pernah SMK')
+            ->assertDontSee('Resmi Pernah SMP');
+
+        $this->actingAs($this->admin)->get(route('admin.waiting-list', ['tab' => 'menunggu_dp', 'jenjang' => 'SMA/SMK']))
+            ->assertOk()
+            ->assertSee('DP Pending SMA')
+            ->assertSee('DP Pending SMK')
+            ->assertDontSee('DP Pending SD');
+
+        $this->actingAs($this->admin)->get(route('admin.waiting-list', ['tab' => 'daftar_minat', 'jenjang' => 'SMA/SMK']))
+            ->assertOk()
+            ->assertSee('Minat Opsi B SMA')
+            ->assertSee('Minat Opsi B SMK')
+            ->assertDontSee('Minat Opsi B Umum');
     }
 }

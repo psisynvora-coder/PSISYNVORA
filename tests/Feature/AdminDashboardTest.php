@@ -61,12 +61,13 @@ class AdminDashboardTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
 
         $this->kelasOpen = Kelas::create([
             'level_id' => $levelEl1->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 10,
             'periode_mulai' => now()->subWeeks(3)->toDateString(),
@@ -78,6 +79,7 @@ class AdminDashboardTest extends TestCase
         $this->kelasTwoMonthsOld = Kelas::create([
             'level_id' => $levelCh1->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 9,
             'periode_mulai' => now()->subMonths(3)->toDateString(),
@@ -153,7 +155,7 @@ class AdminDashboardTest extends TestCase
             $wl1->id => ['skor_saw' => 0.81, 'ranking' => 2],
         ]);
 
-        // 7. Sudah mendapatkan penempatan (completed — must NOT show in Waiting List table)
+        // 7. Sudah mendapatkan penempatan (completed â€” must NOT show in Waiting List table)
         $pPlaced = $this->createPendaftaran('Siswa Sudah Ditempatkan');
         $this->service->assignPlacementByOwner($pPlaced, $this->kelasOpen);
         $this->service->submitPaymentProof($pPlaced->fresh(), 'bukti/placed.jpg');
@@ -178,20 +180,23 @@ class AdminDashboardTest extends TestCase
             ->assertViewHas('waitingListCount', 2)
             ->assertViewHas('kelompokKelasAktifCount', 1)
             ->assertViewHas('menungguProsesPenempatanCount', 2)
+            ->assertSee('Pekerjaan Hari Ini')
             ->assertSee('Verifikasi Pembayaran')
-            ->assertSee('Perlu Tindakan')
-            ->assertSee('Waiting List Terbaru')
-            ->assertSee('Data Kelompok Kelas')
-            // Only official waiting list students appear in Waiting List Terbaru
-            ->assertSee('Siswa Antrean Kedua')
-            ->assertSee('Siswa Antrean Pertama')
-            ->assertDontSee('Siswa Baru Daftar')
-            ->assertDontSee('Siswa Belum Bayar')
-            ->assertDontSee('Siswa Tunggu Verif')
-            ->assertDontSee('Siswa Perlu Perbaikan')
-            ->assertDontSee('Siswa Sudah Ditempatkan')
-            // 2-month running class lock indicator shown
-            ->assertSee('Ditutup (≥ 2 bln)');
+            ->assertSee('Penawaran Jadwal')
+            ->assertSee('Kondisi Kelas')
+            ->assertSee('Pendaftaran Terbaru')
+            ->assertSee('Perkembangan Pendaftaran')
+            ->assertSee('pendaftaran susulan tutup')
+            ->assertViewHas('waitingListTerbaru', function ($wlList) {
+                $names = $wlList->map(fn ($wl) => $wl->pendaftaran?->siswa?->nama)->values()->all();
+                return $names === ['Siswa Antrean Kedua', 'Siswa Antrean Pertama'];
+            })
+            ->assertViewHas('kelasAktifList', function ($kelasList) {
+                $closedRow = $kelasList->firstWhere('id', $this->kelasTwoMonthsOld->id);
+                return $closedRow !== null
+                    && $closedRow['status_penerimaan'] === 'Ditutup'
+                    && $closedRow['terkunci_dua_bulan'] === true;
+            });
 
         // Verify Admin can verify payment via the Verifikasi Pembayaran route and student enters waiting list
         $this->actingAs($this->adminUser)

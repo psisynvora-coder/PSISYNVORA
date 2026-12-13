@@ -863,8 +863,11 @@
                                 @foreach($pendaftaranTerbaru as $p)
                                     @php
                                         $namaCalon = $p->siswa ? $p->siswa->nama : '-';
+                                        $pJenjangNorm = \App\Models\Kelas::normalizeJenjangGroup($p->jenjang_pendidikan);
                                         $lvlObj = $p->level ?: ($p->kelas ? $p->kelas->level : null);
-                                        $kelasLevelText = $lvlObj ? trim($lvlObj->jenis_kelas . ' ' . $lvlObj->nama_level) : 'Belum ditentukan';
+                                        $kelasLevelText = $p->kelas
+                                            ? $p->kelas->displayGroupName()
+                                            : ($lvlObj ? trim($lvlObj->jenis_kelas . ' ' . $lvlObj->nama_level) . ($pJenjangNorm ? ' – ' . $pJenjangNorm : '') : 'Belum ditentukan');
                                         $jdwObj = ($p->kelas && $p->kelas->jadwal) ? $p->kelas->jadwal : $p->jadwal;
                                         $jadwalText = $jdwObj ? $jdwObj->deskripsi : '-';
                                         $statusLabel = $p->status ?: 'Menunggu Penempatan';

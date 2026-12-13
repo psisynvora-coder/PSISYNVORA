@@ -16,6 +16,7 @@ class PeriodePembukaanKelas extends Model
     protected $fillable = [
         'level_id',
         'jadwal_id',
+        'jenjang_pendidikan',
         'kelas_id',
         'status',
         'mulai_at',
@@ -68,5 +69,26 @@ class PeriodePembukaanKelas extends Model
         return in_array($this->status, [self::STATUS_AKTIF, self::STATUS_DIPERPANJANG], true)
             && $this->batas_akhir_at !== null
             && now()->gt($this->batas_akhir_at);
+    }
+
+    public function scopeForJenjangGroup($query, ?string $studentJenjang)
+    {
+        $group = Kelas::normalizeJenjangGroup($studentJenjang);
+        if ($group === null) {
+            return $query->whereRaw('1 = 0');
+        }
+
+        return $query->where('jenjang_pendidikan', $group);
+    }
+
+    public function displayGroupName(): string
+    {
+        $levelName = $this->level
+            ? trim($this->level->jenis_kelas . ' ' . $this->level->nama_level)
+            : 'Kelas IEC';
+
+        $jenjangGroup = Kelas::normalizeJenjangGroup($this->jenjang_pendidikan);
+
+        return $jenjangGroup !== null ? $levelName . ' — ' . $jenjangGroup : $levelName;
     }
 }

@@ -1011,12 +1011,12 @@
                             <span>Pilih Metode Pembayaran</span>
                         </h2>
                         <div class="pay-choice-grid">
-                            <label class="pay-choice-card {{ $selectedMethod === 'QRIS' ? 'is-selected' : '' }}" for="metode_qris">
-                                <input type="radio" name="metode_pembayaran" id="metode_qris" value="QRIS" {{ $selectedMethod === 'QRIS' ? 'checked' : '' }} required>
+                            <label class="pay-choice-card {{ $selectedMethod === 'QRIS' ? 'is-selected' : '' }} {{ !$qrisAvailable ? 'opacity-50' : '' }}" for="metode_qris" @if(!$qrisAvailable) style="cursor: not-allowed;" @endif>
+                                <input type="radio" name="metode_pembayaran" id="metode_qris" value="QRIS" {{ $selectedMethod === 'QRIS' && $qrisAvailable ? 'checked' : '' }} {{ !$qrisAvailable ? 'disabled' : '' }} required>
                                 <i class="bi bi-qr-code-scan pay-choice-icon" aria-hidden="true"></i>
                                 <div>
                                     <div class="pay-choice-title">Bayar dengan QRIS</div>
-                                    <div class="pay-choice-sub">Scan QRIS resmi IEC.</div>
+                                    <div class="pay-choice-sub">{{ $qrisAvailable ? 'Scan QRIS resmi IEC.' : 'QRIS belum tersedia saat ini.' }}</div>
                                 </div>
                             </label>
 
@@ -1256,6 +1256,10 @@
         const btnClear = document.getElementById('btnClearPreview');
 
         function syncJenis() {
+            jenisRadios.forEach(r => {
+                const card = r.closest('.pay-choice-card');
+                if (card) card.classList.toggle('is-selected', r.checked);
+            });
             const checked = document.querySelector('input[name="jenis_pembayaran"]:checked');
             if (!checked) return;
             const formatted = checked.getAttribute('data-formatted');
@@ -1275,6 +1279,10 @@
         }
 
         function syncMetode() {
+            metodeRadios.forEach(r => {
+                const card = r.closest('.pay-choice-card');
+                if (card) card.classList.toggle('is-selected', r.checked);
+            });
             const checked = document.querySelector('input[name="metode_pembayaran"]:checked');
             if (!checked) return;
             const isTunai = checked.value === 'Tunai';

@@ -18,6 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -35,6 +36,11 @@ class OpsiBPeriodeKonfirmasi48JamTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.fonnte.com/*' => Http::response(['status' => true, 'id' => ['fnt-opsib-fake']], 200),
+        ]);
 
         Storage::fake('local');
         Storage::fake('public');

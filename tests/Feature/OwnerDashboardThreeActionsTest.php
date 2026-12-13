@@ -232,6 +232,7 @@ class OwnerDashboardThreeActionsTest extends TestCase
         $kelasAktif = Kelas::create([
             'level_id' => $this->elementaryLvl1->id,
             'jadwal_id' => $this->jadwalSelasa16->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 5,

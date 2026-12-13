@@ -22,6 +22,21 @@ class PendaftaranController extends Controller
             'Elementary' => [],
         ];
 
+        $openedSlotOptions = [
+            'belum_pernah' => [
+                'SD' => [],
+                'SMP' => [],
+                'SMA/SMK' => [],
+                'Umum' => [],
+            ],
+            'pernah' => [
+                'SD' => [],
+                'SMP' => [],
+                'SMA/SMK' => [],
+                'Umum' => [],
+            ],
+        ];
+
         if (Schema::hasTable('levels') && Schema::hasTable('kelas') && Schema::hasTable('jadwals')) {
             $entryLevels = Level::whereIn('jenis_kelas', ['Children', 'Elementary'])
                 ->where('nama_level', 'Level 1')
@@ -43,17 +58,68 @@ class PendaftaranController extends Controller
                     if (!$k->jadwal) {
                         continue;
                     }
+                    // Kelas historis tanpa jenjang tidak dianggap tersedia untuk siswa baru mana pun.
+                    $group = Kelas::normalizeJenjangGroup($k->jenjang_pendidikan);
+                    if ($group === null) {
+                        continue;
+                    }
                     $slotKey = $this->buildSlotKey((string) $k->jadwal->hari, (string) $k->jadwal->jam_mulai);
-                    $accepting = $waitingListService->isClassAcceptingStudents($k);
+                    $accepting = $waitingListService->isClassAcceptingStudents($k, $group);
                     $statusLabel = $accepting ? 'Tersedia' : $waitingListService->resolveAdmissionStatus($k);
 
-                    if (!isset($scheduleAvailability[$jenis][$slotKey]) || $accepting) {
-                        $scheduleAvailability[$jenis][$slotKey] = [
+                    if (!isset($scheduleAvailability[$jenis][$group][$slotKey]) || $accepting) {
+                        $scheduleAvailability[$jenis][$group][$slotKey] = [
                             'accepting' => $accepting,
                             'status' => $statusLabel,
                             'sisa_slot' => $accepting ? max(0, min((int) ($k->kuota ?? 13), 13) - (int) $k->jumlah_siswa) : 0,
                         ];
                     }
+
+                    if ($accepting && isset($openedSlotOptions['belum_pernah'][$group])) {
+                        $expectedJenis = $group === Kelas::JENJANG_SD ? 'Children' : 'Elementary';
+                        if ($jenis === $expectedJenis) {
+                            $hariNorm = mb_strtolower(str_replace(' ', '', trim((string) $k->jadwal->hari)));
+                            $jamNorm = substr(str_replace('.', ':', trim((string) $k->jadwal->jam_mulai)), 0, 5);
+                            $openedSlotOptions['belum_pernah'][$group][$slotKey] = [
+                                'slot_key' => $slotKey,
+                                'hari_key' => $hariNorm,
+                                'waktu_key' => $jamNorm,
+                            ];
+                        }
+                    }
+                }
+            }
+
+            // Untuk jalur pernah kursus, jadwal terbuka mencakup kelas aktif di level mana pun sesuai kelompok jenjang.
+            $allOpenedClasses = Kelas::with(['level', 'jadwal'])
+                ->whereNotNull('jadwal_id')
+                ->whereNotNull('level_id')
+                ->get();
+
+            foreach ($allOpenedClasses as $k) {
+                if (!$k->jadwal || !$k->level) {
+                    continue;
+                }
+                $group = Kelas::normalizeJenjangGroup($k->jenjang_pendidikan);
+                if ($group === null || !isset($openedSlotOptions['pernah'][$group])) {
+                    continue;
+                }
+                if (!$waitingListService->isClassAcceptingStudents($k, $group)) {
+                    continue;
+                }
+                $slotKey = $this->buildSlotKey((string) $k->jadwal->hari, (string) $k->jadwal->jam_mulai);
+                $hariNorm = mb_strtolower(str_replace(' ', '', trim((string) $k->jadwal->hari)));
+                $jamNorm = substr(str_replace('.', ':', trim((string) $k->jadwal->jam_mulai)), 0, 5);
+                $openedSlotOptions['pernah'][$group][$slotKey] = [
+                    'slot_key' => $slotKey,
+                    'hari_key' => $hariNorm,
+                    'waktu_key' => $jamNorm,
+                ];
+            }
+
+            foreach (['belum_pernah', 'pernah'] as $track) {
+                foreach ($openedSlotOptions[$track] as $grp => $map) {
+                    $openedSlotOptions[$track][$grp] = array_values($map);
                 }
             }
         }
@@ -74,7 +140,7 @@ class PendaftaranController extends Controller
             ? Siswa::where('user_id', Auth::id())->first()
             : null;
 
-        return view('public.pendaftaran', compact('scheduleAvailability', 'openedScheduleSlots', 'loggedInSiswa'));
+        return view('public.pendaftaran', compact('scheduleAvailability', 'loggedInSiswa'));
     }
 
     public function store(
@@ -175,6 +241,14 @@ class PendaftaranController extends Controller
         $hasConsent = $request->boolean('whatsapp_consent');
         $loggedInSiswaUser = (Auth::check() && Auth::user()->hasRole('Siswa')) ? Auth::user() : null;
 
+        // Satu siswa tidak boleh memiliki lebih dari satu pendaftaran aktif sekaligus.
+        // Pendaftaran baru hanya diizinkan jika pendaftaran sebelumnya sudah dibatalkan/ditutup/selesai.
+        if ($this->hasActiveRegistration($loggedInSiswaUser?->id, (string) $validated['no_whatsapp'])) {
+            return back()->withInput()->withErrors([
+                'no_whatsapp' => 'Anda masih memiliki pendaftaran yang sedang diproses. Silakan pantau statusnya melalui portal siswa. Pendaftaran baru dapat dibuat setelah pendaftaran sebelumnya dibatalkan, ditutup, atau selesai.',
+            ]);
+        }
+
         $siswaData = [
             'user_id' => $loggedInSiswaUser ? $loggedInSiswaUser->id : null,
             'nama' => $validated['nama_lengkap'],
@@ -233,10 +307,10 @@ class PendaftaranController extends Controller
         $redirectToPenawaran = false;
         $successMessage = 'Pendaftaran berhasil dicatat! Silakan mengikuti tes penempatan offline agar Owner IEC dapat menentukan kategori kelas dan level Anda.';
 
-        // Belum pernah kursus -> otomatis Level 1 sesuai jenjang pendidikan + pemeriksaan ketersediaan kelas
+        // Belum pernah kursus -> otomatis Level 1 sesuai jenjang pendidikan + pemeriksaan ketersediaan kelas per kelompok jenjang
         if (!$isPriorCourse && $beginnerLevel) {
             $pendaftaranData['level_id'] = $beginnerLevel->id;
-            $availability = $beginnerAvailability ?? $aturanService->evaluateScheduleAvailability($beginnerLevel, (int) $jadwal->id);
+            $availability = $aturanService->evaluateScheduleAvailability($beginnerLevel, (int) $jadwal->id);
 
             if ($availability['can_open'] && $availability['kelas']) {
                 // Kelas memenuhi ketentuan -> lanjut ke konfirmasi Owner (tanpa menentukan ulang Level 1)
@@ -284,6 +358,50 @@ class PendaftaranController extends Controller
 
         return redirect()->route('buat-akun')
             ->with('success', 'Pendaftaran berhasil dicatat! Silakan buat akun siswa untuk melihat informasi kelas dan melanjutkan proses pendaftaran.');
+    }
+
+    /**
+     * Apakah siswa (akun login atau nomor WhatsApp yang sama) masih punya pendaftaran aktif?
+     * Pendaftaran dianggap selesai/tidak aktif jika dibatalkan, kedaluwarsa, tidak melanjutkan,
+     * ditutup, ditempatkan, atau selesai. Riwayat lama tidak diubah.
+     */
+    private function hasActiveRegistration(?int $userId, string $noWhatsapp): bool
+    {
+        $terminalStatus = [
+            'dibatalkan', 'dibatalkan oleh siswa', 'dibatalkan siswa', 'kedaluwarsa',
+            'tidak melanjutkan tawaran kelas', 'ditutup', 'ditempatkan', 'selesai',
+        ];
+        $terminalAlur = [
+            Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA,
+            Pendaftaran::STATUS_ALUR_KEDALUWARSA,
+            Pendaftaran::STATUS_ALUR_TIDAK_BERMINAT_PEMBUKAAN,
+            Pendaftaran::STATUS_ALUR_DITEMPATKAN,
+            Pendaftaran::STATUS_ALUR_DIKONFIRMASI,
+        ];
+        $hasAlurCol = Schema::hasColumn('pendaftarans', 'status_alur');
+
+        $siswaIds = Siswa::query()
+            ->where(function ($q) use ($userId, $noWhatsapp) {
+                $q->where('no_whatsapp', $noWhatsapp);
+                if ($userId) {
+                    $q->orWhere('user_id', $userId);
+                }
+            })
+            ->pluck('id');
+
+        if ($siswaIds->isEmpty()) {
+            return false;
+        }
+
+        return Pendaftaran::whereIn('siswa_id', $siswaIds)
+            ->get()
+            ->contains(function (Pendaftaran $p) use ($terminalStatus, $terminalAlur, $hasAlurCol) {
+                $status = mb_strtolower(trim((string) $p->status));
+                $alur = $hasAlurCol ? (string) ($p->status_alur ?? '') : '';
+
+                return !in_array($status, $terminalStatus, true)
+                    && !in_array($alur, $terminalAlur, true);
+            });
     }
 
     private function buildSlotKey(string $hari, string $jamMulai): string

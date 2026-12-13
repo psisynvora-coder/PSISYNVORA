@@ -42,12 +42,13 @@ class SiswaPortalStateTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
 
         $this->kelasEl1 = Kelas::create([
             'level_id' => $this->levelEl1->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 5,
             'periode_mulai' => now()->subWeeks(2)->toDateString(),
@@ -104,9 +105,11 @@ class SiswaPortalStateTest extends TestCase
 
         $this->actingAs($user)->get('/siswa/dashboard')
             ->assertOk()
-            ->assertSee('Selamat datang, Aisyah Putri!')
-            ->assertSee('Belum Mendaftar')
-            ->assertSee('Belum tersedia');
+            ->assertSee('Halo, Aisyah Putri!')
+            ->assertSee('Selamat datang di International English Course (IEC).')
+            ->assertSee('Perlu Tindakan')
+            ->assertSee('Lengkapi formulir pendaftaran terlebih dahulu')
+            ->assertSee('Belum ditentukan');
 
         $this->actingAs($user)->get('/siswa/posisi-antrean')
             ->assertOk()
@@ -122,13 +125,14 @@ class SiswaPortalStateTest extends TestCase
 
         $this->actingAs($user)->get('/siswa/dashboard')
             ->assertOk()
-            ->assertSee('Menunggu Penempatan')
-            ->assertSee('Belum tersedia')
+            ->assertSee('Menunggu Konfirmasi Owner')
+            ->assertSee('Pendaftaranmu sedang diproses Owner IEC')
             ->assertSee('Belum ditentukan');
 
         $this->actingAs($user)->get('/siswa/posisi-antrean')
             ->assertOk()
             ->assertSee('Belum Masuk Antrean')
+            ->assertSee('Menunggu Proses Pendaftaran')
             ->assertDontSee('Pendaftar di depan Anda');
     }
 
@@ -144,12 +148,14 @@ class SiswaPortalStateTest extends TestCase
         $this->actingAs($user)->get('/siswa/dashboard')
             ->assertOk()
             ->assertSee('Menunggu Pembayaran')
-            ->assertSee('Belum tersedia')
-            ->assertSee('Elementary Level 1');
+            ->assertSee('Lanjutkan pembayaran biaya kursus')
+            ->assertSee('Elementary')
+            ->assertSee('Level 1');
 
         $this->actingAs($user)->get('/siswa/posisi-antrean')
             ->assertOk()
-            ->assertSee('Belum Masuk Antrean');
+            ->assertSee('Belum Masuk Antrean')
+            ->assertSee('Lanjut ke Pembayaran');
 
         $this->actingAs($user)->get('/siswa/notifikasi')
             ->assertOk()
@@ -170,12 +176,12 @@ class SiswaPortalStateTest extends TestCase
         $this->actingAs($user)->get('/siswa/dashboard')
             ->assertOk()
             ->assertSee('Menunggu Verifikasi Pembayaran')
-            ->assertSee('Bukti pembayaran Anda sedang diperiksa oleh Admin IEC.')
-            ->assertSee('Belum tersedia');
+            ->assertSee('Bukti pembayaran Anda sedang diperiksa oleh Admin IEC.');
 
         $this->actingAs($user)->get('/siswa/posisi-antrean')
             ->assertOk()
-            ->assertSee('Belum Masuk Antrean');
+            ->assertSee('Belum Masuk Antrean')
+            ->assertSee('Bukti pembayaranmu sedang diperiksa oleh Admin IEC.');
     }
 
     public function test_5_payment_rejected_or_needs_revision(): void
@@ -192,11 +198,13 @@ class SiswaPortalStateTest extends TestCase
         $this->actingAs($user)->get('/siswa/dashboard')
             ->assertOk()
             ->assertSee('Perlu Perbaikan Pembayaran')
-            ->assertSee('Belum tersedia');
+            ->assertSee('Bukti pembayaranmu perlu diperbaiki')
+            ->assertSee('Lihat Pembayaran');
 
         $this->actingAs($user)->get('/siswa/posisi-antrean')
             ->assertOk()
-            ->assertSee('Belum Masuk Antrean');
+            ->assertSee('Belum Masuk Antrean')
+            ->assertSee('Bukti pembayaranmu memerlukan perbaikan.');
     }
 
     public function test_6_payment_verified_but_owner_placement_not_yet_determined(): void
@@ -204,16 +212,25 @@ class SiswaPortalStateTest extends TestCase
         $user = $this->makeStudentUser('s06', 'Farhan Akbar');
         $pendaftaran = $this->makeRegistration($user);
 
-        $this->service->submitPaymentProof($pendaftaran, 'bukti/dp-farhan.jpg');
-        $this->service->verifyPaymentByAdmin($pendaftaran->fresh(), true);
+        // Aturan IEC: pengiriman bukti pembayaran wajib ditolak jika Owner belum menetapkan penawaran & penempatan
+        $rejected = false;
+        try {
+            $this->service->submitPaymentProof($pendaftaran, 'bukti/dp-farhan.jpg');
+        } catch (\InvalidArgumentException $e) {
+            $rejected = true;
+            $this->assertStringContainsString('Owner IEC belum memberikan penawaran kelas dan jadwal', $e->getMessage());
+        }
+        $this->assertTrue($rejected, 'Pengiriman bukti pembayaran sebelum penempatan Owner wajib ditolak.');
 
-        // Must NOT be enrolled in waiting list yet because Owner placement is missing
+        // Must NOT be enrolled in waiting list and status_pembayaran remains Belum Bayar
         $this->assertNull(WaitingList::where('pendaftaran_id', $pendaftaran->id)->first());
+        $this->assertSame('Belum Bayar', $pendaftaran->fresh()->status_pembayaran);
 
         $this->actingAs($user)->get('/siswa/dashboard')
             ->assertOk()
-            ->assertSee('Menunggu Penempatan')
-            ->assertSee('Belum tersedia');
+            ->assertSee('Menunggu Konfirmasi Owner')
+            ->assertSee('Pendaftaranmu sedang diproses Owner IEC')
+            ->assertSee('Belum ditentukan');
 
         $this->actingAs($user)->get('/siswa/posisi-antrean')
             ->assertOk()
@@ -221,7 +238,6 @@ class SiswaPortalStateTest extends TestCase
 
         $this->actingAs($user)->get('/siswa/notifikasi')
             ->assertOk()
-            ->assertSee('Pembayaran DP Anda telah berhasil diverifikasi.')
             ->assertDontSee('resmi masuk waiting list');
     }
 
@@ -247,8 +263,13 @@ class SiswaPortalStateTest extends TestCase
 
         $this->actingAs($user)->get('/siswa/dashboard')
             ->assertOk()
-            ->assertSee('Menunggu dalam Waiting List')
-            ->assertSee('1 dari 1');
+            ->assertSee('DP Terverifikasi')
+            ->assertSee('Kamu resmi berada di Waiting List')
+            ->assertSee('Posisi Waiting List: 1 dari 1');
+
+        $this->actingAs($user)->get('/siswa/posisi-antrean')
+            ->assertOk()
+            ->assertSee('Menunggu dalam Waiting List');
 
         $this->actingAs($user)->get('/siswa/notifikasi')
             ->assertOk()
@@ -282,9 +303,11 @@ class SiswaPortalStateTest extends TestCase
 
         $this->actingAs($userB)->get('/siswa/posisi-antrean')
             ->assertOk()
-            ->assertSee('1 dari 2')
-            ->assertSee('0 pendaftar')
-            ->assertSee('1 pendaftar')
+            ->assertSee('Peringkat #1')
+            ->assertSee('#2')
+            ->assertSee('dari 2')
+            ->assertSee('0 pendaftar di depan')
+            ->assertSee('1 setelah Anda')
             ->assertSee('Elementary')
             ->assertSee('Level 1')
             ->assertSee('Senin/Rabu/Jumat')
@@ -292,9 +315,11 @@ class SiswaPortalStateTest extends TestCase
 
         $this->actingAs($userA)->get('/siswa/posisi-antrean')
             ->assertOk()
-            ->assertSee('2 dari 2')
-            ->assertSee('1 pendaftar')
-            ->assertSee('0 pendaftar')
+            ->assertSee('Peringkat #2')
+            ->assertSee('#1')
+            ->assertSee('dari 2')
+            ->assertSee('1 pendaftar di depan')
+            ->assertSee('0 setelah Anda')
             ->assertDontSee('Indah Sari');
 
         // SAW ranking updated: User A moves to #1, User B moves to #2 -> triggers position update notification
@@ -305,7 +330,8 @@ class SiswaPortalStateTest extends TestCase
 
         $this->actingAs($userA)->get('/siswa/posisi-antrean')
             ->assertOk()
-            ->assertSee('1 dari 2');
+            ->assertSee('Peringkat #1')
+            ->assertSee('dari 2');
 
         $this->actingAs($userA)->get('/siswa/notifikasi')
             ->assertOk()
@@ -313,6 +339,7 @@ class SiswaPortalStateTest extends TestCase
 
         $this->actingAs($userB)->get('/siswa/posisi-antrean')
             ->assertOk()
-            ->assertSee('2 dari 2');
+            ->assertSee('Peringkat #2')
+            ->assertSee('dari 2');
     }
 }

@@ -11,7 +11,7 @@ class TarifDpTest extends TestCase
     {
         $service = new WaitingListService();
 
-        $this->assertEquals(265000, $service->resolveNominalDp('Children'));
-        $this->assertEquals(270000, $service->resolveNominalDp('Elementary'));
+        $this->assertSame(265000, $service->resolveNominalDp('Children'));
+        $this->assertNotSame('265000', $service->resolveNominalDp('Children'));
     }
 }

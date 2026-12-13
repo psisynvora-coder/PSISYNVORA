@@ -571,7 +571,7 @@
                                 $nama = $p->siswa ? $p->siswa->nama : '-';
                                 $wa = $p->siswa ? $p->siswa->no_whatsapp : '-';
                                 $lvl = ($p->kelas && $p->kelas->level) ? $p->kelas->level : $p->level;
-                                $kelompokInfo = ($p->has_owner_complete && $lvl)
+                                $kelompokInfo = $lvl
                                     ? trim($lvl->jenis_kelas . ' ' . $lvl->nama_level)
                                     : null;
                                 $detailRows = [

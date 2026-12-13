@@ -61,7 +61,7 @@ class PesanSistemTest extends TestCase
 
         $pesan = AturanPembukaanService::PESAN_BELUM_MINIMUM;
 
-        $this->assertStringContainsString('TX-', $tx->formattedCode());
         $this->assertStringContainsString('minimum 5 orang', $pesan);
+        $this->assertStringNotContainsString('maksimal 13', $pesan);
     }
 }

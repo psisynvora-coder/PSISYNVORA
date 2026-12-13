@@ -5,12 +5,15 @@ namespace Tests\Feature;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\Level;
+use App\Models\PembayaranTransaksi;
 use App\Models\Pendaftaran;
 use App\Models\Siswa;
 use App\Models\TesPenempatan;
 use App\Models\User;
 use App\Models\WaitingList;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -67,8 +70,10 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
 
     public function test_owner_placement_test_puts_student_in_waiting_list_when_group_not_opened_and_links_when_opened(): void
     {
+        Storage::fake('local');
         $owner = $this->createUser('Owner', 'owner_tes');
         $admin = $this->createUser('Admin', 'admin_tes');
+        $studentUser = $this->createUser('Siswa', 'raka_tes');
 
         $level = Level::create(['jenis_kelas' => 'Intermediate', 'nama_level' => 'Level 1']);
         $jadwal = Jadwal::create([
@@ -79,6 +84,7 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
         ]);
 
         $siswa = Siswa::create([
+            'user_id' => $studentUser->id,
             'nama' => 'Raka Pratama',
             'no_whatsapp' => '081234567899',
             'jenjang_pendidikan' => 'SMA',
@@ -117,8 +123,19 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
         $this->assertSame($jadwal->id, (int) $tes->jadwal_id);
         $this->assertNull($tes->kelas_id);
         $this->assertSame(TesPenempatan::STATUS_SUDAH_DINILAI, $tes->status_hasil);
+        // Menyimpan tes tidak otomatis mengirim penawaran maupun memasukkan siswa ke Opsi B
+        $this->assertSame('Menunggu Penawaran Jadwal', $pendaftaran->fresh()->status);
+        $this->assertNull(WaitingList::where('pendaftaran_id', $pendaftaran->id)->first());
 
-        // Siswa masuk waiting list dengan status "Menunggu Pembukaan Kelas" dan keputusan Owner tetap utuh
+        // Owner mengirimkan pemberitahuan jadwal belum tersedia -> siswa secara sadar memilih Opsi B (Daftar Minat)
+        $this->actingAs($owner)->post(route('owner.tes-penempatan.kirim-penawaran', $pendaftaran->id), [
+            'mode' => 'kirim_tidak_tersedia',
+        ])->assertSessionHas('success');
+
+        $this->actingAs($studentUser)->post(route('siswa.penawaran-jadwal.pilih'), [
+            'aksi_jadwal' => 'tunggu_kelas',
+        ])->assertRedirect(route('siswa.penawaran-jadwal'))->assertSessionHas('success');
+
         $wl = WaitingList::where('pendaftaran_id', $pendaftaran->id)->firstOrFail();
         $this->assertNull($wl->kelas_id);
         $this->assertSame($level->id, (int) $wl->level_id);
@@ -126,28 +143,88 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
         $this->assertSame('Menunggu Pembukaan Kelas', $wl->status);
         $this->assertSame('Menunggu Pembukaan Kelas', $pendaftaran->fresh()->status);
 
-        // Owner resmi membuka kelompok kelas baru sesuai (level_id, jadwal_id)
+        // Siapkan 4 siswa SMA/SMK tambahan pada Daftar Minat agar syarat min. 5 DP terverifikasi terpenuhi
+        $extraStudents = [];
+        for ($i = 1; $i <= 4; $i++) {
+            $uExtra = $this->createUser('Siswa', 'raka_ex_' . $i);
+            $sExtra = Siswa::create([
+                'user_id' => $uExtra->id,
+                'nama' => 'Peminat SMA ' . $i,
+                'no_whatsapp' => '08123456001' . $i,
+                'jenjang_pendidikan' => $i % 2 === 0 ? 'SMK' : 'SMA',
+                'riwayat_kursus' => 'Belum pernah',
+                'tgl_daftar' => now()->toDateString(),
+                'status' => 'Menunggu',
+            ]);
+            $pExtra = Pendaftaran::create([
+                'siswa_id' => $sExtra->id,
+                'jenjang_pendidikan' => $sExtra->jenjang_pendidikan,
+                'riwayat_kursus' => 'Belum pernah',
+                'level_id' => $level->id,
+                'jadwal_id' => $jadwal->id,
+                'tgl_daftar' => now(),
+                'status' => 'Menunggu Pilihan Jadwal',
+                'status_alur' => Pendaftaran::STATUS_ALUR_PENAWARAN_DIKIRIM,
+            ]);
+            $this->actingAs($uExtra)->post(route('siswa.penawaran-jadwal.pilih'), [
+                'aksi_jadwal' => 'tunggu_kelas',
+            ])->assertRedirect(route('siswa.penawaran-jadwal'));
+            $extraStudents[] = [$uExtra, $pExtra->fresh()];
+        }
+
+        // Owner membuka periode konfirmasi 48 jam kelompok SMA/SMK, seluruh 5 siswa konfirmasi & Admin verifikasi DP
+        $this->actingAs($owner)->post(route('owner.kelas.buka-periode-konfirmasi'), [
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
+        ])->assertSessionHas('success');
+
+        $allFive = array_merge([[$studentUser, $pendaftaran->fresh()]], $extraStudents);
+        foreach ($allFive as [$uItem, $pItem]) {
+            $this->actingAs($uItem)->post(route('siswa.penawaran-jadwal.konfirmasi-pembukaan'), [
+                'konfirmasi' => 'bersedia',
+            ])->assertRedirect(route('siswa.pembayaran'));
+
+            $this->actingAs($uItem)->post(route('siswa.pembayaran.submit'), [
+                'jenis_pembayaran' => 'DP',
+                'metode_pembayaran' => 'Tunai',
+                'bukti_pembayaran' => UploadedFile::fake()->create('dp_' . $pItem->id . '.jpg', 100, 'image/jpeg'),
+            ])->assertRedirect(route('siswa.pembayaran'));
+
+            $tx = PembayaranTransaksi::where('pendaftaran_id', $pItem->id)->latest('id')->firstOrFail();
+            $this->actingAs($admin)->post(route('admin.verifikasi-pembayaran.proses', $pItem->id), [
+                'keputusan' => 'valid',
+                'transaksi_id' => $tx->id,
+            ])->assertSessionHas('success');
+        }
+
+        // Owner resmi membuka kelompok kelas baru SMA/SMK sesuai (level_id, jadwal_id)
         $this->actingAs($owner)->post(route('owner.kelas.store'), [
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Diana',
             'periode_mulai' => now()->toDateString(),
             'kuota' => 13,
         ])->assertRedirect(route('owner.dashboard'))->assertSessionHas('success');
 
-        $newClass = Kelas::where('level_id', $level->id)->where('jadwal_id', $jadwal->id)->firstOrFail();
+        $newClass = Kelas::where('level_id', $level->id)
+            ->where('jadwal_id', $jadwal->id)
+            ->where('jenjang_pendidikan', 'SMA/SMK')
+            ->firstOrFail();
 
-        // Siswa yang menunggu pembukaan kelas otomatis terhubung ke kelas yang baru dibuka (Jalur 1 -> Menunggu Konfirmasi Keikutsertaan)
+        // Siswa terhubung ke kelas baru di Waiting List resmi & hasil tes tetap terjaga
         $wlFresh = $wl->fresh();
         $this->assertSame($newClass->id, (int) $wlFresh->kelas_id);
-        $this->assertSame('Menunggu Konfirmasi Keikutsertaan', $wlFresh->status);
-        $this->assertSame(TesPenempatan::STATUS_SELESAI_PENEMPATAN, $tes->fresh()->status_hasil);
-        $this->assertSame($newClass->id, (int) $tes->fresh()->kelas_id);
+        $this->assertSame('Menunggu', $wlFresh->status);
+        $this->assertSame(TesPenempatan::STATUS_SUDAH_DINILAI, $tes->fresh()->status_hasil);
+        $this->assertSame($level->id, (int) $tes->fresh()->level_id);
     }
 
     public function test_owner_placement_test_respects_full_quota_13_and_queues_student(): void
     {
         $owner = $this->createUser('Owner', 'owner_penuh');
+        $studentUser = $this->createUser('Siswa', 'nadia_penuh');
 
         $level = Level::create(['jenis_kelas' => 'Conversation', 'nama_level' => 'Level 1']);
         $jadwal = Jadwal::create([
@@ -161,6 +238,7 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
         $fullClass = Kelas::create([
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'Umum',
             'kuota' => 13,
             'jumlah_siswa' => 13,
             'periode_mulai' => now()->subWeeks(2)->toDateString(),
@@ -170,6 +248,7 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
         ]);
 
         $siswa = Siswa::create([
+            'user_id' => $studentUser->id,
             'nama' => 'Nadia Putri',
             'no_whatsapp' => '081234567895',
             'jenjang_pendidikan' => 'Umum',
@@ -195,8 +274,20 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
             'catatan_owner' => 'Hasil sangat baik, menunggu kelas baru karena kelas penuh.',
         ])->assertRedirect(route('owner.aturan'))->assertSessionHas('success');
 
-        // Kuota kelas penuh tetap 13 (tidak pernah melebihi 13) dan siswa masuk antrean Menunggu Pembukaan Kelas
+        // Kuota kelas penuh tetap 13 (tidak pernah melebihi 13) & status menjadi Menunggu Penawaran Jadwal (belum Opsi B otomatis)
         $this->assertSame(13, (int) $fullClass->fresh()->jumlah_siswa);
+        $this->assertSame('Menunggu Penawaran Jadwal', $pendaftaran->fresh()->status);
+        $this->assertSame('Penuh', TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->firstOrFail()->status_jadwal_awal);
+
+        // Setelah Owner mengirim pemberitahuan jadwal penuh & siswa memilih Opsi B -> masuk Daftar Minat
+        $this->actingAs($owner)->post(route('owner.tes-penempatan.kirim-penawaran', $pendaftaran->id), [
+            'mode' => 'kirim_tidak_tersedia',
+        ])->assertSessionHas('success');
+
+        $this->actingAs($studentUser)->post(route('siswa.penawaran-jadwal.pilih'), [
+            'aksi_jadwal' => 'tunggu_kelas',
+        ])->assertRedirect(route('siswa.penawaran-jadwal'))->assertSessionHas('success');
+
         $wl = WaitingList::where('pendaftaran_id', $pendaftaran->id)->firstOrFail();
         $this->assertSame('Menunggu Pembukaan Kelas', $wl->status);
         $this->assertSame($level->id, (int) $wl->level_id);
@@ -263,7 +354,22 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
         $kelasEl1 = Kelas::create([
             'level_id' => $lvlEl1->id,
             'jadwal_id' => $jadwal1->id,
+            'jenjang_pendidikan' => 'SMP',
             'nama_guru' => 'Miss Clara',
+            'kuota' => 13,
+            'jumlah_siswa' => 4,
+            'periode_mulai' => now()->subWeeks(1)->toDateString(),
+            'status_periode' => 'Berjalan',
+            'status_ujian' => 'Belum',
+            'status' => 'Dibuka',
+        ]);
+
+        $kelasEl1SmaSmk = Kelas::create([
+            'level_id' => $lvlEl1->id,
+            'jadwal_id' => $jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
+            'nama_kelompok' => 'Elementary Level 1 – SMA/SMK Sore',
+            'nama_guru' => 'Miss Rika',
             'kuota' => 13,
             'jumlah_siswa' => 4,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -362,11 +468,12 @@ class AturanPembukaanDanTesOwnerTest extends TestCase
         $this->assertSame($kelasEl1->id, (int) $pSmp->fresh()->kelas_id);
         $this->assertSame('Menunggu Pembayaran DP', $pSmp->fresh()->status);
 
-        // Siswa SMA (Rina Pemula) dengan jadwal awal belum tersedia namun ada jadwal alternatif aktif pada level yang sama -> menampilkan Opsi A — Pilih Jadwal Alternatif
+        // Siswa SMA (Rina Pemula) dengan jadwal awal belum tersedia namun ada jadwal alternatif aktif pada level & jenjang SMA/SMK yang sama -> menampilkan Opsi A
         $this->actingAs($siswaUserAlt)->get(route('siswa.penawaran-jadwal'))
             ->assertOk()
-            ->assertSee('Opsi A — Pilih Jadwal Alternatif')
-            ->assertSee('Elementary Level 1')
+            ->assertSee('Opsi A — Menerima Jadwal Alternatif dari Owner')
+            ->assertSee($kelasEl1SmaSmk->displayGroupName())
+            ->assertDontSee('Miss Clara')
             ->assertSee('Opsi B')
             ->assertSee('Opsi C');
 

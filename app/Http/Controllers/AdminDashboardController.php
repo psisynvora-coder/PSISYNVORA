@@ -24,6 +24,7 @@ class AdminDashboardController extends Controller
     private function officialWaitingListQuery(bool $hasEligibilityCols, ?string $jalur = null, ?WaitingListService $service = null)
     {
         $trackService = $service ?? new WaitingListService();
+        $placedWlIds = \Illuminate\Support\Facades\DB::table('penempatan_kelas')->pluck('waiting_list_id');
 
         return WaitingList::with([
             'pendaftaran.siswa',
@@ -36,6 +37,7 @@ class AdminDashboardController extends Controller
             ->when(Schema::hasColumn('waiting_lists', 'waiting_list_type'), function ($q) {
                 $q->where('waiting_list_type', WaitingList::TYPE_PENEMPATAN);
             })
+            ->whereNotIn('id', $placedWlIds)
             ->whereHas('pendaftaran', function ($q) use ($hasEligibilityCols, $jalur, $trackService) {
                 if ($hasEligibilityCols) {
                     $q->where('penempatan_oleh_owner', true)
@@ -75,9 +77,12 @@ class AdminDashboardController extends Controller
                     'option_key' => 'level:' . $level->id,
                     'id' => null,
                     'level_id' => $level->id,
+                    'jenjang_pendidikan' => null,
+                    'is_kelas_historis' => false,
                     'jenis_kelas' => $level->jenis_kelas,
                     'nama_level' => $level->nama_level,
                     'nama' => $categoryName,
+                    'nama_kelompok' => $categoryName,
                     'jadwal' => 'Belum memiliki jadwal',
                     'nama_guru' => null,
                     'periode_mulai' => null,
@@ -101,16 +106,19 @@ class AdminDashboardController extends Controller
                 $statusKelas = $service->resolveClassStatus($kelas);
                 $statusPenerimaan = $service->resolveAdmissionStatus($kelas);
                 $statusKelompok = !$hasSchedule ? 'Belum memiliki jadwal' : $statusPenerimaan;
-                $isEligible = $statusPenerimaan === 'Aktif';
+                $isEligible = $service->isClassAcceptingStudents($kelas);
                 $sisaSlot = $isEligible ? max(0, $kapasitas - $jumlahSiswa) : 0;
 
                 $rows->push([
                     'option_key' => 'kelas:' . $kelas->id,
                     'id' => $kelas->id,
                     'level_id' => $level->id,
+                    'jenjang_pendidikan' => $kelas->jenjang_pendidikan,
+                    'is_kelas_historis' => $kelas->requiresOwnerJenjangAssignment(),
                     'jenis_kelas' => $level->jenis_kelas,
                     'nama_level' => $level->nama_level,
                     'nama' => $categoryName,
+                    'nama_kelompok' => $kelas->displayGroupName(),
                     'jadwal' => $hasSchedule ? $kelas->jadwal->deskripsi : 'Belum memiliki jadwal',
                     'nama_guru' => $kelas->nama_guru ?? null,
                     'periode_mulai' => $kelas->periode_mulai,
@@ -152,6 +160,9 @@ class AdminDashboardController extends Controller
 
     private function enrichPendaftaranStatus(Pendaftaran $p, bool $hasEligibilityCols): Pendaftaran
     {
+        $tesEvaluated = $p->tesPenempatan !== null
+            && $p->tesPenempatan->dinilai_at !== null
+            && $p->tesPenempatan->level_id !== null;
         $hasOwnerComplete = $hasEligibilityCols
             ? ((bool) $p->penempatan_oleh_owner && $p->kelas_id !== null && $p->level_id !== null)
             : ($p->level_id !== null);
@@ -163,7 +174,7 @@ class AdminDashboardController extends Controller
         // Status Tes Penempatan
         if (!$pernahKursus) {
             $statusTes = 'Tidak perlu tes';
-        } elseif ($hasOwnerComplete || str_contains($statusLower, 'sudah dites') || str_contains($statusLower, 'selesai tes')) {
+        } elseif ($hasOwnerComplete || $tesEvaluated || str_contains($statusLower, 'sudah dites') || str_contains($statusLower, 'selesai tes')) {
             $statusTes = 'Sudah dites oleh Owner';
         } else {
             $statusTes = 'Wajib tes penempatan (Owner)';
@@ -174,8 +185,10 @@ class AdminDashboardController extends Controller
             $statusPenempatan = 'Sudah ditempatkan';
         } elseif ($hasOwnerComplete) {
             $statusPenempatan = 'Sudah ditentukan Owner';
+        } elseif ($statusLower === 'menunggu konfirmasi siswa') {
+            $statusPenempatan = 'Menunggu konfirmasi siswa';
         } elseif ($p->level_id !== null && ($hasEligibilityCols ? $p->kelas_id === null : false)) {
-            $statusPenempatan = 'Kelas & level ditentukan (Menunggu jadwal)';
+            $statusPenempatan = $tesEvaluated ? 'Menunggu penawaran jadwal Owner' : 'Kelas & level ditentukan (Menunggu jadwal)';
         } elseif (str_contains($statusLower, 'sudah dites') || str_contains($statusLower, 'selesai tes')) {
             $statusPenempatan = 'Sudah dites (Menunggu kelas Owner)';
         } elseif ($pernahKursus) {
@@ -463,8 +476,8 @@ class AdminDashboardController extends Controller
         $onlyPendingOwner = $mode === 'menunggu_owner';
 
         $query = $onlyPendingOwner
-            ? $this->pendingOwnerPlacementQuery($hasEligibilityCols)->orderByDesc('id')
-            : Pendaftaran::with(['siswa', 'level', 'jadwal', 'kelas.level', 'kelas.jadwal'])->orderByDesc('id');
+            ? $this->pendingOwnerPlacementQuery($hasEligibilityCols)->with('tesPenempatan')->orderByDesc('id')
+            : Pendaftaran::with(['siswa', 'level', 'jadwal', 'kelas.level', 'kelas.jadwal', 'tesPenempatan'])->orderByDesc('id');
 
         if ($search !== '') {
             $query->whereHas('siswa', function ($q) use ($search) {
@@ -521,6 +534,9 @@ class AdminDashboardController extends Controller
 
         $levelFilter = $request->query('level_id');
         $jadwalFilter = $request->query('jadwal_id');
+        $jenjangFilter = $request->query('jenjang')
+            ? Kelas::normalizeJenjangGroup((string) $request->query('jenjang'))
+            : null;
         $search = trim((string) $request->query('q', ''));
         $activeTab = trim((string) $request->query('tab', 'resmi'));
         if (!in_array($activeTab, ['resmi', 'pernah_kursus', 'menunggu_dp', 'daftar_minat'], true)) {
@@ -535,7 +551,7 @@ class AdminDashboardController extends Controller
         $statWlPernahKursus = (clone $basePernahQuery)->count();
         $statWlResmi = $statWlSiswaBaru + $statWlPernahKursus;
 
-        $applyOfficialFilters = function ($q) use ($levelFilter, $jadwalFilter, $search) {
+        $applyOfficialFilters = function ($q) use ($levelFilter, $jadwalFilter, $jenjangFilter, $search) {
             $q->orderByRaw('CASE WHEN ranking IS NULL THEN 1 ELSE 0 END ASC')
                 ->orderBy('ranking', 'asc')
                 ->orderByDesc('skor_saw')
@@ -546,6 +562,10 @@ class AdminDashboardController extends Controller
             }
             if ($jadwalFilter) {
                 $q->whereHas('kelas', fn ($kq) => $kq->where('jadwal_id', $jadwalFilter));
+            }
+            if ($jenjangFilter) {
+                $rawJenjangs = Kelas::rawValuesForJenjangGroup($jenjangFilter);
+                $q->whereHas('pendaftaran', fn ($pq) => $pq->whereIn('jenjang_pendidikan', $rawJenjangs));
             }
             if ($search !== '') {
                 $q->whereHas('pendaftaran.siswa', function ($sq) use ($search) {
@@ -595,6 +615,10 @@ class AdminDashboardController extends Controller
                     ->orWhereHas('kelas', fn ($kq) => $kq->where('jadwal_id', $jadwalFilter));
             });
         }
+        if ($jenjangFilter) {
+            $rawJenjangs = Kelas::rawValuesForJenjangGroup($jenjangFilter);
+            $menungguDpQuery->whereIn('jenjang_pendidikan', $rawJenjangs);
+        }
         if ($search !== '') {
             $menungguDpQuery->whereHas('siswa', function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
@@ -622,6 +646,10 @@ class AdminDashboardController extends Controller
         }
         if ($jadwalFilter && Schema::hasColumn('waiting_lists', 'jadwal_id')) {
             $openingQuery->where('jadwal_id', $jadwalFilter);
+        }
+        if ($jenjangFilter) {
+            $rawJenjangs = Kelas::rawValuesForJenjangGroup($jenjangFilter);
+            $openingQuery->whereHas('pendaftaran', fn ($pq) => $pq->whereIn('jenjang_pendidikan', $rawJenjangs));
         }
         if ($search !== '') {
             $openingQuery->whereHas('pendaftaran.siswa', function ($q) use ($search) {
@@ -659,7 +687,9 @@ class AdminDashboardController extends Controller
                     'id' => $k->id,
                     'level_id' => $k->level_id,
                     'jadwal_id' => $k->jadwal_id,
+                    'jenjang_pendidikan' => $k->jenjang_pendidikan,
                     'nama' => $namaKelas,
+                    'nama_kelompok' => $k->displayGroupName(),
                     'jadwal' => $jadwalText,
                     'aktif' => $aktif,
                     'kuota' => $maxKuota,
@@ -709,6 +739,7 @@ class AdminDashboardController extends Controller
             'jadwals',
             'levelFilter',
             'jadwalFilter',
+            'jenjangFilter',
             'search',
             'activeTab'
         ));
@@ -718,14 +749,20 @@ class AdminDashboardController extends Controller
     {
         $jenisFilter = trim((string) $request->query('jenis', ''));
         $levelFilter = trim((string) $request->query('level', ''));
+        $jenjangFilter = $request->query('jenjang')
+            ? Kelas::normalizeJenjangGroup((string) $request->query('jenjang'))
+            : null;
 
         $allRows = $this->buildAllEightCategoryClasses($service);
 
-        $filteredRows = $allRows->filter(function ($row) use ($jenisFilter, $levelFilter) {
+        $filteredRows = $allRows->filter(function ($row) use ($jenisFilter, $levelFilter, $jenjangFilter) {
             if ($jenisFilter !== '' && $row['jenis_kelas'] !== $jenisFilter) {
                 return false;
             }
             if ($levelFilter !== '' && $row['nama_level'] !== $levelFilter) {
+                return false;
+            }
+            if ($jenjangFilter !== null && ($row['jenjang_pendidikan'] ?? null) !== $jenjangFilter) {
                 return false;
             }
             return true;
@@ -741,7 +778,8 @@ class AdminDashboardController extends Controller
             'levels',
             'jadwals',
             'jenisFilter',
-            'levelFilter'
+            'levelFilter',
+            'jenjangFilter'
         ));
     }
 
@@ -793,7 +831,13 @@ class AdminDashboardController extends Controller
         });
         $kriteriaByKode = $kriteria->keyBy('kode');
         $totalBobot = round((float) $kriteria->sum('bobot'), 2);
-        $kriteriaValid = $kriteriaByKode->has('C1') && $kriteriaByKode->has('C2') && $kriteriaByKode->has('C3') && $totalBobot === 1.00;
+        $kriteriaValid = $kriteriaByKode->has('C1')
+            && $kriteriaByKode->has('C2')
+            && $kriteriaByKode->has('C3')
+            && $totalBobot === 1.00
+            && round((float) $kriteriaByKode['C1']->bobot, 2) === 0.40
+            && round((float) $kriteriaByKode['C2']->bobot, 2) === 0.35
+            && round((float) $kriteriaByKode['C3']->bobot, 2) === 0.25;
 
         $sawComparison = $selectedKelas
             ? $service->getSawComparisonForKelas($selectedKelas->id)
@@ -1078,6 +1122,8 @@ class AdminDashboardController extends Controller
         $allMapped = Pendaftaran::with(['siswa', 'level', 'jadwal', 'kelas.level', 'kelas.jadwal', 'verifier'])
             ->whereNotIn('status', [
                 'Menunggu Pembukaan Kelas',
+                'Menunggu Penawaran Jadwal',
+                'Menunggu Konfirmasi Siswa',
                 'Menunggu Keputusan Siswa',
                 'Menunggu Konfirmasi Keikutsertaan',
                 'Dibatalkan oleh Siswa',

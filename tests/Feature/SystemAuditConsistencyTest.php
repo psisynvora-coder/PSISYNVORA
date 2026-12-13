@@ -78,7 +78,7 @@ class SystemAuditConsistencyTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
 
         KriteriaSaw::create(['kode' => 'C1', 'nama_kriteria' => 'Lama Menunggu', 'jenis' => 'Benefit', 'bobot' => 0.40]);
@@ -91,6 +91,7 @@ class SystemAuditConsistencyTest extends TestCase
         $kelasFull = Kelas::create([
             'level_id' => $this->levels['Children Level 1']->id,
             'jadwal_id' => $this->jadwal->id,
+            'jenjang_pendidikan' => 'Umum',
             'kuota' => 13,
             'jumlah_siswa' => 13,
             'periode_mulai' => now()->subWeeks(2)->toDateString(),
@@ -101,6 +102,7 @@ class SystemAuditConsistencyTest extends TestCase
         $kelasTwoMonths = Kelas::create([
             'level_id' => $this->levels['Elementary Level 1']->id,
             'jadwal_id' => $this->jadwal->id,
+            'jenjang_pendidikan' => 'Umum',
             'kuota' => 13,
             'jumlah_siswa' => 8,
             'periode_mulai' => now()->subMonths(3)->toDateString(),
@@ -123,6 +125,7 @@ class SystemAuditConsistencyTest extends TestCase
         $kelasOpen = Kelas::create([
             'level_id' => $this->levels['Intermediate Level 1']->id,
             'jadwal_id' => $this->jadwal->id,
+            'jenjang_pendidikan' => 'Umum',
             'kuota' => 13,
             'jumlah_siswa' => 11,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -201,6 +204,7 @@ class SystemAuditConsistencyTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $this->levels['Conversation Level 1']->id,
             'jadwal_id' => $this->jadwal->id,
+            'jenjang_pendidikan' => 'Umum',
             'kuota' => 13,
             'jumlah_siswa' => 5,
             'status_periode' => 'Selesai',

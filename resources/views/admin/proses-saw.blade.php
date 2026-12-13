@@ -35,7 +35,7 @@
             >
                 @forelse($kelasOptions as $opt)
                     <option value="{{ $opt['option_key'] }}" {{ $selectedOption && $selectedOption['option_key'] === $opt['option_key'] ? 'selected' : '' }}>
-                        {{ $opt['nama'] }} &mdash; {{ $opt['jadwal'] }} &mdash; {{ $opt['status_kelompok'] }} ({{ $opt['wl_count'] ?? 0 }} kandidat)
+                        {{ $opt['nama_kelompok'] ?? $opt['nama'] }}@if(!empty($opt['is_kelas_historis'])) [Data Historis] @endif &mdash; {{ $opt['jadwal'] }} &mdash; {{ $opt['status_kelompok'] }} ({{ $opt['wl_count'] ?? 0 }} kandidat)
                     </option>
                 @empty
                     <option value="">Belum ada kelompok kelas</option>
@@ -46,13 +46,18 @@
         @if($selectedOption)
             <div class="d-flex flex-wrap align-items-center gap-3" style="font-size: 0.86rem;">
                 <span class="text-iec fw-bold">
-                    {{ $selectedOption['nama'] }} &bull; {{ $selectedOption['jadwal'] }}
+                    {{ $selectedOption['nama_kelompok'] ?? $selectedOption['nama'] }} &bull; {{ $selectedOption['jadwal'] }}
                 </span>
+                @if(!empty($selectedOption['jenjang_pendidikan']))
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $selectedOption['jenjang_pendidikan'] }}</span>
+                @elseif(!empty($selectedOption['is_kelas_historis']))
+                    <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Data Historis (Jenjang NULL)</span>
+                @endif
                 <span class="text-iec-muted fw-semibold">
                     Kapasitas: {{ $selectedOption['kapasitas'] }} &bull; Terisi: {{ $selectedOption['jumlah_siswa'] }} &bull; Slot tersedia: {{ $slotTersedia }}
                 </span>
                 @include('partials.status-badge', [
-                    'status' => $selectedOption['status_penerimaan'],
+                    'status' => !empty($selectedOption['is_kelas_historis']) ? 'Data Historis' : $selectedOption['status_penerimaan'],
                     'tone' => $kelasEligible ? 'green' : 'red',
                     'size' => 'sm',
                 ])
@@ -60,7 +65,9 @@
 
             @if(!$kelasEligible)
                 <div class="alert alert-warning border-0 mt-3 mb-0" style="border-radius: 10px; font-size: 0.85rem;">
-                    @if($selectedOption['status_kelompok'] === 'Belum memiliki jadwal')
+                    @if(!empty($selectedOption['is_kelas_historis']))
+                        Kelompok ini merupakan <strong>Data Historis (jenjang NULL)</strong> sehingga tidak menerima siswa baru atau perhitungan SAW.
+                    @elseif($selectedOption['status_kelompok'] === 'Belum memiliki jadwal')
                         Kelompok ini belum memiliki jadwal yang ditetapkan. Tambahkan jadwal pada menu <strong>Data Kelas</strong> sebelum menjalankan pengurutan prioritas.
                     @elseif($terkunciDuaBulan)
                         Kelompok kelas ini sudah berjalan minimal 2 bulan sehingga ditutup untuk penerimaan siswa baru. Pengurutan prioritas dinonaktifkan untuk kelompok ini.
@@ -164,13 +171,20 @@
                             @forelse($candidatesBaru as $c)
                                 @php
                                     $cNama = $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-';
+                                    $cJenjang = $c->pendaftaran?->jenjang_pendidikan;
+                                    $cJenjangNorm = \App\Models\Kelas::normalizeJenjangGroup($cJenjang);
                                     $viDisplay = $c->ranking !== null
                                         ? number_format((float) ($c->vi_precise ?? $c->skor_saw), 4, ',', '.')
                                         : 'Belum dihitung';
                                 @endphp
                                 <tr>
                                     <td class="fw-bold text-iec">{{ $c->ranking !== null ? '#' . $c->ranking : 'Belum dihitung' }}</td>
-                                    <td class="fw-semibold">{{ $cNama }}</td>
+                                    <td class="fw-semibold">
+                                        <div>{{ $cNama }}</div>
+                                        @if($cJenjang)
+                                            <div class="text-iec-muted" style="font-size: 0.72rem;">Jenjang: {{ $cJenjang }}@if($cJenjangNorm && $cJenjangNorm !== $cJenjang) ({{ $cJenjangNorm }})@endif</div>
+                                        @endif
+                                    </td>
                                     <td class="iec-num">{{ $c->nilai_c1 }}</td>
                                     <td class="iec-num">{{ $c->nilai_c2 }}</td>
                                     <td class="iec-num">{{ $c->nilai_c3 }}</td>
@@ -214,13 +228,20 @@
                             @forelse($candidatesPernah as $c)
                                 @php
                                     $cNama = $c->pendaftaran && $c->pendaftaran->siswa ? $c->pendaftaran->siswa->nama : '-';
+                                    $cJenjang = $c->pendaftaran?->jenjang_pendidikan;
+                                    $cJenjangNorm = \App\Models\Kelas::normalizeJenjangGroup($cJenjang);
                                     $viDisplay = $c->ranking !== null
                                         ? number_format((float) ($c->vi_precise ?? $c->skor_saw), 4, ',', '.')
                                         : 'Belum dihitung';
                                 @endphp
                                 <tr>
                                     <td class="fw-bold" style="color: #1E3A5F;">{{ $c->ranking !== null ? '#' . $c->ranking : 'Belum dihitung' }}</td>
-                                    <td class="fw-semibold">{{ $cNama }}</td>
+                                    <td class="fw-semibold">
+                                        <div>{{ $cNama }}</div>
+                                        @if($cJenjang)
+                                            <div class="text-iec-muted" style="font-size: 0.72rem;">Jenjang: {{ $cJenjang }}@if($cJenjangNorm && $cJenjangNorm !== $cJenjang) ({{ $cJenjangNorm }})@endif</div>
+                                        @endif
+                                    </td>
                                     <td class="iec-num">{{ $c->nilai_c1 }}</td>
                                     <td class="iec-num">{{ $c->nilai_c2 }}</td>
                                     <td class="iec-num">{{ $c->nilai_c3 }}</td>

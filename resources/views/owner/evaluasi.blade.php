@@ -430,7 +430,7 @@
             <div>
                 <h1 class="own-page-title">Evaluasi Pembukaan Kelas</h1>
                 <p class="own-page-sub">
-                    Cek kelayakan antrean ({{ $minRule }}&ndash;{{ $maxRule }} siswa DP terverifikasi) sebelum membuka kelas.
+                    Tinjau jumlah siswa DP terverifikasi (minimal {{ $minRule }} siswa untuk pembukaan, kapasitas kelas maksimal {{ $maxRule }} siswa saat penempatan SAW) serta kesiapan ujian kelas lama.
                 </p>
             </div>
             <div class="own-head-actions">
@@ -462,22 +462,22 @@
             <div class="own-kpi-strip">
                 <div class="own-kpi-item">
                     <div>
-                        <div class="own-kpi-label">Layak Dibuka</div>
-                        <div class="own-kpi-hint">Siap diresmikan sekarang</div>
+                        <div class="own-kpi-label">Kelompok Layak Dibuka</div>
+                        <div class="own-kpi-hint">Minimal {{ $minRule }} DP terverifikasi &amp; ujian terlaksana</div>
                     </div>
                     <div class="own-kpi-num">{{ $layakGroupCount }}</div>
                 </div>
                 <div class="own-kpi-item">
                     <div>
-                        <div class="own-kpi-label">Belum Memenuhi</div>
-                        <div class="own-kpi-hint">Kurang siswa atau tunggu ujian</div>
+                        <div class="own-kpi-label">Belum Memenuhi Syarat</div>
+                        <div class="own-kpi-hint">DP terverifikasi kurang dari {{ $minRule }} atau tunggu ujian</div>
                     </div>
                     <div class="own-kpi-num {{ $belumLayakGroupCount > 0 ? 'is-amber' : '' }}">{{ $belumLayakGroupCount }}</div>
                 </div>
                 <div class="own-kpi-item">
                     <div>
-                        <div class="own-kpi-label">Kuota Resmi</div>
-                        <div class="own-kpi-hint">Siswa per kelompok</div>
+                        <div class="own-kpi-label">Buka &amp; Kapasitas Kelas</div>
+                        <div class="own-kpi-hint">Min. {{ $minRule }} DP terverifikasi &bull; Kapasitas maks. {{ $maxRule }}</div>
                     </div>
                     <div class="own-kpi-num">{{ $minRule }}&ndash;{{ $maxRule }}</div>
                 </div>
@@ -517,6 +517,16 @@
                 </ul>
 
                 <form method="GET" action="{{ route('owner.evaluasi') }}" class="eval-filter-form">
+                    <label for="filter-jenjang" class="visually-hidden">Kelompok Jenjang Pendidikan</label>
+                    <select id="filter-jenjang" name="jenjang" class="form-select" onchange="this.form.submit()">
+                        <option value="">Semua Jenjang (4)</option>
+                        @foreach(\App\Models\Kelas::KELOMPOK_JENJANG as $jOpt)
+                            <option value="{{ $jOpt }}" {{ ($selectedJenjang ?? '') === $jOpt ? 'selected' : '' }}>
+                                Jenjang {{ $jOpt }}
+                            </option>
+                        @endforeach
+                    </select>
+
                     <label for="filter-level" class="visually-hidden">Kategori Kelompok Kelas</label>
                     <select id="filter-level" name="level_id" class="form-select" onchange="this.form.submit()">
                         <option value="">Semua Kategori (8)</option>
@@ -534,7 +544,7 @@
                         <option value="Belum" {{ $selectedHasil === 'Belum' ? 'selected' : '' }}>Belum</option>
                     </select>
 
-                    @if($selectedLevelId || $selectedHasil !== '')
+                    @if($selectedLevelId || ($selectedJenjang ?? '') !== '' || $selectedHasil !== '')
                         <a href="{{ route('owner.evaluasi') }}" class="btn btn-sm btn-iec-outline">Reset</a>
                     @endif
                 </form>
@@ -565,12 +575,10 @@
                                             $statusLabel = $grp['status_pembukaan'] ?? ($grp['is_layak'] ? 'Layak Dibuka' : ($jumlahSaatIni < $minReq ? 'Tidak Dapat Dibuka' : 'Belum Memenuhi Prasyarat'));
                                             $chipClass = ($grp['is_layak'] || $statusLabel === 'Sudah Dibuka')
                                                 ? 'eval-status-chip--green'
-                                                : (($jumlahSaatIni < $minReq || $jumlahSaatIni > $maxReq) ? 'eval-status-chip--red' : 'eval-status-chip--amber');
+                                                : ($jumlahSaatIni < $minReq ? 'eval-status-chip--red' : 'eval-status-chip--amber');
                                             $pctToMin = $minReq > 0 ? min(100, (int) round(($jumlahSaatIni / $minReq) * 100)) : 0;
-                                            $fillClass = $jumlahSaatIni < $minReq
-                                                ? 'is-short'
-                                                : ($jumlahSaatIni > $maxReq ? 'is-over' : '');
-                                            $needsExamUpdate = $jumlahSaatIni >= $minReq && $jumlahSaatIni <= $maxReq && empty($grp['ujian_terpenuhi']);
+                                            $fillClass = $jumlahSaatIni < $minReq ? 'is-short' : '';
+                                            $needsExamUpdate = $jumlahSaatIni >= $minReq && empty($grp['ujian_terpenuhi']);
                                             $activePeriode = $grp['active_periode'] ?? null;
                                             $dpVerifiedCount = (int) ($grp['jumlah_dp_terverifikasi'] ?? $jumlahSaatIni);
                                             $konfBerminatCount = (int) ($grp['jumlah_konfirmasi_berminat'] ?? 0);
@@ -589,7 +597,12 @@
                                         @endphp
                                         <tr>
                                             <td>
-                                                <div class="eval-class-name">{{ $grp['nama_kelompok'] }}</div>
+                                                <div class="d-flex flex-wrap align-items-center gap-1">
+                                                    <span class="eval-class-name">{{ $grp['nama_kelompok'] }}</span>
+                                                    @if(!empty($grp['jenjang_pendidikan']))
+                                                        <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $grp['jenjang_pendidikan'] }}</span>
+                                                    @endif
+                                                </div>
                                                 <div class="eval-sub-text">{{ $grp['jadwal_deskripsi'] }}</div>
                                                 <div class="eval-sub-text">
                                                     Minat: <strong>{{ $grp['jumlah_peminat'] }}</strong>
@@ -640,6 +653,7 @@
                                                             @csrf
                                                             <input type="hidden" name="level_id" value="{{ $grp['level_id'] }}">
                                                             <input type="hidden" name="jadwal_id" value="{{ $grp['jadwal_id'] }}">
+                                                            <input type="hidden" name="jenjang_pendidikan" value="{{ $grp['jenjang_pendidikan'] ?? '' }}">
                                                             <button type="submit" class="btn btn-sm btn-iec-outline px-3 fw-semibold">
                                                                 <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Konfirmasi 48 Jam
                                                             </button>
@@ -661,6 +675,7 @@
                                                             @csrf
                                                             <input type="hidden" name="level_id" value="{{ $grp['level_id'] }}">
                                                             <input type="hidden" name="jadwal_id" value="{{ $grp['jadwal_id'] }}">
+                                                            <input type="hidden" name="jenjang_pendidikan" value="{{ $grp['jenjang_pendidikan'] ?? '' }}">
                                                             <button
                                                                 type="submit"
                                                                 class="btn btn-sm btn-iec px-3"
@@ -725,9 +740,10 @@
                                         $detailRows = [
                                             ['label' => 'Kategori Kelas', 'value' => $row['nama']],
                                             ['label' => 'Jumlah Kelompok Terdaftar', 'value' => $row['jumlah_kelompok'] . ' kelompok'],
-                                            ['label' => 'Jumlah Siswa Saat Ini', 'value' => $rowAntrean . ' siswa'],
-                                            ['label' => 'Batas Minimum / Maksimum', 'value' => 'Minimum ' . $rowMin . ' siswa, Maksimum ' . $rowMax . ' siswa'],
-                                            ['label' => 'Kekurangan Siswa', 'value' => $rowKurang > 0 ? 'Kekurangan ' . $rowKurang . ' siswa' : '0 (Memenuhi batas minimum)'],
+                                            ['label' => 'DP Terverifikasi Admin', 'value' => $rowAntrean . ' siswa'],
+                                            ['label' => 'Daftar Minat Opsi B (Belum DP)', 'value' => (int) ($row['peminat'] ?? 0) . ' siswa'],
+                                            ['label' => 'Syarat Buka / Kapasitas Kelas', 'value' => 'Minimum ' . $rowMin . ' DP terverifikasi, Kapasitas kelas maksimal ' . $rowMax . ' siswa'],
+                                            ['label' => 'Kekurangan Siswa', 'value' => $rowKurang > 0 ? 'Kekurangan ' . $rowKurang . ' siswa DP terverifikasi' : '0 (Memenuhi batas minimum)'],
                                             ['label' => 'Kondisi Periode / Ujian', 'value' => $row['periode_ujian']],
                                             ['label' => 'Hasil Evaluasi', 'value' => $row['hasil']],
                                             ['label' => 'Status', 'value' => $row['status']],
@@ -740,14 +756,12 @@
                                             <div class="eval-sub-text">{{ $row['jumlah_kelompok'] }} kelompok terdaftar</div>
                                         </td>
                                         <td>
-                                            <div class="fw-bold">{{ $rowAntrean }} siswa</div>
-                                            <div class="eval-sub-text">Min. {{ $rowMin }} siswa</div>
+                                            <div class="fw-bold">{{ $rowAntrean }} DP terverifikasi</div>
+                                            <div class="eval-sub-text">Min. {{ $rowMin }} DP &bull; Daftar Minat Opsi B: {{ (int) ($row['peminat'] ?? 0) }}</div>
                                             @if($rowKurang > 0)
-                                                <div class="text-danger fw-semibold" style="font-size: 0.74rem;">Kekurangan {{ $rowKurang }} siswa</div>
-                                            @elseif($rowAntrean > $rowMax)
-                                                <div class="text-danger fw-semibold" style="font-size: 0.74rem;">Melebihi maks. {{ $rowMax }} siswa</div>
+                                                <div class="text-danger fw-semibold" style="font-size: 0.74rem;">Kekurangan {{ $rowKurang }} DP terverifikasi</div>
                                             @else
-                                                <div class="text-success fw-semibold" style="font-size: 0.74rem;">Memenuhi minimum</div>
+                                                <div class="text-success fw-semibold" style="font-size: 0.74rem;">Memenuhi minimum {{ $rowMin }} DP terverifikasi</div>
                                             @endif
                                         </td>
                                         <td>{{ $row['periode_ujian'] }}</td>

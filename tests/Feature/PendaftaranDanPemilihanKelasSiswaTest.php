@@ -147,6 +147,7 @@ class PendaftaranDanPemilihanKelasSiswaTest extends TestCase
         $kelasAktif = Kelas::create([
             'level_id' => $this->elementaryLvl1->id,
             'jadwal_id' => $this->jadwalSenin15->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 6,
@@ -185,17 +186,20 @@ class PendaftaranDanPemilihanKelasSiswaTest extends TestCase
         $this->actingAs($this->owner)->get(route('owner.dashboard'))
             ->assertOk()
             ->assertSee('Rafi Baru')
-            ->assertSee('Otomatis: Elementary Level 1')
-            ->assertSee('Konfirmasi Kelas');
+            ->assertSee('Elementary Level 1')
+            ->assertSee('Jadwal tersedia')
+            ->assertSee('Kirim Penawaran Konfirmasi');
 
-        // Owner mengonfirmasi kelas (tanpa menentukan ulang Level 1) -> status_alur = menunggu_dp
+        // Owner mengirim penawaran konfirmasi (tanpa menentukan ulang Level 1); siswa wajib konfirmasi dulu sebelum DP
         $this->actingAs($this->owner)->post(route('owner.penempatan.tetapkan', $pendaftaran->id), [
             'kelas_id' => $kelasAktif->id,
         ])->assertRedirect(route('owner.dashboard'))->assertSessionHas('success');
 
         $fresh = $pendaftaran->fresh();
-        $this->assertTrue((bool) $fresh->penempatan_oleh_owner);
-        $this->assertSame(Pendaftaran::STATUS_ALUR_MENUNGGU_DP, $fresh->status_alur);
+        $this->assertFalse((bool) $fresh->penempatan_oleh_owner);
+        $this->assertNull($fresh->kelas_id);
+        $this->assertNotSame(Pendaftaran::STATUS_ALUR_MENUNGGU_DP, $fresh->status_alur);
+        $this->assertTrue(\App\Models\PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)->exists());
     }
 
     /**
@@ -219,6 +223,7 @@ class PendaftaranDanPemilihanKelasSiswaTest extends TestCase
         $kelasWrongLevel = Kelas::create([
             'level_id' => $this->intermediateLvl1->id,
             'jadwal_id' => $this->jadwalSelasa16->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Mr. Budi',
             'kuota' => 13,
             'jumlah_siswa' => 4,
@@ -252,6 +257,7 @@ class PendaftaranDanPemilihanKelasSiswaTest extends TestCase
         $kelasPenuh = Kelas::create([
             'level_id' => $this->elementaryLvl1->id,
             'jadwal_id' => $this->jadwalSenin15->id,
+            'jenjang_pendidikan' => 'SMP',
             'nama_guru' => 'Miss Sari',
             'kuota' => 13,
             'jumlah_siswa' => 13,
@@ -290,6 +296,7 @@ class PendaftaranDanPemilihanKelasSiswaTest extends TestCase
         $kelasDuaBulan = Kelas::create([
             'level_id' => $this->elementaryLvl1->id,
             'jadwal_id' => $this->jadwalSenin15->id,
+            'jenjang_pendidikan' => 'Umum',
             'nama_guru' => 'Mr. Andi',
             'kuota' => 13,
             'jumlah_siswa' => 5,
@@ -329,6 +336,7 @@ class PendaftaranDanPemilihanKelasSiswaTest extends TestCase
         $kelasAlt = Kelas::create([
             'level_id' => $this->elementaryLvl1->id,
             'jadwal_id' => $this->jadwalSelasa16->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Dewi',
             'kuota' => 13,
             'jumlah_siswa' => 4,
@@ -444,9 +452,10 @@ class PendaftaranDanPemilihanKelasSiswaTest extends TestCase
             'status_hasil' => TesPenempatan::STATUS_BELUM_DINILAI,
         ]);
 
-        Kelas::create([
+        $kelasInter = Kelas::create([
             'level_id' => $this->intermediateLvl1->id,
             'jadwal_id' => $this->jadwalSenin15->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Mr. Reza',
             'kuota' => 13,
             'jumlah_siswa' => 3,
@@ -462,6 +471,21 @@ class PendaftaranDanPemilihanKelasSiswaTest extends TestCase
         ])->assertRedirect(route('owner.tes-penempatan'));
 
         $this->assertSame($this->intermediateLvl1->id, (int) $pendaftaran->fresh()->level_id);
+        // Menyimpan hasil tes tidak boleh otomatis mengirim penawaran maupun menganggap siswa sudah menyetujui jadwal
+        $this->assertFalse((bool) $pendaftaran->fresh()->penempatan_oleh_owner);
+        $this->assertSame('Menunggu Penawaran Jadwal', $pendaftaran->fresh()->status);
+
+        // Setelah Owner mengirim penawaran & siswa mengonfirmasi -> barulah penempatan_oleh_owner aktif & siap DP
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $pendaftaran->id), [
+            'mode' => 'kirim_kelas',
+            'kelas_id' => $kelasInter->id,
+        ])->assertSessionHas('success');
+
+        $this->actingAs($user)->post(route('siswa.penawaran-jadwal.pilih'), [
+            'aksi_jadwal' => 'pilih_kelas',
+            'kelas_id' => $kelasInter->id,
+        ])->assertRedirect(route('siswa.pembayaran'));
+
         $this->assertTrue((bool) $pendaftaran->fresh()->penempatan_oleh_owner);
 
         // Hasil keputusan Owner tampil di Admin & Siswa
@@ -484,6 +508,7 @@ class PendaftaranDanPemilihanKelasSiswaTest extends TestCase
         $kelasAktif = Kelas::create([
             'level_id' => $this->childrenLvl1->id,
             'jadwal_id' => $this->jadwalSelasa16->id,
+            'jenjang_pendidikan' => 'SD',
             'nama_guru' => 'Miss Tia',
             'kuota' => 13,
             'jumlah_siswa' => 3,

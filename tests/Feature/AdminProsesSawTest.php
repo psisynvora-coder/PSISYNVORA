@@ -51,12 +51,13 @@ class AdminProsesSawTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
 
         $this->kelasActive = Kelas::create([
             'level_id' => $lvlEl1->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 8,
             'periode_mulai' => now()->subWeeks(2)->toDateString(),
@@ -67,6 +68,7 @@ class AdminProsesSawTest extends TestCase
         $this->kelasFull = Kelas::create([
             'level_id' => $lvlCh1->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 13,
             'periode_mulai' => now()->subWeeks(2)->toDateString(),
@@ -77,6 +79,7 @@ class AdminProsesSawTest extends TestCase
         $this->kelasTwoMonths = Kelas::create([
             'level_id' => $lvlInt1->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 7,
             'periode_mulai' => now()->subMonths(3)->toDateString(),
@@ -86,7 +89,7 @@ class AdminProsesSawTest extends TestCase
 
         KriteriaSaw::create(['kode' => 'C1', 'nama_kriteria' => 'Lama Menunggu', 'jenis' => 'Benefit', 'bobot' => 0.40]);
         KriteriaSaw::create(['kode' => 'C2', 'nama_kriteria' => 'Kecocokan Jadwal', 'jenis' => 'Benefit', 'bobot' => 0.35]);
-        KriteriaSaw::create(['kode' => 'C3', 'nama_kriteria' => 'Kesediaan Mengikuti Kelas Berjalan', 'jenis' => 'Benefit', 'bobot' => 0.25]);
+        KriteriaSaw::create(['kode' => 'C3', 'nama_kriteria' => 'Ketersediaan Guru', 'jenis' => 'Benefit', 'bobot' => 0.25]);
     }
 
     private function enrollOfficialCandidate(string $nama, int $lamaMenunggu, string $kesediaan): WaitingList
@@ -164,25 +167,50 @@ class AdminProsesSawTest extends TestCase
         $this->service->assignPlacementByOwner($pUnverif, $this->kelasActive);
         $this->service->submitPaymentProof($pUnverif->fresh(), 'bukti/unverif.jpg', 'Tunai');
 
-        // Official candidate with missing C3 (kesediaan empty)
-        $wlIncomplete = $this->enrollOfficialCandidate('Kandidat C3 Kosong', 10, '');
+        // Dua kandidat resmi (DP terverifikasi Admin) pada kelompok kelas yang sama
+        $wlPrioritas = $this->enrollOfficialCandidate('Kandidat Prioritas Tinggi', 10, 'Bersedia');
+        $wlRendah = $this->enrollOfficialCandidate('Kandidat Prioritas Rendah', 2, 'Bersedia');
 
         $this->actingAs($this->admin)->get('/admin/proses-saw?kelas_id=' . $this->kelasActive->id)
             ->assertOk()
-            ->assertSee('Kandidat C3 Kosong')
+            ->assertSee('Kandidat Prioritas Tinggi')
+            ->assertSee('Kandidat Prioritas Rendah')
             ->assertDontSee('Siswa Belum Verif');
+
+        // Konfigurasi kriteria SAW tidak lengkap (C3 Ketersediaan Guru dihapus) -> perhitungan wajib ditolak
+        KriteriaSaw::where('kode', 'C3')->delete();
+        $this->assertSame(2, KriteriaSaw::count());
 
         $this->actingAs($this->admin)->post('/admin/proses-saw/hitung', [
             'kelas_id' => $this->kelasActive->id,
         ])->assertSessionHasErrors('saw');
 
-        // Complete C3 and compute SAW -> succeeds and unlocks Lanjut Penempatan
-        $wlIncomplete->update(['kesediaan_kelas_berjalan' => 'Bersedia']);
-        $this->enrollOfficialCandidate('Kandidat Prioritas Rendah', 2, 'Tidak Bersedia');
+        $this->assertNull($wlPrioritas->fresh()->skor_saw);
+        $this->assertNull($wlRendah->fresh()->skor_saw);
+
+        // Konfigurasi C3 dibuat kembali -> ketiga kriteria lengkap, perhitungan berhasil
+        KriteriaSaw::create(['kode' => 'C3', 'nama_kriteria' => 'Ketersediaan Guru', 'jenis' => 'Benefit', 'bobot' => 0.25]);
 
         $this->actingAs($this->admin)->post('/admin/proses-saw/hitung', [
             'kelas_id' => $this->kelasActive->id,
-        ])->assertRedirect('/admin/proses-saw?kelas_id=' . $this->kelasActive->id);
+        ])->assertRedirect('/admin/proses-saw?kelas_id=' . $this->kelasActive->id)
+            ->assertSessionHas('success');
+
+        // Perhitungan manual (rumus terbaru):
+        // C1 = selisih hari tgl_daftar + 1 -> Tinggi = 11, Rendah = 3 (max C1 = 11)
+        // C2 = jadwal cocok = 5 (keduanya), C3 = guru tersedia pada jadwal cocok = 3 (keduanya)
+        // Vi Tinggi = 0,40*(11/11) + 0,35*(5/5) + 0,25*(3/3) = 1,0000
+        // Vi Rendah = 0,40*(3/11) + 0,35*(5/5) + 0,25*(3/3) = 0,7091 -> skor_saw 0,71
+        $wlPrioritas->refresh();
+        $wlRendah->refresh();
+        $this->assertEqualsWithDelta(1.00, (float) $wlPrioritas->skor_saw, 0.001);
+        $this->assertEqualsWithDelta(0.71, (float) $wlRendah->skor_saw, 0.001);
+        $this->assertSame(1, (int) $wlPrioritas->ranking);
+        $this->assertSame(2, (int) $wlRendah->ranking);
+
+        // Siswa yang DP-nya belum diverifikasi tetap tidak masuk perhitungan SAW
+        $this->assertNull(WaitingList::where('pendaftaran_id', $pUnverif->id)->value('skor_saw'));
+        $this->assertNull(WaitingList::where('pendaftaran_id', $pUnverif->id)->value('ranking'));
 
         $this->actingAs($this->admin)->get('/admin/proses-saw?kelas_id=' . $this->kelasActive->id)
             ->assertOk()
@@ -190,6 +218,7 @@ class AdminProsesSawTest extends TestCase
             ->assertSee('Nilai C1')
             ->assertSee('Nilai C2')
             ->assertSee('Nilai C3')
-            ->assertSee('10,00');
+            ->assertSee('11,00')
+            ->assertDontSee('Siswa Belum Verif');
     }
 }

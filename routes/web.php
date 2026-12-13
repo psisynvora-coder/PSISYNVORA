@@ -135,6 +135,7 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::get('/dashboard', [OwnerDashboardController::class, 'index'])->name('dashboard');
     Route::get('/tes-penempatan', [OwnerDashboardController::class, 'tesPenempatan'])->name('tes-penempatan');
     Route::post('/tes-penempatan/{pendaftaran}', [OwnerDashboardController::class, 'simpanEvaluasiTesPenempatan'])->name('tes-penempatan.simpan');
+    Route::post('/tes-penempatan/{pendaftaran}/kirim-penawaran', [OwnerDashboardController::class, 'kirimPenawaranDariTes'])->name('tes-penempatan.kirim-penawaran');
     Route::post('/penempatan/{pendaftaran}', [OwnerDashboardController::class, 'tetapkanPenempatan'])->name('penempatan.tetapkan');
     Route::post('/penawaran/{pendaftaran}', [OwnerDashboardController::class, 'kirimPenawaranPertama'])->name('penawaran.kirim');
     Route::post('/penawaran/{offer}/batalkan', [OwnerDashboardController::class, 'batalkanPenawaran'])->name('penawaran.batalkan');
@@ -145,8 +146,10 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::post('/kelas/buka-periode-konfirmasi', [OwnerDashboardController::class, 'bukaPeriodeKonfirmasi'])->name('kelas.buka-periode-konfirmasi');
     Route::post('/kelas/periode/{periode}/perpanjang', [OwnerDashboardController::class, 'perpanjangPeriodeKonfirmasi'])->name('kelas.perpanjang-periode');
     Route::post('/kelas/{kelas}/buka-penerimaan', [OwnerDashboardController::class, 'bukaPenerimaanKelas'])->name('kelas.reopen');
+    Route::post('/kelas/{kelas}/tetapkan-jenjang', [OwnerDashboardController::class, 'tetapkanJenjangKelasLama'])->name('kelas.tetapkan-jenjang');
     Route::get('/pengajuan-jadwal/{offer}', [OwnerDashboardController::class, 'detailPengajuanJadwal'])->name('pengajuan-jadwal.detail');
     Route::post('/pengajuan-jadwal/{offer}/tawarkan-ulang', [OwnerDashboardController::class, 'kirimPenawaranJadwalBaru'])->name('pengajuan-jadwal.kirim-baru');
+    Route::post('/whatsapp/{notification}/retry', [OwnerDashboardController::class, 'retryWhatsapp'])->name('whatsapp.retry');
     Route::get('/kelola-admin', [AccountSettingsController::class, 'ownerAdminAccounts'])->name('admins.index');
     Route::post('/kelola-admin', [AccountSettingsController::class, 'storeAdmin'])->name('admins.store');
     Route::post('/kelola-admin/{admin}/email', [AccountSettingsController::class, 'updateAdminEmail'])->name('admins.email.update');

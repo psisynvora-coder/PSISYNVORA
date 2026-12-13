@@ -63,11 +63,12 @@ class WhatsAppNotificationTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
         $this->kelasEl1 = Kelas::create([
             'level_id' => $lvl->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 4,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),

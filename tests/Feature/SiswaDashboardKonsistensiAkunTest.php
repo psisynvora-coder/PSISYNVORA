@@ -58,6 +58,7 @@ class SiswaDashboardKonsistensiAkunTest extends TestCase
         $this->kelasAktif = Kelas::create([
             'level_id' => $this->levelElementary1->id,
             'jadwal_id' => $this->jadwalSeninRabu->id,
+            'jenjang_pendidikan' => 'SMP',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 5,
@@ -220,6 +221,7 @@ class SiswaDashboardKonsistensiAkunTest extends TestCase
         $kelasInt2 = Kelas::create([
             'level_id' => $this->levelIntermediate2->id,
             'jadwal_id' => $this->jadwalSeninRabu->id,
+            'jenjang_pendidikan' => 'SMP',
             'nama_guru' => 'Mr Anton',
             'kuota' => 13,
             'jumlah_siswa' => 5,

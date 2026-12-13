@@ -75,13 +75,13 @@ class AuditPerbaikanLogikaSistemIecTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Senin / Rabu / Jumat 15.00–16.30',
+            'deskripsi' => 'Senin / Rabu / Jumat 15.00â€“16.30',
         ]);
         $this->jdw2 = Jadwal::create([
             'hari' => 'Selasa/Kamis/Sabtu',
             'jam_mulai' => '16:30:00',
             'jam_selesai' => '18:00:00',
-            'deskripsi' => 'Selasa / Kamis / Sabtu 16.30–18.00',
+            'deskripsi' => 'Selasa / Kamis / Sabtu 16.30â€“18.00',
         ]);
     }
 
@@ -155,6 +155,7 @@ class AuditPerbaikanLogikaSistemIecTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 3,
@@ -202,7 +203,7 @@ class AuditPerbaikanLogikaSistemIecTest extends TestCase
     }
 
     /**
-     * B.2: Email & Lupa Password — From fallback valid, token aman TTL 30m, hash bcrypt,
+     * B.2: Email & Lupa Password â€” From fallback valid, token aman TTL 30m, hash bcrypt,
      * serta penanganan jelas untuk email tidak ditemukan & gagal kirim.
      */
     public function test_b2_email_and_password_reset_flow_and_error_handling(): void
@@ -256,7 +257,7 @@ class AuditPerbaikanLogikaSistemIecTest extends TestCase
     }
 
     /**
-     * B.3: Sinkronisasi Hasil Tes & Penempatan Owner — keputusan Intermediate Level 1 TIDAK boleh kembali ke Elementary.
+     * B.3: Sinkronisasi Hasil Tes & Penempatan Owner â€” keputusan Intermediate Level 1 TIDAK boleh kembali ke Elementary.
      */
     public function test_b3_owner_placement_decision_syncs_across_student_and_admin_without_elementary_fallback(): void
     {
@@ -264,6 +265,7 @@ class AuditPerbaikanLogikaSistemIecTest extends TestCase
         $kelasElem = Kelas::create([
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss E',
             'kuota' => 13,
             'jumlah_siswa' => 4,
@@ -274,6 +276,7 @@ class AuditPerbaikanLogikaSistemIecTest extends TestCase
         $kelasInter = Kelas::create([
             'level_id' => $this->lvlInter1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Mr. Inter',
             'kuota' => 13,
             'jumlah_siswa' => 4,
@@ -343,6 +346,7 @@ class AuditPerbaikanLogikaSistemIecTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 4,
@@ -455,7 +459,7 @@ class AuditPerbaikanLogikaSistemIecTest extends TestCase
     }
 
     /**
-     * B.6: Aturan Pembukaan Kelas — minimal 5 siswa berlaku konsisten di Owner (buka-baru & buka-kelompok) dan Admin (data-kelas).
+     * B.6: Aturan Pembukaan Kelas â€” minimal 5 siswa berlaku konsisten di Owner (buka-baru & buka-kelompok) dan Admin (data-kelas).
      */
     public function test_b6_class_opening_minimum_five_students_enforced_consistently(): void
     {
@@ -540,6 +544,7 @@ class AuditPerbaikanLogikaSistemIecTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 9,

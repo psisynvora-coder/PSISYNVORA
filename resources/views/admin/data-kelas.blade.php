@@ -17,7 +17,15 @@
 
     <!-- Filter Bar (Monitoring Data Kelas) -->
     <form method="GET" action="{{ route('admin.data-kelas') }}" class="row g-3 align-items-center mb-3">
-        <div class="col-md-4">
+        <div class="col-md-3">
+            <select name="jenjang" class="form-select iec-select" onchange="this.form.submit()">
+                <option value="">Semua Jenjang (4)</option>
+                @foreach(\App\Models\Kelas::KELOMPOK_JENJANG as $jOpt)
+                    <option value="{{ $jOpt }}" {{ ($jenjangFilter ?? '') === $jOpt ? 'selected' : '' }}>Jenjang {{ $jOpt }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-3">
             <select name="jenis" class="form-select iec-select" onchange="this.form.submit()">
                 <option value="">Semua jenis kelas (4 jenis)</option>
                 @foreach(['Children', 'Elementary', 'Intermediate', 'Conversation'] as $j)
@@ -25,7 +33,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <select name="level" class="form-select iec-select" onchange="this.form.submit()">
                 <option value="">Semua level (Level 1 &amp; 2)</option>
                 @foreach(['Level 1', 'Level 2'] as $l)
@@ -33,7 +41,7 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-4 d-flex gap-2">
+        <div class="col-md-3 d-flex gap-2">
             <a href="{{ route('admin.data-kelas') }}" class="btn btn-iec-outline flex-grow-1">Reset Filter</a>
             <a href="{{ route('admin.penempatan-siswa') }}" class="btn btn-iec flex-grow-1">Penempatan Siswa</a>
         </div>
@@ -63,31 +71,47 @@
                 <tbody>
                     @forelse($filteredRows as $row)
                         @php
+                            $hasKelasRow = !empty($row['id']);
+                            $isHistoris = array_key_exists('is_kelas_historis', $row)
+                                ? (bool) $row['is_kelas_historis']
+                                : ($hasKelasRow && empty($row['jenjang_pendidikan']));
+                            $jenjangRow = $row['jenjang_pendidikan'] ?? null;
+                            $displayNama = $row['nama_kelompok'] ?? $row['nama'];
                             $statusKelasTone = match($row['status_kelas']) {
                                 'Berjalan' => 'green',
                                 'Belum Dimulai' => 'yellow',
                                 'Selesai' => 'gray',
                                 default => 'gray',
                             };
-                            $penerimaanTone = match($row['status_penerimaan']) {
-                                'Aktif' => 'green',
-                                'Penuh' => 'yellow',
-                                'Ditutup' => 'red',
-                                default => 'gray',
-                            };
+                            $penerimaanTone = $isHistoris
+                                ? 'gray'
+                                : match($row['status_penerimaan']) {
+                                    'Aktif' => 'green',
+                                    'Penuh' => 'yellow',
+                                    'Ditutup' => 'red',
+                                    default => 'gray',
+                                };
                             $kelasDetailRows = [
-                                ['label' => 'Kategori Kelas', 'value' => $row['nama']],
+                                ['label' => 'Kategori & Kelompok Kelas', 'value' => $displayNama],
+                                ['label' => 'Jenjang Pendidikan', 'value' => $jenjangRow ?: ($isHistoris ? 'Data Historis (Jenjang NULL — Tidak Menerima Siswa Baru)' : 'Belum dijadwalkan')],
                                 ['label' => 'Jadwal', 'value' => $row['jadwal']],
                                 ['label' => 'Guru', 'value' => $row['nama_guru'] ?: '—'],
                                 ['label' => 'Tanggal Mulai', 'value' => $row['periode_mulai'] ?: '—'],
                                 ['label' => 'Siswa / Kapasitas', 'value' => $row['jumlah_siswa'] . ' / ' . $row['kapasitas'] . ' (Sisa slot: ' . $row['sisa_slot'] . ')'],
                                 ['label' => 'Status Kelas', 'value' => $row['status_kelas']],
-                                ['label' => 'Penerimaan Siswa Baru', 'value' => $row['status_penerimaan']],
+                                ['label' => 'Penerimaan Siswa Baru', 'value' => $isHistoris ? 'Data Historis (Tidak Ditawarkan)' : $row['status_penerimaan']],
                             ];
                         @endphp
                         <tr>
                             <td>
-                                <div class="fw-semibold">{{ $row['nama'] }}</div>
+                                <div class="d-flex flex-wrap align-items-center gap-1">
+                                    <span class="fw-semibold">{{ $displayNama }}</span>
+                                    @if($jenjangRow)
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.68rem;">{{ $jenjangRow }}</span>
+                                    @elseif($isHistoris)
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 0.68rem;">Data Historis (Jenjang NULL)</span>
+                                    @endif
+                                </div>
                                 @if(!empty($row['nama_guru']))
                                     <div class="text-iec-muted" style="font-size: 0.74rem;">Guru: {{ $row['nama_guru'] }}</div>
                                 @endif
@@ -105,11 +129,13 @@
                             </td>
                             <td>
                                 @include('partials.status-badge', [
-                                    'status' => $row['status_penerimaan'],
+                                    'status' => $isHistoris ? 'Data Historis' : $row['status_penerimaan'],
                                     'tone' => $penerimaanTone,
                                     'size' => 'sm',
                                 ])
-                                @if($row['terkunci_dua_bulan'])
+                                @if($isHistoris)
+                                    <div class="text-iec-muted mt-1" style="font-size: 0.7rem;">Jenjang NULL &bull; Non-aktif penawaran</div>
+                                @elseif($row['terkunci_dua_bulan'])
                                     <div class="text-iec-muted mt-1" style="font-size: 0.7rem;">Berjalan &ge; 2 bulan</div>
                                 @endif
                             </td>

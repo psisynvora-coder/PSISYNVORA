@@ -61,12 +61,13 @@ class KonfirmasiButtonStateTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '16:30:00',
             'jam_selesai' => '18:00:00',
-            'deskripsi' => 'Sen/Rab/Jum 16.30–18.00',
+            'deskripsi' => 'Sen/Rab/Jum 16.30â€“18.00',
         ]);
 
         $this->kelas = Kelas::create([
             'level_id' => $level->id,
             'jadwal_id' => $this->jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 5,
             'periode_mulai' => now()->subDays(10)->toDateString(),

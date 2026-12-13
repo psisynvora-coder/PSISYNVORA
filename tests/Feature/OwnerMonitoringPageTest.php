@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\Level;
+use App\Models\Pendaftaran;
 use App\Models\Siswa;
 use App\Models\User;
+use App\Models\WaitingList;
+use App\Services\AturanPembukaanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Role;
@@ -253,5 +256,286 @@ class OwnerMonitoringPageTest extends TestCase
         $resp->assertViewHas('periodeSelesaiCount', 1);
         $resp->assertViewHas('ujianTerlaksanaCount', 1);
         $resp->assertViewHas('perluTindakLanjutCount', 0);
+    }
+
+    public function test_owner_evaluasi_tab2_and_aturan_separate_opsi_b_from_verified_dp_and_allow_over_13(): void
+    {
+        $owner = $this->createOwner();
+
+        $level = Level::create([
+            'jenis_kelas' => 'Elementary',
+            'nama_level' => 'Level 1',
+            'biaya_pendaftaran' => 70000,
+            'biaya_kursus' => 480000,
+            'biaya_dp' => 270000,
+        ]);
+
+        $jadwal = Jadwal::create([
+            'hari' => 'Senin/Rabu/Jumat',
+            'jam_mulai' => '15:00:00',
+            'jam_selesai' => '16:30:00',
+            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+        ]);
+
+        // 5 peminat Daftar Minat Opsi B (BELUM bayar DP) -> TIDAK boleh dianggap memenuhi batas minimum!
+        for ($i = 1; $i <= 5; $i++) {
+            $s = Siswa::create([
+                'nama' => 'Opsi B Belum DP ' . $i,
+                'no_whatsapp' => '08130000010' . $i,
+                'jenjang_pendidikan' => 'SMP',
+                'riwayat_kursus' => 'Belum pernah',
+                'tgl_daftar' => now()->toDateString(),
+                'status' => 'Menunggu',
+            ]);
+            $p = Pendaftaran::create([
+                'siswa_id' => $s->id,
+                'jenjang_pendidikan' => 'SMP',
+                'riwayat_kursus' => 'Belum pernah',
+                'level_id' => $level->id,
+                'jadwal_id' => $jadwal->id,
+                'penempatan_oleh_owner' => false,
+                'status_pembayaran' => 'Belum Bayar',
+                'tgl_daftar' => now(),
+                'status' => 'Menunggu Pembukaan Kelas',
+                'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS,
+            ]);
+            WaitingList::create([
+                'pendaftaran_id' => $p->id,
+                'waiting_list_type' => WaitingList::TYPE_PEMBUKAAN_KELAS,
+                'level_id' => $level->id,
+                'jadwal_id' => $jadwal->id,
+                'tgl_masuk' => now(),
+                'lama_menunggu' => 1,
+                'status' => 'Menunggu Pembukaan Kelas',
+            ]);
+        }
+
+        $evalRespBefore = $this->actingAs($owner)->get(route('owner.evaluasi'));
+        $evalRespBefore->assertOk();
+        $rowBefore = $evalRespBefore->viewData('filteredRows')->firstWhere('level_id', $level->id);
+        $this->assertSame(5, (int) $rowBefore['peminat']);
+        $this->assertSame(0, (int) $rowBefore['dp_terverifikasi']);
+        $this->assertSame('Belum', $rowBefore['hasil']);
+        $this->assertSame('Tidak Dapat Dibuka', $rowBefore['status']);
+
+        $aturanService = app(AturanPembukaanService::class);
+        $queueBefore = $aturanService->getPrerequisiteAndQueueStatus($aturanService->getRules())['queue_by_group']->first();
+        $this->assertSame(5, (int) $queueBefore['jumlah_peminat']);
+        $this->assertSame(0, (int) $queueBefore['jumlah_dp_terverifikasi']);
+        $this->assertFalse($queueBefore['memenuhi_minimal']);
+        $this->assertSame('Tidak Dapat Dibuka', $queueBefore['status_pembukaan']);
+
+        $this->actingAs($owner)->get(route('owner.aturan'))
+            ->assertOk()
+            ->assertSee('Daftar Minat Opsi B')
+            ->assertSee('0 DP / min. 5');
+
+        // Tambah 14 siswa DP terverifikasi Admin (> 13 kandidat) -> tetap LAYAK dibuka, kapasitas 13 diterapkan saat SAW!
+        for ($j = 1; $j <= 14; $j++) {
+            $sDp = Siswa::create([
+                'nama' => 'Verified DP ' . $j,
+                'no_whatsapp' => '0813000002' . str_pad((string) $j, 2, '0', STR_PAD_LEFT),
+                'jenjang_pendidikan' => 'SMP',
+                'riwayat_kursus' => 'Belum pernah',
+                'tgl_daftar' => now()->toDateString(),
+                'status' => 'Menunggu',
+            ]);
+            $pDp = Pendaftaran::create([
+                'siswa_id' => $sDp->id,
+                'jenjang_pendidikan' => 'SMP',
+                'riwayat_kursus' => 'Belum pernah',
+                'level_id' => $level->id,
+                'jadwal_id' => $jadwal->id,
+                'penempatan_oleh_owner' => false,
+                'status_pembayaran' => 'Terverifikasi',
+                'tgl_daftar' => now(),
+                'status' => 'Menunggu Verifikasi',
+                'status_alur' => Pendaftaran::STATUS_ALUR_WAITING_LIST,
+            ]);
+            WaitingList::create([
+                'pendaftaran_id' => $pDp->id,
+                'waiting_list_type' => WaitingList::TYPE_PENEMPATAN,
+                'level_id' => $level->id,
+                'jadwal_id' => $jadwal->id,
+                'tgl_masuk' => now(),
+                'lama_menunggu' => 1,
+                'status' => 'Menunggu',
+            ]);
+        }
+
+        $evalRespAfter = $this->actingAs($owner)->get(route('owner.evaluasi'));
+        $evalRespAfter->assertOk()
+            ->assertDontSee('Melebihi maks. 13');
+        $rowAfter = $evalRespAfter->viewData('filteredRows')->firstWhere('level_id', $level->id);
+        $this->assertSame(14, (int) $rowAfter['dp_terverifikasi']);
+        $this->assertFalse($rowAfter['melebihi_kuota_maksimal']);
+        $this->assertSame('Layak', $rowAfter['hasil']);
+        $this->assertSame('Siap Dibuka', $rowAfter['status']);
+
+        $queueAfter = $aturanService->getPrerequisiteAndQueueStatus($aturanService->getRules())['queue_by_group']->first();
+        $this->assertSame(14, (int) $queueAfter['jumlah_dp_terverifikasi']);
+        $this->assertTrue($queueAfter['memenuhi_minimal']);
+        $this->assertSame('Memenuhi Batas Minimum', $queueAfter['status_pembukaan']);
+    }
+
+    public function test_owner_dashboard_eligibility_map_is_jenjang_scoped_and_waiting_list_count_matches_admin(): void
+    {
+        $owner = $this->createOwner();
+        Role::firstOrCreate(['name' => 'Admin']);
+        $admin = User::create([
+            'name' => 'Admin Sync Test',
+            'username' => 'admin_sync_test',
+            'email' => 'admin-sync@iec.test',
+            'status' => 'aktif',
+            'password' => bcrypt('password123'),
+        ]);
+        $admin->assignRole('Admin');
+
+        $level = Level::create([
+            'jenis_kelas' => 'Elementary',
+            'nama_level' => 'Level 1',
+            'biaya_pendaftaran' => 70000,
+            'biaya_kursus' => 480000,
+            'biaya_dp' => 270000,
+        ]);
+
+        $jadwal = Jadwal::create([
+            'hari' => 'Senin/Rabu/Jumat',
+            'jam_mulai' => '15:00:00',
+            'jam_selesai' => '16:30:00',
+            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+        ]);
+
+        $kelasSmp = Kelas::create([
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMP',
+            'kuota' => 13,
+            'jumlah_siswa' => 2,
+            'periode_mulai' => now()->subWeeks(1)->toDateString(),
+            'status_periode' => 'Berjalan',
+            'status_ujian' => 'Belum',
+            'status' => 'Dibuka',
+        ]);
+
+        // 1 kandidat resmi TYPE_PENEMPATAN (belum ditempatkan)
+        $sOfficial = Siswa::create([
+            'nama' => 'Official WL Student',
+            'no_whatsapp' => '081355500001',
+            'jenjang_pendidikan' => 'SMP',
+            'riwayat_kursus' => 'Belum pernah',
+            'tgl_daftar' => now()->toDateString(),
+            'status' => 'Menunggu',
+        ]);
+        $pOfficial = Pendaftaran::create([
+            'siswa_id' => $sOfficial->id,
+            'jenjang_pendidikan' => 'SMP',
+            'riwayat_kursus' => 'Belum pernah',
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'kelas_id' => $kelasSmp->id,
+            'penempatan_oleh_owner' => true,
+            'status_pembayaran' => 'Terverifikasi',
+            'tgl_daftar' => now(),
+            'status' => 'Menunggu dalam Waiting List',
+            'status_alur' => Pendaftaran::STATUS_ALUR_WAITING_LIST,
+        ]);
+        WaitingList::create([
+            'pendaftaran_id' => $pOfficial->id,
+            'waiting_list_type' => WaitingList::TYPE_PENEMPATAN,
+            'kelas_id' => $kelasSmp->id,
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'tgl_masuk' => now(),
+            'lama_menunggu' => 1,
+            'status' => 'Menunggu',
+        ]);
+
+        // 1 baris inkonsisten: sudah masuk penempatan_kelas dan 1 baris TYPE_PEMBUKAAN_KELAS -> TIDAK boleh dihitung WL resmi Owner!
+        $sPlaced = Siswa::create([
+            'nama' => 'Placed WL Student',
+            'no_whatsapp' => '081355500002',
+            'jenjang_pendidikan' => 'SMP',
+            'riwayat_kursus' => 'Belum pernah',
+            'tgl_daftar' => now()->toDateString(),
+            'status' => 'Menunggu',
+        ]);
+        $pPlaced = Pendaftaran::create([
+            'siswa_id' => $sPlaced->id,
+            'jenjang_pendidikan' => 'SMP',
+            'riwayat_kursus' => 'Belum pernah',
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'kelas_id' => $kelasSmp->id,
+            'penempatan_oleh_owner' => true,
+            'status_pembayaran' => 'Terverifikasi',
+            'tgl_daftar' => now(),
+            'status' => 'Menunggu dalam Waiting List',
+            'status_alur' => Pendaftaran::STATUS_ALUR_WAITING_LIST,
+        ]);
+        $wlPlaced = WaitingList::create([
+            'pendaftaran_id' => $pPlaced->id,
+            'waiting_list_type' => WaitingList::TYPE_PENEMPATAN,
+            'kelas_id' => $kelasSmp->id,
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'tgl_masuk' => now(),
+            'lama_menunggu' => 1,
+            'status' => 'Menunggu',
+        ]);
+        DB::table('penempatan_kelas')->insert([
+            'waiting_list_id' => $wlPlaced->id,
+            'kelas_id' => $kelasSmp->id,
+            'tgl_penempatan' => now()->toDateString(),
+            'status' => 'Ditempatkan',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $sMinat = Siswa::create([
+            'nama' => 'Minat Opsi B Only',
+            'no_whatsapp' => '081355500003',
+            'jenjang_pendidikan' => 'SD',
+            'riwayat_kursus' => 'Belum pernah',
+            'tgl_daftar' => now()->toDateString(),
+            'status' => 'Menunggu',
+        ]);
+        $pMinat = Pendaftaran::create([
+            'siswa_id' => $sMinat->id,
+            'jenjang_pendidikan' => 'SD',
+            'riwayat_kursus' => 'Belum pernah',
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'kelas_id' => $kelasSmp->id,
+            'penempatan_oleh_owner' => true,
+            'status_pembayaran' => 'Terverifikasi',
+            'tgl_daftar' => now(),
+            'status' => 'Menunggu Pembukaan Kelas',
+        ]);
+        WaitingList::create([
+            'pendaftaran_id' => $pMinat->id,
+            'waiting_list_type' => WaitingList::TYPE_PEMBUKAAN_KELAS,
+            'kelas_id' => $kelasSmp->id,
+            'level_id' => $level->id,
+            'jadwal_id' => $jadwal->id,
+            'tgl_masuk' => now(),
+            'lama_menunggu' => 1,
+            'status' => 'Menunggu',
+        ]);
+
+        $ownerResp = $this->actingAs($owner)->get(route('owner.dashboard'));
+        $ownerResp->assertOk()->assertDontSee('Melebihi kuota maksimal');
+
+        $map = $ownerResp->viewData('openingEligibilityMap');
+        $this->assertArrayNotHasKey($level->id . ':' . $jadwal->id, $map);
+        $this->assertArrayHasKey($level->id . ':' . $jadwal->id . ':SMP', $map);
+        $this->assertArrayHasKey($level->id . ':' . $jadwal->id . ':SD', $map);
+
+        $adminResp = $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
+        $this->assertSame(1, (int) $ownerResp->viewData('waitingListCount'));
+        $this->assertSame(
+            (int) $adminResp->viewData('waitingListCount'),
+            (int) $ownerResp->viewData('waitingListCount')
+        );
     }
 }

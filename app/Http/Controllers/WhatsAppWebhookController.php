@@ -146,63 +146,25 @@ class WhatsAppWebhookController extends Controller
             return response()->json(['status' => 'ignored', 'reason' => 'no_active_offer'], 200);
         }
 
-        $upperMessage = mb_strtoupper($rawMessage);
-
-        if (preg_match('/^TERIMA\b/u', $upperMessage)) {
-            try {
-                $waitingListService->acceptScheduleOfferByStudent($activeOffer);
-
-                $this->sendAutoReply(
-                    $normalizedPhone,
-                    "Terima kasih {$siswa->nama}. Penawaran jadwal telah Anda *TERIMA*.\n\nSilakan lanjutkan proses pembayaran DP melalui akun IEC Anda."
-                );
-
-                return response()->json(['status' => 'accepted'], 200);
-            } catch (InvalidArgumentException $e) {
-                $this->sendAutoReply($normalizedPhone, "Maaf {$siswa->nama}, " . $e->getMessage());
-                return response()->json(['status' => 'error', 'message' => $e->getMessage()], 200);
-            }
-        }
-
-        if (preg_match('/^TOLAK(?:\s+(.*))?$/us', $rawMessage, $matches)) {
-            $alasan = isset($matches[1]) && trim($matches[1]) !== ''
-                ? trim($matches[1])
-                : 'Jadwal tidak sesuai (balasan via WhatsApp)';
-
-            if (mb_strlen($alasan) < 5) {
-                $alasan = 'Ketidaksesuaian jadwal: ' . $alasan;
-            }
-
-            try {
-                $updatedOffer = $waitingListService->rejectScheduleOfferByStudent($activeOffer, $alasan);
-
-                $replyText = $updatedOffer->status_penawaran === PenawaranJadwal::STATUS_DITUTUP
-                    ? "Halo {$siswa->nama}, penolakan Anda tercatat. Karena sudah mencapai batas maksimal 3 kali penawaran, proses penawaran jadwal ditutup. Silakan lakukan pendaftaran ulang melalui akun IEC bila ingin melanjutkan."
-                    : "Halo {$siswa->nama}, pengajuan ketidaksesuaian jadwal Anda (*TOLAK*) telah tercatat dengan alasan: \"{$alasan}\".\n\nMenunggu tindak lanjut penawaran jadwal dari Owner IEC.";
-
-                $this->sendAutoReply($normalizedPhone, $replyText);
-
-                return response()->json(['status' => 'rejected'], 200);
-            } catch (InvalidArgumentException $e) {
-                $this->sendAutoReply($normalizedPhone, "Maaf {$siswa->nama}, " . $e->getMessage());
-                return response()->json(['status' => 'error', 'message' => $e->getMessage()], 200);
-            }
-        }
-
+        // WhatsApp hanya bersifat pemberitahuan.
+        // Balasan chat (termasuk TERIMA / TOLAK) tidak boleh otomatis mengubah status pendaftaran atau penawaran.
+        $linkPenawaran = route('siswa.penawaran-jadwal');
         $this->sendAutoReply(
             $normalizedPhone,
-            "Halo {$siswa->nama}, format balasan tidak dikenali.\n\n"
-            . "Silakan balas:\n"
-            . "• *TERIMA* untuk menerima jadwal\n"
-            . "• *TOLAK [alasan]* jika jadwal tidak sesuai"
+            "Halo {$siswa->nama}, terima kasih telah menghubungi IEC.\n\n"
+            . "Pemberitahuan WhatsApp ini hanya bersifat informasi. Konfirmasi jadwal serta pemilihan Opsi A, B, atau C wajib dilakukan langsung melalui website IEC pada tautan berikut:\n"
+            . "{$linkPenawaran}"
         );
 
-        return response()->json(['status' => 'unrecognized_command'], 200);
+        return response()->json([
+            'status' => 'notification_only',
+            'reason' => 'confirmation_via_website_only',
+        ], 200);
     }
 
     private function sendAutoReply(string $normalizedPhone, string $message): void
     {
-        $fonnteToken = (string) env('FONNTE_TOKEN', '');
+        $fonnteToken = (string) config('whatsapp.fonnte_token', '');
         if ($fonnteToken === '') {
             return;
         }

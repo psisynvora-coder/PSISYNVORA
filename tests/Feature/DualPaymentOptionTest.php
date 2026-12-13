@@ -62,12 +62,13 @@ class DualPaymentOptionTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
 
         $this->kelasEl1 = Kelas::create([
             'level_id' => $level->id,
             'jadwal_id' => $this->jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 4,
             'periode_mulai' => now()->subDays(5)->toDateString(),
@@ -149,25 +150,25 @@ class DualPaymentOptionTest extends TestCase
         $dpTx = PembayaranTransaksi::where('pendaftaran_id', $pendaftaran->id)->firstOrFail();
         $this->assertSame('DP', $dpTx->jenis_pembayaran);
         $this->assertSame(270000, $dpTx->nominal);
-        $this->assertSame('Menunggu Verifikasi DP', $pendaftaran->fresh()->status);
+        $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, $pendaftaran->fresh()->status);
 
-        // Cegah transaksi ganda saat masih Menunggu Verifikasi
+        // Cegah transaksi ganda saat masih Menunggu Pemeriksaan Admin
         $this->actingAs($user)->post(route('siswa.pembayaran.submit'), [
             'jenis_pembayaran' => 'DP',
             'metode_pembayaran' => 'Tunai',
             'bukti_pembayaran' => UploadedFile::fake()->create('dp2.jpg', 100, 'image/jpeg'),
         ])->assertSessionHasErrors('pembayaran');
 
-        // Admin halaman verifikasi menampilkan kolom terpisah Jenis Pembayaran, Metode Pembayaran, Total Biaya, Nominal, Terverifikasi/Sisa, & tombol Verifikasi/Tolak
+        // Admin halaman verifikasi menampilkan detail Jenis Pembayaran, Metode, Total Tagihan, Nominal, & aksi Verifikasi/Tolak
         $this->actingAs($this->admin)->get(route('admin.verifikasi-pembayaran'))
             ->assertOk()
             ->assertSee('Dina DP')
             ->assertSee('Jenis Pembayaran')
-            ->assertSee('Metode Pembayaran')
+            ->assertSee('Metode')
             ->assertSee('Rp 480.000')
             ->assertSee('Rp 270.000')
             ->assertSee('Verifikasi Pembayaran')
-            ->assertSee('Tolak Pembayaran');
+            ->assertSee('Tolak / Minta Perbaikan');
 
         // 2. Admin verifikasi transaksi DP -> DP Terverifikasi, sisa tagihan = 210.000
         $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $pendaftaran->id), [
@@ -193,7 +194,7 @@ class DualPaymentOptionTest extends TestCase
             ->where('jenis_pembayaran', 'Pelunasan')
             ->firstOrFail();
         $this->assertSame(210000, $pelunasanTx->nominal);
-        $this->assertSame('Menunggu Verifikasi Pelunasan', $service->getPaymentSummary($pendaftaran->fresh())['status_tagihan']);
+        $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, $service->getPaymentSummary($pendaftaran->fresh())['status_tagihan']);
 
         // 4. Admin verifikasi Pelunasan -> Lunas, sisa tagihan 0, riwayat DP tetap utuh
         $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.proses', $pendaftaran->id), [
@@ -239,7 +240,7 @@ class DualPaymentOptionTest extends TestCase
         // Belum Lunas sebelum diverifikasi Admin!
         $beforeVerify = $service->getPaymentSummary($pendaftaran->fresh());
         $this->assertFalse($beforeVerify['is_lunas']);
-        $this->assertSame('Menunggu Verifikasi Pelunasan', $beforeVerify['status_tagihan']);
+        $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, $beforeVerify['status_tagihan']);
         $this->assertSame(480000, $beforeVerify['sisa_tagihan']);
 
         // Admin verifikasi Lunas

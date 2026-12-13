@@ -15,22 +15,22 @@
         margin: 0;
         display: flex;
         flex-direction: column;
-        gap: 1.15rem;
+        gap: 1.1rem;
     }
 
-    /* 1. Header Banner Hijau IEC + Ilustrasi London */
+    /* 1. Header Banner Hijau IEC */
     .vp-banner {
         position: relative;
         overflow: hidden;
         border-radius: 18px;
-        background: linear-gradient(112deg, #06523A 0%, #097A4A 64%, #0E8F58 100%);
+        background: linear-gradient(115deg, #06523A 0%, #097A4A 62%, #10965E 100%);
         color: #FFFFFF;
-        padding: 1.3rem 1.7rem;
+        padding: 1.35rem 1.7rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 1.25rem;
-        box-shadow: 0 5px 16px rgba(6, 82, 58, 0.15);
+        box-shadow: 0 6px 18px rgba(6, 82, 58, 0.14);
     }
 
     .vp-banner-left {
@@ -43,15 +43,15 @@
     }
 
     .vp-banner-icon {
-        width: 48px;
-        height: 48px;
+        width: 50px;
+        height: 50px;
         border-radius: 14px;
         background: rgba(255, 255, 255, 0.16);
         border: 1px solid rgba(255, 255, 255, 0.28);
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.4rem;
+        font-size: 1.45rem;
         flex-shrink: 0;
     }
 
@@ -61,14 +61,15 @@
         color: #FFFFFF;
         letter-spacing: -0.02em;
         line-height: 1.2;
-        margin: 0 0 0.25rem 0;
+        margin: 0 0 0.28rem 0;
     }
 
     .vp-banner-sub {
-        font-size: 0.88rem;
-        color: rgba(236, 253, 245, 0.92);
+        font-size: 0.87rem;
+        color: rgba(236, 253, 245, 0.93);
         margin: 0;
-        line-height: 1.42;
+        line-height: 1.45;
+        max-width: 680px;
     }
 
     .vp-banner-art {
@@ -76,8 +77,8 @@
         z-index: 1;
         flex-shrink: 0;
         width: 300px;
-        max-width: 38%;
-        margin: -1.3rem -1.7rem -1.3rem 0;
+        max-width: 36%;
+        margin: -1.35rem -1.7rem -1.35rem 0;
         align-self: stretch;
         display: flex;
         align-items: flex-end;
@@ -88,7 +89,7 @@
     .vp-banner-art svg {
         width: 100%;
         height: 100%;
-        min-height: 98px;
+        min-height: 104px;
         display: block;
     }
 
@@ -96,15 +97,15 @@
     .vp-stats-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.95rem;
+        gap: 0.9rem;
     }
 
     .vp-stat-card {
         border-radius: 16px;
-        padding: 1.1rem 1.25rem;
+        padding: 1.05rem 1.2rem;
         display: flex;
         align-items: center;
-        gap: 0.95rem;
+        gap: 0.9rem;
         border: 1px solid transparent;
         text-decoration: none;
         transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -130,7 +131,8 @@
         justify-content: center;
         font-size: 1.35rem;
         flex-shrink: 0;
-        background: rgba(255, 255, 255, 0.78);
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
     }
 
     .vp-stat-card--yellow .vp-stat-icon { color: #B45309; }
@@ -139,11 +141,11 @@
     .vp-stat-card--green .vp-stat-icon  { color: #097A4A; }
 
     .vp-stat-label {
-        font-size: 0.82rem;
+        font-size: 0.8rem;
         font-weight: 700;
         color: #364B41;
         line-height: 1.28;
-        margin-bottom: 0.2rem;
+        margin-bottom: 0.18rem;
     }
 
     .vp-stat-num {
@@ -153,7 +155,27 @@
         line-height: 1.1;
     }
 
-    /* 3. Bar Pencarian & Filter */
+    /* Info Batas Akses Mutasi */
+    .vp-access-note {
+        background: #F4FBF7;
+        border: 1px solid #D3EAE0;
+        border-left: 4px solid #097A4A;
+        border-radius: 12px;
+        padding: 0.65rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-size: 0.82rem;
+        color: #1F3D2E;
+    }
+
+    .vp-access-note i {
+        color: #097A4A;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    /* 3. Bar Pencarian & Filter Ringkas (Tidak Terlalu Banyak Dropdown) */
     .vp-filter-bar {
         background: #FFFFFF;
         border: 1px solid #E1ECE5;
@@ -162,24 +184,26 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.6rem;
+        gap: 0.65rem;
+        box-shadow: 0 2px 8px rgba(19, 42, 31, 0.02);
     }
 
     .vp-search {
-        flex: 1.4 1 220px;
+        flex: 1.6 1 260px;
         position: relative;
         min-width: 0;
     }
 
     .vp-search input {
-        padding-left: 2.25rem;
-        min-height: 40px;
+        padding-left: 2.3rem;
+        min-height: 41px;
         font-size: 0.86rem;
+        border-radius: 10px;
     }
 
     .vp-search-icon {
         position: absolute;
-        left: 0.78rem;
+        left: 0.8rem;
         top: 50%;
         transform: translateY(-50%);
         color: #64748B;
@@ -188,9 +212,10 @@
     }
 
     .vp-select {
-        flex: 0.9 1 150px;
-        min-height: 40px;
+        flex: 1 1 210px;
+        min-height: 41px;
         font-size: 0.85rem;
+        border-radius: 10px;
     }
 
     .vp-filter-btns {
@@ -205,19 +230,20 @@
         align-items: center;
         justify-content: center;
         gap: 6px;
-        min-height: 40px;
-        padding: 0.45rem 1.05rem;
+        min-height: 41px;
+        padding: 0.45rem 1.15rem;
         border-radius: 10px;
         background: #097A4A;
         border: 1px solid #097A4A;
         color: #FFFFFF;
         font-size: 0.86rem;
         font-weight: 700;
+        transition: background 0.15s ease;
     }
 
     .vp-btn-apply:hover {
-        background: #07633C;
-        border-color: #07633C;
+        background: #065E39;
+        border-color: #065E39;
         color: #FFFFFF;
     }
 
@@ -226,8 +252,8 @@
         align-items: center;
         justify-content: center;
         gap: 6px;
-        min-height: 40px;
-        padding: 0.45rem 0.95rem;
+        min-height: 41px;
+        padding: 0.45rem 1rem;
         border-radius: 10px;
         background: #FFFFFF;
         border: 1px solid #CFDAD3;
@@ -235,6 +261,7 @@
         font-size: 0.86rem;
         font-weight: 600;
         text-decoration: none;
+        transition: all 0.15s ease;
     }
 
     .vp-btn-reset:hover {
@@ -243,74 +270,139 @@
         color: #097A4A;
     }
 
-    /* 4. Tabel Pembayaran Lebar Penuh (9 Kolom) */
+    /* 4. Kartu & Tabel Pembayaran Modern (Header Emerald Solid) */
     .vp-table-card {
         background: #FFFFFF;
         border: 1px solid #E1ECE5;
         border-radius: 16px;
-        padding: 0.95rem 1.15rem 1.15rem;
-        box-shadow: 0 3px 12px rgba(19, 42, 31, 0.03);
+        padding: 1.1rem 1.2rem 1.2rem;
+        box-shadow: 0 4px 14px rgba(19, 42, 31, 0.03);
+    }
+
+    .vp-table-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .vp-table-title {
+        font-size: 1.02rem;
+        font-weight: 800;
+        color: #132A1F;
+        margin: 0;
+    }
+
+    .vp-table-sub {
+        font-size: 0.8rem;
+        color: #64748B;
+    }
+
+    .vp-table-wrap {
+        border-radius: 12px;
+        overflow-x: auto;
+        border: 1px solid #E4EDE8;
     }
 
     .vp-table {
+        width: 100%;
         font-size: 0.85rem;
-        min-width: 980px;
+        min-width: 1040px;
+        margin-bottom: 0;
+        border-collapse: collapse;
     }
 
     .vp-table thead th {
-        font-size: 0.77rem;
+        background: #0B5D3B !important;
+        color: #FFFFFF !important;
+        font-size: 0.78rem;
         font-weight: 700;
+        letter-spacing: 0.01em;
         white-space: nowrap;
-        padding: 10px 10px;
+        padding: 12px 12px;
+        border: none !important;
+    }
+
+    .vp-table tbody tr {
+        transition: background 0.12s ease;
+    }
+
+    .vp-table tbody tr:hover {
+        background: #F8FCFA;
     }
 
     .vp-table tbody td {
-        padding: 10px 10px;
+        padding: 11px 12px;
         vertical-align: middle;
         border-bottom: 1px solid #EDF3EF;
     }
 
-    .vp-avatar {
-        width: 30px;
-        height: 30px;
-        border-radius: 999px;
-        background: #EDF8F1;
-        color: #097A4A;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 0.86rem;
-        flex-shrink: 0;
+    .vp-table tbody tr:last-child td {
+        border-bottom: none;
     }
 
+    /* Badge Jalur Antrean (Siswa Baru vs Pernah Kursus) */
+    .vp-jalur-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0.24rem 0.62rem;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .vp-jalur-badge--baru {
+        background: #E0F2FE;
+        color: #0369A1;
+        border: 1px solid #BAE6FD;
+    }
+
+    .vp-jalur-badge--pernah {
+        background: #DCFCE7;
+        color: #15803D;
+        border: 1px solid #BBF7D0;
+    }
+
+    /* Chip Jenis & Metode */
     .vp-method-chip {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        font-size: 0.82rem;
-        font-weight: 600;
-        color: #243A30;
+        padding: 0.22rem 0.58rem;
+        border-radius: 7px;
+        font-size: 0.76rem;
+        font-weight: 700;
         white-space: nowrap;
     }
 
-    .vp-method-chip i {
-        color: #097A4A;
-        font-size: 0.95rem;
+    .vp-method-chip--qris {
+        background: #F3E8FF;
+        color: #7E22CE;
+    }
+
+    .vp-method-chip--tunai {
+        background: #DCFCE7;
+        color: #15803D;
     }
 
     .vp-btn-proof {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 0.28rem 0.65rem;
+        padding: 0.3rem 0.68rem;
         border-radius: 8px;
-        background: #FFFFFF;
+        background: #F8FAFC;
         border: 1px solid #D3E2DA;
-        color: #243A30;
+        color: #1E293B;
         font-size: 0.78rem;
         font-weight: 600;
         text-decoration: none;
         white-space: nowrap;
+        transition: all 0.15s ease;
     }
 
     .vp-btn-proof:hover {
@@ -324,7 +416,7 @@
         align-items: center;
         justify-content: center;
         gap: 5px;
-        padding: 0.34rem 0.82rem;
+        padding: 0.36rem 0.85rem;
         border-radius: 8px;
         background: #097A4A;
         border: 1px solid #097A4A;
@@ -332,10 +424,11 @@
         font-size: 0.78rem;
         font-weight: 700;
         white-space: nowrap;
+        transition: background 0.15s ease;
     }
 
     .vp-btn-periksa:hover {
-        background: #07633C;
+        background: #065E39;
         color: #FFFFFF;
     }
 
@@ -344,7 +437,7 @@
         align-items: center;
         justify-content: center;
         gap: 5px;
-        padding: 0.34rem 0.78rem;
+        padding: 0.36rem 0.8rem;
         border-radius: 8px;
         background: #FFFFFF;
         border: 1px solid #D3E2DA;
@@ -352,6 +445,7 @@
         font-size: 0.78rem;
         font-weight: 600;
         white-space: nowrap;
+        transition: all 0.15s ease;
     }
 
     .vp-btn-secondary:hover {
@@ -416,6 +510,17 @@
             flex: 1 1 0;
         }
     }
+
+    @media (max-width: 575.98px) {
+        .vp-stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        #adminPeriksaModal .modal-footer > .btn,
+        #adminCatatTunaiModal .modal-footer > .btn {
+            width: 100%;
+        }
+    }
 </style>
 @endpush
 
@@ -427,7 +532,7 @@
                 <div class="vp-banner-icon" aria-hidden="true"><i class="bi bi-file-earmark-check"></i></div>
                 <div class="min-w-0">
                     <h1 class="vp-banner-title">Verifikasi Pembayaran</h1>
-                    <p class="vp-banner-sub">Cocokkan bukti pembayaran siswa dengan riwayat transaksi QRIS BSI Merchant atau laporan transaksi resmi dari Owner, lalu lakukan verifikasi final.</p>
+                    <p class="vp-banner-sub">Cocokkan bukti transfer/QRIS siswa dengan mutasi pembayaran masuk, lalu konfirmasi kelayakan pembayaran untuk masuk ke antrean Waiting List.</p>
                 </div>
             </div>
             <div class="vp-banner-art" aria-hidden="true">
@@ -492,7 +597,15 @@
             </a>
         </section>
 
-        <!-- 3. BAR PENCARIAN & FILTER -->
+        <!-- CATATAN BATAS AKSES MUTASI ADMIN -->
+        <div class="vp-access-note" role="note">
+            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
+            <div>
+                <strong>Akses Mutasi Terbatas:</strong> Admin hanya memeriksa kecocokan bukti bayar dengan mutasi pembayaran masuk (tanpa akses ke saldo maupun laporan keuangan penuh Owner).
+            </div>
+        </div>
+
+        <!-- 3. BAR PENCARIAN & FILTER RINGKAS (2 DROPDOWN UTAMA) -->
         <form method="GET" action="{{ route('admin.verifikasi-pembayaran') }}" class="vp-filter-bar" role="search">
             <div class="vp-search">
                 <span class="vp-search-icon" aria-hidden="true">
@@ -512,23 +625,9 @@
             </select>
 
             <select name="status" class="form-select iec-select vp-select" aria-label="Filter status pembayaran">
-                <option value="">Semua Status</option>
+                <option value="">Semua Status Pembayaran</option>
                 @foreach(['Menunggu Pemeriksaan Admin', 'Menunggu Konfirmasi Owner', 'Perlu Perbaikan', 'Terverifikasi', 'Menunggu Pembayaran'] as $st)
                     <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
-                @endforeach
-            </select>
-
-            <select name="jenis" class="form-select iec-select vp-select" aria-label="Filter jenis pembayaran">
-                <option value="">Semua Jenis (DP/Lunas)</option>
-                @foreach(['DP', 'Lunas', 'Pelunasan'] as $jn)
-                    <option value="{{ $jn }}" {{ $jenisFilter === $jn ? 'selected' : '' }}>{{ $jn }}</option>
-                @endforeach
-            </select>
-
-            <select name="metode" class="form-select iec-select vp-select" aria-label="Filter metode pembayaran">
-                <option value="">Semua Metode</option>
-                @foreach(['QRIS', 'Tunai'] as $mt)
-                    <option value="{{ $mt }}" {{ $metodeFilter === $mt ? 'selected' : '' }}>{{ $mt }}</option>
                 @endforeach
             </select>
 
@@ -546,17 +645,25 @@
 
         <!-- 4. TABEL PEMBAYARAN -->
         <section class="vp-table-card" aria-label="Daftar Verifikasi Pembayaran">
-            <div class="table-responsive iec-table-wrap">
-                <table class="iec-table vp-table">
+            <div class="vp-table-header">
+                <h2 class="vp-table-title">Daftar Pembayaran Calon Siswa</h2>
+                @if($pendaftarans->total() > 0)
+                    <span class="vp-table-sub">Menampilkan {{ $pendaftarans->firstItem() }}–{{ $pendaftarans->lastItem() }} dari {{ $pendaftarans->total() }} data</span>
+                @endif
+            </div>
+
+            <div class="vp-table-wrap">
+                <table class="vp-table">
                     <thead>
                         <tr>
-                            <th style="width: 42px;">No</th>
+                            <th style="width: 44px;">No</th>
                             <th>Nama Siswa &amp; Kelas</th>
+                            <th>Jalur Antrean</th>
                             <th>Jenis Pembayaran</th>
                             <th>Metode</th>
                             <th>Total Tagihan</th>
                             <th>Nominal Dibayar</th>
-                            <th>Bukti Pembayaran</th>
+                            <th>Bukti</th>
                             <th>Status Pembayaran</th>
                             <th class="text-end">Aksi</th>
                         </tr>
@@ -578,12 +685,12 @@
                                 $jadwalText = $jdw ? $jdw->deskripsi : '-';
 
                                 $totalBiayaText = !empty($p->resolved_total_biaya)
-                                    ? 'Rp' . number_format($p->resolved_total_biaya, 0, ',', '.')
+                                    ? 'Rp ' . number_format($p->resolved_total_biaya, 0, ',', '.')
                                     : '-';
                                 $nominalTxText = !empty($p->resolved_nominal_transaksi)
-                                    ? 'Rp' . number_format($p->resolved_nominal_transaksi, 0, ',', '.')
+                                    ? 'Rp ' . number_format($p->resolved_nominal_transaksi, 0, ',', '.')
                                     : '-';
-                                $sisaText = 'Rp' . number_format((int) ($p->resolved_sisa_tagihan ?? 0), 0, ',', '.');
+                                $sisaText = 'Rp ' . number_format((int) ($p->resolved_sisa_tagihan ?? 0), 0, ',', '.');
 
                                 $hasAnyTxOrProof = $p->pending_tx !== null || $p->latest_tx !== null || $p->has_proof_file;
                                 $jenisBayarText = $hasAnyTxOrProof ? ($p->resolved_jenis_pembayaran ?? 'DP') : '-';
@@ -618,6 +725,8 @@
                                     ? ($verifierName . ($verifiedAtText ? ' (' . $verifiedAtText . ')' : ''))
                                     : '—';
 
+                                $isPernahKursus = ($p->jalur_key ?? '') === \App\Services\WaitingListService::JALUR_PERNAH_KURSUS;
+
                                 $statusTone = match ($statusBayar) {
                                     'Terverifikasi' => 'green',
                                     'Menunggu Konfirmasi Owner' => 'blue',
@@ -628,6 +737,7 @@
 
                                 $payDetailRows = [
                                     ['label' => 'Nama Siswa', 'value' => $nama],
+                                    ['label' => 'Jalur Antrean SAW', 'value' => $p->jalur_label ?? 'Siswa Baru'],
                                     ['label' => 'Nomor WhatsApp', 'value' => $wa],
                                     ['label' => 'Kelas & Jadwal', 'value' => $kelompok . ' • ' . $jadwalText],
                                     ['label' => 'Jenis Pembayaran', 'value' => $jenisBayarText],
@@ -644,16 +754,15 @@
                             <tr>
                                 <td class="fw-semibold text-iec-muted">{{ $rowNum }}</td>
                                 <td>
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="vp-avatar" aria-hidden="true"><i class="bi bi-person"></i></span>
-                                        <div class="min-w-0">
-                                            <div class="fw-bold text-dark" style="line-height: 1.25;">{{ $nama }}</div>
-                                            <div class="text-iec-muted" style="font-size: 0.74rem; line-height: 1.25;">
-                                                {{ $kelompok }} &bull;
-                                                <span class="fw-semibold" style="color: {{ ($p->jalur_key ?? '') === \App\Services\WaitingListService::JALUR_PERNAH_KURSUS ? '#1D4ED8' : '#085A34' }};">{{ $p->jalur_label ?? 'Siswa Baru' }}</span>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <div class="fw-bold text-dark" style="line-height: 1.25;">{{ $nama }}</div>
+                                    <div class="text-iec-muted" style="font-size: 0.75rem; line-height: 1.3;">{{ $kelompok }}</div>
+                                </td>
+                                <td>
+                                    @if($isPernahKursus)
+                                        <span class="vp-jalur-badge vp-jalur-badge--pernah">{{ $p->jalur_label ?? 'Pernah Kursus' }}</span>
+                                    @else
+                                        <span class="vp-jalur-badge vp-jalur-badge--baru">{{ $p->jalur_label ?? 'Siswa Baru' }}</span>
+                                    @endif
                                 </td>
                                 <td>
                                     @if($jenisBayarText === '-')
@@ -666,9 +775,9 @@
                                 </td>
                                 <td>
                                     @if($metodeText === 'QRIS')
-                                        <span class="vp-method-chip"><i class="bi bi-qr-code" aria-hidden="true"></i>QRIS</span>
+                                        <span class="vp-method-chip vp-method-chip--qris"><i class="bi bi-qr-code" aria-hidden="true"></i>QRIS</span>
                                     @elseif($metodeText === 'Tunai')
-                                        <span class="vp-method-chip"><i class="bi bi-cash-stack" style="color: #B45309;" aria-hidden="true"></i>Tunai</span>
+                                        <span class="vp-method-chip vp-method-chip--tunai"><i class="bi bi-cash-stack" aria-hidden="true"></i>Tunai</span>
                                     @else
                                         <span class="text-iec-muted small">—</span>
                                     @endif
@@ -682,7 +791,7 @@
                                             <span>Lihat</span>
                                         </a>
                                     @else
-                                        <span class="text-iec-muted small">Belum ada</span>
+                                        <span class="text-iec-muted small">—</span>
                                     @endif
                                 </td>
                                 <td>
@@ -707,7 +816,7 @@
                                                 data-proof-url="{{ $proofUrl ?? '' }}"
                                             >
                                                 <i class="bi bi-search" aria-hidden="true"></i>
-                                                <span>Periksa</span>
+                                                <span>Detail &amp; Periksa</span>
                                             </button>
                                         @elseif($statusBayar === 'Perlu Perbaikan')
                                             <button
@@ -717,7 +826,7 @@
                                                 data-detail-rows='@json($payDetailRows)'
                                             >
                                                 <i class="bi bi-chat-dots" aria-hidden="true"></i>
-                                                <span>Lihat Alasan</span>
+                                                <span>Detail</span>
                                             </button>
                                         @else
                                             <button
@@ -727,7 +836,7 @@
                                                 data-detail-rows='@json($payDetailRows)'
                                             >
                                                 <i class="bi bi-eye" aria-hidden="true"></i>
-                                                <span>Lihat Detail</span>
+                                                <span>Detail</span>
                                             </button>
                                         @endif
 
@@ -735,7 +844,7 @@
                                             <button
                                                 type="button"
                                                 class="btn btn-sm btn-iec-outline fw-semibold js-open-tunai-modal"
-                                                style="border-radius: 9px; font-size: 0.78rem;"
+                                                style="border-radius: 8px; font-size: 0.78rem;"
                                                 data-action-url="{{ route('admin.verifikasi-pembayaran.tunai', $p->id) }}"
                                                 data-nama="{{ $nama }}"
                                                 data-jalur="{{ $p->jalur_label ?? 'Siswa Baru' }}"
@@ -753,7 +862,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9">
+                                <td colspan="10">
                                     <div class="iec-empty-state py-4">
                                         <i class="bi bi-credit-card" aria-hidden="true"></i>
                                         <p class="mb-0">Belum ada data pembayaran yang sesuai dengan filter.</p>
@@ -765,14 +874,9 @@
                 </table>
             </div>
 
-            @if($pendaftarans->total() > 0)
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3 pt-2 border-top" style="border-color: #EEF4F0 !important;">
-                    <div class="small text-iec-muted">
-                        Menampilkan {{ $pendaftarans->firstItem() }} – {{ $pendaftarans->lastItem() }} dari {{ $pendaftarans->total() }} data
-                    </div>
-                    @if($pendaftarans->hasPages())
-                        <div>{{ $pendaftarans->links('pagination::bootstrap-5') }}</div>
-                    @endif
+            @if($pendaftarans->hasPages())
+                <div class="d-flex justify-content-end mt-3 pt-2 border-top" style="border-color: #EEF4F0 !important;">
+                    {{ $pendaftarans->links('pagination::bootstrap-5') }}
                 </div>
             @endif
         </section>
@@ -825,7 +929,7 @@
                             <div class="form-check mb-0">
                                 <input class="form-check-input" type="checkbox" value="1" id="periksaChecklistSesuai">
                                 <label class="form-check-label fw-semibold" for="periksaChecklistSesuai" style="font-size: 0.85rem; color: #16402B;">
-                                    Saya telah mencocokkan bukti pembayaran ini dengan riwayat transaksi QRIS BSI Merchant / laporan transaksi resmi dari Owner (atau kas tunai IEC) dan memastikan nominal serta metode pembayaran sudah sesuai.
+                                    Saya telah mencocokkan bukti pembayaran ini dengan mutasi pembayaran masuk yang dibagikan Owner (atau kas tunai IEC) dan memastikan nominal serta metode pembayaran sudah sesuai.
                                 </label>
                             </div>
                         </div>
@@ -833,9 +937,9 @@
                         <div class="row g-2 mb-3">
                             <div class="col-md-6">
                                 <label for="periksaReferensi" class="form-label iec-label mb-1">
-                                    Referensi Transaksi BSI Merchant <span class="text-iec-muted fw-normal">(opsional)</span>
+                                    Referensi Mutasi Transaksi <span class="text-iec-muted fw-normal">(opsional)</span>
                                 </label>
-                                <input type="text" id="periksaReferensi" name="referensi_transaksi" maxlength="100" class="form-control iec-input" placeholder="Contoh: RRN / ID Mutasi BSI Merchant">
+                                <input type="text" id="periksaReferensi" name="referensi_transaksi" maxlength="100" class="form-control iec-input" placeholder="Contoh: RRN / ID Mutasi Masuk">
                             </div>
                             <div class="col-md-6">
                                 <label for="periksaTanggalBayar" class="form-label iec-label mb-1">
@@ -849,7 +953,7 @@
                             <label for="periksaCatatan" class="form-label iec-label mb-1">
                                 Alasan / Catatan Pemeriksaan <span class="text-iec-muted fw-normal">(wajib diisi jika Tolak / Minta Perbaikan)</span>
                             </label>
-                            <textarea id="periksaCatatan" name="catatan_pembayaran" rows="2" class="form-control iec-input" placeholder="Contoh: Cocok dengan riwayat QRIS BSI Merchant pukul 14.20, atau alasan jika minta perbaikan..."></textarea>
+                            <textarea id="periksaCatatan" name="catatan_pembayaran" rows="2" class="form-control iec-input" placeholder="Contoh: Cocok dengan mutasi masuk pukul 14.20, atau alasan jika minta perbaikan..."></textarea>
                         </div>
                     </div>
                     <div class="modal-footer border-top d-flex flex-wrap gap-2">
@@ -880,18 +984,19 @@
         <div class="modal-dialog modal-dialog-centered" style="max-width: 430px;">
             <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
                 <div class="modal-body p-4">
-                    <h5 class="fw-bold mb-2" id="adminConfirmAjukanLabel" style="font-size: 1.05rem; color: #132A1F;">Konfirmasi Verifikasi Final</h5>
+                    <h5 class="fw-bold mb-2" id="adminConfirmAjukanLabel" style="font-size: 1.05rem; color: #132A1F;">Konfirmasi Verifikasi Pembayaran</h5>
                     <p class="mb-4" style="font-size: 0.9rem; color: #475569; line-height: 1.55;">
-                        Pastikan transaksi sudah cocok dengan riwayat QRIS BSI Merchant atau laporan transaksi resmi dari Owner. Setelah diverifikasi, status pembayaran langsung menjadi <strong>Terverifikasi</strong>, siswa masuk Waiting List resmi, dan laporan lengkap otomatis tercatat di akun Owner.
+                        Pastikan transaksi sudah cocok dengan mutasi pembayaran masuk. Setelah diverifikasi, status pembayaran menjadi <strong>Terverifikasi</strong> dan siswa otomatis masuk ke antrean <strong>Waiting List Resmi</strong> sesuai jalurnya.
                     </p>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-light border flex-fill fw-semibold" data-bs-dismiss="modal" style="border-radius: 10px;">Batal</button>
-                        <button type="button" class="btn btn-iec flex-fill fw-semibold" id="btnConfirmAjukanSubmit" style="border-radius: 10px;">Ya, Verifikasi Final</button>
+                        <button type="button" class="btn btn-iec flex-fill fw-semibold" id="btnConfirmAjukanSubmit" style="border-radius: 10px;">Ya, Verifikasi</button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
     <!-- MODAL PENCATATAN & VERIFIKASI PEMBAYARAN TUNAI (CASH) OLEH ADMIN -->
     <div class="modal fade" id="adminCatatTunaiModal" tabindex="-1" aria-labelledby="adminCatatTunaiLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -950,7 +1055,7 @@
                             <div class="form-check mb-0">
                                 <input class="form-check-input" type="checkbox" value="1" name="konfirmasi_tunai_diterima" id="tunaiKonfirmasi" required>
                                 <label class="form-check-label fw-semibold" for="tunaiKonfirmasi" style="font-size: 0.84rem; color: #16402B;">
-                                    Saya memastikan uang tunai sesuai nominal di atas telah benar-benar diterima di IEC dan siap dicatat ke Laporan Keuangan Owner.
+                                    Saya memastikan uang tunai sesuai nominal di atas telah benar-benar diterima di IEC dan siap dicatat ke sistem.
                                 </label>
                             </div>
                         </div>
@@ -1059,8 +1164,12 @@
 
         if (btnConfirmAjukanSubmit) {
             btnConfirmAjukanSubmit.addEventListener('click', function () {
+                if (!formEl.action || btnConfirmAjukanSubmit.disabled) return;
                 if (catatanEl) catatanEl.required = false;
                 if (keputusanInput) keputusanInput.value = 'valid';
+                btnConfirmAjukanSubmit.disabled = true;
+                btnConfirmAjukanSubmit.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Memproses...';
+                if (btnAjukan) btnAjukan.disabled = true;
                 formEl.submit();
             });
         }

@@ -628,7 +628,7 @@
         : null;
 
     $initialStep = 1;
-    if ($errors->hasAny(['riwayat_kursus', 'tempat_kursus_sebelumnya'])) {
+    if ($errors->hasAny(['riwayat_kursus', 'tempat_kursus_sebelumnya', 'level_id'])) {
         $initialStep = 2;
     } elseif ($errors->hasAny(['pilihan_hari', 'pilihan_waktu'])) {
         $initialStep = 3;
@@ -1043,14 +1043,19 @@
                             </div>
                         </div>
 
-                        <div class="reg-field {{ $errors->has('pilihan_hari') ? 'is-error' : '' }}" data-field="pilihan_hari">
+                        <div id="noOpenedScheduleNotice" class="alert alert-warning border-0 d-none mb-3" style="border-radius: 12px; font-size: 0.86rem;">
+                            <i class="bi bi-calendar-x me-1" aria-hidden="true"></i>
+                            <strong>Belum ada jadwal kelompok kelas yang dibuka oleh Owner IEC</strong> untuk jenjang pendidikan dan jalur pendaftaran yang Anda pilih. Silakan hubungi Admin IEC atau coba kembali setelah Owner membuka kelompok kelas.
+                        </div>
+
+                        <div id="hariFieldWrap" class="reg-field {{ $errors->has('pilihan_hari') ? 'is-error' : '' }}" data-field="pilihan_hari">
                             <label class="reg-label">Kelompok Hari <span class="text-danger">*</span></label>
                             <div class="reg-choice-grid cols-2">
-                                <label class="reg-choice-card" for="hari_sen_rab_jum">
+                                <label class="reg-choice-card js-hari-card" data-hari-key="senin/rabu/jumat" for="hari_sen_rab_jum">
                                     <input type="radio" name="pilihan_hari" id="hari_sen_rab_jum" value="Senin / Rabu / Jumat" {{ old('pilihan_hari') === 'Senin / Rabu / Jumat' ? 'checked' : '' }} required>
                                     <span>Senin, Rabu, Jumat</span>
                                 </label>
-                                <label class="reg-choice-card" for="hari_sel_kam_sab">
+                                <label class="reg-choice-card js-hari-card" data-hari-key="selasa/kamis/sabtu" for="hari_sel_kam_sab">
                                     <input type="radio" name="pilihan_hari" id="hari_sel_kam_sab" value="Selasa / Kamis / Sabtu" {{ old('pilihan_hari') === 'Selasa / Kamis / Sabtu' ? 'checked' : '' }} required>
                                     <span>Selasa, Kamis, Sabtu</span>
                                 </label>
@@ -1061,18 +1066,18 @@
                             </div>
                         </div>
 
-                        <div class="reg-field {{ $errors->has('pilihan_waktu') ? 'is-error' : '' }}" data-field="pilihan_waktu">
+                        <div id="waktuFieldWrap" class="reg-field {{ $errors->has('pilihan_waktu') ? 'is-error' : '' }}" data-field="pilihan_waktu">
                             <label class="reg-label">Pilihan Waktu (WITA) <span class="text-danger">*</span></label>
                             <div class="reg-choice-grid cols-3">
-                                <label class="reg-choice-card" for="waktu_1">
+                                <label class="reg-choice-card js-waktu-card" data-waktu-key="15:00" for="waktu_1">
                                     <input type="radio" name="pilihan_waktu" id="waktu_1" value="15.00–16.30" {{ old('pilihan_waktu') === '15.00–16.30' ? 'checked' : '' }} required>
                                     <span>15.00 – 16.30</span>
                                 </label>
-                                <label class="reg-choice-card" for="waktu_2">
+                                <label class="reg-choice-card js-waktu-card" data-waktu-key="16:30" for="waktu_2">
                                     <input type="radio" name="pilihan_waktu" id="waktu_2" value="16.30–18.00" {{ old('pilihan_waktu') === '16.30–18.00' ? 'checked' : '' }} required>
                                     <span>16.30 – 18.00</span>
                                 </label>
-                                <label class="reg-choice-card" for="waktu_3">
+                                <label class="reg-choice-card js-waktu-card" data-waktu-key="19:00" for="waktu_3">
                                     <input type="radio" name="pilihan_waktu" id="waktu_3" value="19.00–20.30" {{ old('pilihan_waktu') === '19.00–20.30' ? 'checked' : '' }} required>
                                     <span>19.00 – 20.30</span>
                                 </label>
@@ -1165,6 +1170,12 @@
         const slotHint = document.getElementById('scheduleSlotStatusHint');
         const scheduleAvailability = @json($scheduleAvailability ?? ['Children' => [], 'Elementary' => []]);
         const openedScheduleSlots = @json($openedScheduleSlots ?? []);
+        const openedSlotOptions = @json($openedSlotOptions ?? ['belum_pernah' => [], 'pernah' => []]);
+        const hariFieldWrap = document.getElementById('hariFieldWrap');
+        const waktuFieldWrap = document.getElementById('waktuFieldWrap');
+        const noOpenedNotice = document.getElementById('noOpenedScheduleNotice');
+        const hariCards = document.querySelectorAll('.js-hari-card');
+        const waktuCards = document.querySelectorAll('.js-waktu-card');
 
         function setFieldError(fieldName, message) {
             const wrap = document.querySelector('[data-field="' + fieldName + '"]');
@@ -1219,7 +1230,11 @@
                 const w = document.querySelector('input[name="pilihan_waktu"]:checked');
                 if (h && w) {
                     const key = h.value.replace(/\s+/g, '').toLowerCase() + '|' + w.value.replace('.', ':').slice(0, 5);
-                    const slotMap = scheduleAvailability[info.jenis] || {};
+                    const rawJenjang = (jenjangSelect ? jenjangSelect.value : '').trim().toLowerCase();
+                    const jenjangGroup = (rawJenjang === 'sma' || rawJenjang === 'smk' || rawJenjang === 'sma/smk')
+                        ? 'SMA/SMK'
+                        : (rawJenjang === 'sd' ? 'SD' : (rawJenjang === 'smp' ? 'SMP' : (rawJenjang === 'umum' ? 'Umum' : '')));
+                    const slotMap = ((scheduleAvailability[info.jenis] || {})[jenjangGroup]) || {};
                     const slot = slotMap[key];
                     if (slot && slot.accepting) {
                         slotHint.innerHTML = 'Status jadwal untuk <strong>' + info.label + '</strong>: <span class="badge bg-success-subtle text-success">Tersedia</span> — memenuhi ketentuan untuk dilanjutkan ke konfirmasi Owner.';
@@ -1234,6 +1249,73 @@
                     slotHint.textContent = 'Pilih hari dan jam belajar di bawah ini untuk melihat ketersediaan kelas (maks. 13 siswa).';
                 }
             }
+            syncOpenedSchedulesUI();
+        }
+
+        function resolveJenjangGroupKey() {
+            const rawJenjang = (jenjangSelect ? jenjangSelect.value : '').trim().toLowerCase();
+            if (rawJenjang === 'sma' || rawJenjang === 'smk' || rawJenjang === 'sma/smk') return 'SMA/SMK';
+            if (rawJenjang === 'sd') return 'SD';
+            if (rawJenjang === 'smp') return 'SMP';
+            if (rawJenjang === 'umum') return 'Umum';
+            return '';
+        }
+
+        function getActiveOpenedSlots() {
+            const track = (radioPernah && radioPernah.checked) ? 'pernah' : 'belum_pernah';
+            const grp = resolveJenjangGroupKey();
+            if (!grp) return [];
+            const trackMap = openedSlotOptions[track] || {};
+            return Array.isArray(trackMap[grp]) ? trackMap[grp] : [];
+        }
+
+        function syncOpenedSchedulesUI() {
+            const slots = getActiveOpenedSlots();
+            const hasSlots = slots.length > 0;
+            const allowedDays = new Set(slots.map(s => s.hari_key));
+
+            if (noOpenedNotice) noOpenedNotice.classList.toggle('d-none', hasSlots);
+            if (hariFieldWrap) hariFieldWrap.classList.toggle('d-none', !hasSlots);
+            if (waktuFieldWrap) waktuFieldWrap.classList.toggle('d-none', !hasSlots);
+            if (submitBtn) submitBtn.disabled = !hasSlots;
+
+            hariCards.forEach(function (card) {
+                const key = card.getAttribute('data-hari-key') || '';
+                const input = card.querySelector('input[name="pilihan_hari"]');
+                const visible = hasSlots && allowedDays.has(key);
+                card.classList.toggle('d-none', !visible);
+                if (input) {
+                    input.disabled = !visible;
+                    if (!visible && input.checked) {
+                        input.checked = false;
+                    }
+                }
+            });
+
+            const selectedDayInput = document.querySelector('input[name="pilihan_hari"]:checked');
+            const selectedDayKey = selectedDayInput
+                ? selectedDayInput.value.replace(/\s+/g, '').toLowerCase()
+                : '';
+            const matchingTimes = new Set(
+                slots
+                    .filter(s => !selectedDayKey || s.hari_key === selectedDayKey)
+                    .map(s => s.waktu_key)
+            );
+
+            waktuCards.forEach(function (card) {
+                const key = card.getAttribute('data-waktu-key') || '';
+                const input = card.querySelector('input[name="pilihan_waktu"]');
+                const visible = hasSlots && matchingTimes.has(key);
+                card.classList.toggle('d-none', !visible);
+                if (input) {
+                    input.disabled = !visible;
+                    if (!visible && input.checked) {
+                        input.checked = false;
+                    }
+                }
+            });
+
+            syncJadwal();
         }
 
         function goToStep(step) {
@@ -1336,6 +1418,10 @@
             }
 
             if (step === 3) {
+                const activeSlots = getActiveOpenedSlots();
+                if (activeSlots.length === 0) {
+                    return false;
+                }
                 const h = document.querySelector('input[name="pilihan_hari"]:checked');
                 const w = document.querySelector('input[name="pilihan_waktu"]:checked');
                 if (!h) {

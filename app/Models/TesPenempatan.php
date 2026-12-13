@@ -10,6 +10,7 @@ class TesPenempatan extends Model
     public const STATUS_SUDAH_DINILAI = 'Sudah Dinilai';
     public const STATUS_SELESAI_PENEMPATAN = 'Selesai Penempatan';
 
+    public const KEPUTUSAN_MENUNGGU_PENAWARAN = 'Menunggu Penawaran Jadwal';
     public const KEPUTUSAN_MENUNGGU = 'Menunggu Keputusan Siswa';
     public const KEPUTUSAN_OTOMATIS_TERSEDIA = 'Jadwal Pilihan Awal Tersedia';
     public const KEPUTUSAN_PILIH_ALTERNATIF = 'Pilih Jadwal Alternatif';

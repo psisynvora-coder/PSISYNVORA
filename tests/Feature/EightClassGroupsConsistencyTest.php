@@ -59,7 +59,7 @@ class EightClassGroupsConsistencyTest extends TestCase
 
         KriteriaSaw::create(['kode' => 'C1', 'nama_kriteria' => 'Lama Menunggu', 'jenis' => 'Benefit', 'bobot' => 0.40]);
         KriteriaSaw::create(['kode' => 'C2', 'nama_kriteria' => 'Kecocokan Jadwal', 'jenis' => 'Benefit', 'bobot' => 0.35]);
-        KriteriaSaw::create(['kode' => 'C3', 'nama_kriteria' => 'Kesediaan Mengikuti Kelas Berjalan', 'jenis' => 'Benefit', 'bobot' => 0.25]);
+        KriteriaSaw::create(['kode' => 'C3', 'nama_kriteria' => 'Ketersediaan Guru', 'jenis' => 'Benefit', 'bobot' => 0.25]);
     }
 
     private function enrollCandidate(string $nama, Kelas $kelas, int $lama, string $kesediaan): WaitingList
@@ -96,6 +96,7 @@ class EightClassGroupsConsistencyTest extends TestCase
         $kCh1 = Kelas::create([
             'level_id' => $this->levels['Children Level 1']->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 4,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -107,6 +108,7 @@ class EightClassGroupsConsistencyTest extends TestCase
         $kCh2 = Kelas::create([
             'level_id' => $this->levels['Children Level 2']->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 5,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -119,6 +121,7 @@ class EightClassGroupsConsistencyTest extends TestCase
         Kelas::create([
             'level_id' => $this->levels['Elementary Level 1']->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 13,
             'periode_mulai' => now()->subWeeks(2)->toDateString(),
@@ -130,6 +133,7 @@ class EightClassGroupsConsistencyTest extends TestCase
         Kelas::create([
             'level_id' => $this->levels['Elementary Level 2']->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 8,
             'periode_mulai' => now()->subMonths(3)->toDateString(),
@@ -141,6 +145,7 @@ class EightClassGroupsConsistencyTest extends TestCase
         $kInt1 = Kelas::create([
             'level_id' => $this->levels['Intermediate Level 1']->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 10,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -152,19 +157,69 @@ class EightClassGroupsConsistencyTest extends TestCase
 
         // 6, 7, 8: Intermediate Level 2, Conversation Level 1, Conversation Level 2 -> Belum memiliki jadwal (no kelas row yet)
 
-        // All 8 combinations MUST appear in Dashboard Admin, Data Kelas, Proses SAW, and Penempatan Siswa
-        foreach (['/admin/dashboard', '/admin/data-kelas', '/admin/proses-saw', '/admin/penempatan-siswa'] as $url) {
-            $resp = $this->actingAs($this->admin)->get($url)->assertOk();
-            foreach (array_keys($this->levels) as $catName) {
-                $resp->assertSee($catName);
-            }
+        $expectedNames = array_keys($this->levels);
+        $expectedStatuses = [
+            'Children Level 1' => 'Aktif',
+            'Children Level 2' => 'Aktif',
+            'Elementary Level 1' => 'Penuh',
+            'Elementary Level 2' => 'Ditutup',
+            'Intermediate Level 1' => 'Aktif',
+            'Intermediate Level 2' => 'Belum memiliki jadwal',
+            'Conversation Level 1' => 'Belum memiliki jadwal',
+            'Conversation Level 2' => 'Belum memiliki jadwal',
+        ];
+
+        // Dashboard Admin menampilkan ringkasan Kondisi Kelas, tautan ke Data Kelas, dan tetap membangun 8 kelompok dari DB
+        $dashResp = $this->actingAs($this->admin)->get('/admin/dashboard')
+            ->assertOk()
+            ->assertSee('Kondisi Kelas')
+            ->assertSee(route('admin.data-kelas'))
+            ->assertSee('Kelas Aktif')
+            ->assertSee('Belum Memiliki Jadwal')
+            ->assertViewHas('kelompokKelasAktifCount', 3)
+            ->assertViewHas('kelasMendekatiPenuhCount', 1)
+            ->assertViewHas('kelasBelumJadwalCount', 3)
+            ->assertViewHas('waitingListCount', 3)
+            ->assertViewHas('kelasAktifList', function ($list) use ($expectedNames) {
+                return $list->count() === 8
+                    && $list->pluck('nama')->all() === $expectedNames;
+            });
+
+        $dashList = $dashResp->viewData('kelasAktifList')->keyBy('nama');
+        foreach ($this->levels as $catName => $lvlModel) {
+            $this->assertSame($lvlModel->id, (int) $dashList[$catName]['level_id']);
+            $this->assertSame($lvlModel->jenis_kelas, $dashList[$catName]['jenis_kelas']);
+            $this->assertSame($lvlModel->nama_level, $dashList[$catName]['nama_level']);
+            $this->assertSame($expectedStatuses[$catName], $dashList[$catName]['status_kelompok']);
         }
 
-        // Dashboard Admin counts: exactly 3 Aktif groups (Ch1, Ch2, Int1), 3 official waiting list students
-        $this->actingAs($this->admin)->get('/admin/dashboard')
-            ->assertOk()
-            ->assertViewHas('kelompokKelasAktifCount', 3)
-            ->assertViewHas('waitingListCount', 3);
+        // All 8 DB-driven combinations MUST appear in Data Kelas, Proses SAW, and Penempatan Siswa
+        $dataKelasResp = $this->actingAs($this->admin)->get('/admin/data-kelas')->assertOk();
+        foreach ($expectedNames as $catName) {
+            $dataKelasResp->assertSee($catName);
+        }
+        $dataKelasResp->assertViewHas('filteredRows', function ($rows) use ($expectedNames, $expectedStatuses) {
+            if ($rows->count() !== 8 || $rows->pluck('nama')->all() !== $expectedNames) {
+                return false;
+            }
+            foreach ($rows as $row) {
+                if (($expectedStatuses[$row['nama']] ?? null) !== $row['status_kelompok']) {
+                    return false;
+                }
+            }
+            return true;
+        });
+
+        foreach (['/admin/proses-saw', '/admin/penempatan-siswa'] as $url) {
+            $resp = $this->actingAs($this->admin)->get($url)->assertOk();
+            foreach ($expectedNames as $catName) {
+                $resp->assertSee($catName);
+            }
+            $resp->assertViewHas('kelasOptions', function ($options) use ($expectedNames) {
+                return $options->count() === 8
+                    && $options->pluck('nama')->all() === $expectedNames;
+            });
+        }
 
         // Selecting an unscheduled category in Proses SAW disables SAW
         $this->actingAs($this->admin)

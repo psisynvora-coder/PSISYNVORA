@@ -445,35 +445,73 @@
                                     </div>
                                 </div>
 
-                                @if($statusInfo['queue_by_group']->isNotEmpty())
-                                    <div class="atr-queue-block">
-                                        <div class="atr-queue-title">Antrean Kelompok Saat Ini</div>
-                                        <div class="atr-flat-list">
-                                            @foreach($statusInfo['queue_by_group'] as $grp)
-                                                @php
-                                                    $grpMin = (int) ($grp['min_siswa'] ?? 5);
-                                                    $grpKurang = (int) ($grp['kekurangan_siswa'] ?? max(0, $grpMin - (int) $grp['jumlah_antrean']));
-                                                    $grpStatus = $grp['memenuhi_minimal'] ? 'Layak' : ('Kurang ' . $grpKurang);
-                                                    $grpTone = $grp['memenuhi_minimal'] ? 'green' : 'red';
-                                                @endphp
-                                                <div class="atr-flat-row" style="font-size: 0.83rem;">
-                                                    <div>
-                                                        <span class="fw-semibold text-dark">{{ $grp['kelompok'] }}</span>
-                                                        <span class="text-iec-muted"> &bull; {{ $grp['jadwal'] }}</span>
-                                                    </div>
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <span class="fw-bold text-dark">{{ $grp['jumlah_antrean'] }}/{{ $grpMin }}</span>
-                                                        @include('partials.status-badge', [
-                                                            'status' => $grpStatus,
-                                                            'tone' => $grpTone,
-                                                            'size' => 'sm',
-                                                        ])
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endif
+                                
+
+@if($statusInfo['queue_by_group']->isNotEmpty())
+    <div class="atr-queue-block">
+        <div class="atr-queue-title">
+            Ringkasan Antrean per Kelompok (Jenjang, Level &amp; Jadwal)
+        </div>
+
+        <div class="atr-flat-list">
+            @foreach($statusInfo['queue_by_group'] as $grp)
+                @php
+                    $grpMin = (int) ($grp['min_siswa'] ?? 5);
+                    $dpCount = (int) ($grp['jumlah_dp_terverifikasi'] ?? 0);
+                    $peminatCount = (int) ($grp['jumlah_peminat'] ?? $grp['jumlah_antrean'] ?? 0);
+                    $grpKurang = (int) ($grp['kekurangan_siswa'] ?? max(0, $grpMin - $dpCount));
+                    $grpStatus = $grp['status_pembukaan'] ?? (
+                        $grp['memenuhi_minimal']
+                            ? 'Memenuhi Batas Minimum'
+                            : 'Tidak Dapat Dibuka'
+                    );
+                    $grpTone = $grp['memenuhi_minimal'] ? 'green' : 'red';
+                @endphp
+
+                <div class="atr-flat-row" style="font-size: 0.83rem;">
+                    <div>
+                        <span class="fw-semibold text-dark">
+                            {{ $grp['kelompok_lengkap'] ?? $grp['kelompok'] }}
+                        </span>
+
+                        <span class="text-iec-muted">
+                            &bull; {{ $grp['jadwal'] }}
+                        </span>
+
+                        <div class="text-iec-muted" style="font-size: 0.74rem;">
+                            Daftar Minat Opsi B (Belum DP):
+                            <strong>{{ $peminatCount }} siswa</strong>
+                            &bull;
+                            DP Terverifikasi Admin:
+                            <strong>{{ $dpCount }} siswa</strong>
+                        </div>
+
+                        @if($grpKurang > 0)
+                            <div class="text-danger" style="font-size: 0.74rem;">
+                                DP terverifikasi baru {{ $dpCount }} siswa
+                                (min. {{ $grpMin }} siswa, kekurangan {{ $grpKurang }} DP terverifikasi)
+                                &mdash; Kelas tidak dapat dibuka sebelum minimal
+                                {{ $grpMin }} siswa membayar DP &amp; diverifikasi Admin.
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="fw-bold">
+                            {{ $dpCount }} DP / min. {{ $grpMin }}
+                        </span>
+
+                        @include('partials.status-badge', [
+                            'status' => $grpStatus,
+                            'tone' => $grpTone,
+                            'size' => 'sm',
+                        ])
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+@endif
                             </div>
 
                             <!-- Kanan: Prasyarat Periode dan Ujian -->

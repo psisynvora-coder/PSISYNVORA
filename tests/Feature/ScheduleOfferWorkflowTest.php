@@ -62,18 +62,19 @@ class ScheduleOfferWorkflowTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
         $jdwB = Jadwal::create([
             'hari' => 'Selasa/Kamis/Sabtu',
             'jam_mulai' => '16:30:00',
             'jam_selesai' => '18:00:00',
-            'deskripsi' => 'Sel/Kam/Sab 16.30–18.00',
+            'deskripsi' => 'Sel/Kam/Sab 16.30â€“18.00',
         ]);
 
         $this->kelasEl1SlotA = Kelas::create([
             'level_id' => $lvlEl1->id,
             'jadwal_id' => $jdwA->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 5,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -84,6 +85,7 @@ class ScheduleOfferWorkflowTest extends TestCase
         $this->kelasEl1SlotB = Kelas::create([
             'level_id' => $lvlEl1->id,
             'jadwal_id' => $jdwB->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 4,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -94,6 +96,7 @@ class ScheduleOfferWorkflowTest extends TestCase
         $this->kelasCh1 = Kelas::create([
             'level_id' => $lvlCh1->id,
             'jadwal_id' => $jdwB->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 3,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -152,7 +155,7 @@ class ScheduleOfferWorkflowTest extends TestCase
             ->post('/siswa/penawaran-jadwal/' . $offer1->id . '/tolak', [
                 'alasan_penolakan' => 'Bentrok dengan jam ekstrakurikuler sekolah.',
                 'alternatif_hari' => 'Selasa / Kamis / Sabtu',
-                'alternatif_waktu' => '16.30–18.00',
+                'alternatif_waktu' => '16.30â€“18.00',
             ])
             ->assertRedirect('/siswa/penawaran-jadwal');
 
@@ -169,7 +172,7 @@ class ScheduleOfferWorkflowTest extends TestCase
 
         $this->actingAs($this->owner)->get('/owner/pengajuan-jadwal/' . $offer1->id)
             ->assertOk()
-            ->assertSee('Sel/Kam/Sab 16.30–18.00')
+            ->assertSee('Sel/Kam/Sab 16.30â€“18.00')
             ->assertSee('Kirim Penawaran Jadwal Baru');
 
         // Attempting to re-offer a DIFFERENT level (Children instead of Elementary) is rejected
@@ -247,7 +250,7 @@ class ScheduleOfferWorkflowTest extends TestCase
         // Student sees closed notice and clicks Daftar Ulang -> creates BRAND NEW Pendaftaran
         $this->actingAs($this->studentUser)->get('/siswa/penawaran-jadwal')
             ->assertOk()
-            ->assertSee('Proses Penawaran Ditutup')
+            ->assertSee(PenawaranJadwal::STATUS_DITUTUP)
             ->assertSee('Daftar Ulang');
 
         $this->actingAs($this->studentUser)->post('/siswa/daftar-ulang', [
@@ -260,7 +263,8 @@ class ScheduleOfferWorkflowTest extends TestCase
             ->firstOrFail();
 
         $this->assertSame('Menunggu Penempatan Owner', $newPendaftaran->status);
-        $this->assertNotNull($this->pendaftaran->fresh()->penempatan_at);
+        $this->assertNotNull($o3->fresh()->closed_at);
+        $this->assertSame(PenawaranJadwal::STATUS_DITUTUP, $this->pendaftaran->fresh()->status);
 
         // Old 3-offer history is preserved and NOT mixed with new registration
         $this->assertSame(3, PenawaranJadwal::where('pendaftaran_id', $this->pendaftaran->id)->count());

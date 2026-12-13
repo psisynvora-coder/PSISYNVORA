@@ -65,19 +65,20 @@ class OfferApprovalBeforeDpTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
 
         $this->jadwal2 = Jadwal::create([
             'hari' => 'Selasa/Kamis/Sabtu',
             'jam_mulai' => '16:30:00',
             'jam_selesai' => '18:00:00',
-            'deskripsi' => 'Sel/Kam/Sab 16.30–18.00',
+            'deskripsi' => 'Sel/Kam/Sab 16.30â€“18.00',
         ]);
 
         $this->kelas1 = Kelas::create([
             'level_id' => $this->levelEl1->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 5,
             'periode_mulai' => now()->subDays(10)->toDateString(),
@@ -90,6 +91,7 @@ class OfferApprovalBeforeDpTest extends TestCase
         $this->kelas2 = Kelas::create([
             'level_id' => $this->levelEl1->id,
             'jadwal_id' => $this->jadwal2->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 4,
             'periode_mulai' => now()->subDays(5)->toDateString(),
@@ -149,12 +151,12 @@ class OfferApprovalBeforeDpTest extends TestCase
         Storage::fake('local');
         [$studentUser, , $pendaftaran] = $this->createRegisteredStudent('siswa_gate_01', 'Nadia Uji');
 
-        // A & B: Sebelum keputusan Owner -> Dashboard tampil preferensi & status Menunggu Keputusan Owner, tanpa tombol Bayar DP
+        // A & B: Sebelum keputusan Owner -> Dashboard tampil Informasi Kelas & status Menunggu Konfirmasi Owner, tanpa tombol Lihat Pembayaran
         $dashBeforeOwner = $this->actingAs($studentUser)->get(route('siswa.dashboard'));
         $dashBeforeOwner->assertOk();
-        $dashBeforeOwner->assertSee('PILIHAN KELAS DAN JADWAL ANDA');
-        $dashBeforeOwner->assertSee('Menunggu Keputusan Owner');
-        $dashBeforeOwner->assertDontSee('Bayar DP Sekarang');
+        $dashBeforeOwner->assertSee('Informasi Kelas');
+        $dashBeforeOwner->assertSee('Menunggu Konfirmasi Owner');
+        $dashBeforeOwner->assertDontSee('Lihat Pembayaran');
 
         // B: Coba bayar DP sebelum ada penawaran Owner -> ditolak backend
         $this->actingAs($studentUser)->post(route('siswa.pembayaran.submit'), [
@@ -171,12 +173,16 @@ class OfferApprovalBeforeDpTest extends TestCase
         $offer = PenawaranJadwal::where('pendaftaran_id', $pendaftaran->id)->firstOrFail();
         $this->assertSame(PenawaranJadwal::STATUS_MENUNGGU_RESPONS, $offer->status_penawaran);
 
-        // D: Siswa belum menyetujui penawaran -> Dashboard tampil penawaran & Menunggu Persetujuan Siswa, tanpa tombol Bayar DP
+        // D: Siswa belum menyetujui penawaran -> Dashboard tampil Perlu Tindakan & penawaran di Penawaran Jadwal tanpa Lihat Pembayaran
         $dashPendingOffer = $this->actingAs($studentUser)->get(route('siswa.dashboard'));
         $dashPendingOffer->assertOk();
-        $dashPendingOffer->assertSee('Menunggu Persetujuan Siswa');
-        $dashPendingOffer->assertSee('Elementary Level 1');
-        $dashPendingOffer->assertDontSee('Bayar DP Sekarang');
+        $dashPendingOffer->assertSee('Perlu Tindakan');
+        $dashPendingOffer->assertSee('Lihat Penawaran Jadwal');
+        $dashPendingOffer->assertDontSee('Lihat Pembayaran');
+        $this->actingAs($studentUser)->get(route('siswa.penawaran-jadwal'))
+            ->assertOk()
+            ->assertSee('Elementary')
+            ->assertSee('Level 1');
 
         // F: Siswa mencoba pilih metode & kirim bukti DP SEBELUM menyetujui penawaran -> DITOLAK backend!
         $this->actingAs($studentUser)->post(route('siswa.pembayaran.metode'), [
@@ -199,11 +205,11 @@ class OfferApprovalBeforeDpTest extends TestCase
         $this->assertNotNull($offer->responded_at);
         $this->assertSame('Menunggu Pembayaran DP', $pendaftaran->status);
 
-        // Dashboard sekarang menampilkan Menunggu Pembayaran DP & tombol Bayar DP Sekarang
+        // Dashboard sekarang menampilkan Menunggu Pembayaran & tombol Lihat Pembayaran
         $dashApproved = $this->actingAs($studentUser)->get(route('siswa.dashboard'));
         $dashApproved->assertOk();
-        $dashApproved->assertSee('Menunggu Pembayaran DP');
-        $dashApproved->assertSee('Bayar DP Sekarang');
+        $dashApproved->assertSee('Menunggu Pembayaran');
+        $dashApproved->assertSee('Lihat Pembayaran');
 
         // G: Setelah menyetujui penawaran, siswa dapat mengirim bukti pembayaran DP
         $this->actingAs($studentUser)->post(route('siswa.pembayaran.submit'), [
@@ -213,8 +219,8 @@ class OfferApprovalBeforeDpTest extends TestCase
 
         $pendaftaran->refresh();
         $this->assertNotNull($pendaftaran->bukti_pembayaran);
-        $this->assertSame('Menunggu Verifikasi', $pendaftaran->status_pembayaran);
-        $this->assertSame('Menunggu Verifikasi DP', $pendaftaran->status);
+        $this->assertSame('Menunggu Pemeriksaan Admin', $pendaftaran->status_pembayaran);
+        $this->assertSame('Menunggu Pemeriksaan Admin', $pendaftaran->status);
     }
 
     /**

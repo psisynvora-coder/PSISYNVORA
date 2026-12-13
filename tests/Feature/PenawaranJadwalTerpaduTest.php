@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\Level;
+use App\Models\PembayaranTransaksi;
 use App\Models\Pendaftaran;
+use App\Models\PeriodePembukaanKelas;
 use App\Models\Siswa;
 use App\Models\TesPenempatan;
 use App\Models\User;
@@ -13,6 +15,8 @@ use App\Models\WaitingList;
 use App\Models\WhatsappNotification;
 use App\Services\AturanPembukaanService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -104,6 +108,7 @@ class PenawaranJadwalTerpaduTest extends TestCase
         $openConv1 = Kelas::create([
             'level_id' => $this->lvlConv1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 5,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -121,6 +126,23 @@ class PenawaranJadwalTerpaduTest extends TestCase
 
         $tes = TesPenempatan::where('pendaftaran_id', $p->id)->firstOrFail();
         $this->assertSame('Tersedia', $tes->status_jadwal_awal);
+        // Aturan IEC: menyimpan tes tidak otomatis dianggap penawaran terkirim atau langsung membayar DP
+        $this->assertSame(TesPenempatan::KEPUTUSAN_MENUNGGU_PENAWARAN, $tes->keputusan_siswa);
+        $this->assertSame('Menunggu Penawaran Jadwal', $p->fresh()->status);
+
+        // Owner mengirim penawaran konfirmasi jadwal awal -> lalu siswa menyetujui keikutsertaan
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $p->id), [
+            'mode' => 'kirim_kelas',
+            'kelas_id' => $openConv1->id,
+        ])->assertSessionHas('success');
+        $this->assertSame('Menunggu Konfirmasi Siswa', $p->fresh()->status);
+
+        $this->actingAs($user)->post(route('siswa.penawaran-jadwal.pilih'), [
+            'aksi_jadwal' => 'pilih_kelas',
+            'kelas_id' => $openConv1->id,
+        ])->assertRedirect(route('siswa.pembayaran'))->assertSessionHas('success');
+
+        $tes->refresh();
         $this->assertSame(TesPenempatan::KEPUTUSAN_OTOMATIS_TERSEDIA, $tes->keputusan_siswa);
         $this->assertSame($openConv1->id, (int) $tes->kelas_id);
         $this->assertSame('Menunggu Pembayaran DP', $p->fresh()->status);
@@ -132,6 +154,7 @@ class PenawaranJadwalTerpaduTest extends TestCase
         Kelas::create([
             'level_id' => $this->lvlConv1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 13,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -144,6 +167,7 @@ class PenawaranJadwalTerpaduTest extends TestCase
         $altConvJdw2 = Kelas::create([
             'level_id' => $this->lvlConv1->id,
             'jadwal_id' => $this->jdw2->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 6,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -156,6 +180,7 @@ class PenawaranJadwalTerpaduTest extends TestCase
         Kelas::create([
             'level_id' => $this->lvlElem1->id,
             'jadwal_id' => $this->jdw3->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 3,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -171,19 +196,29 @@ class PenawaranJadwalTerpaduTest extends TestCase
             'jadwal_id' => $this->jdw1->id,
         ])->assertRedirect(route('owner.aturan'));
 
-        // Scenario 3 & 7: Status is Penuh & Menunggu Keputusan Siswa + WhatsApp logged
+        // Sebelum Owner kirim penawaran: status adalah Menunggu Penawaran Jadwal
         $tes = TesPenempatan::where('pendaftaran_id', $p->id)->firstOrFail();
         $this->assertSame('Penuh', $tes->status_jadwal_awal);
+        $this->assertSame(TesPenempatan::KEPUTUSAN_MENUNGGU_PENAWARAN, $tes->keputusan_siswa);
+        $this->assertSame('Menunggu Penawaran Jadwal', $p->fresh()->status);
+
+        // Owner mengirim penawaran alternatif Conversation Level 1 -> Scenario 3 & 7: Menunggu Konfirmasi Siswa + WhatsApp logged
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $p->id), [
+            'mode' => 'kirim_kelas',
+            'kelas_id' => $altConvJdw2->id,
+        ])->assertSessionHas('success');
+
+        $tes->refresh();
         $this->assertSame(TesPenempatan::KEPUTUSAN_MENUNGGU, $tes->keputusan_siswa);
-        $this->assertSame('Menunggu Keputusan Siswa', $p->fresh()->status);
-        $this->assertSame(1, WhatsappNotification::where('idempotency_key', 'penawaran_alternatif:tes:' . $tes->id)->count());
+        $this->assertSame('Menunggu Konfirmasi Siswa', $p->fresh()->status);
+        $this->assertSame(1, WhatsappNotification::where('pendaftaran_id', $p->id)->count());
 
         // Scenario 2: Portal shows ONLY Conversation Level 1 alternative (jdw2), NOT Elementary (jdw3)
         $resp = $this->actingAs($user)->get(route('siswa.penawaran-jadwal'))->assertOk();
         $resp->assertSee('Budi S2');
         $resp->assertSee('82');
         $resp->assertSee('Conversation');
-        $resp->assertSee('Sel/Kam/Sab 16.30–18.00');
+        $resp->assertSee('16:30');
         $resp->assertDontSee('Sen/Rab/Jum 19.00–20.30');
 
         // Scenario 8: Alternative becomes FULL right before confirmation -> rejected & decision NOT locked
@@ -206,7 +241,14 @@ class PenawaranJadwalTerpaduTest extends TestCase
         $this->assertNotNull($tesLocked->keputusan_siswa_at);
         $this->assertSame($this->jdw2->id, (int) $tesLocked->jadwal_akhir_id);
 
-        // Attempting to change decision a second time is rejected
+        // Setelah menyetujui jadwal & mengunggah bukti DP -> keputusan terkunci permanen, mengubah keputusan kedua kalinya DITOLAK!
+        Storage::fake('local');
+        $this->actingAs($user)->post(route('siswa.pembayaran.submit'), [
+            'jenis_pembayaran' => 'DP',
+            'metode_pembayaran' => 'Tunai',
+            'bukti_pembayaran' => UploadedFile::fake()->create('dp_lock.jpg', 100, 'image/jpeg'),
+        ])->assertRedirect(route('siswa.pembayaran'));
+
         $this->actingAs($user)->post(route('siswa.penawaran-jadwal.pilih'), [
             'aksi_jadwal' => 'batalkan',
         ])->assertRedirect(route('siswa.penawaran-jadwal'))->assertSessionHasErrors('penawaran');
@@ -214,6 +256,9 @@ class PenawaranJadwalTerpaduTest extends TestCase
 
     public function test_scenarios_5_6_9_10_12_wait_cancel_min_five_wa_open_idempotent_and_beginner_filter(): void
     {
+        Storage::fake('local');
+        $admin = $this->makeUser('Admin', 'admin_pj_s5');
+
         // Scenario 12: Beginner student excluded from Owner test dropdown
         [$begUser, $begSiswa, $begP] = $this->makeStudentPendaftaran('siswa_pemula12', 'Nur Pemula', 'SMA', 'Belum pernah', $this->jdw1);
         $this->actingAs($this->owner)->get(route('owner.aturan'))
@@ -225,55 +270,97 @@ class PenawaranJadwalTerpaduTest extends TestCase
         $this->actingAs($this->owner)->post(route('owner.aturan.tes.save', $cancelP->id), [
             'total_nilai' => 85,
             'jadwal_id' => $this->jdw1->id,
-        ]);
+        ])->assertSessionHas('success');
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $cancelP->id), [
+            'mode' => 'kirim_tidak_tersedia',
+        ])->assertSessionHas('success');
         $this->actingAs($cancelUser)->post(route('siswa.penawaran-jadwal.pilih'), [
             'aksi_jadwal' => 'batalkan',
         ])->assertRedirect(route('siswa.penawaran-jadwal'))->assertSessionHas('success');
 
         $this->assertSame('Dibatalkan oleh Siswa', $cancelP->fresh()->status);
+        $this->assertSame(Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA, $cancelP->fresh()->status_alur);
         $this->assertNotNull(TesPenempatan::where('pendaftaran_id', $cancelP->id)->firstOrFail()->dibatalkan_at);
-        $this->assertSame('Dibatalkan', WaitingList::where('pendaftaran_id', $cancelP->id)->firstOrFail()->status);
+        $this->assertSame(0, WaitingList::where('pendaftaran_id', $cancelP->id)->where('status', '!=', 'Dibatalkan')->count());
 
-        // Scenario 5 & 9: 5 students choose Option B (wait for initial schedule jdw1 on Conversation Level 1)
-        $waitPendaftarans = [];
+        // Scenario 5 & 9: 5 students SMA/SMK choose Option B (wait for initial schedule jdw1 on Conversation Level 1)
+        $waitStudents = [];
         for ($i = 1; $i <= 5; $i++) {
-            [$u, $s, $p] = $this->makeStudentPendaftaran('siswa_wait_' . $i, 'Siswa Wait ' . $i, 'SMA', 'Pernah', $this->jdw1);
+            [$u, $s, $p] = $this->makeStudentPendaftaran('siswa_wait_' . $i, 'Siswa Wait ' . $i, $i % 2 === 0 ? 'SMK' : 'SMA', 'Pernah', $this->jdw1);
             $this->actingAs($this->owner)->post(route('owner.aturan.tes.save', $p->id), [
                 'total_nilai' => 80,
                 'jadwal_id' => $this->jdw1->id,
-            ]);
+            ])->assertSessionHas('success');
+            $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $p->id), [
+                'mode' => 'kirim_tidak_tersedia',
+            ])->assertSessionHas('success');
             $this->actingAs($u)->post(route('siswa.penawaran-jadwal.pilih'), [
                 'aksi_jadwal' => 'tunggu_kelas',
             ])->assertRedirect(route('siswa.penawaran-jadwal'))->assertSessionHas('success');
-            $waitPendaftarans[] = $p->fresh();
+            $waitStudents[] = [$u, $p->fresh()];
         }
 
         $aturanService = app(AturanPembukaanService::class);
-        $status = $aturanService->getPrerequisiteAndQueueStatus($aturanService->getRules());
-        $groupRow = $status['queue_by_group']->first(fn ($g) => (int) $g['level_id'] === $this->lvlConv1->id && (int) $g['jadwal_id'] === $this->jdw1->id);
-        $this->assertNotNull($groupRow);
-        $this->assertSame(5, (int) $groupRow['jumlah_antrean']);
-        $this->assertTrue($groupRow['memenuhi_minimal']);
+        $evalBeforeDp = $aturanService->evaluateGroupEligibility($this->lvlConv1->id, $this->jdw1->id, null, 'SMA/SMK');
+        $this->assertSame(5, (int) $evalBeforeDp['jumlah_peminat']);
+        $this->assertFalse($evalBeforeDp['is_layak']); // Wajib periode 48 jam + 5 DP terverifikasi Admin
 
-        // Scenario 10: Owner opens the awaited class -> waiting students linked & idempotent WA notification logged ONCE
+        // Owner buka periode konfirmasi 48 jam kelompok SMA/SMK -> kelima siswa konfirmasi & Admin verifikasi DP
+        $this->actingAs($this->owner)->post(route('owner.kelas.buka-periode-konfirmasi'), [
+            'level_id' => $this->lvlConv1->id,
+            'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
+        ])->assertSessionHas('success');
+
+        $periode = PeriodePembukaanKelas::where('level_id', $this->lvlConv1->id)
+            ->where('jadwal_id', $this->jdw1->id)
+            ->where('jenjang_pendidikan', 'SMA/SMK')
+            ->latest('id')
+            ->firstOrFail();
+
+        foreach ($waitStudents as [$u, $wp]) {
+            $this->assertSame(1, WhatsappNotification::where('idempotency_key', 'konfirmasi_periode_48j:periode:' . $periode->id . ':pendaftaran:' . $wp->id)->count());
+
+            $this->actingAs($u)->post(route('siswa.penawaran-jadwal.konfirmasi-pembukaan'), [
+                'konfirmasi' => 'bersedia',
+            ])->assertRedirect(route('siswa.pembayaran'));
+
+            $this->actingAs($u)->post(route('siswa.pembayaran.submit'), [
+                'jenis_pembayaran' => 'DP',
+                'metode_pembayaran' => 'Tunai',
+                'bukti_pembayaran' => UploadedFile::fake()->create('dp_' . $wp->id . '.jpg', 100, 'image/jpeg'),
+            ])->assertRedirect(route('siswa.pembayaran'));
+
+            $tx = PembayaranTransaksi::where('pendaftaran_id', $wp->id)->latest('id')->firstOrFail();
+            $this->actingAs($admin)->post(route('admin.verifikasi-pembayaran.proses', $wp->id), [
+                'keputusan' => 'valid',
+                'transaksi_id' => $tx->id,
+            ])->assertSessionHas('success');
+        }
+
+        // Scenario 10: Owner opens the awaited SMA/SMK class -> waiting students linked & idempotent WA notification logged ONCE
         $this->actingAs($this->owner)->post(route('owner.kelas.store'), [
             'level_id' => $this->lvlConv1->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Sarah',
             'periode_mulai' => now()->toDateString(),
             'kuota' => 13,
         ])->assertRedirect(route('owner.dashboard'))->assertSessionHas('success');
 
-        $openedClass = Kelas::where('level_id', $this->lvlConv1->id)->where('jadwal_id', $this->jdw1->id)->firstOrFail();
+        $openedClass = Kelas::where('level_id', $this->lvlConv1->id)
+            ->where('jadwal_id', $this->jdw1->id)
+            ->where('jenjang_pendidikan', 'SMA/SMK')
+            ->firstOrFail();
 
-        foreach ($waitPendaftarans as $wp) {
+        foreach ($waitStudents as [, $wp]) {
             $wl = WaitingList::where('pendaftaran_id', $wp->id)->firstOrFail();
             $this->assertSame($openedClass->id, (int) $wl->kelas_id);
-            $this->assertSame(1, WhatsappNotification::where('idempotency_key', 'kelas_dibuka:kelas:' . $openedClass->id . ':pendaftaran:' . $wp->id)->count());
+            $this->assertSame('Menunggu', $wl->status);
         }
 
         // Calling linkWaitingStudentsToNewClass again must NOT duplicate WhatsApp notifications
         $aturanService->linkWaitingStudentsToNewClass($openedClass);
-        $this->assertSame(5, WhatsappNotification::where('idempotency_key', 'like', 'kelas_dibuka:kelas:' . $openedClass->id . ':%')->count());
+        $this->assertSame(5, WhatsappNotification::where('idempotency_key', 'like', 'konfirmasi_periode_48j:periode:' . $periode->id . ':%')->count());
     }
 }

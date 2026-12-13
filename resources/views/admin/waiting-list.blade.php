@@ -656,6 +656,18 @@
             flex: 1 1 auto;
             justify-content: center;
         }
+
+        .wl-tabs {
+            overflow-x: auto;
+            flex-wrap: nowrap;
+            padding-bottom: 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .wl-tab-link {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
     }
 </style>
 @endpush
@@ -754,7 +766,7 @@
 
         <!-- 2. EMPAT KARTU STATISTIK ATAS (KPI CARDS) -->
         <section class="wl-stats-grid" aria-label="Ringkasan Waiting List">
-            <a href="{{ route('admin.waiting-list', ['tab' => 'resmi', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter]) }}" class="wl-stat-card wl-stat-card--green">
+            <a href="{{ route('admin.waiting-list', ['tab' => 'resmi', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '']) }}" class="wl-stat-card wl-stat-card--green">
                 <div class="wl-stat-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
                 <div class="min-w-0">
                     <div class="wl-stat-label">Waiting List Resmi</div>
@@ -763,7 +775,7 @@
                 </div>
             </a>
 
-            <a href="{{ route('admin.waiting-list', ['tab' => 'menunggu_dp', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter]) }}" class="wl-stat-card wl-stat-card--yellow">
+            <a href="{{ route('admin.waiting-list', ['tab' => 'menunggu_dp', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '']) }}" class="wl-stat-card wl-stat-card--yellow">
                 <div class="wl-stat-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></div>
                 <div class="min-w-0">
                     <div class="wl-stat-label">Menunggu Pembayaran DP</div>
@@ -772,7 +784,7 @@
                 </div>
             </a>
 
-            <a href="{{ route('admin.waiting-list', ['tab' => 'daftar_minat', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter]) }}" class="wl-stat-card wl-stat-card--blue">
+            <a href="{{ route('admin.waiting-list', ['tab' => 'daftar_minat', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '']) }}" class="wl-stat-card wl-stat-card--blue">
                 <div class="wl-stat-icon" aria-hidden="true"><i class="bi bi-bookmark"></i></div>
                 <div class="min-w-0">
                     <div class="wl-stat-label">Daftar Minat (Non-SAW)</div>
@@ -809,9 +821,9 @@
                 <div class="d-flex flex-wrap align-items-center gap-2">
                     <span class="wl-strip-title">KELAS TERBUKA:</span>
                     @forelse($openClasses as $oc)
-                        <a href="{{ route('admin.waiting-list', ['tab' => $activeTab, 'level_id' => $oc['level_id'], 'jadwal_id' => $oc['jadwal_id']]) }}"
+                        <a href="{{ route('admin.waiting-list', ['tab' => $activeTab, 'level_id' => $oc['level_id'], 'jadwal_id' => $oc['jadwal_id'], 'jenjang' => $oc['jenjang_pendidikan'] ?? ($jenjangFilter ?? '')]) }}"
                            class="wl-class-chip {{ (string) $levelFilter === (string) $oc['level_id'] && (string) $jadwalFilter === (string) $oc['jadwal_id'] ? 'active' : '' }}">
-                            <span>{{ $oc['nama'] }}</span>
+                            <span>{{ $oc['nama_kelompok'] ?? $oc['nama'] }}</span>
                             <span class="wl-chip-count">{{ $oc['aktif'] }}/{{ $oc['kuota'] }} &bull; {{ $oc['sisa'] }} kosong</span>
                         </a>
                     @empty
@@ -833,6 +845,15 @@
                 </span>
                 <input type="text" name="q" value="{{ $search }}" class="form-control iec-input" placeholder="Cari nama siswa atau nomor WhatsApp..." aria-label="Cari nama siswa">
             </div>
+
+            <select name="jenjang" class="form-select iec-select wl-select" aria-label="Filter jenjang pendidikan">
+                <option value="">Semua Jenjang (4)</option>
+                @foreach(\App\Models\Kelas::KELOMPOK_JENJANG as $jOpt)
+                    <option value="{{ $jOpt }}" {{ ($jenjangFilter ?? '') === $jOpt ? 'selected' : '' }}>
+                        Jenjang {{ $jOpt }}
+                    </option>
+                @endforeach
+            </select>
 
             <select name="level_id" class="form-select iec-select wl-select" aria-label="Filter kategori kelas">
                 <option value="">Semua Kategori Kelas</option>
@@ -874,22 +895,22 @@
         <section class="wl-main-card" aria-label="Tabel Waiting List">
             <!-- 4 Tombol Tab Pill -->
             <div class="wl-tabs" role="tablist">
-                <a href="{{ route('admin.waiting-list', ['tab' => 'resmi', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'q' => $search]) }}"
+                <a href="{{ route('admin.waiting-list', ['tab' => 'resmi', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
                    class="wl-tab-link {{ $activeTab === 'resmi' ? 'active' : '' }}" role="tab">
                     <i class="bi bi-check-circle" aria-hidden="true"></i>
                     <span>Jalur Siswa Baru ({{ $countBaruTab }})</span>
                 </a>
-                <a href="{{ route('admin.waiting-list', ['tab' => 'pernah_kursus', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'q' => $search]) }}"
+                <a href="{{ route('admin.waiting-list', ['tab' => 'pernah_kursus', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
                    class="wl-tab-link wl-tab-link--blue {{ $activeTab === 'pernah_kursus' ? 'active' : '' }}" role="tab">
                     <i class="bi bi-mortarboard" aria-hidden="true"></i>
                     <span>Jalur Pernah Kursus ({{ $countPernahTab }})</span>
                 </a>
-                <a href="{{ route('admin.waiting-list', ['tab' => 'menunggu_dp', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'q' => $search]) }}"
+                <a href="{{ route('admin.waiting-list', ['tab' => 'menunggu_dp', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
                    class="wl-tab-link {{ $activeTab === 'menunggu_dp' ? 'active' : '' }}" role="tab">
                     <i class="bi bi-clock" aria-hidden="true"></i>
                     <span>Menunggu Pembayaran DP ({{ $countDpTab }})</span>
                 </a>
-                <a href="{{ route('admin.waiting-list', ['tab' => 'daftar_minat', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'q' => $search]) }}"
+                <a href="{{ route('admin.waiting-list', ['tab' => 'daftar_minat', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
                    class="wl-tab-link {{ $activeTab === 'daftar_minat' ? 'active' : '' }}" role="tab">
                     <i class="bi bi-bookmark" aria-hidden="true"></i>
                     <span>Daftar Minat ({{ $countMinatTab }})</span>
@@ -945,8 +966,10 @@
                                 @php
                                     $nama = $wl->pendaftaran && $wl->pendaftaran->siswa ? $wl->pendaftaran->siswa->nama : '-';
                                     $wa = $wl->pendaftaran && $wl->pendaftaran->siswa ? $wl->pendaftaran->siswa->no_whatsapp : '-';
+                                    $wlJenjangRaw = $wl->pendaftaran?->jenjang_pendidikan ?: '-';
+                                    $wlJenjangNorm = \App\Models\Kelas::normalizeJenjangGroup($wl->pendaftaran?->jenjang_pendidikan);
                                     $lvl = $wl->kelas && $wl->kelas->level ? $wl->kelas->level : null;
-                                    $kelompok = $lvl ? trim($lvl->jenis_kelas . ' ' . $lvl->nama_level) : '-';
+                                    $kelompok = $wl->kelas ? $wl->kelas->displayGroupName() : ($lvl ? trim($lvl->jenis_kelas . ' ' . $lvl->nama_level) : '-');
                                     $jadwal = $wl->kelas && $wl->kelas->jadwal ? $wl->kelas->jadwal->deskripsi : '-';
                                     $lamaHari = $wl->lama_menunggu > 0
                                         ? $wl->lama_menunggu
@@ -955,6 +978,7 @@
                                     $wlDetailRows = [
                                         ['label' => 'Peringkat SAW', 'value' => $wl->ranking !== null ? '#' . $wl->ranking : 'Belum dihitung'],
                                         ['label' => 'Nama Calon Siswa', 'value' => $nama],
+                                        ['label' => 'Jenjang Siswa', 'value' => $wlJenjangRaw . ($wlJenjangNorm && $wlJenjangNorm !== $wlJenjangRaw ? ' (Kelompok ' . $wlJenjangNorm . ')' : '')],
                                         ['label' => 'WhatsApp', 'value' => $wa],
                                         ['label' => 'Kelompok Tujuan', 'value' => $kelompok],
                                         ['label' => 'Jadwal', 'value' => $jadwal],
@@ -974,7 +998,12 @@
                                         @endif
                                     </td>
                                     <td>
-                                        <div class="fw-bold text-dark">{{ $nama }}</div>
+                                        <div class="d-flex flex-wrap align-items-center gap-1">
+                                            <span class="fw-bold text-dark">{{ $nama }}</span>
+                                            @if($wlJenjangRaw !== '-')
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.68rem;">{{ $wlJenjangNorm ?: $wlJenjangRaw }}</span>
+                                            @endif
+                                        </div>
                                         <div class="text-iec-muted" style="font-size: 0.74rem;">{{ $wa }}</div>
                                     </td>
                                     <td>
@@ -1057,9 +1086,11 @@
                                 @php
                                     $pNama = $p->siswa ? $p->siswa->nama : '-';
                                     $pWa = $p->siswa ? $p->siswa->no_whatsapp : '-';
+                                    $pJenjangRaw = $p->jenjang_pendidikan ?: '-';
+                                    $pJenjangNorm = \App\Models\Kelas::normalizeJenjangGroup($p->jenjang_pendidikan);
                                     $pLvl = ($p->kelas && $p->kelas->level) ? $p->kelas->level : $p->level;
                                     $pJdw = ($p->kelas && $p->kelas->jadwal) ? $p->kelas->jadwal : $p->jadwal;
-                                    $pKelompok = $pLvl ? trim($pLvl->jenis_kelas . ' ' . $pLvl->nama_level) : 'Belum Ditentukan';
+                                    $pKelompok = $p->kelas ? $p->kelas->displayGroupName() : ($pLvl ? trim($pLvl->jenis_kelas . ' ' . $pLvl->nama_level) . ($pJenjangNorm ? ' – ' . $pJenjangNorm : '') : 'Belum Ditentukan');
                                     $pJadwal = $pJdw ? $pJdw->deskripsi : '-';
                                     $isExpiredOpening = ($p->status_alur ?? '') === \App\Models\Pendaftaran::STATUS_ALUR_KEDALUWARSA
                                         && (bool) ($p->sumber_dp_pembukaan_kelas ?? false);
@@ -1074,6 +1105,7 @@
                                     $alurTone = $alurLabel === 'Kedaluwarsa' ? 'red' : 'yellow';
                                     $dpDetailRows = [
                                         ['label' => 'Nama Siswa', 'value' => $pNama],
+                                        ['label' => 'Jenjang Siswa', 'value' => $pJenjangRaw . ($pJenjangNorm && $pJenjangNorm !== $pJenjangRaw ? ' (Kelompok ' . $pJenjangNorm . ')' : '')],
                                         ['label' => 'WhatsApp', 'value' => $pWa],
                                         ['label' => 'Kelompok & Jadwal', 'value' => $pKelompok . ' • ' . $pJadwal],
                                         ['label' => 'Status Pembayaran', 'value' => $payLabel],
@@ -1083,7 +1115,12 @@
                                 <tr>
                                     <td class="text-iec-muted fw-semibold">{{ $idx + 1 }}</td>
                                     <td>
-                                        <div class="fw-bold text-dark">{{ $pNama }}</div>
+                                        <div class="d-flex flex-wrap align-items-center gap-1">
+                                            <span class="fw-bold text-dark">{{ $pNama }}</span>
+                                            @if($pJenjangRaw !== '-')
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.68rem;">{{ $pJenjangNorm ?: $pJenjangRaw }}</span>
+                                            @endif
+                                        </div>
                                         <div class="text-iec-muted" style="font-size: 0.74rem;">{{ $pWa }}</div>
                                     </td>
                                     <td>
@@ -1142,10 +1179,19 @@
                         </thead>
                         <tbody>
                             @forelse($openingWaitingLists as $idx => $owl)
+                                @php
+                                    $owlJenjangNorm = \App\Models\Kelas::normalizeJenjangGroup($owl->pendaftaran?->jenjang_pendidikan);
+                                    $owlLevelLabel = $owl->level ? trim($owl->level->jenis_kelas . ' ' . $owl->level->nama_level) : '-';
+                                @endphp
                                 <tr>
                                     <td class="text-iec-muted fw-semibold">{{ $idx + 1 }}</td>
                                     <td class="fw-bold text-dark">{{ $owl->pendaftaran && $owl->pendaftaran->siswa ? $owl->pendaftaran->siswa->nama : '-' }}</td>
-                                    <td>{{ $owl->level ? trim($owl->level->jenis_kelas . ' ' . $owl->level->nama_level) : '-' }}</td>
+                                    <td>
+                                        <span>{{ $owlLevelLabel }}</span>
+                                        @if($owlJenjangNorm)
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size: 0.68rem;">{{ $owlJenjangNorm }}</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $owl->jadwal ? $owl->jadwal->deskripsi : '-' }}</td>
                                     <td style="white-space: nowrap;">{{ $owl->tgl_masuk ? \Carbon\Carbon::parse($owl->tgl_masuk)->format('d M Y') : '-' }}</td>
                                     <td>@include('partials.status-badge', ['status' => $owl->status, 'tone' => 'yellow', 'size' => 'sm'])</td>

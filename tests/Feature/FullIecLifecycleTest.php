@@ -56,6 +56,7 @@ class FullIecLifecycleTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $levelEl1->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 5,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -210,6 +211,7 @@ class FullIecLifecycleTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $lvl->id,
             'jadwal_id' => $jdw->id,
+            'jenjang_pendidikan' => 'SD',
             'kuota' => 13,
             'jumlah_siswa' => 2,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),

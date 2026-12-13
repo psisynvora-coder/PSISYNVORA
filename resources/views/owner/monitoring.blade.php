@@ -530,11 +530,17 @@
                     <tbody id="monTableBody">
                         @forelse($monitoringRows as $row)
                             @php
+                                $isHistoris = (bool) ($row['is_kelas_historis'] ?? empty($row['jenjang_pendidikan']));
+                                $jenjangRow = $row['jenjang_pendidikan'] ?? null;
+                                $displayNamaKelompok = $row['nama_kelompok_lengkap'] ?? $row['nama_kelompok'];
+                                $legacyReason = $row['legacy_inspection']['reason'] ?? null;
+
                                 $detailRows = [
-                                    ['label' => 'Kelompok Kelas', 'value' => $row['nama_kelompok']],
+                                    ['label' => 'Kelompok Kelas', 'value' => $displayNamaKelompok],
+                                    ['label' => 'Identitas Jenjang', 'value' => $jenjangRow ?: 'Data Historis (Jenjang NULL — Tidak Menerima Siswa Baru)'],
                                     ['label' => 'Jadwal', 'value' => $row['jadwal']],
                                     ['label' => 'Guru Pengajar', 'value' => $row['nama_guru']],
-                                    ['label' => 'Siswa Kelas Berjalan / Kapasitas', 'value' => $row['jumlah_siswa'] . ' / ' . $row['kapasitas'] . ' siswa (Penerimaan: ' . $row['status_penerimaan'] . ')'],
+                                    ['label' => 'Siswa Kelas Berjalan / Kapasitas', 'value' => $row['jumlah_siswa'] . ' / ' . $row['kapasitas'] . ' siswa (Penerimaan: ' . ($isHistoris ? 'Historis' : $row['status_penerimaan']) . ')'],
                                     ['label' => 'Tanggal Mulai', 'value' => $row['tgl_mulai']],
                                     ['label' => 'Tanggal Selesai Periode', 'value' => $row['tgl_selesai']],
                                     ['label' => 'Status Periode', 'value' => $row['status_periode']],
@@ -543,14 +549,19 @@
                                     ['label' => 'Ringkasan Ujian', 'value' => $row['ringkasan_ujian']],
                                     ['label' => 'Catatan Evaluasi', 'value' => $row['catatan_evaluasi']],
                                 ];
+                                if ($isHistoris && $legacyReason) {
+                                    $detailRows[] = ['label' => 'Audit Data Historis', 'value' => $legacyReason];
+                                }
 
                                 $admRaw = mb_strtolower(trim((string) $row['status_penerimaan']));
-                                $admClass = $admRaw === 'aktif'
-                                    ? 'is-open'
-                                    : ($admRaw === 'penuh' ? 'is-full' : 'is-closed');
-                                $admLabel = $admRaw === 'aktif'
-                                    ? 'Penerimaan Aktif'
-                                    : ($admRaw === 'penuh' ? 'Kuota Penuh (13/13)' : 'Ditutup (≥ 2 bln / Selesai)');
+                                $admClass = $isHistoris
+                                    ? 'is-closed'
+                                    : ($admRaw === 'aktif' ? 'is-open' : ($admRaw === 'penuh' ? 'is-full' : 'is-closed'));
+                                $admLabel = $isHistoris
+                                    ? 'Data Historis (Tidak Ditawarkan)'
+                                    : ($admRaw === 'aktif'
+                                        ? 'Penerimaan Aktif'
+                                        : ($admRaw === 'penuh' ? 'Kuota Penuh (13/13)' : 'Ditutup (≥ 2 bln / Selesai)'));
 
                                 $periodeDotClass = match($row['status_periode_tone']) {
                                     'green' => 'mon-status-dot--green',
@@ -565,7 +576,14 @@
                             @endphp
                             <tr class="js-mon-row" data-state="{{ $row['perlu_tindak_lanjut'] ? 'pending' : 'done' }}">
                                 <td>
-                                    <div class="mon-class-name">{{ $row['nama_kelompok'] }}</div>
+                                    <div class="d-flex flex-wrap align-items-center gap-1">
+                                        <span class="mon-class-name">{{ $displayNamaKelompok }}</span>
+                                        @if($jenjangRow)
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.7rem;">{{ $jenjangRow }}</span>
+                                        @else
+                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 0.7rem;">Data Historis (Jenjang NULL)</span>
+                                        @endif
+                                    </div>
                                     <div class="mon-sub-text">
                                         {{ $row['jadwal'] }}
                                         @if($row['nama_guru'] !== '—')

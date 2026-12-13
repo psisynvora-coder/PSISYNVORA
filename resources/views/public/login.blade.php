@@ -55,39 +55,13 @@
             display: block;
         }
 
-        .login-top-back {
-            position: relative;
-            z-index: 2;
-            padding: 1.1rem 0 0;
-        }
-
-        .login-back-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            color: rgba(255, 255, 255, 0.88);
-            text-decoration: none;
-            font-size: 0.84rem;
-            font-weight: 600;
-            padding: 0.42rem 0.9rem;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            transition: background-color 0.15s ease;
-        }
-
-        .login-back-pill:hover {
-            background: rgba(255, 255, 255, 0.2);
-            color: #FFFFFF;
-        }
-
         .login-main {
             position: relative;
             z-index: 2;
             flex: 1;
             display: flex;
             align-items: center;
-            padding: 1.5rem 0 2.5rem;
+            padding: 2.25rem 0 2.5rem;
         }
 
         .login-grid {
@@ -400,6 +374,30 @@
             color: #043C26;
         }
 
+        .btn-login-back {
+            width: 100%;
+            min-height: 40px;
+            margin-top: 0.6rem;
+            border-radius: 10px;
+            border: 1px solid #DCE6E0;
+            background: #F6FAF7;
+            color: #3D5549;
+            font-size: 0.83rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.42rem;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+
+        .btn-login-back:hover {
+            background: #EAF6EE;
+            border-color: #B4D7C4;
+            color: #097A4A;
+        }
+
         .login-card-footer {
             margin-top: 1.2rem;
             padding-top: 0.95rem;
@@ -453,15 +451,6 @@
         <circle cx="540" cy="640" r="2.5" fill="#FDE047" fill-opacity="0.25"/>
         <circle cx="1340" cy="240" r="3.5" fill="#A7F3D0" fill-opacity="0.22"/>
     </svg>
-</div>
-
-<div class="login-top-back">
-    <div class="container d-flex justify-content-end">
-        <a href="{{ route('beranda') }}" class="login-back-pill">
-            <i class="bi bi-arrow-left" aria-hidden="true"></i>
-            <span>Kembali ke Beranda</span>
-        </a>
-    </div>
 </div>
 
 <main class="login-main">
@@ -722,6 +711,11 @@
 
                         <a href="{{ route('pendaftaran') }}" class="btn-login-register">
                             <span>+ Daftar calon siswa baru</span>
+                        </a>
+
+                        <a href="{{ route('beranda') }}" class="btn-login-back">
+                            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                            <span>Kembali ke Beranda</span>
                         </a>
                     </form>
 

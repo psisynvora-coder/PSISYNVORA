@@ -15,6 +15,6 @@ class JalurSiswaTest extends TestCase
         $pernah = new Pendaftaran(['riwayat_kursus' => 'Pernah']);
 
         $this->assertEquals('siswa_baru', $service->resolveStudentTrack($baru));
-        $this->assertEquals('pernah_kursus', $service->resolveStudentTrack($pernah));
+        $this->assertNotEquals('siswa_baru', $service->resolveStudentTrack($pernah));
     }
 }

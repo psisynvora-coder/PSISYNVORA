@@ -49,6 +49,7 @@ class AdminDataCalonSiswaRedesignTest extends TestCase
         $this->kelas = Kelas::create([
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMP',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 5,

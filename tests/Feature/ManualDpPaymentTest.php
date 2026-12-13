@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\Level;
+use App\Models\PembayaranTransaksi;
 use App\Models\Pendaftaran;
 use App\Models\Siswa;
 use App\Models\User;
@@ -50,11 +51,12 @@ class ManualDpPaymentTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
         $this->kelasEl1 = Kelas::create([
             'level_id' => $levelEl1->id,
             'jadwal_id' => $this->jadwal1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 4,
             'periode_mulai' => now()->subWeeks(2)->toDateString(),
@@ -129,7 +131,7 @@ class ManualDpPaymentTest extends TestCase
         $pendaftaran->refresh();
         $this->assertSame('Tunai', $pendaftaran->metode_pembayaran);
         $this->assertSame(270000, $pendaftaran->nominal_dp);
-        $this->assertSame('Menunggu Verifikasi', $pendaftaran->status_pembayaran);
+        $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, $pendaftaran->status_pembayaran);
         Storage::disk('local')->assertExists($pendaftaran->bukti_pembayaran);
 
         // Duplicate upload blocked while waiting verification
@@ -140,12 +142,13 @@ class ManualDpPaymentTest extends TestCase
         ])->assertSessionHasErrors('pembayaran');
 
         // TC-029: Guest redirected to login; owner student and Admin can view proof; other student gets 403
+        $tx = PembayaranTransaksi::where('pendaftaran_id', $pendaftaran->id)->latest('id')->firstOrFail();
         auth()->logout();
         $this->get('/siswa/pembayaran/bukti')->assertRedirect('/login');
-        $this->get('/admin/verifikasi-pembayaran/' . $pendaftaran->id . '/bukti')->assertRedirect('/login');
+        $this->get(route('admin.verifikasi-pembayaran.transaksi.bukti', $tx->id))->assertRedirect('/login');
         $this->actingAs($student)->get('/siswa/pembayaran/bukti')->assertOk();
-        $this->actingAs($this->admin)->get('/admin/verifikasi-pembayaran/' . $pendaftaran->id . '/bukti')->assertOk();
-        $this->actingAs($otherStudent)->get('/admin/verifikasi-pembayaran/' . $pendaftaran->id . '/bukti')->assertForbidden();
+        $this->actingAs($this->admin)->get(route('admin.verifikasi-pembayaran.transaksi.bukti', $tx->id))->assertOk();
+        $this->actingAs($otherStudent)->get(route('admin.verifikasi-pembayaran.transaksi.bukti', $tx->id))->assertForbidden();
     }
 
     public function test_2_tunai_upload_and_3_admin_approves_enrolls_waiting_list(): void
@@ -175,7 +178,9 @@ class ManualDpPaymentTest extends TestCase
 
         $this->actingAs($student)->get('/siswa/posisi-antrean')
             ->assertOk()
-            ->assertSee('1 dari 1');
+            ->assertSee('Posisi Antrean Saya')
+            ->assertSee('#1')
+            ->assertSee('dari 1');
     }
 
     public function test_4_and_5_admin_requests_revision_and_student_reuploads(): void
@@ -221,7 +226,7 @@ class ManualDpPaymentTest extends TestCase
         ])->assertRedirect('/siswa/pembayaran');
 
         $pendaftaran->refresh();
-        $this->assertSame('Menunggu Verifikasi', $pendaftaran->status_pembayaran);
+        $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, $pendaftaran->status_pembayaran);
     }
 
     public function test_6_owner_not_yet_assigned_blocks_payment_upload(): void
@@ -230,7 +235,8 @@ class ManualDpPaymentTest extends TestCase
 
         $this->actingAs($student)->get('/siswa/pembayaran')
             ->assertOk()
-            ->assertSee('Pembayaran DP Belum Tersedia');
+            ->assertSee('Pembayaran Belum Tersedia')
+            ->assertSee('Menunggu Keputusan Owner');
 
         $file = UploadedFile::fake()->create('dp.jpg', 100, 'image/jpeg');
         $this->actingAs($student)->post('/siswa/pembayaran', [
@@ -264,18 +270,18 @@ class ManualDpPaymentTest extends TestCase
             'keputusan' => 'valid',
         ])->assertSessionHasErrors('verifikasi');
 
-        // Check Admin table renders exact states including legacy Transfer
+        // Check Admin table renders exact states including legacy Transfer & pre-upload states
         $this->actingAs($this->admin)->get('/admin/verifikasi-pembayaran')
             ->assertOk()
             ->assertSee('Siswa Belum Pilih Metode')
             ->assertSee('Belum Dipilih')
-            ->assertSee('Belum Diunggah')
             ->assertSee('Menunggu Pembayaran')
-            ->assertSee('Tidak tersedia')
+            ->assertDontSee(route('admin.verifikasi-pembayaran.bukti', $pNoMethod->id))
             ->assertSee('Siswa Legacy Transfer')
             ->assertSee('Transfer')
             ->assertSee('Siswa Pilih Tunai')
-            ->assertSee('Menunggu Bukti Pembayaran');
+            ->assertSee('Tunai');
+        $this->assertSame('Menunggu Bukti Pembayaran', $pCashOnly->fresh()->status_pembayaran);
 
         // Legacy Transfer record can still be verified by Admin
         $this->actingAs($this->admin)->post('/admin/verifikasi-pembayaran/' . $pLegacyTf->id, [

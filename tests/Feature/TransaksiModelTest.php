@@ -16,7 +16,7 @@ class TransaksiModelTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testObjekTransaksi()
+    public function testFormatKodeTransaksi()
     {
         $level = Level::create(['jenis_kelas' => 'Elementary', 'nama_level' => 'Level 1']);
         $jadwal = Jadwal::create([
@@ -27,15 +27,15 @@ class TransaksiModelTest extends TestCase
         ]);
         $user = User::create([
             'name' => 'Siswa Transaksi',
-            'username' => 'siswa_tx',
-            'email' => 'siswa_tx@iec.test',
+            'username' => 'siswa_tx_kode',
+            'email' => 'siswa_tx_kode@iec.test',
             'status' => 'aktif',
             'password' => Hash::make('Password@123'),
         ]);
         $siswa = Siswa::create([
             'user_id' => $user->id,
             'nama' => 'Siswa Transaksi',
-            'no_whatsapp' => '081200000006',
+            'no_whatsapp' => '081200000016',
             'jenjang_pendidikan' => 'SMP',
             'riwayat_kursus' => 'Belum pernah',
             'tgl_daftar' => now()->toDateString(),
@@ -58,7 +58,9 @@ class TransaksiModelTest extends TestCase
             'status' => PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN,
         ]);
 
-        $this->assertInstanceOf(PembayaranTransaksi::class, $tx);
-        $this->assertInstanceOf(Pendaftaran::class, $tx->pendaftaran);
+        $kode = $tx->formattedCode();
+
+        $this->assertStringStartsWith('TX-', $kode);
+        $this->assertStringEndsWith((string) $tx->id, $kode);
     }
 }

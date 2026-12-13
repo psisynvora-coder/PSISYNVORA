@@ -20,6 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -39,6 +40,11 @@ class OpsiABCPenawaranJadwalTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.fonnte.com/*' => Http::response(['status' => true, 'id' => ['fnt-opsiabc-fake']], 200),
+        ]);
 
         Storage::fake('local');
         Storage::fake('public');
@@ -84,20 +90,21 @@ class OpsiABCPenawaranJadwalTest extends TestCase
             'hari' => 'Selasa / Kamis / Sabtu',
             'jam_mulai' => '19:00:00',
             'jam_selesai' => '20:30:00',
-            'deskripsi' => 'Selasa / Kamis / Sabtu (19.00–20.30 WITA)',
+            'deskripsi' => 'Selasa / Kamis / Sabtu (19.00â€“20.30 WITA)',
         ]);
 
         $this->jdwAltOwner = Jadwal::create([
             'hari' => 'Senin / Rabu / Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Senin / Rabu / Jumat (15.00–16.30 WITA)',
+            'deskripsi' => 'Senin / Rabu / Jumat (15.00â€“16.30 WITA)',
         ]);
 
         // Kelas aktif alternatif valid (< 13 siswa & berjalan < 2 bulan)
         $this->kelasAltOwner = Kelas::create([
             'level_id' => $this->lvlInter1->id,
             'jadwal_id' => $this->jdwAltOwner->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 6,
@@ -302,8 +309,11 @@ class OpsiABCPenawaranJadwalTest extends TestCase
      */
     public function test_scenario_3_student_cancels_via_option_c_and_option_a_hidden_when_no_alternatives(): void
     {
-        // Conversation Level 1 tidak punya kelas alternatif aktif -> Opsi A wajib disembunyikan
-        [$userNoAlt] = $this->createPriorStudentWithOwnerPlacement('no_alt_user', 'Citra Tanpa Alternatif', $this->lvlConv1);
+        // Conversation Level 1 tidak punya kelas alternatif aktif -> Owner kirim pemberitahuan (Opsi B / C), Opsi A wajib disembunyikan
+        [$userNoAlt, , $pNoAlt] = $this->createPriorStudentWithOwnerPlacement('no_alt_user', 'Citra Tanpa Alternatif', $this->lvlConv1);
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $pNoAlt->id), [
+            'mode' => 'kirim_tidak_tersedia',
+        ])->assertSessionHas('success');
 
         $this->actingAs($userNoAlt)->get(route('siswa.penawaran-jadwal'))
             ->assertOk()
@@ -350,6 +360,9 @@ class OpsiABCPenawaranJadwalTest extends TestCase
         $students = [];
         for ($i = 1; $i <= 6; $i++) {
             [$u, $s, $p] = $this->createPriorStudentWithOwnerPlacement('optb_flow_' . $i, 'Siswa OpsiB ' . $i, $this->lvlConv1, 10 - $i);
+            $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $p->id), [
+                'mode' => 'kirim_tidak_tersedia',
+            ])->assertSessionHas('success');
             $this->actingAs($u)->post(route('siswa.penawaran-jadwal.pilih'), [
                 'aksi_jadwal' => 'tunggu_kelas',
             ])->assertRedirect(route('siswa.penawaran-jadwal'));

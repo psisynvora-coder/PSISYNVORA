@@ -11,6 +11,7 @@ use App\Models\TesPenempatan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -27,6 +28,11 @@ class OwnerTesPenempatanSiswaTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.fonnte.com/*' => Http::response(['status' => true, 'id' => ['fnt-owner-tp-fake']], 200),
+        ]);
 
         Role::firstOrCreate(['name' => 'Owner']);
         Role::firstOrCreate(['name' => 'Admin']);
@@ -56,7 +62,7 @@ class OwnerTesPenempatanSiswaTest extends TestCase
             'hari' => 'Senin / Rabu / Jumat',
             'jam_mulai' => '16:30',
             'jam_selesai' => '18:00',
-            'deskripsi' => 'Senin / Rabu / Jumat (16.30 – 18.00 WITA)',
+            'deskripsi' => 'Senin / Rabu / Jumat (16.30 â€“ 18.00 WITA)',
         ]);
     }
 
@@ -99,9 +105,10 @@ class OwnerTesPenempatanSiswaTest extends TestCase
     public function test_only_prior_course_students_appear_and_owner_explicit_decision_syncs_to_siswa_and_admin(): void
     {
         // Kelas aktif untuk Intermediate Level 2 pada jadwal pilihan awal siswa
-        Kelas::create([
+        $kelasAwal = Kelas::create([
             'level_id' => $this->lvlInter2->id,
             'jadwal_id' => $this->jdw1->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 4,
@@ -128,11 +135,19 @@ class OwnerTesPenempatanSiswaTest extends TestCase
             'jenis_kelas' => 'Intermediate',
             'nama_level' => 'Level 2',
         ])->assertForbidden();
+        $this->actingAs($this->admin)->post(route('owner.tes-penempatan.kirim-penawaran', $pPernah->id), [
+            'mode' => 'kirim_kelas',
+            'kelas_id' => $kelasAwal->id,
+        ])->assertForbidden();
 
         // 2. Owner membuka menu Tes & Penempatan Siswa -> hanya siswa Pernah yang tampil + nilai tes 82 terlihat
         $this->actingAs($this->owner)->get(route('owner.tes-penempatan'))
             ->assertOk()
             ->assertSee('Tes &amp; Penempatan Siswa', false)
+            ->assertSee('Belum Dievaluasi')
+            ->assertSee('Sudah Dievaluasi')
+            ->assertSee('Menunggu Konfirmasi')
+            ->assertSee('Selesai Penawaran')
             ->assertSee('Alya Pernah Kursus')
             ->assertSee('82')
             ->assertDontSee('Budi Belum Pernah');
@@ -144,6 +159,7 @@ class OwnerTesPenempatanSiswaTest extends TestCase
         ])->assertSessionHasErrors('tes');
 
         // 4. Owner menentukan langsung Kategori = Intermediate & Level = Level 2 (tanpa rumus otomatis!)
+        // Status menjadi Menunggu Penawaran Jadwal dulu (TIDAK langsung melompat ke Menunggu Pembayaran DP!)
         $this->actingAs($this->owner)->post(route('owner.tes-penempatan.simpan', $pPernah->id), [
             'jenis_kelas' => 'Intermediate',
             'nama_level' => 'Level 2',
@@ -155,23 +171,157 @@ class OwnerTesPenempatanSiswaTest extends TestCase
         $freshTes = TesPenempatan::where('pendaftaran_id', $pPernah->id)->firstOrFail();
 
         $this->assertSame($this->lvlInter2->id, (int) $freshP->level_id);
-        $this->assertTrue((bool) $freshP->penempatan_oleh_owner);
-        $this->assertSame(Pendaftaran::STATUS_ALUR_MENUNGGU_DP, $freshP->status_alur);
+        $this->assertFalse((bool) $freshP->penempatan_oleh_owner);
+        $this->assertSame('Menunggu Penawaran Jadwal', $freshP->status);
+        $this->assertSame(Pendaftaran::STATUS_ALUR_MENUNGGU_PENENTUAN_OWNER, $freshP->status_alur);
         $this->assertEquals(82.0, (float) $freshTes->total_nilai);
         $this->assertSame($this->lvlInter2->id, (int) $freshTes->level_id);
+        $this->assertSame(TesPenempatan::KEPUTUSAN_MENUNGGU_PENAWARAN, $freshTes->keputusan_siswa);
 
-        // 5. Hasil penempatan langsung tampil di halaman Siswa
+        // Sebelum penawaran dikirim: Siswa melihat Menunggu Penawaran Jadwal (bukan Menunggu Pembayaran DP)
+        $this->actingAs($uPernah)->get(route('siswa.dashboard'))
+            ->assertOk()
+            ->assertSee('Intermediate')
+            ->assertSee('Level 2')
+            ->assertSee('Menunggu Penawaran Jadwal')
+            ->assertDontSee('Bayar DP Sekarang');
+
+        // Status penempatan Owner langsung terpantau read-only di Admin
+        $this->actingAs($this->admin)->get(route('admin.calon-siswa'))
+            ->assertOk()
+            ->assertSee('Alya Pernah Kursus')
+            ->assertSee('Intermediate')
+            ->assertSee('Level 2')
+            ->assertSee('Sudah dites oleh Owner');
+
+        // 5. Karena jadwal awal tersedia, Owner mengirim penawaran konfirmasi jadwal -> status menjadi Menunggu Konfirmasi Siswa
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $pPernah->id), [
+            'mode' => 'kirim_kelas',
+            'kelas_id' => $kelasAwal->id,
+        ])->assertRedirect(route('owner.tes-penempatan', ['pendaftaran_id' => $pPernah->id]))
+            ->assertSessionHas('success');
+
+        $freshP->refresh();
+        $this->assertSame('Menunggu Konfirmasi Siswa', $freshP->status);
+        $this->assertSame(Pendaftaran::STATUS_ALUR_PENAWARAN_DIKIRIM, $freshP->status_alur);
+
+        // 6. Siswa mengonfirmasi penawaran jadwal yang tersedia -> BARU status berubah menjadi Menunggu Pembayaran DP
+        $this->actingAs($uPernah)->post(route('siswa.penawaran-jadwal.pilih'), [
+            'aksi_jadwal' => 'pilih_kelas',
+            'kelas_id' => $kelasAwal->id,
+        ])->assertRedirect(route('siswa.pembayaran'))->assertSessionHas('success');
+
+        $freshP->refresh();
+        $this->assertTrue((bool) $freshP->penempatan_oleh_owner);
+        $this->assertSame($kelasAwal->id, (int) $freshP->kelas_id);
+        $this->assertSame(Pendaftaran::STATUS_ALUR_MENUNGGU_DP, $freshP->status_alur);
+        $this->assertSame('Menunggu Pembayaran DP', $freshP->status);
+
         $this->actingAs($uPernah)->get(route('siswa.dashboard'))
             ->assertOk()
             ->assertSee('Intermediate')
             ->assertSee('Level 2')
             ->assertSee('Menunggu Pembayaran');
+    }
 
-        // 6. Status penempatan langsung terpantau di halaman Admin (read-only)
-        $this->actingAs($this->admin)->get(route('admin.calon-siswa'))
+    public function test_unavailable_initial_schedule_waits_for_owner_offer_then_opsi_a_manual_verify_and_saw_preserve_owner_level(): void
+    {
+        $jdwAlt = Jadwal::create([
+            'hari' => 'Selasa / Kamis / Sabtu',
+            'jam_mulai' => '16:30:00',
+            'jam_selesai' => '18:00:00',
+            'deskripsi' => 'Selasa / Kamis / Sabtu 16.30â€“18.00',
+        ]);
+
+        // Jadwal awal ($this->jdw1) untuk Intermediate Level 2 BELUM DIBUKA; hanya ada kelas alternatif ($jdwAlt)
+        $kelasAlt = Kelas::create([
+            'level_id' => $this->lvlInter2->id,
+            'jadwal_id' => $jdwAlt->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
+            'nama_guru' => 'Mr. Arman',
+            'kuota' => 13,
+            'jumlah_siswa' => 3,
+            'periode_mulai' => now()->subDays(10)->toDateString(),
+            'status_periode' => 'Berjalan',
+            'status' => 'Dibuka',
+        ]);
+
+        [$uPernah, , $pPernah] = $this->createCandidate('siswa_pernah_alt', 'Rani Alternatif', 'Pernah kursus');
+
+        // 1. Owner mengevaluasi -> kategori & level tersimpan, status Menunggu Penawaran Jadwal (belum ada penawaran)
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.simpan', $pPernah->id), [
+            'jenis_kelas' => 'Intermediate',
+            'nama_level' => 'Level 2',
+            'total_nilai' => 86.5,
+            'catatan_owner' => 'Speaking baik, lanjut Intermediate Level 2.',
+        ])->assertRedirect(route('owner.tes-penempatan'))->assertSessionHas('success');
+
+        $pPernah->refresh();
+        $tes = TesPenempatan::where('pendaftaran_id', $pPernah->id)->firstOrFail();
+        $this->assertSame('Menunggu Penawaran Jadwal', $pPernah->status);
+        $this->assertSame($this->jdw1->id, (int) $tes->jadwal_awal_id);
+        $this->assertSame(TesPenempatan::KEPUTUSAN_MENUNGGU_PENAWARAN, $tes->keputusan_siswa);
+
+        // Halaman Riwayat Evaluasi Owner tampil lengkap + filter nama berfungsi
+        $this->actingAs($this->owner)->get(route('owner.tes-penempatan', ['q' => 'Rani Alternatif', 'tab' => 'riwayat']))
             ->assertOk()
-            ->assertSee('Alya Pernah Kursus')
-            ->assertSee('Intermediate')
-            ->assertSee('Level 2');
+            ->assertSee('Riwayat Evaluasi Siswa Pernah Kursus')
+            ->assertSee('Rani Alternatif')
+            ->assertSee('86.50')
+            ->assertSee('Intermediate Level 2')
+            ->assertSee('Menunggu Penawaran Jadwal');
+
+        // 2. Owner mengirim penawaran jadwal alternatif -> status menjadi Menunggu Konfirmasi Siswa
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.kirim-penawaran', $pPernah->id), [
+            'mode' => 'kirim_kelas',
+            'kelas_id' => $kelasAlt->id,
+        ])->assertRedirect(route('owner.tes-penempatan', ['pendaftaran_id' => $pPernah->id]))
+            ->assertSessionHas('success');
+
+        $pPernah->refresh();
+        $this->assertSame('Menunggu Konfirmasi Siswa', $pPernah->status);
+        $this->assertSame($this->jdw1->id, (int) $pPernah->jadwal_id);
+
+        // 3. Siswa memilih Opsi A -> masuk Menunggu Pembayaran DP; jadwal awal tetap tersimpan terpisah
+        $this->actingAs($uPernah)->post(route('siswa.penawaran-jadwal.pilih'), [
+            'aksi_jadwal' => 'pilih_kelas',
+            'kelas_id' => $kelasAlt->id,
+        ])->assertRedirect(route('siswa.pembayaran'))->assertSessionHas('success');
+
+        $pPernah->refresh();
+        $tes->refresh();
+        $this->assertSame(Pendaftaran::STATUS_ALUR_MENUNGGU_DP, $pPernah->status_alur);
+        $this->assertSame($this->jdw1->id, (int) $tes->jadwal_awal_id);
+        $this->assertSame($jdwAlt->id, (int) $tes->jadwal_akhir_id);
+
+        // 4. Pembayaran tunai dicatat & diverifikasi manual oleh Admin -> masuk Waiting List jalur Pernah Kursus -> SAW tidak mengubah level Owner
+        $this->actingAs($this->admin)->post(route('admin.verifikasi-pembayaran.tunai', $pPernah->id), [
+            'jenis_pembayaran' => 'DP',
+            'nominal' => 275000,
+            'tanggal_bayar' => now()->toDateString(),
+            'petugas_penerima' => 'Admin IEC',
+            'nomor_kuitansi' => 'KW-TES-001',
+            'konfirmasi_tunai_diterima' => '1',
+        ])->assertSessionHas('success');
+
+        $pPernah->refresh();
+        $wl = \App\Models\WaitingList::where('pendaftaran_id', $pPernah->id)->firstOrFail();
+        $this->assertSame(Pendaftaran::STATUS_ALUR_WAITING_LIST, $pPernah->status_alur);
+        $this->assertSame($this->lvlInter2->id, (int) $pPernah->level_id);
+        $this->assertSame($kelasAlt->id, (int) $wl->kelas_id);
+
+        \App\Models\KriteriaSaw::firstOrCreate(['kode' => 'C1'], ['nama_kriteria' => 'Lama Menunggu', 'bobot' => 0.40, 'jenis' => 'benefit']);
+        \App\Models\KriteriaSaw::firstOrCreate(['kode' => 'C2'], ['nama_kriteria' => 'Kecocokan Jadwal', 'bobot' => 0.35, 'jenis' => 'benefit']);
+        \App\Models\KriteriaSaw::firstOrCreate(['kode' => 'C3'], ['nama_kriteria' => 'Ketersediaan Guru', 'bobot' => 0.25, 'jenis' => 'benefit']);
+
+        $this->actingAs($this->admin)->post(route('admin.proses-saw.hitung'), [
+            'kelas_id' => $kelasAlt->id,
+        ])->assertSessionHas('success');
+
+        $pPernah->refresh();
+        $wl->refresh();
+        $this->assertSame($this->lvlInter2->id, (int) $pPernah->level_id);
+        $this->assertNotNull($wl->skor_saw);
+        $this->assertSame(1, (int) $wl->ranking);
     }
 }

@@ -112,6 +112,15 @@ class Pendaftaran extends Model
         return $this;
     }
 
+    /**
+     * Mengembalikan kelompok jenjang pendidikan untuk pencocokan kelas (SMA & SMK -> SMA/SMK)
+     * tanpa mengubah nilai asli kolom jenjang_pendidikan pada tabel pendaftarans.
+     */
+    public function resolveJenjangGroup(): ?string
+    {
+        return Kelas::normalizeJenjangGroup($this->jenjang_pendidikan);
+    }
+
     public function siswa()
     {
         return $this->belongsTo(Siswa::class);
@@ -145,6 +154,11 @@ class Pendaftaran extends Model
     public function waitingList()
     {
         return $this->hasOne(WaitingList::class);
+    }
+
+    public function tesPenempatan()
+    {
+        return $this->hasOne(TesPenempatan::class);
     }
 
     public function penawaranJadwals()

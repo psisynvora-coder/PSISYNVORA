@@ -542,6 +542,7 @@
             @php
                 $namaSiswaTampil = $pendaftaran->siswa ? $pendaftaran->siswa->nama : (Auth::user()->name ?? '-');
                 $jenjangTampil = $pendaftaran->jenjang_pendidikan ?: ($pendaftaran->siswa?->jenjang_pendidikan ?: '-');
+                $jenjangGroupTampil = \App\Models\Kelas::normalizeJenjangGroup($jenjangTampil !== '-' ? $jenjangTampil : null);
                 $riwayatTampil = $pendaftaran->riwayat_kursus ?: ($pendaftaran->siswa?->riwayat_kursus ?: '-');
                 $kategoriTampil = $resolvedLevel ? $resolvedLevel->jenis_kelas : ($jenisKelas !== 'Belum ditentukan' ? $jenisKelas : 'Menunggu Penentuan');
                 $levelTampil = $resolvedLevel ? $resolvedLevel->nama_level : ($levelKelas !== 'Belum ditentukan' ? $levelKelas : 'Menunggu Penentuan');
@@ -567,6 +568,9 @@
                 } elseif (!empty($isWaitingOpenClass)) {
                     $statusHeaderText = 'Menunggu Pembukaan Kelas';
                     $statusHeaderTone = 'yellow';
+                } elseif (!empty($isWaitingOfferFromOwner)) {
+                    $statusHeaderText = 'Menunggu Penawaran Jadwal';
+                    $statusHeaderTone = 'blue';
                 } elseif (!empty($isInitialScheduleAvailable)) {
                     $statusHeaderText = 'Jadwal Tersedia';
                     $statusHeaderTone = 'green';
@@ -599,7 +603,12 @@
                     </div>
                     <div class="pj-info-cell">
                         <div class="pj-info-label">Jenjang Pendidikan</div>
-                        <div class="pj-info-val">{{ $jenjangTampil }}</div>
+                        <div class="pj-info-val">
+                            {{ $jenjangTampil }}
+                            @if($jenjangGroupTampil && $jenjangGroupTampil !== $jenjangTampil)
+                                <span class="text-iec-muted fw-normal small">(Kelompok {{ $jenjangGroupTampil }})</span>
+                            @endif
+                        </div>
                     </div>
                     <div class="pj-info-cell">
                         <div class="pj-info-label">Riwayat Kursus</div>
@@ -777,8 +786,8 @@
                         <div class="pj-schedule-box">
                             <div class="pj-schedule-box-icon" aria-hidden="true"><i class="bi bi-mortarboard"></i></div>
                             <div>
-                                <div class="pj-info-label">Jenis Kelas</div>
-                                <div class="pj-info-val">{{ $kelasTersedia->level?->jenis_kelas ?? $kategoriTampil }}</div>
+                                <div class="pj-info-label">Jenis Kelas &amp; Kelompok</div>
+                                <div class="pj-info-val">{{ $kelasTersedia->displayGroupName() }}</div>
                             </div>
                         </div>
                         <div class="pj-schedule-box">
@@ -897,7 +906,7 @@
                                                 @endif
                                             </div>
                                             <div class="pj-alt-meta">
-                                                <span><i class="bi bi-mortarboard me-1" aria-hidden="true"></i>{{ $avail->level?->jenis_kelas ?? $resolvedLevel->jenis_kelas }} {{ $avail->level?->nama_level ?? $resolvedLevel->nama_level }}</span>
+                                                <span><i class="bi bi-mortarboard me-1" aria-hidden="true"></i>{{ $avail->displayGroupName() }}</span>
                                                 @if($sesiAlt)
                                                     <span><i class="bi bi-calendar-week me-1" aria-hidden="true"></i>{{ $sesiAlt }}</span>
                                                 @endif
@@ -1008,7 +1017,7 @@
                                     <label class="pj-alt-option">
                                         <input type="radio" name="kelas_id" value="{{ $avail->id }}" {{ $loop->first ? 'checked' : '' }} required>
                                         <div class="flex-grow-1 min-w-0">
-                                            <div class="fw-bold text-dark">{{ $avail->jadwal->deskripsi }}</div>
+                                            <div class="fw-bold text-dark">{{ $avail->displayGroupName() }} &mdash; {{ $avail->jadwal->deskripsi }}</div>
                                             <div class="pj-alt-meta">
                                                 <span class="badge bg-success-subtle text-success fw-semibold">Tersedia</span>
                                             </div>
@@ -1227,6 +1236,20 @@
                     </div>
                 </section>
 
+            @elseif(!empty($isWaitingOfferFromOwner))
+                <!-- Status: Sudah Dievaluasi Owner, Menunggu Penawaran Jadwal Dikirim -->
+                <section class="pj-card" style="border-left: 5px solid #2563EB; background: #F8FAFF;" aria-label="Menunggu Penawaran Jadwal Owner">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                        <span class="badge rounded-pill text-bg-primary px-3 py-1 fw-bold">Menunggu Penawaran Jadwal</span>
+                    </div>
+                    <h2 class="pj-hero-title">Hasil tes sudah dievaluasi — menunggu penawaran jadwal dari Owner</h2>
+                    <p class="pj-hero-desc mb-0">
+                        Owner IEC telah menetapkan kategori dan level Anda pada <strong>{{ $kategoriTampil }} {{ $levelTampil }}</strong>.
+                        Jadwal pilihan awal Anda (<strong>{{ $jadwalAwalTampil }}</strong>) saat ini berstatus <strong>{{ $statusJadwalAwal }}</strong>.
+                        Mohon tunggu hingga Owner mengirimkan penawaran jadwal resmi agar Anda dapat melakukan konfirmasi keikutsertaan atau memilih opsi lanjutan.
+                    </p>
+                </section>
+
             @else
                 <!-- Status: Siswa Pernah Kursus yang Masih Menunggu Tes & Keputusan Owner -->
                 <div class="pj-next-strip">
@@ -1276,10 +1299,11 @@
 
                 @if($latestOffer->status_penawaran === 'Menunggu Respons Siswa')
                     @php
-                        $handledByUnifiedOptions = !empty($canSelfSelectSchedule)
+                        $handledByUnifiedOptions = (!empty($canSelfSelectSchedule)
                             && empty($isInitialScheduleAvailable)
                             && !empty($alternativeClassesForLevel)
-                            && $alternativeClassesForLevel->contains('id', $latestOffer->kelas_id);
+                            && $alternativeClassesForLevel->contains('id', $latestOffer->kelas_id))
+                            || (!empty($isInitialScheduleAvailable) && !empty($matchedInitialClass) && (int) $matchedInitialClass->id === (int) $latestOffer->kelas_id);
                     @endphp
                     @if($handledByUnifiedOptions)
                         <div class="pj-next-strip mb-0">

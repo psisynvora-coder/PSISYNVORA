@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Jadwal;
 use App\Models\Kelas;
 use App\Models\Level;
+use App\Models\PembayaranTransaksi;
 use App\Models\Pendaftaran;
 use App\Models\QrisSetting;
 use App\Models\Siswa;
@@ -75,11 +76,12 @@ class ManualQrisPaymentTest extends TestCase
             'hari' => 'Senin/Rabu/Jumat',
             'jam_mulai' => '15:00:00',
             'jam_selesai' => '16:30:00',
-            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+            'deskripsi' => 'Sen/Rab/Jum 15.00â€“16.30',
         ]);
         $this->kelasEl1 = Kelas::create([
             'level_id' => $lvl->id,
             'jadwal_id' => $jdw->id,
+            'jenjang_pendidikan' => 'SMA/SMK',
             'kuota' => 13,
             'jumlah_siswa' => 4,
             'periode_mulai' => now()->subWeeks(1)->toDateString(),
@@ -113,24 +115,31 @@ class ManualQrisPaymentTest extends TestCase
 
     public function test_all_twelve_manual_qris_payment_and_management_scenarios(): void
     {
-        // 1. QRIS belum diunggah -> Student sees unavailable message; Admin sees Belum Tersedia
-        $this->actingAs($this->admin)->get('/admin/pengaturan-qris')
+        // 1. QRIS belum diunggah -> Student sees unavailable message; Owner sees QRIS Belum Tersedia
+        $this->actingAs($this->owner)->get(route('owner.pengaturan-qris'))
             ->assertOk()
-            ->assertSee('Belum Tersedia');
+            ->assertSee('QRIS Belum Tersedia');
 
         $this->actingAs($this->student)->get('/siswa/pembayaran')
             ->assertOk()
-            ->assertSee('QRIS belum tersedia. Silakan hubungi Admin untuk informasi pembayaran.');
+            ->assertSee('QRIS belum tersedia.')
+            ->assertSee('Bayar Tunai');
 
-        // RBAC: Siswa & Owner cannot manage QRIS settings
-        $this->actingAs($this->student)->get('/admin/pengaturan-qris')->assertForbidden();
-        $this->actingAs($this->owner)->get('/admin/pengaturan-qris')->assertForbidden();
+        // RBAC: Pengelolaan QRIS eksklusif Owner; Siswa mendapat 403, Admin mendapat redirect/403
+        $this->actingAs($this->student)->get(route('owner.pengaturan-qris'))->assertForbidden();
+        $this->actingAs($this->admin)->get(route('admin.pengaturan-qris'))
+            ->assertRedirect(route('admin.dashboard'))
+            ->assertSessionHasErrors('akses');
+        $this->actingAs($this->admin)->post(route('admin.pengaturan-qris.upload'))->assertForbidden();
+        $this->actingAs($this->admin)->post(route('owner.pengaturan-qris.upload'))->assertForbidden();
 
-        // 2 & 3. Admin uploads official QRIS photo -> stored in Laravel Storage & displayed proportionally
+        // 2 & 3. Owner uploads official QRIS photo -> stored in Laravel Storage & displayed
         $qrisFile1 = UploadedFile::fake()->create('qris-iec-1.jpg', 200, 'image/jpeg');
-        $this->actingAs($this->admin)->post('/admin/pengaturan-qris', [
-            'qris_image' => $qrisFile1,
-        ])->assertRedirect('/admin/pengaturan-qris');
+        $this->actingAs($this->owner)
+            ->from(route('owner.pengaturan-qris'))
+            ->post(route('owner.pengaturan-qris.upload'), [
+                'qris_image' => $qrisFile1,
+            ])->assertRedirect(route('owner.pengaturan-qris'));
 
         $setting = QrisSetting::current();
         $this->assertNotNull($setting);
@@ -138,14 +147,15 @@ class ManualQrisPaymentTest extends TestCase
         $oldPath = $setting->image_path;
         Storage::disk('public')->assertExists($oldPath);
 
-        // 4. Student can view QRIS image & proportional object-fit: contain
+        // 4. Student can view QRIS image & proportional object-fit: contain CSS
         $this->actingAs($this->student)->get('/siswa/pembayaran')
             ->assertOk()
             ->assertSee('object-fit: contain')
-            ->assertSee('Silakan pindai QRIS resmi International English Course');
+            ->assertSee('QRIS Resmi International English Course (IEC)')
+            ->assertSee(route('qris.gambar'), false);
         $this->actingAs($this->student)->get('/qris/gambar')->assertOk();
 
-        // 5 & 12. Student uploads QRIS payment proof -> Menunggu Verifikasi, NOT in waiting list yet
+        // 5 & 12. Student uploads QRIS payment proof -> Menunggu Pemeriksaan Admin, NOT in waiting list yet
         $proof1 = UploadedFile::fake()->create('bukti-qris-1.png', 120, 'image/png');
         $this->actingAs($this->student)->post('/siswa/pembayaran', [
             'metode_pembayaran' => 'QRIS',
@@ -154,11 +164,12 @@ class ManualQrisPaymentTest extends TestCase
 
         $this->pendaftaran->refresh();
         $this->assertSame('QRIS', $this->pendaftaran->metode_pembayaran);
-        $this->assertSame('Menunggu Verifikasi', $this->pendaftaran->status_pembayaran);
+        $this->assertSame(PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, $this->pendaftaran->status_pembayaran);
         $this->assertNull(WaitingList::where('pendaftaran_id', $this->pendaftaran->id)->first());
 
         // 6. Admin can view uploaded proof
-        $this->actingAs($this->admin)->get('/admin/verifikasi-pembayaran/' . $this->pendaftaran->id . '/bukti')->assertOk();
+        $txQris1 = PembayaranTransaksi::where('pendaftaran_id', $this->pendaftaran->id)->latest('id')->firstOrFail();
+        $this->actingAs($this->admin)->get(route('admin.verifikasi-pembayaran.transaksi.bukti', $txQris1->id))->assertOk();
 
         // 8. Admin rejects payment proof -> student sees reason & still NOT in waiting list
         $this->actingAs($this->admin)->post('/admin/verifikasi-pembayaran/' . $this->pendaftaran->id, [
@@ -185,20 +196,24 @@ class ManualQrisPaymentTest extends TestCase
         $this->assertSame('Terverifikasi', $this->pendaftaran->fresh()->status_pembayaran);
         $this->assertSame(1, WaitingList::where('pendaftaran_id', $this->pendaftaran->id)->count());
 
-        // 10. Admin replaces QRIS image -> old image deleted safely, new image stored
+        // 10. Owner replaces QRIS image -> old image deleted safely, new image stored
         $qrisFile2 = UploadedFile::fake()->create('qris-iec-2.png', 210, 'image/png');
-        $this->actingAs($this->admin)->post('/admin/pengaturan-qris', [
-            'qris_image' => $qrisFile2,
-        ])->assertRedirect('/admin/pengaturan-qris');
+        $this->actingAs($this->owner)
+            ->from(route('owner.pengaturan-qris'))
+            ->post(route('owner.pengaturan-qris.upload'), [
+                'qris_image' => $qrisFile2,
+            ])->assertRedirect(route('owner.pengaturan-qris'));
 
         $setting->refresh();
         $this->assertNotSame($oldPath, $setting->image_path);
         Storage::disk('public')->assertMissing($oldPath);
         Storage::disk('public')->assertExists($setting->image_path);
 
-        // 11. Admin deactivates QRIS -> student gets 404 on /qris/gambar and cannot see active QRIS
-        $this->actingAs($this->admin)->post('/admin/pengaturan-qris/toggle')
-            ->assertRedirect('/admin/pengaturan-qris');
+        // 11. Owner deactivates QRIS -> student gets 404 on /qris/gambar and cannot see active QRIS
+        $this->actingAs($this->owner)
+            ->from(route('owner.pengaturan-qris'))
+            ->post(route('owner.pengaturan-qris.toggle'))
+            ->assertRedirect(route('owner.pengaturan-qris'));
 
         $this->assertFalse($setting->fresh()->is_active);
         $this->actingAs($this->student)->get('/qris/gambar')->assertNotFound();

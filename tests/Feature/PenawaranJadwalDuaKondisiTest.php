@@ -67,6 +67,7 @@ class PenawaranJadwalDuaKondisiTest extends TestCase
         $this->kelasEl1SeninAktif = Kelas::create([
             'level_id' => $this->levelEl1->id,
             'jadwal_id' => $this->jadwalSenin->id,
+            'jenjang_pendidikan' => 'SMP',
             'nama_guru' => 'Miss Rina',
             'kuota' => 13,
             'jumlah_siswa' => 5,
@@ -122,6 +123,7 @@ class PenawaranJadwalDuaKondisiTest extends TestCase
         Kelas::create([
             'level_id' => $this->levelEl1->id,
             'jadwal_id' => $this->jadwalJumat->id,
+            'jenjang_pendidikan' => 'SMP',
             'nama_guru' => 'Mr Doni',
             'kuota' => 13,
             'jumlah_siswa' => 13,

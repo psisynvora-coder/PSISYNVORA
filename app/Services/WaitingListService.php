@@ -317,11 +317,269 @@ class WaitingListService
 
     /**
      * Checks whether a class group can still accept new students
-     * (has schedule, not Selesai, capacity < 13, not running >= 2 months, and admission is Aktif).
+     * (has schedule, assigned jenjang group, not Selesai, capacity < 13, not running >= 2 months, and admission is Aktif).
      */
-    public function isClassAcceptingStudents(Kelas $kelas): bool
+    public function isClassAcceptingStudents(Kelas $kelas, ?string $studentJenjang = null): bool
     {
-        return $this->resolveAdmissionStatus($kelas) === 'Aktif';
+        if ($this->resolveAdmissionStatus($kelas) !== 'Aktif') {
+            return false;
+        }
+
+        if (Schema::hasColumn('kelas', 'jenjang_pendidikan')) {
+            if ($kelas->requiresOwnerJenjangAssignment()) {
+                return false;
+            }
+
+            if ($studentJenjang !== null && trim($studentJenjang) !== '') {
+                return $kelas->matchesStudentJenjang($studentJenjang);
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Validates that a class group has a valid assigned jenjang group (not legacy null)
+     * and matches the given student's normalized jenjang group (SD, SMP, SMA/SMK, or Umum).
+     */
+    public function assertClassCompatibleWithStudentJenjang(
+        Kelas $kelas,
+        ?Pendaftaran $pendaftaran = null,
+        string $actionLabel = 'penempatan kelas'
+    ): void {
+        if (!Schema::hasColumn('kelas', 'jenjang_pendidikan')) {
+            return;
+        }
+
+        if ($kelas->requiresOwnerJenjangAssignment()) {
+            throw new InvalidArgumentException("Kelas historis yang belum memiliki identitas jenjang tidak dapat digunakan untuk {$actionLabel}.");
+        }
+
+        if ($pendaftaran && $pendaftaran->jenjang_pendidikan !== null && trim((string) $pendaftaran->jenjang_pendidikan) !== '') {
+            if (!$kelas->matchesStudentJenjang($pendaftaran->jenjang_pendidikan)) {
+                $studentGroup = Kelas::normalizeJenjangGroup($pendaftaran->jenjang_pendidikan) ?? (string) $pendaftaran->jenjang_pendidikan;
+                throw new InvalidArgumentException("Kelompok kelas ({$kelas->displayGroupName()}) tidak sesuai dengan kelompok jenjang pendidikan siswa ({$studentGroup}) untuk {$actionLabel}.");
+            }
+        }
+    }
+
+    /**
+     * Inspects a legacy class (jenjang_pendidikan = null) across all student relation tables
+     * (pendaftarans.kelas_id, waiting_lists.kelas_id, penempatan_kelas.kelas_id) and checks
+     * any unverified aggregate headcount discrepancy (jumlah_siswa > recorded linked students).
+     * Never moves, deletes, or mutates existing students or aggregate counts.
+     *
+     * @return array{
+     *   kelas_id: int,
+     *   current_jenjang_pendidikan: ?string,
+     *   is_legacy_null: bool,
+     *   aggregate_jumlah_siswa: int,
+     *   recorded_student_count: int,
+     *   unverified_aggregate_count: int,
+     *   has_unverified_aggregate: bool,
+     *   linked_students: array<int, array{pendaftaran_id: int, siswa_id: ?int, nama: string, raw_jenjang: ?string, normalized_jenjang: ?string, sources: array<int, string>}>,
+     *   detected_jenjang_groups: array<int, string>,
+     *   detected_jenjang_group: ?string,
+     *   is_mixed_jenjang: bool,
+     *   has_unidentified_record: bool,
+     *   can_assign_jenjang: bool,
+     *   status_kelayakan: string,
+     *   reason: string
+     * }
+     */
+    public function inspectLegacyClassJenjangEligibility(Kelas $kelas): array
+    {
+        $linkedByKey = [];
+        $registerStudent = function (int $pendaftaranId, ?int $siswaId, string $nama, ?string $rawJenjang, string $source) use (&$linkedByKey): void {
+            $key = 'p:' . $pendaftaranId;
+            $normalized = Kelas::normalizeJenjangGroup($rawJenjang);
+
+            if (!isset($linkedByKey[$key])) {
+                $linkedByKey[$key] = [
+                    'pendaftaran_id' => $pendaftaranId,
+                    'siswa_id' => $siswaId,
+                    'nama' => $nama,
+                    'raw_jenjang' => $rawJenjang,
+                    'normalized_jenjang' => $normalized,
+                    'sources' => [$source],
+                ];
+            } elseif (!in_array($source, $linkedByKey[$key]['sources'], true)) {
+                $linkedByKey[$key]['sources'][] = $source;
+            }
+        };
+
+        // 1. Pendaftarans langsung pada kelas_id (kecuali dibatalkan siswa)
+        if (Schema::hasColumn('pendaftarans', 'kelas_id')) {
+            $pendaftarans = Pendaftaran::with('siswa')
+                ->where('kelas_id', $kelas->id)
+                ->when(Schema::hasColumn('pendaftarans', 'status_alur'), function ($q) {
+                    $q->where(function ($sub) {
+                        $sub->whereNull('status_alur')
+                            ->orWhere('status_alur', '!=', Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA);
+                    });
+                })
+                ->get();
+
+            foreach ($pendaftarans as $p) {
+                $rawStatus = mb_strtolower(trim((string) $p->status));
+                if (in_array($rawStatus, ['dibatalkan', 'dibatalkan oleh siswa', 'dibatalkan siswa'], true)) {
+                    continue;
+                }
+                $registerStudent(
+                    (int) $p->id,
+                    $p->siswa_id ? (int) $p->siswa_id : null,
+                    $p->siswa?->nama ?? ('Siswa #' . $p->id),
+                    $p->jenjang_pendidikan ?: $p->siswa?->jenjang_pendidikan,
+                    'pendaftarans'
+                );
+            }
+        }
+
+        // 2. Waiting Lists aktif/menunggu pada kelas_id
+        $waitingLists = WaitingList::with('pendaftaran.siswa')
+            ->where('kelas_id', $kelas->id)
+            ->where('status', '!=', 'Dibatalkan')
+            ->get();
+
+        foreach ($waitingLists as $wl) {
+            $p = $wl->pendaftaran;
+            if (!$p) {
+                continue;
+            }
+            $registerStudent(
+                (int) $p->id,
+                $p->siswa_id ? (int) $p->siswa_id : null,
+                $p->siswa?->nama ?? ('Siswa #' . $p->id),
+                $p->jenjang_pendidikan ?: $p->siswa?->jenjang_pendidikan,
+                'waiting_lists'
+            );
+        }
+
+        // 3. Penempatan kelas melalui relasi waiting_lists -> pendaftarans
+        if (Schema::hasTable('penempatan_kelas')) {
+            $penempatanRows = DB::table('penempatan_kelas')
+                ->join('waiting_lists', 'waiting_lists.id', '=', 'penempatan_kelas.waiting_list_id')
+                ->join('pendaftarans', 'pendaftarans.id', '=', 'waiting_lists.pendaftaran_id')
+                ->leftJoin('siswas', 'siswas.id', '=', 'pendaftarans.siswa_id')
+                ->where('penempatan_kelas.kelas_id', $kelas->id)
+                ->select([
+                    'pendaftarans.id as pendaftaran_id',
+                    'pendaftarans.siswa_id as siswa_id',
+                    'siswas.nama as nama_siswa',
+                    'pendaftarans.jenjang_pendidikan as pendaftaran_jenjang',
+                    'siswas.jenjang_pendidikan as siswa_jenjang',
+                ])
+                ->get();
+
+            foreach ($penempatanRows as $row) {
+                $registerStudent(
+                    (int) $row->pendaftaran_id,
+                    $row->siswa_id ? (int) $row->siswa_id : null,
+                    $row->nama_siswa ?? ('Siswa #' . $row->pendaftaran_id),
+                    $row->pendaftaran_jenjang ?: $row->siswa_jenjang,
+                    'penempatan_kelas'
+                );
+            }
+        }
+
+        $linkedStudents = array_values($linkedByKey);
+        $recordedCount = count($linkedStudents);
+        $aggregateCount = max(0, (int) ($kelas->jumlah_siswa ?? 0));
+        $unverifiedAggregateCount = max(0, $aggregateCount - $recordedCount);
+        $hasUnverifiedAggregate = $unverifiedAggregateCount > 0;
+
+        $detectedGroups = [];
+        $hasUnidentifiedRecord = false;
+        foreach ($linkedStudents as $student) {
+            if ($student['normalized_jenjang'] === null) {
+                $hasUnidentifiedRecord = true;
+                continue;
+            }
+            if (!in_array($student['normalized_jenjang'], $detectedGroups, true)) {
+                $detectedGroups[] = $student['normalized_jenjang'];
+            }
+        }
+
+        $isMixedJenjang = count($detectedGroups) > 1;
+        $detectedGroup = count($detectedGroups) === 1 && !$hasUnidentifiedRecord ? $detectedGroups[0] : null;
+
+        $canAssign = !$hasUnverifiedAggregate && !$isMixedJenjang && !$hasUnidentifiedRecord;
+
+        if ($hasUnverifiedAggregate) {
+            $statusKelayakan = 'historis_agregat_tidak_terverifikasi';
+            $reason = "Kelas memiliki {$aggregateCount} siswa pada jumlah agregat, tetapi hanya {$recordedCount} siswa yang memiliki record relasi individu (selisih {$unverifiedAggregateCount} siswa tidak dapat diverifikasi jenjangnya). Kelas wajib tetap menjadi kelas historis dengan jenjang null.";
+        } elseif ($isMixedJenjang) {
+            $statusKelayakan = 'historis_jenjang_campuran';
+            $reason = 'Siswa yang terhubung berasal dari lebih dari satu kelompok jenjang (' . implode(', ', $detectedGroups) . '). Kelas wajib tetap menjadi kelas historis dengan jenjang null.';
+        } elseif ($hasUnidentifiedRecord) {
+            $statusKelayakan = 'historis_data_jenjang_kosong';
+            $reason = 'Terdapat siswa terhubung yang belum memiliki data jenjang pendidikan valid sehingga penetapan satu jenjang tidak diizinkan.';
+        } elseif ($recordedCount > 0) {
+            $statusKelayakan = 'layak_tunggal';
+            $reason = "Seluruh {$recordedCount} siswa terhubung berasal dari kelompok jenjang {$detectedGroup} tanpa selisih agregat. Aman untuk ditetapkan ke {$detectedGroup}.";
+        } else {
+            $statusKelayakan = 'layak_kosong';
+            $reason = 'Belum ada siswa terhubung maupun angka agregat pada kelas ini. Owner dapat menetapkan kelompok jenjang.';
+        }
+
+        return [
+            'kelas_id' => (int) $kelas->id,
+            'current_jenjang_pendidikan' => $kelas->jenjang_pendidikan,
+            'is_legacy_null' => $kelas->requiresOwnerJenjangAssignment(),
+            'aggregate_jumlah_siswa' => $aggregateCount,
+            'recorded_student_count' => $recordedCount,
+            'unverified_aggregate_count' => $unverifiedAggregateCount,
+            'has_unverified_aggregate' => $hasUnverifiedAggregate,
+            'linked_students' => $linkedStudents,
+            'detected_jenjang_groups' => $detectedGroups,
+            'detected_jenjang_group' => $detectedGroup,
+            'is_mixed_jenjang' => $isMixedJenjang,
+            'has_unidentified_record' => $hasUnidentifiedRecord,
+            'can_assign_jenjang' => $canAssign,
+            'status_kelayakan' => $statusKelayakan,
+            'reason' => $reason,
+        ];
+    }
+
+    /**
+     * Owner safely assigns a jenjang group to a legacy class ONLY when:
+     * 1) No unverified aggregate headcount exists (jumlah_siswa == recorded linked students), AND
+     * 2) All linked students belong to the exact same normalized jenjang group (or class is empty).
+     * Mixed/unverified classes remain historical with jenjang_pendidikan = null without modifying students.
+     */
+    public function assignJenjangToLegacyClassByOwner(
+        Kelas $kelas,
+        string $jenjangGroup,
+        ?string $namaKelompok = null
+    ): Kelas {
+        $normalizedTarget = Kelas::normalizeJenjangGroup($jenjangGroup);
+        if (!$normalizedTarget) {
+            throw new InvalidArgumentException('Kelompok jenjang harus salah satu dari: SD, SMP, SMA/SMK, atau Umum.');
+        }
+
+        return DB::transaction(function () use ($kelas, $normalizedTarget, $namaKelompok) {
+            $lockedKelas = Kelas::with(['level', 'jadwal'])->lockForUpdate()->findOrFail($kelas->id);
+            $inspection = $this->inspectLegacyClassJenjangEligibility($lockedKelas);
+
+            if (!$inspection['can_assign_jenjang']) {
+                throw new InvalidArgumentException($inspection['reason']);
+            }
+
+            if ($inspection['detected_jenjang_group'] !== null && $inspection['detected_jenjang_group'] !== $normalizedTarget) {
+                throw new InvalidArgumentException(
+                    "Seluruh siswa terhubung pada kelas ini berjenjang {$inspection['detected_jenjang_group']}, sehingga tidak dapat ditetapkan ke {$normalizedTarget}."
+                );
+            }
+
+            $update = ['jenjang_pendidikan' => $normalizedTarget];
+            if (Schema::hasColumn('kelas', 'nama_kelompok') && $namaKelompok !== null && trim($namaKelompok) !== '') {
+                $update['nama_kelompok'] = trim($namaKelompok);
+            }
+
+            $lockedKelas->update($update);
+
+            return $lockedKelas->fresh(['level', 'jadwal']);
+        });
     }
 
     /**
@@ -401,6 +659,18 @@ class WaitingListService
             'status' => 'Dibuka',
         ];
 
+        if (Schema::hasColumn('kelas', 'jenjang_pendidikan') && !empty($data['jenjang_pendidikan'])) {
+            $normalizedJenjang = Kelas::normalizeJenjangGroup((string) $data['jenjang_pendidikan']);
+            if (!$normalizedJenjang) {
+                throw new InvalidArgumentException('Kelompok jenjang kelas harus salah satu dari: SD, SMP, SMA/SMK, atau Umum.');
+            }
+            $payload['jenjang_pendidikan'] = $normalizedJenjang;
+        }
+
+        if (Schema::hasColumn('kelas', 'nama_kelompok') && !empty($data['nama_kelompok']) && trim((string) $data['nama_kelompok']) !== '') {
+            $payload['nama_kelompok'] = trim((string) $data['nama_kelompok']);
+        }
+
         if (Schema::hasColumn('kelas', 'nama_guru')) {
             $payload['nama_guru'] = isset($data['nama_guru']) && trim((string) $data['nama_guru']) !== ''
                 ? trim((string) $data['nama_guru'])
@@ -443,6 +713,42 @@ class WaitingListService
             ->first();
 
         return $latestExam !== null && mb_strtolower((string) $latestExam->status_hasil) === 'lulus';
+    }
+
+    /**
+     * Guard backend kenaikan level: siswa yang sudah memiliki hasil ujian Level 1 di IEC
+     * hanya boleh ke Level 2 (jenis kelas yang sama) bila hasil ujian terakhirnya 'lulus'.
+     * Jika tidak lulus, siswa harus mengulang Level 1. Siswa tanpa riwayat ujian Level 1 di IEC
+     * (mis. hasil tes penempatan offline) tidak dibatasi oleh aturan ini. Data historis tidak diubah.
+     */
+    public function assertLevelProgressionAllowed(?int $siswaId, ?int $levelId): void
+    {
+        if (!$siswaId || !$levelId || !Schema::hasTable('hasil_ujians')) {
+            return;
+        }
+
+        $target = Level::find($levelId);
+        if (!$target || mb_strtolower(trim((string) $target->nama_level)) !== 'level 2') {
+            return;
+        }
+
+        $level1 = Level::where('jenis_kelas', $target->jenis_kelas)
+            ->where('nama_level', 'Level 1')
+            ->first();
+        if (!$level1) {
+            return;
+        }
+
+        $latestExam = DB::table('hasil_ujians')
+            ->where('siswa_id', $siswaId)
+            ->where('level_id', $level1->id)
+            ->orderByDesc('tgl_ujian')
+            ->orderByDesc('id')
+            ->first();
+
+        if ($latestExam !== null && mb_strtolower((string) $latestExam->status_hasil) !== 'lulus') {
+            throw new InvalidArgumentException('Siswa belum dinyatakan lulus ujian ' . $target->jenis_kelas . ' Level 1, sehingga harus mengulang Level 1 sebelum naik ke Level 2.');
+        }
     }
 
     /**
@@ -533,8 +839,9 @@ class WaitingListService
             return $emptyResult;
         }
 
-        $kriteriaList = KriteriaSaw::orderBy('kode')->get()->keyBy('kode');
-        if (!$kriteriaList->has('C1') || !$kriteriaList->has('C2') || !$kriteriaList->has('C3')) {
+        try {
+            $kriteriaList = $this->loadValidatedSawCriteria();
+        } catch (InvalidArgumentException $e) {
             return $emptyResult;
         }
 
@@ -588,6 +895,15 @@ class WaitingListService
         );
         if ($totalBobot !== 1.00) {
             throw new InvalidArgumentException("Total bobot kriteria SAW harus tepat 1,00 (saat ini: {$totalBobot}).");
+        }
+
+        $expectedWeights = ['C1' => 0.40, 'C2' => 0.35, 'C3' => 0.25];
+        foreach ($expectedWeights as $kode => $expectedBobot) {
+            if (round((float) $kriteriaList[$kode]->bobot, 2) !== $expectedBobot) {
+                throw new InvalidArgumentException(
+                    "Bobot kriteria {$kode} harus tepat " . number_format($expectedBobot, 2, '.', '') . '.'
+                );
+            }
         }
 
         return $kriteriaList;
@@ -944,7 +1260,8 @@ class WaitingListService
         }
 
         $kelas->loadMissing(['level', 'jadwal']);
-        if (!$this->isClassAcceptingStudents($kelas)) {
+        $this->assertClassCompatibleWithStudentJenjang($kelas, $pendaftaran, 'penempatan siswa');
+        if (!$this->isClassAcceptingStudents($kelas, $pendaftaran->jenjang_pendidikan)) {
             throw new InvalidArgumentException('Kelompok kelas yang dipilih tidak menerima siswa baru (penuh, ditutup, atau sudah berjalan >= 2 bulan).');
         }
 
@@ -1021,7 +1338,10 @@ class WaitingListService
         ?int $ownerId = null,
         bool $isFollowUpOffer = false
     ): PenawaranJadwal {
-        if (!$this->isClassAcceptingStudents($kelas) || !$kelas->jadwal_id) {
+        $kelas->loadMissing(['level', 'jadwal']);
+        $this->assertClassCompatibleWithStudentJenjang($kelas, $pendaftaran, 'penawaran jadwal');
+        $this->assertLevelProgressionAllowed((int) $pendaftaran->siswa_id, (int) $kelas->level_id);
+        if (!$this->isClassAcceptingStudents($kelas, $pendaftaran->jenjang_pendidikan) || !$kelas->jadwal_id) {
             throw new InvalidArgumentException('Kelompok kelas yang dipilih tidak tersedia, penuh, ditutup (≥ 2 bulan), atau belum memiliki jadwal.');
         }
 
@@ -1085,17 +1405,40 @@ class WaitingListService
                 'offered_at' => now(),
             ]);
 
+            // Jaga keputusan kategori & level Owner untuk siswa pernah kursus agar tidak pernah berubah oleh penawaran
+            $isPriorCourse = $this->resolveStudentTrack($pendaftaran) === self::JALUR_PERNAH_KURSUS;
+            if ($isPriorCourse && $pendaftaran->level_id && (int) $kelas->level_id !== (int) $pendaftaran->level_id) {
+                throw new InvalidArgumentException('Kelompok kelas yang ditawarkan harus sesuai dengan kategori dan level hasil keputusan Owner.');
+            }
+
+            $existingTes = Schema::hasTable('tes_penempatans')
+                ? \App\Models\TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->first()
+                : null;
+            if ($isPriorCourse && $existingTes && $existingTes->level_id && (int) $kelas->level_id !== (int) $existingTes->level_id) {
+                throw new InvalidArgumentException('Kelompok kelas yang ditawarkan tidak boleh mengubah kategori dan level hasil keputusan Owner.');
+            }
+
             // Simpan preferensi jadwal awal siswa sebelum penawaran alternatif agar TIDAK PERNAH hilang / tertimpa
-            $jadwalAwalId = (int) ($pendaftaran->jadwal_id ?: $kelas->jadwal_id);
+            $jadwalAwalId = ($existingTes && $existingTes->jadwal_awal_id)
+                ? (int) $existingTes->jadwal_awal_id
+                : (int) ($pendaftaran->jadwal_id ?: $kelas->jadwal_id);
+            $isInitialScheduleOffer = (int) $kelas->jadwal_id === $jadwalAwalId;
+
             if (Schema::hasTable('tes_penempatans') && Schema::hasColumn('tes_penempatans', 'jadwal_awal_id')) {
-                $existingTes = \App\Models\TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->first();
                 if ($existingTes) {
-                    if (!$existingTes->jadwal_awal_id) {
-                        $existingTes->update(['jadwal_awal_id' => $jadwalAwalId]);
-                    } else {
-                        $jadwalAwalId = (int) $existingTes->jadwal_awal_id;
+                    $tesSync = [
+                        'jadwal_awal_id' => $jadwalAwalId,
+                        'status_hasil' => \App\Models\TesPenempatan::STATUS_SUDAH_DINILAI,
+                        'keputusan_penempatan' => $isInitialScheduleOffer
+                            ? 'Penawaran Konfirmasi Jadwal Awal Dikirim'
+                            : 'Penawaran Jadwal Alternatif Dikirim',
+                    ];
+                    if (Schema::hasColumn('tes_penempatans', 'keputusan_siswa')) {
+                        $tesSync['keputusan_siswa'] = \App\Models\TesPenempatan::KEPUTUSAN_MENUNGGU;
+                        $tesSync['keputusan_siswa_at'] = null;
                     }
-                } else {
+                    $existingTes->update($tesSync);
+                } elseif ($isPriorCourse) {
                     \App\Models\TesPenempatan::create([
                         'pendaftaran_id' => $pendaftaran->id,
                         'siswa_id' => $pendaftaran->siswa_id,
@@ -1103,7 +1446,10 @@ class WaitingListService
                         'level_id' => $kelas->level_id,
                         'jadwal_id' => $jadwalAwalId,
                         'jadwal_awal_id' => $jadwalAwalId,
-                        'status_jadwal_awal' => 'Belum Dibuka',
+                        'status_jadwal_awal' => $isInitialScheduleOffer ? 'Tersedia' : 'Belum Dibuka',
+                        'keputusan_penempatan' => $isInitialScheduleOffer
+                            ? 'Penawaran Konfirmasi Jadwal Awal Dikirim'
+                            : 'Penawaran Jadwal Alternatif Dikirim',
                         'keputusan_siswa' => \App\Models\TesPenempatan::KEPUTUSAN_MENUNGGU,
                         'status_hasil' => \App\Models\TesPenempatan::STATUS_SUDAH_DINILAI,
                         'dinilai_at' => now(),
@@ -1111,24 +1457,26 @@ class WaitingListService
                 }
             }
 
-            $pendaftaran->level_id = $kelas->level_id;
-            // JANGAN menimpa jadwal_id (preferensi awal siswa) sebelum siswa menyetujui penawaran alternatif!
+            if (!$pendaftaran->level_id) {
+                $pendaftaran->level_id = $kelas->level_id;
+            }
+            // JANGAN menimpa jadwal_id (preferensi awal siswa) dan JANGAN tandai ditempatkan/wajib DP sebelum siswa konfirmasi!
             if (!$pendaftaran->jadwal_id) {
                 $pendaftaran->jadwal_id = $jadwalAwalId;
             }
             if (Schema::hasColumn('pendaftarans', 'kelas_id')) {
-                $pendaftaran->kelas_id = $kelas->id;
+                $pendaftaran->kelas_id = null;
             }
             if (Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {
-                $pendaftaran->penempatan_oleh_owner = true;
+                $pendaftaran->penempatan_oleh_owner = false;
             }
             if (Schema::hasColumn('pendaftarans', 'penempatan_at')) {
-                $pendaftaran->penempatan_at = now();
+                $pendaftaran->penempatan_at = null;
             }
             if (Schema::hasColumn('pendaftarans', 'nominal_dp')) {
                 $pendaftaran->nominal_dp = $this->resolveNominalDp($jenisKelas, $kelas->level ? $kelas->level->nama_level : null);
             }
-            $pendaftaran->status = PenawaranJadwal::STATUS_MENUNGGU_RESPONS;
+            $pendaftaran->status = 'Menunggu Konfirmasi Siswa';
             if (Schema::hasColumn('pendaftarans', 'status_alur')) {
                 $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_PENAWARAN_DIKIRIM;
                 $batasJam = (int) (DB::table('aturan_pembukaan_kelas')
@@ -1145,6 +1493,16 @@ class WaitingListService
                 $nextOrder > 1 ? 'Penawaran jadwal baru tersedia' : 'Penawaran penempatan kelas',
                 'Owner IEC telah mengirimkan penawaran jadwal (' . ($kelas->level ? $kelas->level->jenis_kelas . ' ' . $kelas->level->nama_level : 'Kelas') . ' — ' . ($kelas->jadwal ? $kelas->jadwal->deskripsi : '-') . '). Silakan berikan respons melalui menu Penawaran Jadwal.'
             );
+
+            try {
+                app(WhatsAppService::class)->queuePlacementNotification($pendaftaran->fresh(), $offer->id);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Gagal menjadwalkan notifikasi WhatsApp penawaran jadwal', [
+                    'pendaftaran_id' => $pendaftaran->id,
+                    'penawaran_id' => $offer->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
 
             return $offer->fresh();
         });
@@ -1195,7 +1553,10 @@ class WaitingListService
             }
             $offer->update($update);
 
-            $pendaftaran->level_id = null;
+            $isPriorCourse = $this->resolveStudentTrack($pendaftaran) === self::JALUR_PERNAH_KURSUS;
+            if (!$isPriorCourse) {
+                $pendaftaran->level_id = null;
+            }
             if (Schema::hasColumn('pendaftarans', 'kelas_id')) {
                 $pendaftaran->kelas_id = null;
             }
@@ -1205,7 +1566,24 @@ class WaitingListService
             if (Schema::hasColumn('pendaftarans', 'nominal_dp')) {
                 $pendaftaran->nominal_dp = null;
             }
-            $pendaftaran->status = 'Menunggu Keputusan Owner';
+            if ($isPriorCourse && $pendaftaran->level_id) {
+                $pendaftaran->status = 'Menunggu Penawaran Jadwal';
+                if (Schema::hasColumn('pendaftarans', 'status_alur')) {
+                    $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_PENENTUAN_OWNER;
+                    $pendaftaran->batas_waktu_pilihan_at = null;
+                }
+                if (Schema::hasTable('tes_penempatans')) {
+                    \App\Models\TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->update([
+                        'keputusan_siswa' => \App\Models\TesPenempatan::KEPUTUSAN_MENUNGGU_PENAWARAN,
+                        'keputusan_siswa_at' => null,
+                        'keputusan_penempatan' => 'Penawaran Dibatalkan Owner (Menunggu Penawaran Baru)',
+                        'kelas_id' => null,
+                        'status_hasil' => \App\Models\TesPenempatan::STATUS_SUDAH_DINILAI,
+                    ]);
+                }
+            } else {
+                $pendaftaran->status = 'Menunggu Keputusan Owner';
+            }
             $pendaftaran->save();
 
             $this->createNotificationOnce(
@@ -1246,7 +1624,12 @@ class WaitingListService
             }
 
             $kelas = Kelas::with(['level', 'jadwal'])->find($offer->kelas_id);
-            if (!$kelas || !$kelas->jadwal_id || !$this->isClassAcceptingStudents($kelas)) {
+            $offer->loadMissing('pendaftaran');
+            if (!$kelas || !$kelas->jadwal_id) {
+                throw new InvalidArgumentException('Kelas dan jadwal pada penawaran ini sudah tidak tersedia atau penuh. Hubungi Owner IEC untuk penawaran baru.');
+            }
+            $this->assertClassCompatibleWithStudentJenjang($kelas, $offer->pendaftaran, 'konfirmasi penawaran jadwal');
+            if (!$this->isClassAcceptingStudents($kelas, $offer->pendaftaran?->jenjang_pendidikan)) {
                 throw new InvalidArgumentException('Kelas dan jadwal pada penawaran ini sudah tidak tersedia atau penuh. Hubungi Owner IEC untuk penawaran baru.');
             }
 
@@ -1264,13 +1647,20 @@ class WaitingListService
                     ? (int) $existingTes->jadwal_awal_id
                     : (int) ($pendaftaran->jadwal_id ?: $kelas->jadwal_id);
 
-                $pendaftaran->level_id = $kelas->level_id;
+                $isInitialMatch = (int) $kelas->jadwal_id === (int) $jadwalAwalId;
+
+                if (!$pendaftaran->level_id) {
+                    $pendaftaran->level_id = $kelas->level_id;
+                }
                 $pendaftaran->jadwal_id = $kelas->jadwal_id;
                 if (Schema::hasColumn('pendaftarans', 'kelas_id')) {
                     $pendaftaran->kelas_id = $kelas->id;
                 }
                 if (Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {
                     $pendaftaran->penempatan_oleh_owner = true;
+                }
+                if (Schema::hasColumn('pendaftarans', 'penempatan_at')) {
+                    $pendaftaran->penempatan_at = now();
                 }
                 if (Schema::hasColumn('pendaftarans', 'nominal_dp') && $kelas->level) {
                     $pendaftaran->nominal_dp = $this->resolveNominalDp($kelas->level->jenis_kelas, $kelas->level->nama_level);
@@ -1282,19 +1672,29 @@ class WaitingListService
                 }
                 $pendaftaran->save();
 
-                // Simpan riwayat terpisah antara jadwal_awal_id dan jadwal_akhir_id (jadwal alternatif yang disetujui)
+                if (Schema::hasColumn('waiting_lists', 'waiting_list_type')) {
+                    WaitingList::where('pendaftaran_id', $pendaftaran->id)
+                        ->where('waiting_list_type', WaitingList::TYPE_PEMBUKAAN_KELAS)
+                        ->delete();
+                }
+
+                // Simpan riwayat terpisah antara jadwal_awal_id dan jadwal_akhir_id
                 if (Schema::hasTable('tes_penempatans') && Schema::hasColumn('tes_penempatans', 'keputusan_siswa')) {
                     \App\Models\TesPenempatan::updateOrCreate(
                         ['pendaftaran_id' => $pendaftaran->id],
                         [
                             'siswa_id' => $pendaftaran->siswa_id,
-                            'level_id' => $kelas->level_id,
+                            'level_id' => $pendaftaran->level_id,
                             'jadwal_id' => $kelas->jadwal_id,
                             'jadwal_awal_id' => $jadwalAwalId,
                             'jadwal_akhir_id' => $kelas->jadwal_id,
                             'kelas_id' => $kelas->id,
-                            'keputusan_penempatan' => 'Jadwal Alternatif Disetujui Siswa',
-                            'keputusan_siswa' => \App\Models\TesPenempatan::KEPUTUSAN_PILIH_ALTERNATIF,
+                            'keputusan_penempatan' => $isInitialMatch
+                                ? 'Jadwal Pilihan Awal Dikonfirmasi Siswa'
+                                : 'Jadwal Alternatif Disetujui Siswa',
+                            'keputusan_siswa' => $isInitialMatch
+                                ? \App\Models\TesPenempatan::KEPUTUSAN_OTOMATIS_TERSEDIA
+                                : \App\Models\TesPenempatan::KEPUTUSAN_PILIH_ALTERNATIF,
                             'keputusan_siswa_at' => now(),
                             'status_hasil' => \App\Models\TesPenempatan::STATUS_SELESAI_PENEMPATAN,
                         ]
@@ -1484,6 +1884,7 @@ class WaitingListService
             if (!$kelas || !$kelas->jadwal_id || !$kelas->level_id) {
                 throw new InvalidArgumentException('Data kelas atau jadwal yang disetujui sudah tidak valid. Hubungi Admin/Owner IEC.');
             }
+            $this->assertClassCompatibleWithStudentJenjang($kelas, $pendaftaran, 'pembayaran DP');
 
             // Kasus tepi: kelompok dibuka lalu ditutup kembali sebelum siswa sempat membayar DP
             $isAlreadyVerifiedDp = $this->isPaymentVerified($pendaftaran);
@@ -1521,18 +1922,6 @@ class WaitingListService
             }
             $pendaftaran->status = 'Menunggu Pembayaran DP';
             $pendaftaran->save();
-
-            if (Schema::hasTable('pembayaran_status_histories')) {
-                PembayaranStatusHistory::create([
-                    'pendaftaran_id' => $pendaftaran->id,
-                    'pembayaran_transaksi_id' => $createdTx?->id,
-                    'status_sebelumnya' => $previousPayStatus,
-                    'status_baru' => 'Menunggu Verifikasi',
-                    'catatan' => 'Siswa mengunggah bukti pembayaran ' . $jenisPembayaran . ' (' . $metode . ').',
-                    'changed_by' => auth()->id(),
-                    'changed_at' => now(),
-                ]);
-            }
 
             return $pendaftaran->fresh();
         });
@@ -2408,10 +2797,24 @@ class WaitingListService
         $resolvedKelasId = (Schema::hasColumn('pendaftarans', 'kelas_id') && $pendaftaran->kelas_id)
             ? $pendaftaran->kelas_id
             : null;
+        if ($resolvedKelasId && Schema::hasColumn('kelas', 'jenjang_pendidikan')) {
+            $linkedKelas = Kelas::find($resolvedKelasId);
+            if (!$linkedKelas || $linkedKelas->requiresOwnerJenjangAssignment() || !$linkedKelas->matchesStudentJenjang($pendaftaran->jenjang_pendidikan)) {
+                $resolvedKelasId = null;
+            }
+        }
         if (!$resolvedKelasId && !$this->isOptionBConfirmedForPreOpeningDp($pendaftaran)) {
-            $resolvedKelasId = Kelas::where('level_id', $pendaftaran->level_id)
+            $matchingClasses = Kelas::where('level_id', $pendaftaran->level_id)
                 ->where('jadwal_id', $pendaftaran->jadwal_id)
-                ->value('id');
+                ->when(Schema::hasColumn('kelas', 'jenjang_pendidikan'), function ($q) use ($pendaftaran) {
+                    $q->forJenjangGroup($pendaftaran->jenjang_pendidikan);
+                })
+                ->orderByDesc('id')
+                ->get();
+
+            $preferredClass = $matchingClasses->first(fn (Kelas $k) => $this->isClassAcceptingStudents($k, $pendaftaran->jenjang_pendidikan))
+                ?? $matchingClasses->first();
+            $resolvedKelasId = $preferredClass?->id;
         }
 
         $wlCreatePayload = [
