@@ -9,6 +9,7 @@ use App\Models\QrisSetting;
 use App\Models\User;
 use App\Models\WaitingList;
 use App\Services\WaitingListService;
+use App\Services\WhatsAppService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -419,6 +420,23 @@ class SiswaDashboardController extends Controller
             return redirect()->back()->withErrors(['penawaran' => $e->getMessage()]);
         }
 
+        if ($pendaftaran->siswa) {
+            try {
+                $detail = $validated['konfirmasi'] === 'bersedia'
+                    ? 'Siswa mengonfirmasi BERSEDIA mengikuti pembukaan kelas (lanjut ke pembayaran DP).'
+                    : ('Siswa memilih TIDAK BERSEDIA pada pembukaan kelas.'
+                        . (!empty($validated['alasan_tidak_berminat']) ? ' Alasan: ' . trim($validated['alasan_tidak_berminat']) : ''));
+                app(WhatsAppService::class)->notifyOwnersStudentFeedback(
+                    $pendaftaran->siswa,
+                    'Konfirmasi Pembukaan Kelas',
+                    $detail,
+                    $pendaftaran->fresh()
+                );
+            } catch (\Throwable $e) {
+                // Notifikasi WA Owner tidak boleh memblokir respons siswa
+            }
+        }
+
         return redirect()->route($result['redirect'])->with('success', $result['message']);
     }
 
@@ -452,6 +470,31 @@ class SiswaDashboardController extends Controller
             return redirect()->route('siswa.penawaran-jadwal')->withErrors(['penawaran' => $e->getMessage()]);
         }
 
+        if ($pendaftaran->siswa) {
+            try {
+                $freshP = $pendaftaran->fresh(['kelas.level', 'kelas.jadwal', 'level', 'jadwal']);
+                if ($validated['aksi_jadwal'] === 'pilih_kelas') {
+                    $kategori = 'Pilihan Opsi A (Terima Jadwal)';
+                    $detail = 'Siswa memilih Opsi A (menerima jadwal aktif yang tersedia dan lanjut ke pembayaran DP).';
+                } elseif ($validated['aksi_jadwal'] === 'tunggu_kelas') {
+                    $kategori = 'Pilihan Opsi B (Menunggu Pembukaan Kelas)';
+                    $detail = 'Siswa memilih Opsi B untuk menunggu kelas dengan jadwal pilihan awal dibuka.';
+                } else {
+                    $kategori = 'Pilihan Opsi C (Pembatalan Pendaftaran)';
+                    $detail = 'Siswa memilih Opsi C (membatalkan pendaftaran).'
+                        . (!empty($validated['alasan_pembatalan']) ? ' Alasan: ' . trim($validated['alasan_pembatalan']) : '');
+                }
+                app(WhatsAppService::class)->notifyOwnersStudentFeedback(
+                    $pendaftaran->siswa,
+                    $kategori,
+                    $detail,
+                    $freshP
+                );
+            } catch (\Throwable $e) {
+                // Notifikasi WA Owner tidak boleh memblokir respons siswa
+            }
+        }
+
         return redirect()->route($result['redirect'])->with('success', $result['message']);
     }
 
@@ -466,6 +509,20 @@ class SiswaDashboardController extends Controller
             $service->acceptScheduleOfferByStudent($offer);
         } catch (InvalidArgumentException $e) {
             return redirect()->route('siswa.penawaran-jadwal')->withErrors(['penawaran' => $e->getMessage()]);
+        }
+
+        $pendaftaran = $state['pendaftaran']->fresh(['siswa', 'kelas.level', 'kelas.jadwal', 'level', 'jadwal']);
+        if ($pendaftaran && $pendaftaran->siswa) {
+            try {
+                app(WhatsAppService::class)->notifyOwnersStudentFeedback(
+                    $pendaftaran->siswa,
+                    'Penawaran Jadwal Diterima',
+                    'Siswa telah menerima penawaran jadwal ke-' . (int) $offer->urutan_penawaran . ' dan siap melanjutkan ke pembayaran DP.',
+                    $pendaftaran
+                );
+            } catch (\Throwable $e) {
+                // Notifikasi WA Owner tidak boleh memblokir respons siswa
+            }
         }
 
         return redirect()->route('siswa.pembayaran')
@@ -502,6 +559,28 @@ class SiswaDashboardController extends Controller
         $msg = $updatedOffer->status_penawaran === PenawaranJadwal::STATUS_DITUTUP
             ? 'Proses penawaran jadwal telah ditutup karena sudah mencapai batas maksimal 3 kali penawaran. Silakan lakukan pendaftaran kembali apabila ingin melanjutkan.'
             : 'Pengajuan ketidaksesuaian jadwal berhasil dikirim. Menunggu tindak lanjut dari Owner IEC.';
+
+        $pendaftaran = $state['pendaftaran']->fresh(['siswa', 'kelas.level', 'kelas.jadwal', 'level', 'jadwal']);
+        if ($pendaftaran && $pendaftaran->siswa) {
+            try {
+                $altParts = array_filter([
+                    !empty($validated['alternatif_hari']) ? trim($validated['alternatif_hari']) : null,
+                    !empty($validated['alternatif_waktu']) ? trim($validated['alternatif_waktu']) : null,
+                ]);
+                $detail = 'Siswa menolak penawaran jadwal ke-' . (int) $updatedOffer->urutan_penawaran . '.'
+                    . "\nAlasan: " . trim($validated['alasan_penolakan'])
+                    . (!empty($altParts) ? "\nAlternatif yang diminta: " . implode(' ', $altParts) : '')
+                    . ($updatedOffer->status_penawaran === PenawaranJadwal::STATUS_DITUTUP ? "\nStatus: Ditutup (mencapai batas 3 kali penawaran)." : '');
+                app(WhatsAppService::class)->notifyOwnersStudentFeedback(
+                    $pendaftaran->siswa,
+                    'Penolakan / Pengajuan Perubahan Jadwal',
+                    $detail,
+                    $pendaftaran
+                );
+            } catch (\Throwable $e) {
+                // Notifikasi WA Owner tidak boleh memblokir respons siswa
+            }
+        }
 
         return redirect()->route('siswa.penawaran-jadwal')->with('success', $msg);
     }
@@ -1921,6 +2000,18 @@ class SiswaDashboardController extends Controller
             'kirim_whatsapp' => false,
             'wa_status' => \App\Models\ChatPesan::WA_TIDAK_DIKIRIM,
         ]);
+
+        try {
+            $topikChat = $validated['topik'] ?? 'Pendaftaran';
+            app(WhatsAppService::class)->notifyOwnersStudentFeedback(
+                $siswa,
+                'Pesan Chat Siswa (' . $topikChat . ')',
+                trim($validated['pesan']),
+                $latestPendaftaran
+            );
+        } catch (\Throwable $e) {
+            // Notifikasi WA Owner tidak boleh memblokir pengiriman chat internal
+        }
 
         return redirect()->route('siswa.chat.index')
             ->with('success', 'Pesan Anda berhasil dikirim ke Owner IEC.');

@@ -425,8 +425,9 @@ class WhatsAppService
             . "• Kategori Kelas: {$jenisKelas}\n"
             . "• Level: {$namaLevel}\n\n"
             . "Jadwal pilihan awal Anda ({$jadwalAwal}) saat ini {$tes->status_jadwal_awal}.\n"
-            . "Silakan buka halaman Penawaran Jadwal untuk memilih jadwal alternatif yang tersedia, menunggu pembukaan kelas, atau membatalkan pendaftaran:\n"
+            . "Silakan login ke website IEC pada menu Penawaran Jadwal untuk melakukan konfirmasi dan memilih Opsi A (jadwal alternatif), Opsi B (menunggu pembukaan kelas), atau Opsi C (batalkan pendaftaran):\n"
             . "{$linkPenawaran}\n\n"
+            . "Catatan: Pemilihan opsi dan konfirmasi hanya dilakukan melalui website IEC. Pesan WhatsApp ini hanya bersifat pemberitahuan.\n\n"
             . "Terima kasih.";
 
         return $this->dispatchLoggedNotification($siswa, $pendaftaran, $idempotencyKey, WhatsappNotification::TYPE_PENEMPATAN, $pesan);
@@ -825,6 +826,148 @@ class WhatsAppService
             WhatsappNotification::TYPE_KONFIRMASI,
             $pesan
         );
+    }
+
+    /**
+     * Mengirim pemberitahuan WhatsApp (Fonnte) ke nomor WA Owner ketika siswa memberikan
+     * feedback/respons atas penawaran jadwal, pilihan Opsi A/B/C, konfirmasi kelas, atau chat.
+     * Sumber nomor WA Owner: kolom users.no_whatsapp role Owner, dengan fallback config('iec_payment.office.whatsapp').
+     *
+     * @return array{sent: int, failed: int, targets: array<int, string>, errors: array<int, string>}
+     */
+    public function notifyOwnersStudentFeedback(
+        \App\Models\Siswa $siswa,
+        string $kategoriFeedback,
+        string $detailFeedback,
+        ?Pendaftaran $pendaftaran = null
+    ): array {
+        $targets = [];
+
+        try {
+            if (Schema::hasTable('users') && Schema::hasColumn('users', 'no_whatsapp')) {
+                $owners = User::role('Owner')->get();
+                foreach ($owners as $owner) {
+                    $normalized = $this->normalizeIndonesianPhone($owner->no_whatsapp);
+                    if ($normalized) {
+                        $targets[$normalized] = $normalized;
+                    }
+                }
+            }
+        } catch (Throwable $e) {
+            // Fallback ke nomor resmi IEC bila role belum tersedia
+        }
+
+        if (empty($targets)) {
+            $officeWa = $this->normalizeIndonesianPhone((string) config('iec_payment.office.whatsapp', ''));
+            if ($officeWa) {
+                $targets[$officeWa] = $officeWa;
+            }
+        }
+
+        $targetList = array_values($targets);
+        if (empty($targetList)) {
+            return [
+                'sent' => 0,
+                'failed' => 0,
+                'targets' => [],
+                'errors' => ['Nomor WhatsApp Owner belum diisi atau tidak valid.'],
+            ];
+        }
+
+        $fonnteToken = (string) config('whatsapp.fonnte_token', '');
+        if ($fonnteToken === '') {
+            return [
+                'sent' => 0,
+                'failed' => count($targetList),
+                'targets' => $targetList,
+                'errors' => ['Integrasi Fonnte belum dikonfigurasi (FONNTE_TOKEN kosong).'],
+            ];
+        }
+
+        $kelasInfo = '-';
+        $jadwalInfo = '-';
+        $jenjangInfo = (string) ($siswa->jenjang_pendidikan ?: '-');
+        if ($pendaftaran) {
+            $pendaftaran->loadMissing(['level', 'kelas.level', 'kelas.jadwal', 'jadwal']);
+            if (!empty($pendaftaran->jenjang_pendidikan)) {
+                $jenjangInfo = (string) $pendaftaran->jenjang_pendidikan;
+            }
+            $lvl = ($pendaftaran->kelas && $pendaftaran->kelas->level)
+                ? $pendaftaran->kelas->level
+                : $pendaftaran->level;
+            $jdw = ($pendaftaran->kelas && $pendaftaran->kelas->jadwal)
+                ? $pendaftaran->kelas->jadwal
+                : $pendaftaran->jadwal;
+            if ($lvl) {
+                $kelasInfo = trim($lvl->jenis_kelas . ' ' . $lvl->nama_level);
+            }
+            if ($jdw) {
+                $jadwalInfo = (string) ($jdw->deskripsi ?: ($jdw->hari . ' ' . substr((string) $jdw->jam_mulai, 0, 5)));
+            }
+        }
+
+        $linkOwner = route('owner.dashboard');
+        $noWaSiswa = (string) ($siswa->no_whatsapp ?: '-');
+        $pesanOwner = "[IEC - Feedback Siswa] {$kategoriFeedback}\n\n"
+            . "Nama Siswa: {$siswa->nama}\n"
+            . "No. WA Siswa: {$noWaSiswa}\n"
+            . "Jenjang: {$jenjangInfo}\n"
+            . "Program/Level: {$kelasInfo}\n"
+            . "Jadwal: {$jadwalInfo}\n\n"
+            . "Detail Feedback:\n"
+            . trim($detailFeedback) . "\n\n"
+            . "Tindak lanjuti melalui Dashboard Owner:\n"
+            . "{$linkOwner}";
+
+        $sent = 0;
+        $failed = 0;
+        $errors = [];
+
+        foreach ($targetList as $phone) {
+            try {
+                $response = Http::withHeaders([
+                    'Authorization' => $fonnteToken,
+                ])
+                    ->asForm()
+                    ->timeout((int) config('whatsapp.timeout', 15))
+                    ->post('https://api.fonnte.com/send', [
+                        'target' => $phone,
+                        'message' => $pesanOwner,
+                    ]);
+
+                $responseData = $response->json() ?? [];
+                $isSent = $response->successful() && (data_get($responseData, 'status') !== false);
+
+                if ($isSent) {
+                    $sent++;
+                } else {
+                    $failed++;
+                    $err = data_get($responseData, 'reason')
+                        ?: data_get($responseData, 'message')
+                        ?: ('Fonnte API HTTP ' . $response->status());
+                    $errors[] = mb_substr((string) $err, 0, 300);
+                    Log::warning('Fonnte WhatsApp Owner feedback notification failed', [
+                        'siswa_id' => $siswa->id,
+                        'kategori' => $kategoriFeedback,
+                        'http_status' => $response->status(),
+                    ]);
+                }
+            } catch (Throwable $e) {
+                $failed++;
+                $errors[] = mb_substr('Gagal terhubung ke Fonnte API: ' . $e->getMessage(), 0, 300);
+                Log::error('Fonnte WhatsApp Owner feedback exception', [
+                    'siswa_id' => $siswa->id,
+                    'kategori' => $kategoriFeedback,
+                ]);
+            }
+        }
+
+        return [
+            'sent' => $sent,
+            'failed' => $failed,
+            'targets' => $targetList,
+            'errors' => $errors,
+        ];
     }
 
     private function dispatchLoggedNotification(

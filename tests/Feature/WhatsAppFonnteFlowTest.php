@@ -252,18 +252,24 @@ class WhatsAppFonnteFlowTest extends TestCase
         ])->assertSessionHas('success');
         Http::assertSentCount(1);
 
-        // Siswa memilih Opsi B via website
+        // Siswa memilih Opsi B via website -> feedback otomatis diteruskan ke WA Owner
         $this->actingAs($user)->post(route('siswa.penawaran-jadwal.pilih'), [
             'aksi_jadwal' => 'tunggu_kelas',
         ])->assertRedirect(route('siswa.penawaran-jadwal'));
 
-        // 4. Owner membuka periode konfirmasi 48 jam untuk siswa Opsi B -> WA ke-2 terkirim (idempoten)
+        Http::assertSent(function ($request) {
+            return $request->url() === 'https://api.fonnte.com/send'
+                && str_contains((string) ($request['message'] ?? ''), '[IEC - Feedback Siswa]')
+                && str_contains((string) ($request['message'] ?? ''), 'Opsi B');
+        });
+
+        // 4. Owner membuka periode konfirmasi 48 jam untuk siswa Opsi B -> WA terkirim (idempoten)
         $this->actingAs($this->owner)->post(route('owner.kelas.buka-periode-konfirmasi'), [
             'level_id' => $this->lvlConv1->id,
             'jadwal_id' => $this->jdwAwal->id,
         ])->assertSessionHas('success');
 
-        Http::assertSentCount(2);
+        Http::assertSentCount(3);
         $wa48 = WhatsappNotification::where('pendaftaran_id', $p->id)->latest('id')->firstOrFail();
         $this->assertSame(WhatsappNotification::STATUS_TERKIRIM, $wa48->status_pengiriman);
         $this->assertStringContainsString('Conversation', $wa48->isi_pesan);
