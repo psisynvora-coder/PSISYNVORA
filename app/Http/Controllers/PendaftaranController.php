@@ -198,7 +198,7 @@ class PendaftaranController extends Controller
             }
         }
 
-        // Map student's day & time preference strictly to matching jadwal record
+        // Map student's day & time preference to matching jadwal record (siswa bebas memilih seluruh jadwal standar sebagai preferensi awal)
         $hariCompact = str_replace(' ', '', $validated['pilihan_hari']);
         $waktuStart = substr(str_replace('.', ':', $validated['pilihan_waktu']), 0, 5) . ':00';
 
@@ -213,29 +213,21 @@ class PendaftaranController extends Controller
             ->first();
 
         if (!$jadwal) {
-            return back()->withInput()->withErrors([
-                'pilihan_waktu' => 'Jadwal yang dipilih belum tersedia atau belum dibuka di sistem IEC.',
-            ]);
-        }
+            preg_match_all('/\d{1,2}[.:]\d{2}/', (string) $validated['pilihan_waktu'], $timeMatches);
+            $times = $timeMatches[0] ?? [];
+            $jamMulaiParsed = count($times) >= 1
+                ? str_pad(str_replace('.', ':', $times[0]), 5, '0', STR_PAD_LEFT) . ':00'
+                : '15:00:00';
+            $jamSelesaiParsed = count($times) >= 2
+                ? str_pad(str_replace('.', ':', $times[1]), 5, '0', STR_PAD_LEFT) . ':00'
+                : '16:30:00';
 
-        // Validasi backend wajib: siswa tidak boleh memilih jadwal yang belum dibuka
-        $beginnerAvailability = null;
-        if (Schema::hasTable('kelas')) {
-            if (!$isPriorCourse && $beginnerLevel) {
-                $beginnerAvailability = $aturanService->evaluateScheduleAvailability($beginnerLevel, (int) $jadwal->id);
-                if (($beginnerAvailability['status_jadwal'] ?? 'Belum Dibuka') === 'Belum Dibuka') {
-                    return back()->withInput()->withErrors([
-                        'pilihan_waktu' => 'Jadwal ' . $jadwal->deskripsi . ' belum dibuka untuk ' . $beginnerLevel->jenis_kelas . ' ' . $beginnerLevel->nama_level . '. Silakan pilih jadwal yang sudah dibuka.',
-                    ]);
-                }
-            } else {
-                $hasAnyOpenedClassOnSchedule = Kelas::where('jadwal_id', $jadwal->id)->exists();
-                if (!$hasAnyOpenedClassOnSchedule) {
-                    return back()->withInput()->withErrors([
-                        'pilihan_waktu' => 'Jadwal ' . $jadwal->deskripsi . ' belum dibuka di IEC. Silakan pilih jadwal yang sudah dibuka.',
-                    ]);
-                }
-            }
+            $jadwal = Jadwal::create([
+                'hari' => $hariCompact,
+                'jam_mulai' => $jamMulaiParsed,
+                'jam_selesai' => $jamSelesaiParsed,
+                'deskripsi' => $validated['pilihan_hari'] . ' ' . $validated['pilihan_waktu'],
+            ]);
         }
 
         $hasConsent = $request->boolean('whatsapp_consent');

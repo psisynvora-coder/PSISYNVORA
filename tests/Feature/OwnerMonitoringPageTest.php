@@ -73,6 +73,7 @@ class OwnerMonitoringPageTest extends TestCase
         $kelasSelesai = Kelas::create([
             'level_id' => $level1->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => Kelas::JENJANG_SD,
             'nama_guru' => 'Miss Clara',
             'kuota' => 13,
             'jumlah_siswa' => 10,
@@ -117,6 +118,7 @@ class OwnerMonitoringPageTest extends TestCase
         Kelas::create([
             'level_id' => $level2->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => Kelas::JENJANG_SMP,
             'kuota' => 13,
             'jumlah_siswa' => 6,
             'periode_mulai' => now()->subWeeks(2)->toDateString(),
@@ -130,6 +132,7 @@ class OwnerMonitoringPageTest extends TestCase
         Kelas::create([
             'level_id' => $level3->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => Kelas::JENJANG_SMA_SMK,
             'kuota' => 13,
             'jumlah_siswa' => 0,
             'periode_mulai' => now()->addWeeks(2)->toDateString(),
@@ -147,7 +150,7 @@ class OwnerMonitoringPageTest extends TestCase
         $resp->assertDontSee('Dicatat Admin');
         $resp->assertDontSee('Periode aktif: sesuai data IEC');
         $resp->assertDontSee('Pantau periode');
-        $resp->assertSee('Lihat Detail');
+        $resp->assertSee('Detail');
         $resp->assertSee('Selesai');
         $resp->assertSee('Sedang Berjalan');
         $resp->assertSee('Belum Dimulai');
@@ -219,6 +222,7 @@ class OwnerMonitoringPageTest extends TestCase
         $kelas = Kelas::create([
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => Kelas::JENJANG_SD,
             'kuota' => 13,
             'jumlah_siswa' => 10,
             'periode_mulai' => '2026-09-01',
@@ -328,7 +332,26 @@ class OwnerMonitoringPageTest extends TestCase
         $this->actingAs($owner)->get(route('owner.aturan'))
             ->assertOk()
             ->assertSee('Daftar Minat Opsi B')
-            ->assertSee('0 DP / min. 5');
+            ->assertSee('0 / 13 siswa')
+            ->assertSee('Kembali ke Dashboard')
+            ->assertSee('Monitoring &amp; Ujian', false)
+            ->assertSee('Evaluasi Pembukaan Kelas');
+
+        // Simpan pengaturan aturan (tanpa checkbox prasyarat) harus mempertahankan prasyarat aktif dan menyimpan batas waktu
+        $this->actingAs($owner)->post(route('owner.aturan.save'), [
+            'min_siswa' => 5,
+            'max_siswa' => 13,
+            'batas_waktu_pilihan_jam' => 36,
+            'batas_waktu_dp_jam' => 24,
+        ])->assertRedirect(route('owner.aturan'))->assertSessionHas('success');
+
+        $savedRules = app(AturanPembukaanService::class)->getRules();
+        $this->assertSame(5, $savedRules['min_siswa']);
+        $this->assertSame(13, $savedRules['max_siswa']);
+        $this->assertSame(36, $savedRules['batas_waktu_pilihan_jam']);
+        $this->assertSame(24, $savedRules['batas_waktu_dp_jam']);
+        $this->assertTrue($savedRules['prasyarat_periode_selesai']);
+        $this->assertTrue($savedRules['prasyarat_ujian_terlaksana']);
 
         // Tambah 14 siswa DP terverifikasi Admin (> 13 kandidat) -> tetap LAYAK dibuka, kapasitas 13 diterapkan saat SAW!
         for ($j = 1; $j <= 14; $j++) {
@@ -537,5 +560,238 @@ class OwnerMonitoringPageTest extends TestCase
             (int) $adminResp->viewData('waitingListCount'),
             (int) $ownerResp->viewData('waitingListCount')
         );
+    }
+
+    public function test_monitoring_hides_technical_null_label_for_legacy_and_syncs_canonical_jenjang_on_new_groups(): void
+    {
+        $owner = $this->createOwner();
+
+        Role::firstOrCreate(['name' => 'Admin']);
+        $admin = User::create([
+            'name' => 'Admin Sync',
+            'username' => 'admin_sync_jenjang',
+            'email' => 'admin-sync-jenjang@iec.test',
+            'status' => 'aktif',
+            'password' => bcrypt('password123'),
+        ]);
+        $admin->assignRole('Admin');
+
+        $levelEl1 = Level::create([
+            'jenis_kelas' => 'Elementary',
+            'nama_level' => 'Level 1',
+            'biaya_pendaftaran' => 70000,
+            'biaya_kursus' => 480000,
+            'biaya_dp' => 270000,
+        ]);
+        $jadwal = Jadwal::create([
+            'hari' => 'Senin/Rabu/Jumat',
+            'jam_mulai' => '15:00:00',
+            'jam_selesai' => '16:30:00',
+            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+        ]);
+
+        // Legacy class with aggregate count and null jenjang (must stay null, no technical text in table)
+        Kelas::create([
+            'level_id' => $levelEl1->id,
+            'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => null,
+            'nama_kelompok' => null,
+            'kuota' => 13,
+            'jumlah_siswa' => 12,
+            'periode_mulai' => '2026-08-01',
+            'periode_selesai' => '2026-10-31',
+            'status_periode' => 'Selesai',
+            'status_ujian' => 'Terlaksana',
+            'status' => 'Dibuka',
+        ]);
+
+        // Newly opened class via WaitingListService should auto-save normalized jenjang + canonical nama_kelompok
+        $wlService = app(\App\Services\WaitingListService::class);
+        $newSmaClass = $wlService->openNewClassGroupByOwner([
+            'level_id' => $levelEl1->id,
+            'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMK',
+            'nama_guru' => 'Miss Clara',
+            'periode_mulai' => now()->toDateString(),
+            'kuota' => 13,
+        ]);
+
+        $this->assertSame(Kelas::JENJANG_SMA_SMK, $newSmaClass->jenjang_pendidikan);
+        $this->assertSame('Elementary Level 1 – SMA/SMK', $newSmaClass->nama_kelompok);
+
+        // Owner Monitoring renders clean names and excludes uninitialized NULL-jenjang sample rows
+        $monResp = $this->actingAs($owner)->get(route('owner.monitoring'));
+        $monResp->assertOk()
+            ->assertSee('Elementary Level 1 – SMA/SMK')
+            ->assertDontSee('Angkatan sebelumnya')
+            ->assertDontSee('Data Historis')
+            ->assertDontSee('Data Kelas Lama')
+            ->assertDontSee('Belum ditetapkan jenjang');
+
+        // Admin Data Kelas stays synced with the exact canonical group name
+        $this->actingAs($admin)->get(route('admin.data-kelas'))
+            ->assertOk()
+            ->assertSee('Elementary Level 1 – SMA/SMK');
+    }
+
+    public function test_evaluasi_page_enforces_dp_threshold_filters_and_action_buttons(): void
+    {
+        $owner = $this->createOwner();
+
+        $levelEl1 = Level::create([
+            'jenis_kelas' => 'Elementary',
+            'nama_level' => 'Level 1',
+            'biaya_pendaftaran' => 70000,
+            'biaya_kursus' => 480000,
+            'biaya_dp' => 270000,
+        ]);
+        $levelCh1 = Level::create([
+            'jenis_kelas' => 'Children',
+            'nama_level' => 'Level 1',
+            'biaya_pendaftaran' => 70000,
+            'biaya_kursus' => 450000,
+            'biaya_dp' => 270000,
+        ]);
+        $jadwal1 = Jadwal::create([
+            'hari' => 'Senin/Rabu/Jumat',
+            'jam_mulai' => '15:00:00',
+            'jam_selesai' => '16:30:00',
+            'deskripsi' => 'Sen/Rab/Jum 15.00–16.30',
+        ]);
+        $jadwal2 = Jadwal::create([
+            'hari' => 'Selasa/Kamis/Sabtu',
+            'jam_mulai' => '16:30:00',
+            'jam_selesai' => '18:00:00',
+            'deskripsi' => 'Sel/Kam/Sab 16.30–18.00',
+        ]);
+
+        // Group 1: Elementary Level 1 (SMP) -> 4 DP terverifikasi + 2 belum diverifikasi (TIDAK boleh bisa dibuka!)
+        for ($i = 1; $i <= 4; $i++) {
+            $s = Siswa::create([
+                'nama' => 'SMP Verified ' . $i,
+                'no_whatsapp' => '08137770001' . $i,
+                'jenjang_pendidikan' => 'SMP',
+                'riwayat_kursus' => 'Belum pernah',
+                'tgl_daftar' => now()->toDateString(),
+                'status' => 'Menunggu',
+            ]);
+            $p = Pendaftaran::create([
+                'siswa_id' => $s->id,
+                'jenjang_pendidikan' => 'SMP',
+                'riwayat_kursus' => 'Belum pernah',
+                'level_id' => $levelEl1->id,
+                'jadwal_id' => $jadwal1->id,
+                'status_pembayaran' => 'Terverifikasi',
+                'tgl_daftar' => now(),
+                'status' => 'Menunggu Verifikasi',
+                'status_alur' => Pendaftaran::STATUS_ALUR_WAITING_LIST,
+            ]);
+            WaitingList::create([
+                'pendaftaran_id' => $p->id,
+                'waiting_list_type' => WaitingList::TYPE_PENEMPATAN,
+                'level_id' => $levelEl1->id,
+                'jadwal_id' => $jadwal1->id,
+                'tgl_masuk' => now(),
+                'lama_menunggu' => 1,
+                'status' => 'Menunggu',
+            ]);
+        }
+        for ($u = 1; $u <= 2; $u++) {
+            $s = Siswa::create([
+                'nama' => 'SMP Pending ' . $u,
+                'no_whatsapp' => '08137770002' . $u,
+                'jenjang_pendidikan' => 'SMP',
+                'riwayat_kursus' => 'Belum pernah',
+                'tgl_daftar' => now()->toDateString(),
+                'status' => 'Menunggu',
+            ]);
+            Pendaftaran::create([
+                'siswa_id' => $s->id,
+                'jenjang_pendidikan' => 'SMP',
+                'riwayat_kursus' => 'Belum pernah',
+                'level_id' => $levelEl1->id,
+                'jadwal_id' => $jadwal1->id,
+                'status_pembayaran' => 'Menunggu Pemeriksaan Admin',
+                'tgl_daftar' => now(),
+                'status' => 'Menunggu Verifikasi DP',
+                'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_VERIFIKASI_DP,
+            ]);
+        }
+
+        // Group 2: Children Level 1 (SD) -> 5 DP terverifikasi (Dapat Dibuka!)
+        for ($j = 1; $j <= 5; $j++) {
+            $s = Siswa::create([
+                'nama' => 'SD Verified ' . $j,
+                'no_whatsapp' => '08137770003' . $j,
+                'jenjang_pendidikan' => 'SD',
+                'riwayat_kursus' => 'Belum pernah',
+                'tgl_daftar' => now()->toDateString(),
+                'status' => 'Menunggu',
+            ]);
+            $p = Pendaftaran::create([
+                'siswa_id' => $s->id,
+                'jenjang_pendidikan' => 'SD',
+                'riwayat_kursus' => 'Belum pernah',
+                'level_id' => $levelCh1->id,
+                'jadwal_id' => $jadwal2->id,
+                'status_pembayaran' => 'Terverifikasi',
+                'tgl_daftar' => now(),
+                'status' => 'Menunggu Verifikasi',
+                'status_alur' => Pendaftaran::STATUS_ALUR_WAITING_LIST,
+            ]);
+            WaitingList::create([
+                'pendaftaran_id' => $p->id,
+                'waiting_list_type' => WaitingList::TYPE_PENEMPATAN,
+                'level_id' => $levelCh1->id,
+                'jadwal_id' => $jadwal2->id,
+                'tgl_masuk' => now(),
+                'lama_menunggu' => 1,
+                'status' => 'Menunggu',
+            ]);
+        }
+
+        // Unfiltered view: shows both groups, exact DP counts, summary cards
+        $resp = $this->actingAs($owner)->get(route('owner.evaluasi'));
+        $resp->assertOk()
+            ->assertSee('Dapat Dibuka')
+            ->assertSee('Menunggu Syarat')
+            ->assertSee('Kuota per Kelas')
+            ->assertSee('Elementary Level 1 (SMP)')
+            ->assertSee('4 / 13 siswa')
+            ->assertSee('Children Level 1 (SD)')
+            ->assertSee('5 / 13 siswa')
+            ->assertSee('Buka Kelompok')
+            ->assertSee('Detail');
+
+        // Filter Jenjang = SMP -> only Elementary Level 1 (SMP), NO Buka Kelompok button
+        $smpResp = $this->actingAs($owner)->get(route('owner.evaluasi', ['jenjang' => 'SMP']));
+        $smpResp->assertOk()
+            ->assertSee('Elementary Level 1 (SMP)')
+            ->assertSee('4 / 13 siswa')
+            ->assertSee('Detail')
+            ->assertDontSee('Children Level 1 (SD)')
+            ->assertDontSee('Buka Kelompok');
+
+        // Backend also rejects opening the 4-DP SMP group
+        $this->actingAs($owner)->post(route('owner.kelas.buka-kelompok'), [
+            'level_id' => $levelEl1->id,
+            'jadwal_id' => $jadwal1->id,
+            'jenjang_pendidikan' => 'SMP',
+        ])->assertSessionHasErrors('kelas');
+
+        // Filter Kategori = Children Level 1 -> only Children Level 1 (SD) with Buka Kelompok
+        $chResp = $this->actingAs($owner)->get(route('owner.evaluasi', ['level_id' => $levelCh1->id]));
+        $chResp->assertOk()
+            ->assertSee('Children Level 1 (SD)')
+            ->assertSee('5 / 13 siswa')
+            ->assertSee('Buka Kelompok')
+            ->assertDontSee('Elementary Level 1 (SMP)');
+
+        // Opening the 5-DP SD group succeeds
+        $this->actingAs($owner)->post(route('owner.kelas.buka-kelompok'), [
+            'level_id' => $levelCh1->id,
+            'jadwal_id' => $jadwal2->id,
+            'jenjang_pendidikan' => 'SD',
+        ])->assertSessionHas('success');
     }
 }

@@ -435,7 +435,7 @@
     @endphp
 
     <div class="own-page-wrap">
-        <!-- 1. Header Bersih + Stepper Alur 2 Langkah -->
+        <!-- 1. Header Bersih -->
         <header class="own-page-head">
             <div>
                 <h1 class="own-page-title">Monitoring Periode &amp; Ujian</h1>
@@ -443,17 +443,6 @@
                     Pantau perkembangan pembelajaran, penyelesaian periode, dan pelaksanaan ujian setiap kelompok kelas.
                 </p>
             </div>
-            <nav class="own-flow-steps" aria-label="Alur Pembukaan Kelompok Kelas">
-                <span class="own-flow-step is-active" aria-current="step">
-                    <span class="own-flow-num">1</span>
-                    <span>Monitoring &amp; Ujian</span>
-                </span>
-                <i class="bi bi-chevron-right own-flow-arrow" aria-hidden="true"></i>
-                <a href="{{ route('owner.evaluasi') }}" class="own-flow-step">
-                    <span class="own-flow-num">2</span>
-                    <span>Evaluasi Pembukaan Kelas</span>
-                </a>
-            </nav>
         </header>
 
         @include('partials.flash-alerts')
@@ -515,15 +504,16 @@
                 </form>
             </div>
 
-            <!-- Tabel Pemantauan Kelas Berjalan (5 Kolom Bersih) -->
+            <!-- Tabel Pemantauan Kelas Berjalan (6 Kolom Ringkas) -->
             <div class="mon-table-wrap">
                 <table class="mon-table">
                     <thead>
                         <tr>
-                            <th>Kelompok &amp; Jadwal</th>
-                            <th>Siswa Kelas Berjalan</th>
-                            <th>Periode Belajar</th>
-                            <th>Ujian Akhir Periode</th>
+                            <th>Nama Kelas</th>
+                            <th>Jadwal</th>
+                            <th>Jumlah Siswa</th>
+                            <th>Periode</th>
+                            <th>Status Ujian</th>
                             <th class="text-end">Aksi</th>
                         </tr>
                     </thead>
@@ -533,35 +523,46 @@
                                 $isHistoris = (bool) ($row['is_kelas_historis'] ?? empty($row['jenjang_pendidikan']));
                                 $jenjangRow = $row['jenjang_pendidikan'] ?? null;
                                 $displayNamaKelompok = $row['nama_kelompok_lengkap'] ?? $row['nama_kelompok'];
-                                $legacyReason = $row['legacy_inspection']['reason'] ?? null;
+                                $legacyInspection = $row['legacy_inspection'] ?? null;
 
                                 $detailRows = [
-                                    ['label' => 'Kelompok Kelas', 'value' => $displayNamaKelompok],
-                                    ['label' => 'Identitas Jenjang', 'value' => $jenjangRow ?: 'Data Historis (Jenjang NULL — Tidak Menerima Siswa Baru)'],
-                                    ['label' => 'Jadwal', 'value' => $row['jadwal']],
+                                    ['label' => 'Nama Kelas', 'value' => $displayNamaKelompok],
+                                    ['label' => 'Jenjang Pendidikan', 'value' => $jenjangRow ?: '—'],
+                                    ['label' => 'Jadwal Belajar', 'value' => $row['jadwal']],
                                     ['label' => 'Guru Pengajar', 'value' => $row['nama_guru']],
-                                    ['label' => 'Siswa Kelas Berjalan / Kapasitas', 'value' => $row['jumlah_siswa'] . ' / ' . $row['kapasitas'] . ' siswa (Penerimaan: ' . ($isHistoris ? 'Historis' : $row['status_penerimaan']) . ')'],
-                                    ['label' => 'Tanggal Mulai', 'value' => $row['tgl_mulai']],
-                                    ['label' => 'Tanggal Selesai Periode', 'value' => $row['tgl_selesai']],
+                                    ['label' => 'Jumlah Siswa', 'value' => $row['jumlah_siswa'] . '/' . $row['kapasitas'] . ' siswa'],
+                                    ['label' => 'Periode Belajar', 'value' => $row['tgl_mulai'] . ' – ' . $row['tgl_selesai']],
                                     ['label' => 'Status Periode', 'value' => $row['status_periode']],
+                                    ['label' => 'Status Ujian Akhir', 'value' => $row['status_ujian']],
                                     ['label' => 'Tanggal Ujian', 'value' => $row['tgl_ujian']],
-                                    ['label' => 'Status Ujian', 'value' => $row['status_ujian']],
-                                    ['label' => 'Ringkasan Ujian', 'value' => $row['ringkasan_ujian']],
+                                    ['label' => 'Hasil / Ringkasan Ujian', 'value' => $row['ringkasan_ujian']],
                                     ['label' => 'Catatan Evaluasi', 'value' => $row['catatan_evaluasi']],
                                 ];
-                                if ($isHistoris && $legacyReason) {
-                                    $detailRows[] = ['label' => 'Audit Data Historis', 'value' => $legacyReason];
+                                if ($isHistoris && !empty($legacyInspection['reason'])) {
+                                    $detailRows[] = ['label' => 'Keterangan Data Lama', 'value' => $legacyInspection['reason']];
                                 }
 
-                                $admRaw = mb_strtolower(trim((string) $row['status_penerimaan']));
-                                $admClass = $isHistoris
-                                    ? 'is-closed'
-                                    : ($admRaw === 'aktif' ? 'is-open' : ($admRaw === 'penuh' ? 'is-full' : 'is-closed'));
-                                $admLabel = $isHistoris
-                                    ? 'Data Historis (Tidak Ditawarkan)'
-                                    : ($admRaw === 'aktif'
-                                        ? 'Penerimaan Aktif'
-                                        : ($admRaw === 'penuh' ? 'Kuota Penuh (13/13)' : 'Ditutup (≥ 2 bln / Selesai)'));
+                                $assignJenjangPayload = ($isHistoris && !empty($legacyInspection['can_assign_jenjang']))
+                                    ? [
+                                        'action' => route('owner.kelas.tetapkan-jenjang', $row['id']),
+                                        'detected' => $legacyInspection['detected_jenjang_group'] ?? '',
+                                        'nama' => $displayNamaKelompok,
+                                    ]
+                                    : null;
+
+                                $editPayload = [
+                                    'action' => route('owner.monitoring.update', $row['id']),
+                                    'nama' => $displayNamaKelompok . ' (' . $row['jadwal'] . ')',
+                                    'guru' => $row['raw_nama_guru'],
+                                    'mulai' => $row['raw_periode_mulai'],
+                                    'selesai' => $row['raw_periode_selesai'],
+                                    'status_periode' => $row['raw_status_periode'],
+                                    'status_ujian' => $row['raw_status_ujian'],
+                                    'tgl_ujian' => $row['raw_tgl_ujian'],
+                                    'lulus' => $row['raw_jumlah_lulus'] ?? '',
+                                    'tidak_lulus' => $row['raw_jumlah_tidak_lulus'] ?? '',
+                                    'catatan' => $row['raw_catatan_monitoring'],
+                                ];
 
                                 $periodeDotClass = match($row['status_periode_tone']) {
                                     'green' => 'mon-status-dot--green',
@@ -571,29 +572,20 @@
                                 };
 
                                 $isExamDone = $row['status_ujian'] === 'Terlaksana';
-                                $hasRealExamSummary = $row['ringkasan_ujian'] !== 'Belum ada data hasil ujian tercatat.'
-                                    && $row['ringkasan_ujian'] !== 'Ujian terlaksana (rekap jumlah lulus belum diinput).';
+                                $examLabel = $isExamDone ? 'Terlaksana' : 'Belum Terlaksana';
                             @endphp
                             <tr class="js-mon-row" data-state="{{ $row['perlu_tindak_lanjut'] ? 'pending' : 'done' }}">
                                 <td>
-                                    <div class="d-flex flex-wrap align-items-center gap-1">
-                                        <span class="mon-class-name">{{ $displayNamaKelompok }}</span>
-                                        @if($jenjangRow)
-                                            <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.7rem;">{{ $jenjangRow }}</span>
-                                        @else
-                                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle" style="font-size: 0.7rem;">Data Historis (Jenjang NULL)</span>
-                                        @endif
-                                    </div>
-                                    <div class="mon-sub-text">
-                                        {{ $row['jadwal'] }}
-                                        @if($row['nama_guru'] !== '—')
-                                            &bull; {{ $row['nama_guru'] }}
-                                        @endif
-                                    </div>
+                                    <div class="mon-class-name">{{ $displayNamaKelompok }}</div>
+                                    @if($jenjangRow)
+                                        <div class="mon-sub-text">{{ $jenjangRow }}</div>
+                                    @endif
                                 </td>
                                 <td>
-                                    <div class="mon-student-count">{{ $row['jumlah_siswa'] }} / {{ $row['kapasitas'] }} siswa</div>
-                                    <div class="mon-admission-note {{ $admClass }}">{{ $admLabel }}</div>
+                                    <div class="fw-semibold" style="font-size: 0.83rem;">{{ $row['jadwal'] }}</div>
+                                </td>
+                                <td style="white-space: nowrap;">
+                                    <div class="mon-student-count">{{ $row['jumlah_siswa'] }}/{{ $row['kapasitas'] }} siswa</div>
                                 </td>
                                 <td style="white-space: nowrap;">
                                     <div class="fw-semibold" style="font-size: 0.83rem;">{{ $row['tgl_mulai'] }} &ndash; {{ $row['tgl_selesai'] }}</div>
@@ -602,53 +594,27 @@
                                     </div>
                                 </td>
                                 <td>
-                                    <div>
-                                        <span class="mon-exam-chip {{ $isExamDone ? 'mon-exam-chip--done' : 'mon-exam-chip--pending' }}">
-                                            <i class="bi {{ $isExamDone ? 'bi-check-circle-fill' : 'bi-clock-fill' }}" aria-hidden="true"></i>
-                                            <span>{{ $row['status_ujian'] }}</span>
-                                        </span>
-                                    </div>
-                                    @if($row['tgl_ujian'] !== '—')
-                                        <div class="mon-sub-text">Tgl Ujian: <strong class="text-dark">{{ $row['tgl_ujian'] }}</strong></div>
-                                    @endif
-                                    @if($hasRealExamSummary)
-                                        <div class="mon-sub-text text-iec fw-semibold">{{ $row['ringkasan_ujian'] }}</div>
-                                    @endif
+                                    <span class="mon-exam-chip {{ $isExamDone ? 'mon-exam-chip--done' : 'mon-exam-chip--pending' }}">
+                                        <i class="bi {{ $isExamDone ? 'bi-check-circle-fill' : 'bi-clock-fill' }}" aria-hidden="true"></i>
+                                        <span>{{ $examLabel }}</span>
+                                    </span>
                                 </td>
                                 <td class="text-end" style="white-space: nowrap;">
-                                    <div class="d-inline-flex align-items-center justify-content-end gap-1">
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm btn-iec js-open-monitoring-modal"
-                                            data-action="{{ route('owner.monitoring.update', $row['id']) }}"
-                                            data-nama="{{ $row['nama_kelompok'] }} ({{ $row['jadwal'] }})"
-                                            data-guru="{{ $row['raw_nama_guru'] }}"
-                                            data-mulai="{{ $row['raw_periode_mulai'] }}"
-                                            data-selesai="{{ $row['raw_periode_selesai'] }}"
-                                            data-status-periode="{{ $row['raw_status_periode'] }}"
-                                            data-status-ujian="{{ $row['raw_status_ujian'] }}"
-                                            data-tgl-ujian="{{ $row['raw_tgl_ujian'] }}"
-                                            data-lulus="{{ $row['raw_jumlah_lulus'] ?? '' }}"
-                                            data-tidak-lulus="{{ $row['raw_jumlah_tidak_lulus'] ?? '' }}"
-                                            data-catatan="{{ $row['raw_catatan_monitoring'] }}"
-                                        >
-                                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Perbarui
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="mon-detail-btn js-iec-detail"
-                                            data-detail-title="Detail Pemantauan — {{ $row['nama_kelompok'] }}"
-                                            data-detail-rows='@json($detailRows)'
-                                            title="Lihat Detail"
-                                        >
-                                            <i class="bi bi-eye me-1" aria-hidden="true"></i>Lihat Detail
-                                        </button>
-                                    </div>
+                                    <button
+                                        type="button"
+                                        class="mon-detail-btn js-open-mon-detail"
+                                        data-title="Detail Kelompok — {{ $displayNamaKelompok }}"
+                                        data-rows='@json($detailRows)'
+                                        data-edit='@json($editPayload)'
+                                        data-assign-jenjang='@json($assignJenjangPayload)'
+                                    >
+                                        <i class="bi bi-eye me-1" aria-hidden="true"></i>Detail
+                                    </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5">
+                                <td colspan="6">
                                     <div class="iec-empty-state">
                                         <i class="bi bi-journal-text" aria-hidden="true"></i>
                                         <p class="mb-0">Belum ada data kelompok kelas pada periode yang dipilih.</p>
@@ -657,7 +623,7 @@
                             </tr>
                         @endforelse
                         <tr id="monFilterEmptyRow" class="d-none">
-                            <td colspan="5">
+                            <td colspan="6">
                                 <div class="iec-empty-state py-4">
                                     <p class="mb-0">Tidak ada kelompok kelas yang cocok dengan filter status ini.</p>
                                 </div>
@@ -667,18 +633,58 @@
                 </table>
             </div>
 
-            <!-- Footer Ringkas 1 Baris (Penegasan Perbedaan Data + Tautan Langkah Berikutnya) -->
-            <div class="own-panel-foot">
-                <span>
-                    <i class="bi bi-info-circle me-1 text-iec" aria-hidden="true"></i>
-                    Kolom <strong>Siswa Kelas Berjalan</strong> menampilkan siswa pada angkatan berjalan/lama (bukan calon siswa baru yang mengantre pembukaan kelompok).
-                </span>
+            <!-- Footer Ringkas -->
+            <div class="own-panel-foot justify-content-end">
                 <a href="{{ route('owner.evaluasi') }}" class="own-next-link">
                     <span>Lanjut ke Evaluasi Pembukaan Kelas</span>
                     <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
         </section>
+    </div>
+
+    <!-- Modal Detail Kelompok Kelas (dengan tombol Perbarui di dalamnya) -->
+    <div class="modal fade" id="modalDetailMonitoring" tabindex="-1" aria-labelledby="modalDetailMonitoringLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold text-iec mb-0" id="modalDetailMonitoringLabel">Detail Kelompok Kelas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="monDetailRowsWrap" class="row g-2" style="font-size: 0.85rem;"></div>
+                    <form id="monAssignJenjangWrap" method="POST" action="" class="mt-3 p-3 rounded-3 border bg-light d-none">
+                        @csrf
+                        <div class="fw-semibold text-iec mb-2" style="font-size: 0.84rem;">
+                            <i class="bi bi-tag me-1" aria-hidden="true"></i>Tetapkan Kelompok Jenjang
+                        </div>
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-7">
+                                <label for="monAssignJenjangSelect" class="form-label iec-label mb-1">Pilih Kelompok Jenjang</label>
+                                <select id="monAssignJenjangSelect" name="jenjang_pendidikan" class="form-select form-select-sm iec-select" required>
+                                    <option value="">-- Pilih Jenjang --</option>
+                                    <option value="SD">SD</option>
+                                    <option value="SMP">SMP</option>
+                                    <option value="SMA/SMK">SMA/SMK</option>
+                                    <option value="Umum">Umum</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5 text-end">
+                                <button type="submit" class="btn btn-sm btn-iec w-100">
+                                    <i class="bi bi-check2 me-1" aria-hidden="true"></i>Simpan Jenjang
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-top d-flex justify-content-between">
+                    <button type="button" class="btn btn-iec-outline" data-bs-dismiss="modal">Tutup</button>
+                    <button type="button" id="btnOpenPerbaruiFromDetail" class="btn btn-iec px-4">
+                        <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Perbarui Periode &amp; Ujian
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Modal Perbarui Periode & Ujian oleh Owner (Tetap Menggunakan Backend Eksisting) -->
@@ -773,24 +779,94 @@
             const tidakLulusEl = document.getElementById('monJumlahTidakLulus');
             const catatanEl = document.getElementById('monCatatan');
 
+            let pendingEditPayload = null;
+            const detailModalEl = document.getElementById('modalDetailMonitoring');
+            const detailTitleEl = document.getElementById('modalDetailMonitoringLabel');
+            const detailWrapEl = document.getElementById('monDetailRowsWrap');
+            const assignJenjangWrap = document.getElementById('monAssignJenjangWrap');
+            const assignJenjangSelect = document.getElementById('monAssignJenjangSelect');
+            const btnPerbaruiFromDetail = document.getElementById('btnOpenPerbaruiFromDetail');
+
+            function openPerbaruiModal(payload) {
+                if (!payload) return;
+                formEl.action = payload.action || '';
+                if (subEl) subEl.textContent = payload.nama || 'Kelompok Kelas IEC';
+                if (guruEl) guruEl.value = payload.guru || '';
+                if (mulaiEl) mulaiEl.value = payload.mulai || '';
+                if (selesaiEl) selesaiEl.value = payload.selesai || '';
+                if (statusPeriodeEl) statusPeriodeEl.value = payload.status_periode || 'Berjalan';
+                if (statusUjianEl) statusUjianEl.value = payload.status_ujian || 'Belum';
+                if (tglUjianEl) tglUjianEl.value = payload.tgl_ujian || '';
+                if (lulusEl) lulusEl.value = payload.lulus !== undefined && payload.lulus !== null ? String(payload.lulus) : '';
+                if (tidakLulusEl) tidakLulusEl.value = payload.tidak_lulus !== undefined && payload.tidak_lulus !== null ? String(payload.tidak_lulus) : '';
+                if (catatanEl) catatanEl.value = payload.catatan || '';
+                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
+
             document.addEventListener('click', function (e) {
+                const detailBtn = e.target.closest('.js-open-mon-detail');
+                if (detailBtn && detailModalEl && detailWrapEl) {
+                    const title = detailBtn.getAttribute('data-title') || 'Detail Kelompok Kelas';
+                    if (detailTitleEl) detailTitleEl.textContent = title;
+                    let rowsData = [];
+                    try { rowsData = JSON.parse(detailBtn.getAttribute('data-rows') || '[]'); } catch (err) { rowsData = []; }
+                    try { pendingEditPayload = JSON.parse(detailBtn.getAttribute('data-edit') || 'null'); } catch (err) { pendingEditPayload = null; }
+
+                    detailWrapEl.innerHTML = '';
+                    rowsData.forEach(function (item) {
+                        const col = document.createElement('div');
+                        col.className = 'col-md-6';
+                        col.innerHTML =
+                            '<div class="p-2 px-3 rounded-3 border bg-light h-100">' +
+                                '<div class="text-iec-muted" style="font-size: 0.72rem;">' + String(item.label || '') + '</div>' +
+                                '<div class="fw-semibold text-dark mt-1">' + String(item.value || '-') + '</div>' +
+                            '</div>';
+                        detailWrapEl.appendChild(col);
+                    });
+
+                    let assignPayload = null;
+                    try { assignPayload = JSON.parse(detailBtn.getAttribute('data-assign-jenjang') || 'null'); } catch (err) { assignPayload = null; }
+                    if (assignJenjangWrap) {
+                        if (assignPayload && assignPayload.action) {
+                            assignJenjangWrap.action = assignPayload.action;
+                            if (assignJenjangSelect) {
+                                assignJenjangSelect.value = assignPayload.detected || '';
+                            }
+                            assignJenjangWrap.classList.remove('d-none');
+                        } else {
+                            assignJenjangWrap.action = '';
+                            assignJenjangWrap.classList.add('d-none');
+                        }
+                    }
+
+                    bootstrap.Modal.getOrCreateInstance(detailModalEl).show();
+                    return;
+                }
+
                 const btn = e.target.closest('.js-open-monitoring-modal');
                 if (!btn) return;
-
-                formEl.action = btn.getAttribute('data-action') || '';
-                if (subEl) subEl.textContent = btn.getAttribute('data-nama') || 'Kelompok Kelas IEC';
-                if (guruEl) guruEl.value = btn.getAttribute('data-guru') || '';
-                if (mulaiEl) mulaiEl.value = btn.getAttribute('data-mulai') || '';
-                if (selesaiEl) selesaiEl.value = btn.getAttribute('data-selesai') || '';
-                if (statusPeriodeEl) statusPeriodeEl.value = btn.getAttribute('data-status-periode') || 'Berjalan';
-                if (statusUjianEl) statusUjianEl.value = btn.getAttribute('data-status-ujian') || 'Belum';
-                if (tglUjianEl) tglUjianEl.value = btn.getAttribute('data-tgl-ujian') || '';
-                if (lulusEl) lulusEl.value = btn.getAttribute('data-lulus') || '';
-                if (tidakLulusEl) tidakLulusEl.value = btn.getAttribute('data-tidak-lulus') || '';
-                if (catatanEl) catatanEl.value = btn.getAttribute('data-catatan') || '';
-
-                bootstrap.Modal.getOrCreateInstance(modalEl).show();
+                openPerbaruiModal({
+                    action: btn.getAttribute('data-action') || '',
+                    nama: btn.getAttribute('data-nama') || 'Kelompok Kelas IEC',
+                    guru: btn.getAttribute('data-guru') || '',
+                    mulai: btn.getAttribute('data-mulai') || '',
+                    selesai: btn.getAttribute('data-selesai') || '',
+                    status_periode: btn.getAttribute('data-status-periode') || 'Berjalan',
+                    status_ujian: btn.getAttribute('data-status-ujian') || 'Belum',
+                    tgl_ujian: btn.getAttribute('data-tgl-ujian') || '',
+                    lulus: btn.getAttribute('data-lulus') || '',
+                    tidak_lulus: btn.getAttribute('data-tidak-lulus') || '',
+                    catatan: btn.getAttribute('data-catatan') || '',
+                });
             });
+
+            if (btnPerbaruiFromDetail && detailModalEl) {
+                btnPerbaruiFromDetail.addEventListener('click', function () {
+                    const inst = bootstrap.Modal.getInstance(detailModalEl);
+                    if (inst) inst.hide();
+                    openPerbaruiModal(pendingEditPayload);
+                });
+            }
         }
 
         // 2. Filter cepat status di sisi frontend (tanpa mengubah query backend)

@@ -1714,6 +1714,19 @@ class AturanPembukaanService
             })
             ->count();
 
+        // 2b. Siswa yang sudah membayar/mengunggah bukti DP tetapi masih menunggu verifikasi Admin (TIDAK masuk hitungan minimal 5!)
+        $menungguVerifikasiDpCount = Pendaftaran::where('level_id', $levelId)
+            ->where('jadwal_id', $jadwalId)
+            ->when($rawJenjangValues !== null, fn ($q) => $q->whereIn('jenjang_pendidikan', $rawJenjangValues))
+            ->whereIn('status_pembayaran', [
+                'Menunggu Verifikasi',
+                'Menunggu Pemeriksaan Admin',
+                'Menunggu Konfirmasi Owner',
+            ])
+            ->where('status', '!=', 'Ditempatkan')
+            ->count();
+
+        $sudahBayarDpCount = $verifiedDpCount + $menungguVerifikasiDpCount;
         $jumlahCalon = $verifiedDpCount;
 
         // 3. Cek periode konfirmasi 48 jam terbaru untuk kelompok ini
@@ -1810,6 +1823,10 @@ class AturanPembukaanService
             && $activePeriode !== null
             && in_array($activePeriode->status, [PeriodePembukaanKelas::STATUS_AKTIF, PeriodePembukaanKelas::STATUS_DIPERPANJANG], true);
 
+        $terisiKelasAktif = $alreadyOpenClass ? (int) $alreadyOpenClass->jumlah_siswa : 0;
+        $sisaKapasitas = max(0, $maxSiswa - $terisiKelasAktif);
+        $statusKelompokKelas = $alreadyOpenClass ? (string) ($alreadyOpenClass->status ?: 'Dibuka') : 'Belum Dibuka';
+
         return [
             'level_id' => $levelId,
             'jadwal_id' => $jadwalId,
@@ -1818,11 +1835,16 @@ class AturanPembukaanService
             'jumlah_peminat_menunggu_periode' => $peminatMenungguPeriodeCount,
             'jumlah_peminat_menunggu_konfirmasi' => $peminatMenungguKonfirmasiCount,
             'jumlah_konfirmasi_berminat' => $konfirmasiBerminatCount,
+            'jumlah_sudah_bayar_dp' => $sudahBayarDpCount,
+            'jumlah_menunggu_verifikasi' => $menungguVerifikasiDpCount,
             'jumlah_dp_terverifikasi' => $verifiedDpCount,
             'jumlah_waiting_list' => $verifiedDpCount,
             'jumlah_calon_siswa' => $jumlahCalon,
             'min_siswa' => $minSiswa,
             'max_siswa' => $maxSiswa,
+            'kapasitas_maksimal' => $maxSiswa,
+            'sisa_kapasitas' => $sisaKapasitas,
+            'status_kelompok_kelas' => $statusKelompokKelas,
             'kekurangan_siswa' => $kekuranganSiswa,
             'memenuhi_batas_minimum' => $memenuhiBatasMinimum,
             'melebihi_kuota_maksimal' => $melebihiKuotaMaksimal,
@@ -1875,6 +1897,10 @@ class AturanPembukaanService
                 }
 
                 $normalizedJenjang = $candidateGroups[0] ?? null;
+            }
+
+            if ($normalizedJenjang === null && Schema::hasColumn('kelas', 'jenjang_pendidikan')) {
+                throw new InvalidArgumentException('Kelompok jenjang pendidikan (SD, SMP, SMA/SMK, atau Umum) wajib ditentukan saat membuka kelompok kelas baru.');
             }
 
             // Pengaman klik ganda (atomic lock pada kelas aktif di jenjang+level+jadwal ini)

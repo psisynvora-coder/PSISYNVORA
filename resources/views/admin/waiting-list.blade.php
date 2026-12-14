@@ -679,8 +679,7 @@
             <div class="wl-banner-left">
                 <div class="wl-banner-icon" aria-hidden="true"><i class="bi bi-list-ul"></i></div>
                 <div class="min-w-0">
-                    <h1 class="wl-banner-title">Waiting List</h1>
-                    <p class="wl-banner-sub">Pantau antrean resmi siswa terverifikasi, siswa menunggu pembayaran DP, daftar minat, dan kapasitas kelas terbuka IEC.</p>
+                    <h1 class="wl-banner-title mb-0">Waiting List</h1>
                 </div>
             </div>
             <div class="wl-banner-art" aria-hidden="true">
@@ -771,7 +770,6 @@
                 <div class="min-w-0">
                     <div class="wl-stat-label">Waiting List Resmi</div>
                     <div class="wl-stat-num">{{ $statWlResmi }}</div>
-                    <div class="wl-stat-hint">Baru: {{ $statWlSiswaBaru ?? $statWlResmi }} &bull; Pernah: {{ $statWlPernahKursus ?? 0 }}</div>
                 </div>
             </a>
 
@@ -780,16 +778,14 @@
                 <div class="min-w-0">
                     <div class="wl-stat-label">Menunggu Pembayaran DP</div>
                     <div class="wl-stat-num">{{ $statMenungguDp }}</div>
-                    <div class="wl-stat-hint">Sudah ditetapkan Owner</div>
                 </div>
             </a>
 
             <a href="{{ route('admin.waiting-list', ['tab' => 'daftar_minat', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '']) }}" class="wl-stat-card wl-stat-card--blue">
                 <div class="wl-stat-icon" aria-hidden="true"><i class="bi bi-bookmark"></i></div>
                 <div class="min-w-0">
-                    <div class="wl-stat-label">Daftar Minat (Non-SAW)</div>
+                    <div class="wl-stat-label">Daftar Minat</div>
                     <div class="wl-stat-num">{{ $statDaftarMinat }}</div>
-                    <div class="wl-stat-hint">Tunggu buka kelas (min. 5)</div>
                 </div>
             </a>
 
@@ -798,7 +794,6 @@
                 <div class="min-w-0">
                     <div class="wl-stat-label">Kelas Terbuka</div>
                     <div class="wl-stat-num">{{ $statKelasTerbuka }}</div>
-                    <div class="wl-stat-hint">Menerima siswa (maks. 13)</div>
                 </div>
             </a>
         </section>
@@ -917,24 +912,8 @@
                 </a>
             </div>
 
-            <!-- Baris Info Standar SAW & Tombol Aksi -->
-            <div class="wl-subbar">
-                <div class="wl-saw-pill">
-                    <i class="bi bi-info-circle" aria-hidden="true"></i>
-                    <span>
-                        <span class="visually-hidden">Catatan Prioritas SAW: </span>
-                        @if($activeTab === 'pernah_kursus')
-                            <strong class="text-dark">Standar SAW Pernah Kursus:</strong> C1 40% (Lama Menunggu) &bull; C2 35% (Kecocokan Jadwal) &bull; C3 25% (Ketersediaan Guru)
-                        @elseif($activeTab === 'menunggu_dp')
-                            <strong class="text-dark">Menunggu Pembayaran DP:</strong> Calon siswa yang sudah ditetapkan kelasnya dan menunggu pembayaran atau verifikasi DP oleh Admin.
-                        @elseif($activeTab === 'daftar_minat')
-                            <strong class="text-dark">Daftar Minat (Opsi B &bull; Non-SAW):</strong> Calon siswa menunggu pembukaan kelompok kelas baru (minimal 5 siswa, belum membayar DP).
-                        @else
-                            <strong class="text-dark">Standar SAW Siswa Baru:</strong> C1 40% (Lama Menunggu) &bull; C2 35% (Kecocokan Jadwal) &bull; C3 25% (Ketersediaan Guru)
-                        @endif
-                    </span>
-                </div>
-
+            <!-- Baris Tombol Aksi Prioritas & Penempatan -->
+            <div class="wl-subbar justify-content-end">
                 <div class="wl-action-btns">
                     <a href="{{ route('admin.proses-saw', $selectedKelasInfo ? ['kelas_id' => $selectedKelasInfo['id']] : []) }}" class="wl-btn-priority">
                         <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>

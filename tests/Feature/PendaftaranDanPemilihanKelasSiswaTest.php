@@ -188,7 +188,7 @@ class PendaftaranDanPemilihanKelasSiswaTest extends TestCase
             ->assertSee('Rafi Baru')
             ->assertSee('Elementary Level 1')
             ->assertSee('Jadwal tersedia')
-            ->assertSee('Kirim Penawaran Konfirmasi');
+            ->assertSee('Lihat Penawaran (WA)');
 
         // Owner mengirim penawaran konfirmasi (tanpa menentukan ulang Level 1); siswa wajib konfirmasi dulu sebelum DP
         $this->actingAs($this->owner)->post(route('owner.penempatan.tetapkan', $pendaftaran->id), [

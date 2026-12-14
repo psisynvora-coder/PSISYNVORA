@@ -173,8 +173,9 @@ class AdminWaitingListPageTest extends TestCase
             ->assertSee('Menunggu Pembayaran DP')
             ->assertSee('Daftar Minat')
             ->assertSee('Kelas Terbuka')
-            ->assertSee('Catatan Prioritas SAW')
-            ->assertSee('Hitung SAW');
+            ->assertDontSee('Standar SAW Siswa Baru')
+            ->assertSee('Buka Pengurutan Prioritas')
+            ->assertSee('Buka Penempatan Siswa');
 
         // Tab Daftar Minat & Menunggu Pembayaran DP dapat dibuka tanpa error
         $this->actingAs($this->admin)->get(route('admin.waiting-list', ['tab' => 'menunggu_dp']))->assertOk();

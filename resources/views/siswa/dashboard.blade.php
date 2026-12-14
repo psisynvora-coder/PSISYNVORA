@@ -1217,6 +1217,23 @@
                         </div>
                     @endif
 
+                    @if(!empty($isPriorCourse) && !$isPriorAssignedByOwner && $pendaftaran && !$isCancelled)
+                        <div class="mt-2 p-3 rounded-3" style="background: #F4FAF6; border: 1px solid #CBE7D8; font-size: 0.8rem; color: #1F3B2E;">
+                            <div class="fw-bold text-success mb-1">
+                                <i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>Informasi Pelaksanaan Tes Penempatan Offline
+                            </div>
+                            <div><strong>Metode Tes:</strong> Offline (tatap muka), tidak dilakukan online melalui website.</div>
+                            <div><strong>Tempat:</strong> Bimbingan Belajar International English Course (IEC).</div>
+                            <div>
+                                <strong>Status Jadwal Tes:</strong>
+                                <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold">Menunggu Penjadwalan Tes</span>
+                            </div>
+                            <div class="mt-1 text-muted">
+                                <strong>Petunjuk:</strong> Datang langsung ke tempat bimbel IEC sesuai tanggal dan jam tes yang telah dikonfirmasi pihak IEC.
+                            </div>
+                        </div>
+                    @endif
+
                     @if(!empty($actionCard['cta_label']) && !empty($actionCard['cta_url']))
                         <div>
                             <a href="{{ $actionCard['cta_url'] }}" class="sd-action-btn">

@@ -572,8 +572,12 @@ class WaitingListService
             }
 
             $update = ['jenjang_pendidikan' => $normalizedTarget];
-            if (Schema::hasColumn('kelas', 'nama_kelompok') && $namaKelompok !== null && trim($namaKelompok) !== '') {
-                $update['nama_kelompok'] = trim($namaKelompok);
+            if (Schema::hasColumn('kelas', 'nama_kelompok')) {
+                if ($namaKelompok !== null && trim($namaKelompok) !== '') {
+                    $update['nama_kelompok'] = trim($namaKelompok);
+                } elseif (empty($lockedKelas->nama_kelompok)) {
+                    $update['nama_kelompok'] = Kelas::buildCanonicalGroupName($lockedKelas->level, $normalizedTarget, $lockedKelas->id);
+                }
             }
 
             $lockedKelas->update($update);
@@ -659,6 +663,7 @@ class WaitingListService
             'status' => 'Dibuka',
         ];
 
+        $normalizedJenjang = null;
         if (Schema::hasColumn('kelas', 'jenjang_pendidikan') && !empty($data['jenjang_pendidikan'])) {
             $normalizedJenjang = Kelas::normalizeJenjangGroup((string) $data['jenjang_pendidikan']);
             if (!$normalizedJenjang) {
@@ -667,8 +672,13 @@ class WaitingListService
             $payload['jenjang_pendidikan'] = $normalizedJenjang;
         }
 
-        if (Schema::hasColumn('kelas', 'nama_kelompok') && !empty($data['nama_kelompok']) && trim((string) $data['nama_kelompok']) !== '') {
-            $payload['nama_kelompok'] = trim((string) $data['nama_kelompok']);
+        if (Schema::hasColumn('kelas', 'nama_kelompok')) {
+            if (!empty($data['nama_kelompok']) && trim((string) $data['nama_kelompok']) !== '') {
+                $payload['nama_kelompok'] = trim((string) $data['nama_kelompok']);
+            } elseif ($normalizedJenjang !== null) {
+                $levelModel = Level::find((int) $data['level_id']);
+                $payload['nama_kelompok'] = Kelas::buildCanonicalGroupName($levelModel, $normalizedJenjang);
+            }
         }
 
         if (Schema::hasColumn('kelas', 'nama_guru')) {
@@ -1603,7 +1613,7 @@ class WaitingListService
      */
     public function acceptScheduleOfferByStudent(PenawaranJadwal $offer): PenawaranJadwal
     {
-        return DB::transaction(function () use ($offer) {
+        $savedOffer = DB::transaction(function () use ($offer) {
             $offer->refresh();
 
             if ($offer->status_penawaran === PenawaranJadwal::STATUS_DIBATALKAN) {
@@ -1669,6 +1679,12 @@ class WaitingListService
                 if (Schema::hasColumn('pendaftarans', 'status_alur')) {
                     $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_DP;
                     $pendaftaran->batas_waktu_pilihan_at = null;
+                    if (Schema::hasColumn('pendaftarans', 'batas_waktu_dp_at')) {
+                        $batasDpJam = (int) (DB::table('aturan_pembukaan_kelas')
+                            ->where('kode_aturan', 'BATAS_WAKTU_DP_JAM')
+                            ->value('nilai_kondisi') ?? 48);
+                        $pendaftaran->batas_waktu_dp_at = now()->addHours(max(1, $batasDpJam));
+                    }
                 }
                 $pendaftaran->save();
 
@@ -1704,6 +1720,21 @@ class WaitingListService
 
             return $offer->fresh();
         });
+
+        // Kirim notifikasi WA tagihan DP (batas 48 jam) setelah persetujuan siswa tersimpan
+        try {
+            $freshP = $offer->pendaftaran ? $offer->pendaftaran->fresh() : null;
+            if ($freshP) {
+                app(WhatsAppService::class)->queueDpPaymentNotification($freshP);
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('Gagal mengirim notifikasi WA DP setelah persetujuan penawaran', [
+                'penawaran_id' => $offer->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        return $savedOffer;
     }
 
     /**

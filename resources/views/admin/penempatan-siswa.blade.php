@@ -9,8 +9,7 @@
 
 @section('content')
     <div class="iec-banner">
-        <h1>Penempatan Siswa</h1>
-        <p>Tinjau kapasitas kelompok dan tempatkan siswa resmi waiting list sesuai urutan peringkat SAW.</p>
+        <h1 class="mb-0">Penempatan Siswa</h1>
     </div>
 
     @include('partials.flash-alerts')
@@ -21,10 +20,10 @@
             <select name="kelompok" class="form-select iec-select" onchange="this.form.submit()">
                 @forelse($kelasOptions as $opt)
                     <option value="{{ $opt['option_key'] }}" {{ $selectedOption && $selectedOption['option_key'] === $opt['option_key'] ? 'selected' : '' }}>
-                        {{ $opt['nama_kelompok'] ?? $opt['nama'] }}@if(!empty($opt['is_kelas_historis'])) [Data Historis] @endif &mdash; {{ $opt['jadwal'] }} &mdash; {{ $opt['status_kelompok'] }}
+                        {{ $opt['nama_kelompok'] ?? $opt['nama'] }} &mdash; {{ $opt['jadwal'] }} &mdash; {{ $opt['status_kelompok'] }}
                     </option>
                 @empty
-                    <option value="">Belum ada kelompok kelas</option>
+                    <option value="">Belum ada kelompok kelas aktif yang siap untuk penempatan</option>
                 @endforelse
             </select>
         </div>
@@ -37,7 +36,7 @@
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="iec-stat-card">
-                <div class="iec-stat-label-normal">Kapasitas Maksimal (Gabungan)</div>
+                <div class="iec-stat-label-normal">Kapasitas Maksimal</div>
                 <div class="iec-stat-value">{{ $kapasitas }}</div>
             </div>
         </div>
@@ -54,12 +53,6 @@
             </div>
         </div>
     </div>
-
-    @if(!empty($selectedOption['is_kelas_historis']))
-        <div class="alert alert-secondary border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
-            Kelompok kelas ini merupakan <strong>Data Historis (jenjang NULL)</strong> sehingga tidak menerima penempatan siswa baru.
-        </div>
-    @endif
 
     @if($terkunciDuaBulan)
         <div class="alert alert-warning border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
@@ -95,7 +88,7 @@
             <div class="iec-card-title">Kandidat Resmi Waiting List (Urutan Peringkat SAW)</div>
             <div class="iec-empty-state">
                 <i class="bi bi-mortarboard" aria-hidden="true"></i>
-                <p>Belum ada kandidat resmi waiting list pada kelompok ini.</p>
+                <p>Belum ada siswa dalam Waiting List untuk kelompok ini.</p>
                 <a href="{{ route('admin.proses-saw') }}" class="btn btn-sm btn-iec-outline">Buka Pengurutan Prioritas</a>
             </div>
         </div>

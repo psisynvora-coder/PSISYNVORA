@@ -406,14 +406,7 @@
         <!-- 1. HEADER HALAMAN -->
         <section class="cs-header" aria-label="Header Data Calon Siswa">
             <div>
-                <h1 class="cs-header-title">{{ $onlyPendingOwner ? 'Calon Siswa Menunggu Keputusan Owner' : 'Data Calon Siswa' }}</h1>
-                <p class="cs-header-sub">
-                    @if($onlyPendingOwner)
-                        Daftar calon siswa yang menunggu keputusan penempatan kelas, level, dan jadwal dari Owner IEC.
-                    @else
-                        Pantau data pendaftaran calon siswa, status penempatan oleh Owner, dan status pembayaran secara terpisah.
-                    @endif
-                </p>
+                <h1 class="cs-header-title mb-0">{{ $onlyPendingOwner ? 'Calon Siswa Menunggu Keputusan Owner' : 'Data Calon Siswa' }}</h1>
             </div>
         </section>
 

@@ -380,13 +380,121 @@
         font-weight: 700;
     }
 
+    .tp-kpi-desc {
+        font-size: 0.72rem;
+        color: #64748B;
+        margin-top: 2px;
+        line-height: 1.3;
+    }
+
+    .tp-guide-card {
+        background: #FFFFFF;
+        border: 1px solid #E2ECE7;
+        border-radius: 16px;
+        padding: 1rem 1.25rem;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+
+    .tp-guide-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .tp-guide-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 1rem;
+        margin-top: 0.9rem;
+    }
+
+    .tp-flow-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem 0.85rem;
+    }
+
+    .tp-flow-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.55rem;
+        background: #F8FCFA;
+        border: 1px solid #E5EFEA;
+        border-radius: 11px;
+        padding: 0.55rem 0.7rem;
+    }
+
+    .tp-flow-num {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #0B6E4F;
+        color: #FFFFFF;
+        font-size: 0.72rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .tp-flow-title {
+        font-size: 0.79rem;
+        font-weight: 700;
+        color: #162E24;
+        line-height: 1.25;
+    }
+
+    .tp-flow-desc {
+        font-size: 0.73rem;
+        color: #52675E;
+        line-height: 1.35;
+        margin-top: 2px;
+    }
+
+    .tp-offline-box {
+        background: #F2FAF6;
+        border: 1px solid #CBE7D8;
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .tp-offline-row {
+        display: flex;
+        gap: 0.4rem;
+        font-size: 0.78rem;
+        color: #1F3B2E;
+        line-height: 1.35;
+    }
+
+    .tp-offline-row strong {
+        color: #0B5C41;
+        white-space: nowrap;
+    }
+
     @media (max-width: 1199.98px) {
         .tp-kpi-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
+
+        .tp-guide-grid {
+            grid-template-columns: 1fr;
+        }
     }
 
     @media (max-width: 767.98px) {
+        .tp-flow-list {
+            grid-template-columns: 1fr;
+        }
         .tp-card {
             padding: 1rem;
         }
@@ -444,7 +552,7 @@
                 </div>
                 <div>
                     <h1 class="tp-title">Tes &amp; Penempatan Siswa</h1>
-                    <p class="tp-subtitle">Evaluasi hasil tes dan penetapan kategori kelas serta level bagi siswa yang pernah kursus sebelumnya.</p>
+                    <p class="tp-subtitle">Evaluasi hasil tes offline dan penentuan kategori kelas serta level bagi calon siswa pernah kursus.</p>
                 </div>
             </div>
         </section>
@@ -469,6 +577,7 @@
                 <div>
                     <div class="tp-kpi-label">Belum Dievaluasi</div>
                     <div class="tp-kpi-val">{{ $belumDievaluasiCount }} <small>siswa</small></div>
+                    <div class="tp-kpi-desc">Menunggu evaluasi Owner</div>
                 </div>
             </div>
 
@@ -477,6 +586,7 @@
                 <div>
                     <div class="tp-kpi-label">Sudah Dievaluasi</div>
                     <div class="tp-kpi-val">{{ $sudahDievaluasiCount }} <small>siswa</small></div>
+                    <div class="tp-kpi-desc">Kategori &amp; level ditetapkan</div>
                 </div>
             </div>
 
@@ -485,6 +595,7 @@
                 <div>
                     <div class="tp-kpi-label">Menunggu Konfirmasi</div>
                     <div class="tp-kpi-val">{{ $menungguKonfirmasiCount }} <small>siswa</small></div>
+                    <div class="tp-kpi-desc">Menunggu respons penawaran</div>
                 </div>
             </div>
 
@@ -493,6 +604,97 @@
                 <div>
                     <div class="tp-kpi-label">Selesai Penawaran</div>
                     <div class="tp-kpi-val">{{ $selesaiPenawaranCount }} <small>siswa</small></div>
+                    <div class="tp-kpi-desc">Proses penawaran selesai</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2B. ALUR TES & INFORMASI PELAKSANAAN TES OFFLINE (RINGKAS & DAPAT DILIPAT) -->
+        <section class="tp-guide-card" aria-label="Alur Tes dan Informasi Pelaksanaan Tes Offline">
+            <div class="tp-guide-head">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-signpost-split text-success" aria-hidden="true"></i>
+                    <h2 class="tp-card-title mb-0" style="font-size: 0.94rem;">Alur Tes dan Penempatan Siswa &amp; Info Tes Offline</h2>
+                </div>
+                <button type="button"
+                        class="btn btn-sm btn-outline-success rounded-pill px-3"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#tpGuideCollapse"
+                        aria-expanded="true"
+                        aria-controls="tpGuideCollapse"
+                        style="font-size: 0.76rem;">
+                    <i class="bi bi-chevron-expand me-1" aria-hidden="true"></i>Tampilkan / Ringkas
+                </button>
+            </div>
+
+            <div class="collapse show" id="tpGuideCollapse">
+                <div class="tp-guide-grid">
+                    <div>
+                        <ol class="tp-flow-list">
+                            <li class="tp-flow-item">
+                                <span class="tp-flow-num">1</span>
+                                <div>
+                                    <div class="tp-flow-title">Pendaftaran Calon Siswa</div>
+                                    <div class="tp-flow-desc">Calon siswa mendaftar di website dan mengisi riwayat kursus sebelumnya.</div>
+                                </div>
+                            </li>
+                            <li class="tp-flow-item">
+                                <span class="tp-flow-num">2</span>
+                                <div>
+                                    <div class="tp-flow-title">Pelaksanaan Tes Penempatan</div>
+                                    <div class="tp-flow-desc">Calon siswa pernah kursus wajib mengikuti tes offline (tatap muka) di bimbel IEC.</div>
+                                </div>
+                            </li>
+                            <li class="tp-flow-item">
+                                <span class="tp-flow-num">3</span>
+                                <div>
+                                    <div class="tp-flow-title">Evaluasi Hasil Tes</div>
+                                    <div class="tp-flow-desc">Owner memeriksa nilai serta hasil tes calon siswa.</div>
+                                </div>
+                            </li>
+                            <li class="tp-flow-item">
+                                <span class="tp-flow-num">4</span>
+                                <div>
+                                    <div class="tp-flow-title">Penentuan Penempatan</div>
+                                    <div class="tp-flow-desc">Owner menentukan kategori kelas dan level yang sesuai hasil evaluasi.</div>
+                                </div>
+                            </li>
+                            <li class="tp-flow-item" style="grid-column: 1 / -1;">
+                                <span class="tp-flow-num">5</span>
+                                <div>
+                                    <div class="tp-flow-title">Konfirmasi Penempatan</div>
+                                    <div class="tp-flow-desc">Sistem menampilkan hasil penempatan dan status penawaran kepada calon siswa untuk proses selanjutnya.</div>
+                                </div>
+                            </li>
+                        </ol>
+                    </div>
+
+                    <div class="tp-offline-box">
+                        <div class="d-flex align-items-center gap-2 fw-bold text-success" style="font-size: 0.84rem;">
+                            <i class="bi bi-geo-alt-fill" aria-hidden="true"></i>
+                            <span>Informasi Pelaksanaan Tes Offline</span>
+                        </div>
+                        <div class="tp-offline-row">
+                            <strong>Metode Tes:</strong>
+                            <span>Offline (tatap muka), bukan tes online di website.</span>
+                        </div>
+                        <div class="tp-offline-row">
+                            <strong>Tempat:</strong>
+                            <span>Bimbingan Belajar International English Course (IEC).</span>
+                        </div>
+                        <div class="tp-offline-row">
+                            <strong>Tanggal Tes:</strong>
+                            <span>Sesuai jadwal yang ditentukan pihak IEC.</span>
+                        </div>
+                        <div class="tp-offline-row">
+                            <strong>Waktu Tes:</strong>
+                            <span>Sesuai jam yang telah dikonfirmasi.</span>
+                        </div>
+                        <div class="tp-offline-row">
+                            <strong>Petunjuk:</strong>
+                            <span>Calon siswa wajib datang langsung ke tempat bimbel IEC sesuai jadwal tes yang telah ditentukan.</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -525,7 +727,7 @@
                         <circle cx="56" cy="54" r="11" fill="#0B6E4F"/>
                         <path d="M51.5 54L54.5 57L61 50.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
                     </svg>
-                    <h2 class="tp-empty-title">Belum ada siswa yang perlu dievaluasi.</h2>
+                    <h2 class="tp-empty-title">Belum ada calon siswa yang menunggu evaluasi tes penempatan.</h2>
                     <p class="tp-empty-sub">Semua calon siswa yang pernah kursus sudah selesai dievaluasi.</p>
                 </div>
             @else
@@ -543,6 +745,7 @@
                                 <th>Nama Siswa</th>
                                 <th>Jenjang Pendidikan</th>
                                 <th>Nilai Tes</th>
+                                <th>Jadwal Pilihan Awal</th>
                                 <th>Status Evaluasi</th>
                                 <th class="text-end">Aksi</th>
                             </tr>
@@ -552,6 +755,7 @@
                                 @php
                                     $p = $item['pendaftaran'];
                                     $tes = $item['tes'];
+                                    $jdwAwalPending = $item['jadwal_awal'] ?? $p->jadwal;
                                 @endphp
                                 <tr>
                                     <td>{{ $idx + 1 }}</td>
@@ -565,6 +769,12 @@
                                         @endif
                                     </td>
                                     <td>
+                                        <div class="d-flex align-items-start gap-1">
+                                            <i class="bi bi-calendar3 text-muted mt-1" style="font-size: 0.78rem;" aria-hidden="true"></i>
+                                            <span>{{ $jdwAwalPending ? $jdwAwalPending->deskripsi : '-' }}</span>
+                                        </div>
+                                    </td>
+                                    <td>
                                         @include('partials.status-badge', ['status' => 'Belum Dievaluasi', 'tone' => 'yellow', 'size' => 'sm'])
                                     </td>
                                     <td class="text-end">
@@ -572,7 +782,7 @@
                                                 class="btn btn-sm btn-iec rounded-pill px-3 fw-semibold"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#modalDetailTes{{ $p->id }}">
-                                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Evaluasi / Detail
+                                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Evaluasi Tes
                                         </button>
                                     </td>
                                 </tr>
@@ -687,12 +897,17 @@
                                     {{ ($tes && $tes->dinilai_at) ? $tes->dinilai_at->timezone('Asia/Makassar')->format('d M Y') : '-' }}
                                 </td>
                                 <td class="text-end">
+                                    @php
+                                        $riwayatBtnLabel = ($item['stage_bucket'] === 'selesai_penawaran')
+                                            ? 'Lihat Detail Penempatan'
+                                            : 'Lihat Hasil Evaluasi';
+                                    @endphp
                                     <button type="button"
                                             class="tp-btn-detail"
                                             data-bs-toggle="modal"
                                             data-bs-target="#modalDetailTes{{ $p->id }}">
                                         <i class="bi bi-eye" aria-hidden="true"></i>
-                                        <span>Lihat Detail</span>
+                                        <span>{{ $riwayatBtnLabel }}</span>
                                     </button>
                                 </td>
                             </tr>
@@ -772,6 +987,19 @@
                                         @if($tes && $tes->dinilai_at)
                                             <span class="text-muted fw-normal small">({{ $tes->dinilai_at->timezone('Asia/Makassar')->format('d M Y H.i') }})</span>
                                         @endif
+                                    </div>
+                                </div>
+                                <div style="grid-column: 1 / -1;">
+                                    <div class="tp-kv-label">Pelaksanaan &amp; Status Jadwal Tes Offline</div>
+                                    <div class="tp-kv-val">
+                                        Offline (tatap muka) &bull; Bimbingan Belajar International English Course (IEC)
+                                        <span class="ms-1">
+                                            @if($tes && $tes->dinilai_at)
+                                                @include('partials.status-badge', ['status' => 'Tes Sudah Dievaluasi', 'tone' => 'green', 'size' => 'sm'])
+                                            @else
+                                                @include('partials.status-badge', ['status' => 'Menunggu Penjadwalan Tes', 'tone' => 'yellow', 'size' => 'sm'])
+                                            @endif
+                                        </span>
                                     </div>
                                 </div>
                             </div>

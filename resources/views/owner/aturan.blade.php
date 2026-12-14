@@ -9,215 +9,220 @@
 
 @push('styles')
 <style>
-    .own-page-wrap {
+    .atr-page {
         display: flex;
         flex-direction: column;
-        gap: 1.25rem;
+        gap: 1.15rem;
     }
 
-    /* Header operasional bersih (selaras Monitoring & Evaluasi IEC) */
-    .own-page-head {
-        background: #FFFFFF;
-        border: 1px solid #DFECE4;
-        border-radius: 16px;
-        padding: 1.2rem 1.4rem;
+    /* Header bersih tanpa tombol navigasi atas */
+    .atr-header {
         display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
         align-items: center;
-        gap: 1rem;
+        gap: 0.9rem;
+        padding: 0.15rem 0.1rem;
     }
 
-    .own-page-title {
-        font-size: 1.38rem;
+    .atr-header-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #E9F6EE;
+        color: #0A683B;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        flex-shrink: 0;
+    }
+
+    .atr-title {
+        font-size: 1.4rem;
         font-weight: 800;
         color: #102A1E;
         letter-spacing: -0.02em;
-        margin: 0 0 0.25rem 0;
+        margin: 0 0 0.15rem 0;
         line-height: 1.25;
     }
 
-    .own-page-sub {
+    .atr-subtitle {
         font-size: 0.86rem;
-        color: #566B60;
-        margin: 0;
-        max-width: 650px;
-    }
-
-    .own-head-links {
-        display: inline-flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .own-head-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.38rem;
-        padding: 0.42rem 0.85rem;
-        border-radius: 999px;
-        border: 1px solid #D5E4DC;
-        background: #F8FBF9;
-        color: #284A38;
-        font-size: 0.8rem;
-        font-weight: 700;
-        text-decoration: none;
-        transition: all 0.15s ease;
-    }
-
-    .own-head-link:hover {
-        border-color: #097A4A;
-        background: #EDF7F1;
-        color: #06523A;
-    }
-
-    /* Panel utama & Tab navigasi fungsional */
-    .own-panel {
-        background: #FFFFFF;
-        border: 1px solid #DFECE4;
-        border-radius: 16px;
-        overflow: hidden;
-    }
-
-    .atr-tab-bar {
-        padding: 0.85rem 1.35rem;
-        border-bottom: 1px solid #E8F0EB;
-        background: #FAFDFB;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 0.75rem;
-    }
-
-    .atr-tabs {
-        display: inline-flex;
-        flex-wrap: wrap;
-        gap: 0.4rem;
-        border: none;
+        color: #556B60;
         margin: 0;
     }
 
-    .atr-tabs .nav-link {
-        border: 1px solid #D5E4DC;
-        background: #FFFFFF;
-        color: #385245;
-        font-size: 0.81rem;
-        font-weight: 700;
-        padding: 0.44rem 0.95rem;
-        border-radius: 999px;
-        transition: all 0.15s ease;
-    }
-
-    .atr-tabs .nav-link:hover {
-        border-color: #097A4A;
-        color: #06523A;
-        background: #F3FAF6;
-    }
-
-    .atr-tabs .nav-link.active {
-        background: #06523A;
-        border-color: #06523A;
-        color: #FFFFFF;
-    }
-
-    /* Split 2 kolom datar (tanpa nested card bertumpuk) */
-    .atr-two-col {
+    /* Grid 2 kolom atas: Pengaturan + Persyaratan Pembukaan */
+    .atr-top-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.1rem;
     }
 
-    .atr-col-section {
-        padding: 1.4rem 1.5rem;
+    .atr-card {
+        background: #FFFFFF;
+        border: 1px solid #E2ECE6;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(16, 42, 30, 0.03);
     }
 
-    .atr-col-section + .atr-col-section {
-        border-left: 1px solid #E8F0EB;
+    .atr-card-head {
+        background: #F1F8F4;
+        border-bottom: 1px solid #E3EEE7;
+        padding: 0.82rem 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
     }
 
-    .atr-sec-heading {
+    .atr-card-head i {
+        color: #0A683B;
+        font-size: 1.02rem;
+    }
+
+    .atr-card-head-title {
         font-size: 0.96rem;
         font-weight: 800;
         color: #102A1E;
-        margin: 0 0 0.25rem 0;
+        margin: 0;
     }
 
-    .atr-sec-desc {
-        font-size: 0.81rem;
-        color: #5E7368;
-        margin: 0 0 1.15rem 0;
-        line-height: 1.5;
+    .atr-card-body {
+        padding: 1.15rem 1.2rem;
     }
 
-    /* Daftar baris datar untuk prasyarat & antrean (tanpa kotak berulang) */
-    .atr-flat-list {
-        display: flex;
-        flex-direction: column;
+    /* 2x2 kotak input pengaturan */
+    .atr-setting-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.85rem;
     }
 
-    .atr-flat-row {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 0.65rem;
-        padding: 0.85rem 0;
-        border-bottom: 1px solid #EEF4F0;
+    .atr-setting-box {
+        background: #FFFFFF;
+        border: 1px solid #DCE7E0;
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .atr-flat-row:first-child {
-        padding-top: 0;
+    .atr-setting-box:focus-within {
+        border-color: #0A683B;
+        box-shadow: 0 0 0 0.16rem rgba(10, 104, 59, 0.12);
     }
 
-    .atr-flat-row:last-child {
-        border-bottom: none;
-        padding-bottom: 0;
-    }
-
-    .atr-queue-block {
-        margin-top: 1.25rem;
-        padding-top: 1rem;
-        border-top: 1px solid #E8F0EB;
-    }
-
-    .atr-queue-title {
+    .atr-setting-label {
+        display: block;
         font-size: 0.78rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        color: #4A6356;
-        margin-bottom: 0.55rem;
+        font-weight: 600;
+        color: #4E655A;
+        margin-bottom: 0.35rem;
     }
 
-    .atr-form-footer {
-        padding: 1rem 1.5rem;
-        border-top: 1px solid #E8F0EB;
-        background: #FAFDFB;
+    .atr-setting-input-row {
         display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
+        align-items: baseline;
+        gap: 0.35rem;
+    }
+
+    .atr-setting-input {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        padding: 0;
+        font-size: 1.38rem;
+        font-weight: 800;
+        color: #0A683B;
+        line-height: 1.2;
+    }
+
+    .atr-setting-input.is-dark {
+        color: #102A1E;
+    }
+
+    .atr-setting-unit {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #263E32;
+        white-space: nowrap;
     }
 
     .atr-field-error {
-        font-size: 0.77rem;
+        font-size: 0.74rem;
         font-weight: 600;
         color: #B91C1C;
-        margin-top: 0.35rem;
-        line-height: 1.4;
+        margin-top: 0.3rem;
+        line-height: 1.35;
     }
 
-    /* Tab 2: Header tabel peserta tes & tabel bersih */
-    .atr-section-head {
-        padding: 1.25rem 1.5rem 1rem;
-        border-bottom: 1px solid #E8F0EB;
+    /* Persyaratan Pembukaan (otomatis, tanpa checkbox) */
+    .atr-req-list {
         display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+
+    .atr-req-item {
+        display: flex;
         align-items: center;
-        gap: 0.85rem;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.95rem 1.05rem;
+        border: 1px solid #E4EEE8;
+        border-radius: 12px;
+        background: #FCFDFC;
+    }
+
+    .atr-req-left {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    .atr-req-left i {
+        color: #0A683B;
+        font-size: 1.05rem;
+    }
+
+    .atr-req-label {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #163024;
+    }
+
+    .atr-req-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.32rem 0.78rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .atr-req-pill--ok {
+        background: #E8F6EE;
+        color: #086538;
+    }
+
+    .atr-req-pill--wait {
+        background: #FEF3D6;
+        color: #8A5306;
+    }
+
+    /* Daftar Kelompok Kelas */
+    .atr-table-head-bar {
+        padding: 1rem 1.25rem 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+    }
+
+    .atr-table-head-bar i {
+        color: #0A683B;
+        font-size: 1.1rem;
     }
 
     .atr-table-wrap {
@@ -229,27 +234,36 @@
     .atr-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.84rem;
         margin: 0;
+        font-size: 0.86rem;
+        min-width: 740px;
     }
 
     .atr-table thead th {
-        background: #F4F9F6;
-        color: #264837;
+        background: #EFF7F2;
+        color: #1A3A2B;
         font-weight: 700;
-        font-size: 0.74rem;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        padding: 0.78rem 1.25rem;
-        border-bottom: 1px solid #DFECE4;
+        font-size: 0.81rem;
+        padding: 0.82rem 1.15rem;
+        border-top: 1px solid #E2ECE6;
+        border-bottom: 1px solid #DCEAE1;
         white-space: nowrap;
+        text-align: left;
+    }
+
+    .atr-table thead th.atr-th-aksi {
+        width: 268px;
+        min-width: 268px;
+        text-align: right;
+        padding-right: 1.25rem;
     }
 
     .atr-table tbody td {
-        padding: 0.95rem 1.25rem;
+        padding: 0.9rem 1.15rem;
         vertical-align: middle;
         border-bottom: 1px solid #EEF4F0;
-        color: #1A2F24;
+        color: #193125;
+        background: #FFFFFF;
     }
 
     .atr-table tbody tr:last-child td {
@@ -260,580 +274,617 @@
         background: #FAFCFB;
     }
 
-    /* Alur 4 langkah datar bersekat garis tipis (tanpa 4 card kotak) */
-    .atr-flow-block {
-        padding: 1.35rem 1.5rem;
-        border-top: 1px solid #E8F0EB;
-        background: #FAFDFB;
+    .atr-group-name {
+        font-weight: 700;
+        color: #102A1E;
+        font-size: 0.89rem;
     }
 
-    .atr-flow-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 1.25rem;
-        margin-top: 0.85rem;
+    .atr-schedule-text {
+        color: #364F42;
+        font-weight: 500;
+        white-space: nowrap;
     }
 
-    .atr-flow-item {
-        padding-left: 0.9rem;
-        border-left: 2px solid #C8E2D4;
+    .atr-dp-count {
+        font-weight: 700;
+        color: #102A1E;
+        white-space: nowrap;
     }
 
-    .atr-flow-step-title {
-        font-size: 0.84rem;
-        font-weight: 800;
-        color: #06523A;
-        margin-bottom: 0.3rem;
+    .atr-status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.28rem 0.74rem;
+        border-radius: 8px;
+        font-size: 0.79rem;
+        font-weight: 700;
+        white-space: nowrap;
     }
 
-    .atr-flow-step-text {
-        font-size: 0.8rem;
-        color: #546A5E;
-        line-height: 1.55;
+    .atr-status-pill--ready {
+        background: #E8F6EE;
+        color: #086538;
+    }
+
+    .atr-status-pill--wait {
+        background: #FEF3D6;
+        color: #8A5306;
+    }
+
+    .atr-status-pill--full {
+        background: #FEE2E2;
+        color: #B91C1C;
+    }
+
+    /* Kolom Aksi sejajar horizontal & konsisten */
+    .atr-td-aksi {
+        width: 268px;
+        min-width: 268px;
+        text-align: right;
+        white-space: nowrap;
+        padding-right: 1.15rem !important;
+    }
+
+    .atr-action-group {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        width: 248px;
+    }
+
+    .atr-action-group form {
         margin: 0;
+        display: inline-flex;
     }
+
+    .atr-btn-open {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 144px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid #0A683B;
+        background: #0A683B;
+        color: #FFFFFF;
+        font-size: 0.8rem;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+
+    .atr-btn-open:hover {
+        background: #085430;
+        border-color: #085430;
+        color: #FFFFFF;
+    }
+
+    .atr-btn-detail {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 96px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid #CBDAD2;
+        background: #FFFFFF;
+        color: #0F4B2F;
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .atr-btn-detail:hover {
+        background: #F2F9F5;
+        border-color: #0A683B;
+        color: #085430;
+    }
+
+    /* Baris tombol Batal & Simpan Aturan */
+    .atr-save-bar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 0.65rem;
+    }
+
+    .atr-btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 96px;
+        height: 40px;
+        padding: 0 18px;
+        border-radius: 10px;
+        border: 1px solid #CBDAD2;
+        background: #FFFFFF;
+        color: #244033;
+        font-size: 0.86rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .atr-btn-cancel:hover {
+        background: #F3F8F5;
+        border-color: #0A683B;
+        color: #085430;
+    }
+
+    .atr-btn-save {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-width: 158px;
+        height: 40px;
+        padding: 0 20px;
+        border-radius: 10px;
+        border: 1px solid #0A683B;
+        background: #0A683B;
+        color: #FFFFFF;
+        font-size: 0.86rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+
+    .atr-btn-save:hover {
+        background: #085430;
+        border-color: #085430;
+        color: #FFFFFF;
+    }
+
+    /* Navigasi Bawah Halaman (sejajar & konsisten) */
+    .atr-bottom-nav {
+        background: #FFFFFF;
+        border: 1px solid #E2ECE6;
+        border-radius: 14px;
+        padding: 0.9rem 1.15rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.7rem;
+    }
+
+    .atr-bottom-nav-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .atr-nav-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        height: 38px;
+        padding: 0 15px;
+        border-radius: 9px;
+        border: 1px solid #CFE0D6;
+        background: #F8FBF9;
+        color: #164430;
+        font-size: 0.83rem;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .atr-nav-btn:hover {
+        background: #EAF6EF;
+        border-color: #0A683B;
+        color: #085430;
+    }
+
+    /* Badge status DP pada modal Detail */
+    .atr-dp-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .atr-dp-badge--green { background: #E8F6EE; color: #086538; }
+    .atr-dp-badge--amber { background: #FEF3D6; color: #8A5306; }
+    .atr-dp-badge--red { background: #FEE2E2; color: #B91C1C; }
+    .atr-dp-badge--gray { background: #F1F5F3; color: #4B6056; }
 
     @media (max-width: 991.98px) {
-        .atr-two-col {
+        .atr-top-grid {
             grid-template-columns: 1fr;
-        }
-
-        .atr-col-section + .atr-col-section {
-            border-left: none;
-            border-top: 1px solid #E8F0EB;
-        }
-
-        .atr-flow-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
         }
     }
 
     @media (max-width: 575.98px) {
-        .own-page-head,
-        .atr-tab-bar,
-        .atr-col-section,
-        .atr-form-footer,
-        .atr-section-head,
-        .atr-flow-block {
-            padding-left: 1.05rem;
-            padding-right: 1.05rem;
+        .atr-setting-grid {
+            grid-template-columns: 1fr;
         }
 
-        .atr-flow-grid {
-            grid-template-columns: 1fr;
+        .atr-bottom-nav,
+        .atr-bottom-nav-group {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .atr-nav-btn {
+            width: 100%;
         }
     }
 </style>
 @endpush
 
 @section('content')
-    <div class="own-page-wrap">
-        <!-- 1. Header Bersih -->
-        <header class="own-page-head">
-            <div>
-                <h1 class="own-page-title">Aturan Pembukaan Kelas</h1>
-                <p class="own-page-sub">Kuota kelompok, batas waktu, dan prasyarat periode IEC.</p>
+    @php
+        $minRule = (int) ($rules['min_siswa'] ?? 5);
+        $maxRule = (int) ($rules['max_siswa'] ?? 13);
+        $groups = $groupEvaluations ?? collect();
+    @endphp
+
+    <div class="atr-page">
+        <!-- 1. Judul Halaman (Tanpa Tombol Navigasi Atas) -->
+        <header class="atr-header">
+            <div class="atr-header-icon" aria-hidden="true">
+                <i class="bi bi-gear"></i>
             </div>
-            <div class="own-head-links">
-                <a href="{{ route('owner.monitoring') }}" class="own-head-link">
-                    <i class="bi bi-calendar2-check" aria-hidden="true"></i>
-                    <span>Monitoring &amp; Ujian</span>
-                </a>
-                <a href="{{ route('owner.evaluasi') }}" class="own-head-link">
-                    <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
-                    <span>Evaluasi Kelas</span>
-                </a>
+            <div>
+                <h1 class="atr-title">Aturan Pembukaan Kelas</h1>
+                <p class="atr-subtitle">Atur batas siswa dan waktu pembayaran.</p>
             </div>
         </header>
 
         @include('partials.flash-alerts')
 
-        <!-- 2. Panel Tab Fungsional -->
-        <section class="own-panel" aria-label="Pengaturan Aturan dan Tes Penempatan">
-            <div class="atr-tab-bar">
-                <ul class="nav atr-tabs" id="aturanTabs" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button
-                            class="nav-link active"
-                            id="tab-pengaturan-btn"
-                            data-bs-toggle="tab"
-                            data-bs-target="#pane-pengaturan"
-                            type="button"
-                            role="tab"
-                            aria-controls="pane-pengaturan"
-                            aria-selected="true"
-                        >
-                            Aturan Pembukaan
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button
-                            class="nav-link"
-                            id="tab-peserta-tes-btn"
-                            data-bs-toggle="tab"
-                            data-bs-target="#pane-peserta-tes"
-                            type="button"
-                            role="tab"
-                            aria-controls="pane-peserta-tes"
-                            aria-selected="false"
-                        >
-                            Peserta Tes ({{ $placementCandidates->count() }})
-                        </button>
-                    </li>
-                </ul>
-
-                <a href="{{ route('owner.tes-penempatan') }}" class="own-head-link">
-                    <span>Tes &amp; Penempatan</span>
-                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                </a>
-            </div>
-
-            <div class="tab-content" id="aturanTabsContent">
-                <!-- TAB 1: PENGATURAN ATURAN & KETENTUAN IEC -->
-                <div class="tab-pane fade show active" id="pane-pengaturan" role="tabpanel" aria-labelledby="tab-pengaturan-btn" tabindex="0">
-                    <!-- Form Pengaturan Aturan Pembukaan Kelas (Backend Eksisting) -->
+        <!-- 2 & 3. Pengaturan + Persyaratan Pembukaan -->
+        <div class="atr-top-grid">
+            <!-- Bagian Pengaturan (Form Terhubung ke route('owner.aturan.save')) -->
+            <section class="atr-card" aria-label="Pengaturan Aturan Pembukaan Kelas">
+                <div class="atr-card-head">
+                    <i class="bi bi-sliders" aria-hidden="true"></i>
+                    <h2 class="atr-card-head-title">Pengaturan</h2>
+                </div>
+                <div class="atr-card-body">
                     <form id="formAturanPembukaan" action="{{ route('owner.aturan.save') }}" method="POST" novalidate>
                         @csrf
-                        <div class="atr-two-col">
-                            <!-- Kiri: Jumlah Siswa & Batas Waktu -->
-                            <div class="atr-col-section">
-                                <h2 class="atr-sec-heading">Jumlah Siswa untuk Pembukaan Kelompok</h2>
-                                <p class="atr-sec-desc">
-                                    Batas resmi {{ $rules['min_siswa'] }}&ndash;{{ $rules['max_siswa'] }} siswa per kelompok.
-                                </p>
-
-                                <div class="row g-3">
-                                    <div class="col-sm-6">
-                                        <label for="min_siswa" class="form-label iec-label">Minimal Siswa</label>
-                                        <div class="input-group">
-                                            <input type="number" id="min_siswa" name="min_siswa" class="form-control iec-input @error('min_siswa') is-invalid @enderror" value="{{ old('min_siswa', $rules['min_siswa']) }}" min="5" max="13" required>
-                                            <span class="input-group-text bg-light text-iec-muted">min. 5</span>
-                                        </div>
-                                        <div id="minSiswaError" class="atr-field-error {{ $errors->has('min_siswa') ? '' : 'd-none' }}" role="alert">
-                                            @error('min_siswa'){{ $message }}@enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <label for="max_siswa" class="form-label iec-label">Maksimal Siswa</label>
-                                        <div class="input-group">
-                                            <input type="number" id="max_siswa" name="max_siswa" class="form-control iec-input @error('max_siswa') is-invalid @enderror" value="{{ old('max_siswa', $rules['max_siswa']) }}" min="5" max="13" required>
-                                            <span class="input-group-text bg-light text-iec-muted">maks. 13</span>
-                                        </div>
-                                        <div id="maxSiswaError" class="atr-field-error {{ $errors->has('max_siswa') ? '' : 'd-none' }}" role="alert">
-                                            @error('max_siswa'){{ $message }}@enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <label for="batas_waktu_pilihan_jam" class="form-label iec-label">Batas Pilih Jadwal</label>
-                                        <div class="input-group">
-                                            <input type="number" id="batas_waktu_pilihan_jam" name="batas_waktu_pilihan_jam" class="form-control iec-input @error('batas_waktu_pilihan_jam') is-invalid @enderror" value="{{ old('batas_waktu_pilihan_jam', $rules['batas_waktu_pilihan_jam'] ?? 48) }}" min="1" max="168" required>
-                                            <span class="input-group-text bg-light text-iec-muted">jam</span>
-                                        </div>
-                                        <div id="batasPilihanError" class="atr-field-error {{ $errors->has('batas_waktu_pilihan_jam') ? '' : 'd-none' }}" role="alert">
-                                            @error('batas_waktu_pilihan_jam'){{ $message }}@enderror
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-6">
-                                        <label for="batas_waktu_dp_jam" class="form-label iec-label">Batas Bayar DP</label>
-                                        <div class="input-group">
-                                            <input type="number" id="batas_waktu_dp_jam" name="batas_waktu_dp_jam" class="form-control iec-input @error('batas_waktu_dp_jam') is-invalid @enderror" value="{{ old('batas_waktu_dp_jam', $rules['batas_waktu_dp_jam'] ?? 48) }}" min="1" max="168" required>
-                                            <span class="input-group-text bg-light text-iec-muted">jam</span>
-                                        </div>
-                                        <div id="batasDpError" class="atr-field-error {{ $errors->has('batas_waktu_dp_jam') ? '' : 'd-none' }}" role="alert">
-                                            @error('batas_waktu_dp_jam'){{ $message }}@enderror
-                                        </div>
-                                    </div>
+                        <div class="atr-setting-grid">
+                            <div class="atr-setting-box">
+                                <label for="min_siswa" class="atr-setting-label">Minimal siswa</label>
+                                <div class="atr-setting-input-row">
+                                    <input
+                                        type="number"
+                                        id="min_siswa"
+                                        name="min_siswa"
+                                        class="atr-setting-input @error('min_siswa') is-invalid @enderror"
+                                        value="{{ old('min_siswa', $minRule) }}"
+                                        min="5"
+                                        max="13"
+                                        required
+                                    >
                                 </div>
-
-                                
-
-@if($statusInfo['queue_by_group']->isNotEmpty())
-    <div class="atr-queue-block">
-        <div class="atr-queue-title">
-            Ringkasan Antrean per Kelompok (Jenjang, Level &amp; Jadwal)
-        </div>
-
-        <div class="atr-flat-list">
-            @foreach($statusInfo['queue_by_group'] as $grp)
-                @php
-                    $grpMin = (int) ($grp['min_siswa'] ?? 5);
-                    $dpCount = (int) ($grp['jumlah_dp_terverifikasi'] ?? 0);
-                    $peminatCount = (int) ($grp['jumlah_peminat'] ?? $grp['jumlah_antrean'] ?? 0);
-                    $grpKurang = (int) ($grp['kekurangan_siswa'] ?? max(0, $grpMin - $dpCount));
-                    $grpStatus = $grp['status_pembukaan'] ?? (
-                        $grp['memenuhi_minimal']
-                            ? 'Memenuhi Batas Minimum'
-                            : 'Tidak Dapat Dibuka'
-                    );
-                    $grpTone = $grp['memenuhi_minimal'] ? 'green' : 'red';
-                @endphp
-
-                <div class="atr-flat-row" style="font-size: 0.83rem;">
-                    <div>
-                        <span class="fw-semibold text-dark">
-                            {{ $grp['kelompok_lengkap'] ?? $grp['kelompok'] }}
-                        </span>
-
-                        <span class="text-iec-muted">
-                            &bull; {{ $grp['jadwal'] }}
-                        </span>
-
-                        <div class="text-iec-muted" style="font-size: 0.74rem;">
-                            Daftar Minat Opsi B (Belum DP):
-                            <strong>{{ $peminatCount }} siswa</strong>
-                            &bull;
-                            DP Terverifikasi Admin:
-                            <strong>{{ $dpCount }} siswa</strong>
-                        </div>
-
-                        @if($grpKurang > 0)
-                            <div class="text-danger" style="font-size: 0.74rem;">
-                                DP terverifikasi baru {{ $dpCount }} siswa
-                                (min. {{ $grpMin }} siswa, kekurangan {{ $grpKurang }} DP terverifikasi)
-                                &mdash; Kelas tidak dapat dibuka sebelum minimal
-                                {{ $grpMin }} siswa membayar DP &amp; diverifikasi Admin.
-                            </div>
-                        @endif
-                    </div>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="fw-bold">
-                            {{ $dpCount }} DP / min. {{ $grpMin }}
-                        </span>
-
-                        @include('partials.status-badge', [
-                            'status' => $grpStatus,
-                            'tone' => $grpTone,
-                            'size' => 'sm',
-                        ])
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </div>
-@endif
+                                @error('min_siswa')
+                                    <div class="atr-field-error" role="alert">{{ $message }}</div>
+                                @enderror
                             </div>
 
-                            <!-- Kanan: Prasyarat Periode dan Ujian -->
-                            <div class="atr-col-section">
-                                <h2 class="atr-sec-heading">Prasyarat Periode dan Ujian</h2>
-                                <p class="atr-sec-desc">Syarat wajib sebelum membuka kelompok baru.</p>
-
-                                <div class="atr-flat-list">
-                                    <div class="atr-flat-row">
-                                        <div class="form-check mb-0">
-                                            <input class="form-check-input" type="checkbox" id="prasyarat_periode_selesai" name="prasyarat_periode_selesai" value="1" {{ old('prasyarat_periode_selesai', $rules['prasyarat_periode_selesai']) ? 'checked' : '' }}>
-                                            <label class="form-check-label fw-semibold" for="prasyarat_periode_selesai">
-                                                Periode sebelumnya selesai
-                                            </label>
-                                            <div class="text-iec-muted" style="font-size: 0.77rem;">
-                                                {{ $statusInfo['periode_selesai_count'] }}/{{ $statusInfo['total_kelas'] }} kelompok selesai
-                                            </div>
-                                        </div>
-                                        @include('partials.status-badge', [
-                                            'status' => $statusInfo['periode_terpenuhi'] ? 'Selesai' : 'Belum',
-                                            'tone' => $statusInfo['periode_terpenuhi'] ? 'green' : 'yellow',
-                                            'size' => 'sm',
-                                        ])
-                                    </div>
-
-                                    <div class="atr-flat-row">
-                                        <div class="form-check mb-0">
-                                            <input class="form-check-input" type="checkbox" id="prasyarat_ujian_terlaksana" name="prasyarat_ujian_terlaksana" value="1" {{ old('prasyarat_ujian_terlaksana', $rules['prasyarat_ujian_terlaksana']) ? 'checked' : '' }}>
-                                            <label class="form-check-label fw-semibold" for="prasyarat_ujian_terlaksana">
-                                                Ujian periode sebelumnya terlaksana
-                                            </label>
-                                            <div class="text-iec-muted" style="font-size: 0.77rem;">
-                                                {{ $statusInfo['ujian_terlaksana_count'] }}/{{ $statusInfo['total_kelas'] }} kelompok ujian
-                                            </div>
-                                        </div>
-                                        @include('partials.status-badge', [
-                                            'status' => $statusInfo['ujian_terpenuhi'] ? 'Terlaksana' : 'Belum',
-                                            'tone' => $statusInfo['ujian_terpenuhi'] ? 'green' : 'yellow',
-                                            'size' => 'sm',
-                                        ])
-                                    </div>
+                            <div class="atr-setting-box">
+                                <label for="max_siswa" class="atr-setting-label">Maksimal siswa</label>
+                                <div class="atr-setting-input-row">
+                                    <input
+                                        type="number"
+                                        id="max_siswa"
+                                        name="max_siswa"
+                                        class="atr-setting-input @error('max_siswa') is-invalid @enderror"
+                                        value="{{ old('max_siswa', $maxRule) }}"
+                                        min="5"
+                                        max="13"
+                                        required
+                                    >
                                 </div>
+                                @error('max_siswa')
+                                    <div class="atr-field-error" role="alert">{{ $message }}</div>
+                                @enderror
                             </div>
-                        </div>
 
-                        <div class="atr-form-footer justify-content-end">
-                            <div class="d-flex align-items-center gap-2">
-                                <a href="{{ route('owner.aturan') }}" class="btn btn-sm btn-iec-outline px-3">Batal</a>
-                                <button type="submit" id="btnSimpanAturan" class="btn btn-sm btn-iec px-4">
-                                    <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Simpan Aturan
-                                </button>
+                            <div class="atr-setting-box">
+                                <label for="batas_waktu_pilihan_jam" class="atr-setting-label">Batas konfirmasi jadwal</label>
+                                <div class="atr-setting-input-row">
+                                    <input
+                                        type="number"
+                                        id="batas_waktu_pilihan_jam"
+                                        name="batas_waktu_pilihan_jam"
+                                        class="atr-setting-input is-dark @error('batas_waktu_pilihan_jam') is-invalid @enderror"
+                                        value="{{ old('batas_waktu_pilihan_jam', $rules['batas_waktu_pilihan_jam'] ?? 48) }}"
+                                        min="1"
+                                        max="168"
+                                        required
+                                    >
+                                    <span class="atr-setting-unit">jam</span>
+                                </div>
+                                @error('batas_waktu_pilihan_jam')
+                                    <div class="atr-field-error" role="alert">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="atr-setting-box">
+                                <label for="batas_waktu_dp_jam" class="atr-setting-label">Batas pembayaran DP</label>
+                                <div class="atr-setting-input-row">
+                                    <input
+                                        type="number"
+                                        id="batas_waktu_dp_jam"
+                                        name="batas_waktu_dp_jam"
+                                        class="atr-setting-input is-dark @error('batas_waktu_dp_jam') is-invalid @enderror"
+                                        value="{{ old('batas_waktu_dp_jam', $rules['batas_waktu_dp_jam'] ?? 48) }}"
+                                        min="1"
+                                        max="168"
+                                        required
+                                    >
+                                    <span class="atr-setting-unit">jam</span>
+                                </div>
+                                @error('batas_waktu_dp_jam')
+                                    <div class="atr-field-error" role="alert">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                     </form>
                 </div>
+            </section>
 
-                <!-- TAB 2: DAFTAR PESERTA TES PENEMPATAN & ALUR PENEMPATAN -->
-                <div class="tab-pane fade" id="pane-peserta-tes" role="tabpanel" aria-labelledby="tab-peserta-tes-btn" tabindex="0">
-                    <div id="section-tes-penempatan">
-                        <div class="atr-section-head">
-                            <div>
-                                <h2 class="atr-sec-heading mb-1">Pengaturan Tes dan Penilaian Penempatan Owner</h2>
-                                <p class="atr-sec-desc mb-0">
-                                    Daftar calon siswa dengan riwayat pernah kursus untuk pencatatan nilai dan keputusan penempatan Owner IEC.
-                                </p>
+            <!-- Bagian Persyaratan Pembukaan (Otomatis dari Monitoring Periode & Ujian) -->
+            <section class="atr-card" aria-label="Persyaratan Pembukaan">
+                <div class="atr-card-head">
+                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                    <h2 class="atr-card-head-title">Persyaratan Pembukaan</h2>
+                </div>
+                <div class="atr-card-body">
+                    <div class="atr-req-list">
+                        <div class="atr-req-item">
+                            <div class="atr-req-left">
+                                <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+                                <span class="atr-req-label">Periode kelas sebelumnya</span>
                             </div>
-                            <button type="button" class="btn btn-sm btn-iec px-3" data-bs-toggle="modal" data-bs-target="#modalInputTesLangsung">
-                                <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Input Nilai &amp; Hasil Tes Siswa
-                            </button>
+                            @if(!empty($statusInfo['periode_terpenuhi']))
+                                <span class="atr-req-pill atr-req-pill--ok">
+                                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                    <span>Selesai</span>
+                                </span>
+                            @else
+                                <span class="atr-req-pill atr-req-pill--wait">
+                                    <i class="bi bi-clock" aria-hidden="true"></i>
+                                    <span>Belum selesai</span>
+                                </span>
+                            @endif
                         </div>
 
-                        <div class="atr-table-wrap">
-                            <table class="atr-table">
-                                <thead>
-                                    <tr>
-                                        <th>Siswa &amp; Riwayat</th>
-                                        <th>Nilai Tes</th>
-                                        <th>Keputusan Penempatan Owner</th>
-                                        <th>Status Hasil Tes</th>
-                                        <th class="text-end">Aksi Owner</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse($placementCandidates as $item)
-                                        @php
-                                            $p = $item['pendaftaran'];
-                                            $tes = $item['tes'];
-                                            $statusHasil = $item['status_hasil'];
-                                            $statusTone = match($statusHasil) {
-                                                'Selesai Penempatan' => 'green',
-                                                'Sudah Dinilai' => 'blue',
-                                                default => 'yellow',
-                                            };
-                                            $modalId = 'modalTesOwner' . $p->id;
-                                        @endphp
-                                        <tr>
-                                            <td>
-                                                <div class="fw-semibold text-dark">{{ $p->siswa ? $p->siswa->nama : '-' }}</div>
-                                                <div class="text-iec-muted" style="font-size: 0.77rem;">
-                                                    {{ $p->jenjang_pendidikan }} &bull; {{ $p->riwayat_kursus }}
-                                                </div>
-                                            </td>
-                                            <td>
-                                                @if($tes && $tes->total_nilai !== null)
-                                                    <div class="fw-bold text-iec">{{ number_format((float) $tes->total_nilai, 2) }}</div>
-                                                    @if(!empty($tes->komponen_nilai))
-                                                        <div class="text-iec-muted" style="font-size: 0.75rem;">
-                                                            @foreach($tes->komponen_nilai as $kn)
-                                                                {{ $kn['nama'] }}: {{ $kn['nilai'] ?? '-' }}@if(!$loop->last), @endif
-                                                            @endforeach
-                                                        </div>
-                                                    @endif
-                                                @else
-                                                    <span class="text-iec-muted">&mdash;</span>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                @if($tes && $tes->level)
-                                                    <div class="fw-semibold">{{ $tes->level->jenis_kelas }} {{ $tes->level->nama_level }}</div>
-                                                    <div class="text-iec-muted" style="font-size: 0.76rem;">{{ $tes->jadwal ? $tes->jadwal->deskripsi : '-' }}</div>
-                                                    @if($tes->keputusan_penempatan)
-                                                        <div class="text-iec" style="font-size: 0.74rem;">{{ $tes->keputusan_penempatan }}</div>
-                                                    @endif
-                                                    @if($tes->catatan_owner)
-                                                        <div class="text-iec-muted mt-1" style="font-size: 0.74rem;">Catatan: {{ $tes->catatan_owner }}</div>
-                                                    @endif
-                                                @else
-                                                    <span class="text-iec-muted">Belum ditetapkan</span>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                @include('partials.status-badge', ['status' => $statusHasil, 'tone' => $statusTone, 'size' => 'sm'])
-                                            </td>
-                                            <td class="text-end" style="white-space: nowrap;">
-                                                <button type="button" class="btn btn-sm btn-iec" data-bs-toggle="modal" data-bs-target="#{{ $modalId }}">
-                                                    <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>{{ $tes ? 'Perbarui Nilai' : 'Input Nilai & Penempatan' }}
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="5">
-                                                <div class="iec-empty-state py-4">
-                                                    <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>
-                                                    <p class="mb-0">Belum ada siswa dengan riwayat pernah kursus yang tercatat untuk tes penempatan.</p>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- Alur Penempatan dan Waiting List (4 Langkah Datar Tanpa Kotak Card) -->
-                    <div class="atr-flow-block">
-                        <h3 class="atr-sec-heading mb-1">Alur Penempatan dan Waiting List</h3>
-                        <div class="atr-flow-grid">
-                            <div class="atr-flow-item">
-                                <div class="atr-flow-step-title">1. Keputusan Owner</div>
-                                <p class="atr-flow-step-text">Owner menilai tes dan menetapkan jenis kelas, level, serta jadwal tujuan siswa.</p>
+                        <div class="atr-req-item">
+                            <div class="atr-req-left">
+                                <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+                                <span class="atr-req-label">Ujian kelas sebelumnya</span>
                             </div>
-                            <div class="atr-flow-item">
-                                <div class="atr-flow-step-title">2. Cek Ketersediaan Kelompok</div>
-                                <p class="atr-flow-step-text">Jika kelompok belum dibuka atau penuh (13 siswa), siswa masuk antrean <strong>Menunggu Pembukaan Kelas</strong> tanpa mengubah keputusan Owner.</p>
-                            </div>
-                            <div class="atr-flow-item">
-                                <div class="atr-flow-step-title">3. Evaluasi Pembukaan</div>
-                                <p class="atr-flow-step-text">Saat antrean pada kelompok &amp; jadwal yang sama mencapai minimal <strong>{{ $rules['min_siswa'] }} siswa</strong> dan prasyarat terpenuhi, evaluasi pembukaan dilakukan.</p>
-                            </div>
-                            <div class="atr-flow-item">
-                                <div class="atr-flow-step-title">4. Penempatan Maks. 13 Siswa</div>
-                                <p class="atr-flow-step-text">Setelah kelompok resmi dibuka Owner, siswa diproses untuk penempatan sesuai urutan antrean tanpa melebihi kapasitas 13 siswa.</p>
-                            </div>
+                            @if(!empty($statusInfo['ujian_terpenuhi']))
+                                <span class="atr-req-pill atr-req-pill--ok">
+                                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                    <span>Terlaksana</span>
+                                </span>
+                            @else
+                                <span class="atr-req-pill atr-req-pill--wait">
+                                    <i class="bi bi-clock" aria-hidden="true"></i>
+                                    <span>Belum terlaksana</span>
+                                </span>
+                            @endif
                         </div>
                     </div>
                 </div>
+            </section>
+        </div>
+
+        <!-- 4. Daftar Kelompok Kelas -->
+        <section class="atr-card" aria-label="Daftar Kelompok Kelas">
+            <div class="atr-table-head-bar">
+                <i class="bi bi-people" aria-hidden="true"></i>
+                <h2 class="atr-card-head-title">Daftar Kelompok</h2>
+            </div>
+
+            <div class="atr-table-wrap">
+                <table class="atr-table">
+                    <thead>
+                        <tr>
+                            <th>Kelompok (Jenjang)</th>
+                            <th>Jadwal</th>
+                            <th>DP Terverifikasi</th>
+                            <th>Status</th>
+                            <th class="atr-th-aksi">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($groups as $grp)
+                            @php
+                                $minReq = (int) ($grp['min_siswa'] ?? $minRule);
+                                $maxReq = (int) ($grp['max_siswa'] ?? $maxRule);
+                                $dpVerifiedCount = (int) ($grp['jumlah_dp_terverifikasi'] ?? $grp['jumlah_calon_siswa'] ?? 0);
+                                $peminatCount = (int) ($grp['jumlah_peminat'] ?? 0);
+                                $menungguVerifDp = (int) ($grp['jumlah_menunggu_verifikasi'] ?? 0);
+                                $isReady = (bool) ($grp['is_layak'] ?? false);
+                                $isFull = ($grp['status_kelompok_kelas'] ?? '') === 'Penuh';
+
+                                $groupDisplayTitle = $grp['nama_kelompok_tabel']
+                                    ?? (($grp['level_nama'] ?? $grp['nama_kelompok']) . (!empty($grp['jenjang_pendidikan']) ? ' (' . $grp['jenjang_pendidikan'] . ')' : ''));
+                                $jadwalDisplay = $grp['jadwal_ringkas'] ?? $grp['jadwal_deskripsi'];
+
+                                $detailPayload = [
+                                    'title' => $groupDisplayTitle,
+                                    'kategori_level' => $grp['level_nama'] ?? $grp['nama_kelompok'],
+                                    'jenjang' => $grp['jenjang_pendidikan'] ?? '-',
+                                    'jadwal' => $jadwalDisplay,
+                                    'dp_terverifikasi' => $dpVerifiedCount,
+                                    'min_siswa' => $minReq,
+                                    'max_siswa' => $maxReq,
+                                    'peminat_opsi_b' => $peminatCount,
+                                    'menunggu_verif_dp' => $menungguVerifDp,
+                                    'status_label' => $isReady ? 'Dapat Dibuka' : ($isFull ? 'Penuh' : 'Menunggu'),
+                                    'alasan' => (string) ($grp['alasan'] ?? ''),
+                                    'calon_siswas' => $grp['calon_siswas'] ?? [],
+                                ];
+                            @endphp
+                            <tr>
+                                <td>
+                                    <span class="atr-group-name">{{ $groupDisplayTitle }}</span>
+                                </td>
+                                <td>
+                                    <span class="atr-schedule-text">{{ $jadwalDisplay }}</span>
+                                </td>
+                                <td>
+                                    <span class="atr-dp-count">{{ $dpVerifiedCount }} / {{ $maxReq }} siswa</span>
+                                </td>
+                                <td>
+                                    @if($isReady)
+                                        <span class="atr-status-pill atr-status-pill--ready">
+                                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                            <span>Dapat Dibuka</span>
+                                        </span>
+                                    @elseif($isFull)
+                                        <span class="atr-status-pill atr-status-pill--full">
+                                            <i class="bi bi-lock-fill" aria-hidden="true"></i>
+                                            <span>Penuh</span>
+                                        </span>
+                                    @else
+                                        <span class="atr-status-pill atr-status-pill--wait">
+                                            <i class="bi bi-clock" aria-hidden="true"></i>
+                                            <span>Menunggu</span>
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="atr-td-aksi">
+                                    <div class="atr-action-group">
+                                        @if($isReady)
+                                            <form method="POST" action="{{ route('owner.kelas.buka-kelompok') }}">
+                                                @csrf
+                                                <input type="hidden" name="level_id" value="{{ $grp['level_id'] }}">
+                                                <input type="hidden" name="jadwal_id" value="{{ $grp['jadwal_id'] }}">
+                                                <input type="hidden" name="jenjang_pendidikan" value="{{ $grp['jenjang_pendidikan'] ?? '' }}">
+                                                <button
+                                                    type="submit"
+                                                    class="atr-btn-open"
+                                                    data-confirm="Buka kelompok {{ $groupDisplayTitle }} ({{ $jadwalDisplay }}) dengan {{ $dpVerifiedCount }} siswa DP terverifikasi?"
+                                                >
+                                                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                                    <span>Buka Kelompok</span>
+                                                </button>
+                                            </form>
+                                        @endif
+
+                                        <button
+                                            type="button"
+                                            class="atr-btn-detail js-open-atr-detail"
+                                            data-group='@json($detailPayload)'
+                                        >
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                            <span>Detail</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5">
+                                    <div class="iec-empty-state py-4">
+                                        <i class="bi bi-people" aria-hidden="true"></i>
+                                        <p class="fw-semibold text-dark mb-1">Belum ada kelompok yang menunggu pembukaan.</p>
+                                        <p class="text-iec-muted mb-0" style="font-size: 0.82rem;">
+                                            Kelompok akan tampil otomatis ketika calon siswa mendaftar dan memilih jadwal belajar.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </section>
+
+        <!-- 5. Tombol Batal & Simpan Aturan -->
+        <div class="atr-save-bar">
+            <button type="reset" form="formAturanPembukaan" class="atr-btn-cancel" id="btnBatalAturan">Batal</button>
+            <button type="submit" form="formAturanPembukaan" class="atr-btn-save" id="btnSimpanAturan">
+                <i class="bi bi-floppy" aria-hidden="true"></i>
+                <span>Simpan Aturan</span>
+            </button>
+        </div>
+
+        <!-- 6. Navigasi Bawah Halaman -->
+        <nav class="atr-bottom-nav" aria-label="Navigasi Lanjutan Owner">
+            <a href="{{ route('owner.dashboard') }}" class="atr-nav-btn">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span>Kembali ke Dashboard</span>
+            </a>
+            <div class="atr-bottom-nav-group">
+                <a href="{{ route('owner.monitoring') }}" class="atr-nav-btn">
+                    <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+                    <span>Monitoring &amp; Ujian</span>
+                </a>
+                <a href="{{ route('owner.evaluasi') }}" class="atr-nav-btn">
+                    <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
+                    <span>Evaluasi Pembukaan Kelas</span>
+                </a>
+            </div>
+        </nav>
     </div>
 
-    <!-- Modal Input Nilai Tes & Keputusan Penempatan Owner (Per Siswa — di luar tab agar backdrop stabil) -->
-    @foreach($placementCandidates as $item)
-        @php
-            $p = $item['pendaftaran'];
-            $tes = $item['tes'];
-            $modalId = 'modalTesOwner' . $p->id;
-        @endphp
-        <div class="modal fade" id="{{ $modalId }}" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <form action="{{ route('owner.aturan.tes.save', $p->id) }}" method="POST" class="modal-content" style="border-radius: 14px;">
-                    @csrf
-                    <div class="modal-header border-bottom">
-                        <h5 class="modal-title fw-bold text-iec">Penilaian Tes &amp; Penempatan &mdash; {{ $p->siswa ? $p->siswa->nama : '-' }}</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-5">
-                                <label class="form-label iec-label">Nilai Hasil Tes (0&ndash;100) <span class="text-danger">*</span></label>
-                                <input
-                                    type="number"
-                                    step="0.01"
-                                    min="0"
-                                    max="100"
-                                    name="total_nilai"
-                                    value="{{ $tes ? $tes->total_nilai : '' }}"
-                                    class="form-control iec-input js-auto-placement-score"
-                                    data-jenjang="{{ $p->jenjang_pendidikan }}"
-                                    data-preview-target="#previewKelasRow{{ $p->id }}"
-                                    placeholder="Contoh: 30, 65, 85"
-                                    required
-                                >
-                                <div class="form-text">Jenjang pendidikan siswa: <strong>{{ $p->jenjang_pendidikan }}</strong></div>
-                            </div>
-                            <div class="col-md-7">
-                                <label class="form-label iec-label">Kelas &amp; Level (Otomatis oleh Sistem)</label>
-                                <div id="previewKelasRow{{ $p->id }}" class="form-control bg-light fw-bold text-iec d-flex align-items-center" style="min-height: 42px;">
-                                    {{ ($tes && $tes->level) ? ($tes->level->jenis_kelas . ' ' . $tes->level->nama_level) : 'Masukkan nilai untuk melihat kelas otomatis' }}
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label iec-label">Jadwal Pilihan Siswa (Dari Pendaftaran)</label>
-                            <div class="form-control bg-light fw-semibold text-dark d-flex align-items-center" style="min-height: 42px;">
-                                {{ $p->jadwal ? $p->jadwal->deskripsi : '-' }}
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label iec-label">Catatan / Keterangan Owner</label>
-                            <textarea name="catatan_owner" rows="2" class="form-control iec-input" placeholder="Catatan hasil tes atau pertimbangan penempatan...">{{ $tes ? $tes->catatan_owner : '' }}</textarea>
-                        </div>
-
-                        <div class="iec-info-box mb-0" style="font-size: 0.8rem;">
-                            Kelas &amp; level ditentukan otomatis berdasarkan jenjang pendidikan dan nilai tes. Jika kelompok tujuan belum dibuka atau kuota penuh (13 siswa), siswa otomatis masuk antrean <strong>Menunggu Pembukaan Kelas</strong>.
-                        </div>
-                    </div>
-                    <div class="modal-footer border-top">
-                        <button type="button" class="btn btn-iec-outline" data-bs-dismiss="modal">Batal</button>
-                        <button type="submit" class="btn btn-iec">Simpan Nilai &amp; Keputusan</button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    @endforeach
-
-    <!-- Modal Input Nilai & Hasil Tes Siswa (Langsung oleh Owner) -->
-    <div class="modal fade" id="modalInputTesLangsung" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <form action="{{ route('owner.aturan.tes.store') }}" method="POST" class="modal-content" style="border-radius: 14px;">
-                @csrf
+    <!-- Modal Detail Kelompok -->
+    <div class="modal fade" id="modalDetailAturanKelompok" tabindex="-1" aria-labelledby="modalDetailAturanKelompokLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
                 <div class="modal-header border-bottom">
-                    <h5 class="modal-title fw-bold text-iec">Input Nilai &amp; Hasil Tes Penempatan Siswa</h5>
+                    <div>
+                        <h5 class="modal-title fw-bold text-iec mb-0" id="modalDetailAturanKelompokLabel">Detail Kelompok</h5>
+                        <div id="atrDetailSub" class="text-iec-muted small"></div>
+                    </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="mb-3">
-                        <label class="form-label iec-label">Pilih Siswa Peserta Tes (Khusus Riwayat Pernah Kursus) <span class="text-danger">*</span></label>
-                        <select id="directSelectPendaftaran" name="pendaftaran_id" class="form-select iec-select" required>
-                            <option value="" data-jenjang="" data-jadwal-id="" data-jadwal-desc="">-- Pilih Calon Siswa Peserta Tes --</option>
-                            @foreach($allSelectablePendaftarans as $cand)
-                                <option
-                                    value="{{ $cand->id }}"
-                                    data-jenjang="{{ $cand->jenjang_pendidikan }}"
-                                    data-jadwal-id="{{ $cand->jadwal_id }}"
-                                    data-jadwal-desc="{{ $cand->jadwal ? $cand->jadwal->deskripsi : '-' }}"
-                                >
-                                    {{ $cand->siswa ? $cand->siswa->nama : 'Siswa #' . $cand->siswa_id }} ({{ $cand->jenjang_pendidikan }} &bull; {{ $cand->riwayat_kursus }})
-                                </option>
-                            @endforeach
-                        </select>
-                        <div id="directPreferredJadwalNote" class="form-text text-iec fw-semibold d-none">
-                            <i class="bi bi-calendar-check me-1" aria-hidden="true"></i>Jadwal pilihan siswa saat mendaftar: <span id="directPreferredJadwalText">-</span>
-                        </div>
-                    </div>
+                    <div id="atrDetailGrid" class="row g-2 mb-3" style="font-size: 0.84rem;"></div>
+                    <div id="atrDetailReason" class="p-3 rounded-3 border bg-light mb-3" style="font-size: 0.83rem;"></div>
 
-                    <div class="row g-3 mb-3">
-                        <div class="col-md-5">
-                            <label class="form-label iec-label">Nilai Hasil Tes (0&ndash;100) <span class="text-danger">*</span></label>
-                            <input
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                max="100"
-                                id="directScoreInput"
-                                name="total_nilai"
-                                class="form-control iec-input"
-                                placeholder="Contoh: 30, 65, 85"
-                                required
-                            >
-                        </div>
-                        <div class="col-md-7">
-                            <label class="form-label iec-label">Kelas &amp; Level (Otomatis oleh Sistem)</label>
-                            <div id="directPreviewKelas" class="form-control bg-light fw-bold text-iec d-flex align-items-center" style="min-height: 42px;">
-                                Pilih siswa &amp; masukkan nilai tes
-                            </div>
-                        </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold text-dark mb-0" style="font-size: 0.88rem;">Daftar Calon Siswa &amp; Status DP</h6>
+                        <span id="atrDetailCount" class="text-iec-muted" style="font-size: 0.78rem;"></span>
                     </div>
-
-                    <div class="mb-3">
-                        <label class="form-label iec-label">Jadwal Pilihan Siswa (Dari Pendaftaran)</label>
-                        <div id="directPreferredJadwalBox" class="form-control bg-light fw-semibold text-dark d-flex align-items-center" style="min-height: 42px;">
-                            Pilih siswa terlebih dahulu
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label iec-label">Catatan / Keterangan Owner</label>
-                        <textarea name="catatan_owner" rows="2" class="form-control iec-input" placeholder="Catatan hasil tes atau pertimbangan penempatan..."></textarea>
-                    </div>
-
-                    <div class="iec-info-box mb-0" style="font-size: 0.8rem;">
-                        Sistem otomatis menentukan kelas &amp; level berdasarkan jenjang pendidikan dan nilai tes. Jika kelompok tujuan belum dibuka atau penuh (13 siswa), siswa otomatis masuk antrean <strong>Menunggu Pembukaan Kelas</strong>.
+                    <div class="table-responsive border rounded-3">
+                        <table class="table table-sm align-middle mb-0" style="font-size: 0.82rem;">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-3">Nama Siswa</th>
+                                    <th>Jenjang</th>
+                                    <th>Jalur</th>
+                                    <th class="pe-3 text-end">Status DP</th>
+                                </tr>
+                            </thead>
+                            <tbody id="atrDetailBody"></tbody>
+                        </table>
                     </div>
                 </div>
                 <div class="modal-footer border-top">
-                    <button type="button" class="btn btn-iec-outline" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-iec">Simpan Nilai &amp; Keputusan</button>
+                    <button type="button" class="btn btn-iec-outline" data-bs-dismiss="modal">Tutup</button>
                 </div>
-            </form>
+            </div>
         </div>
     </div>
 @endsection
@@ -841,164 +892,80 @@
 @push('scripts')
 <script>
     (function () {
-        // 1. Validasi real-time input aturan pembukaan kelas (min 5, maks 13, min <= maks, batas jam 1-168)
-        const aturanForm = document.getElementById('formAturanPembukaan');
-        const minInput = document.getElementById('min_siswa');
-        const maxInput = document.getElementById('max_siswa');
-        const pilihanInput = document.getElementById('batas_waktu_pilihan_jam');
-        const dpInput = document.getElementById('batas_waktu_dp_jam');
-        const minErr = document.getElementById('minSiswaError');
-        const maxErr = document.getElementById('maxSiswaError');
-        const pilihanErr = document.getElementById('batasPilihanError');
-        const dpErr = document.getElementById('batasDpError');
-        const saveBtn = document.getElementById('btnSimpanAturan');
+        const modalEl = document.getElementById('modalDetailAturanKelompok');
+        if (!modalEl) return;
 
-        const MSG_MIN_BELOW_5 = 'Minimal siswa untuk pembukaan kelompok adalah 5 orang yang sudah membayar DP dan diverifikasi Admin.';
-        const MSG_MAX_ABOVE_13 = 'Maksimal kapasitas satu kelompok adalah 13 siswa.';
-        const MSG_MIN_GT_MAX = 'Minimal siswa tidak boleh lebih besar daripada maksimal siswa.';
-        const MSG_HOURS_RANGE = 'Batas waktu harus diisi antara 1 hingga 168 jam.';
+        const titleEl = document.getElementById('modalDetailAturanKelompokLabel');
+        const subEl = document.getElementById('atrDetailSub');
+        const gridEl = document.getElementById('atrDetailGrid');
+        const reasonEl = document.getElementById('atrDetailReason');
+        const countEl = document.getElementById('atrDetailCount');
+        const bodyEl = document.getElementById('atrDetailBody');
 
-        function setFieldError(inputEl, errEl, message) {
-            if (!inputEl || !errEl) return;
-            if (message) {
-                inputEl.classList.add('is-invalid');
-                errEl.textContent = message;
-                errEl.classList.remove('d-none');
-            } else {
-                inputEl.classList.remove('is-invalid');
-                errEl.textContent = '';
-                errEl.classList.add('d-none');
-            }
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
         }
 
-        function validateAturanInputs() {
-            if (!minInput || !maxInput) return true;
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('.js-open-atr-detail');
+            if (!btn) return;
 
-            const minRaw = String(minInput.value ?? '').trim();
-            const maxRaw = String(maxInput.value ?? '').trim();
-            const minVal = minRaw === '' ? NaN : Number(minRaw);
-            const maxVal = maxRaw === '' ? NaN : Number(maxRaw);
+            let data = null;
+            try { data = JSON.parse(btn.getAttribute('data-group') || 'null'); } catch (err) { data = null; }
+            if (!data) return;
 
-            let minMsg = '';
-            let maxMsg = '';
-            let pilihanMsg = '';
-            let dpMsg = '';
+            if (titleEl) titleEl.textContent = 'Detail Kelompok — ' + (data.title || '');
+            if (subEl) subEl.textContent = data.jadwal || '';
 
-            if (isNaN(minVal) || !Number.isInteger(minVal) || minVal < 5) {
-                minMsg = MSG_MIN_BELOW_5;
-            } else if (minVal > 13) {
-                minMsg = MSG_MAX_ABOVE_13;
+            const items = [
+                { label: 'Kategori & Level', value: data.kategori_level || '-' },
+                { label: 'Kelompok Jenjang', value: data.jenjang || '-' },
+                { label: 'Jadwal Belajar', value: data.jadwal || '-' },
+                { label: 'DP Terverifikasi Admin', value: (data.dp_terverifikasi ?? 0) + ' / ' + (data.max_siswa ?? 13) + ' siswa (Min. ' + (data.min_siswa ?? 5) + ')' },
+                { label: 'Menunggu Verifikasi DP', value: (data.menunggu_verif_dp ?? 0) + ' siswa' },
+                { label: 'Daftar Minat Opsi B (Belum DP)', value: (data.peminat_opsi_b ?? 0) + ' siswa' },
+            ];
+
+            if (gridEl) {
+                gridEl.innerHTML = items.map(function (it) {
+                    return '<div class="col-md-6">' +
+                        '<div class="p-2 px-3 rounded-3 border bg-light h-100">' +
+                            '<div class="text-iec-muted" style="font-size: 0.72rem;">' + escapeHtml(it.label) + '</div>' +
+                            '<div class="fw-semibold text-dark mt-1">' + escapeHtml(it.value) + '</div>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
             }
 
-            if (isNaN(maxVal) || !Number.isInteger(maxVal) || maxVal > 13) {
-                maxMsg = MSG_MAX_ABOVE_13;
-            } else if (maxVal < 5) {
-                maxMsg = MSG_MIN_BELOW_5;
+            if (reasonEl) {
+                reasonEl.innerHTML = '<div class="text-iec-muted mb-1" style="font-size: 0.74rem; font-weight: 700;">Status &amp; Keterangan</div>' +
+                    '<div class="text-dark">' + escapeHtml(data.alasan || '-') + '</div>';
             }
 
-            if (!minMsg && !maxMsg && minVal > maxVal) {
-                minMsg = MSG_MIN_GT_MAX;
-                maxMsg = MSG_MIN_GT_MAX;
-            }
-
-            if (pilihanInput) {
-                const pVal = String(pilihanInput.value ?? '').trim() === '' ? NaN : Number(pilihanInput.value);
-                if (isNaN(pVal) || !Number.isInteger(pVal) || pVal < 1 || pVal > 168) {
-                    pilihanMsg = MSG_HOURS_RANGE;
+            const students = Array.isArray(data.calon_siswas) ? data.calon_siswas : [];
+            if (countEl) countEl.textContent = students.length + ' calon siswa';
+            if (bodyEl) {
+                if (students.length === 0) {
+                    bodyEl.innerHTML = '<tr><td colspan="4" class="text-center text-iec-muted py-3">Belum ada calon siswa pada kelompok ini.</td></tr>';
+                } else {
+                    bodyEl.innerHTML = students.map(function (st) {
+                        const tone = ['green', 'amber', 'red', 'gray'].includes(st.dp_tone) ? st.dp_tone : 'gray';
+                        return '<tr>' +
+                            '<td class="ps-3 fw-semibold text-dark">' + escapeHtml(st.nama) + '</td>' +
+                            '<td>' + escapeHtml(st.jenjang) + '</td>' +
+                            '<td>' + escapeHtml(st.jalur) + '</td>' +
+                            '<td class="pe-3 text-end"><span class="atr-dp-badge atr-dp-badge--' + tone + '">' + escapeHtml(st.dp_label) + '</span></td>' +
+                        '</tr>';
+                    }).join('');
                 }
             }
 
-            if (dpInput) {
-                const dVal = String(dpInput.value ?? '').trim() === '' ? NaN : Number(dpInput.value);
-                if (isNaN(dVal) || !Number.isInteger(dVal) || dVal < 1 || dVal > 168) {
-                    dpMsg = MSG_HOURS_RANGE;
-                }
-            }
-
-            setFieldError(minInput, minErr, minMsg);
-            setFieldError(maxInput, maxErr, maxMsg);
-            setFieldError(pilihanInput, pilihanErr, pilihanMsg);
-            setFieldError(dpInput, dpErr, dpMsg);
-
-            const isValid = !minMsg && !maxMsg && !pilihanMsg && !dpMsg;
-            if (saveBtn) {
-                saveBtn.disabled = !isValid;
-            }
-            return isValid;
-        }
-
-        [minInput, maxInput, pilihanInput, dpInput].forEach(function (el) {
-            if (!el) return;
-            el.addEventListener('input', validateAturanInputs);
-            el.addEventListener('change', validateAturanInputs);
-        });
-
-        if (aturanForm) {
-            aturanForm.addEventListener('submit', function (e) {
-                if (!validateAturanInputs()) {
-                    e.preventDefault();
-                    e.stopImmediatePropagation();
-                }
-            });
-            validateAturanInputs();
-        }
-
-        // 2. Preview kelas & level otomatis pada modal input nilai tes (eksisting)
-        function resolveAutoClassLabel(jenjang, rawVal) {
-            if (!jenjang || rawVal === '' || rawVal === null || isNaN(Number(rawVal))) {
-                return 'Pilih siswa & masukkan nilai tes';
-            }
-            const score = Number(rawVal);
-            const j = String(jenjang).trim().toUpperCase();
-            if (j === 'SD') {
-                return score >= 60 ? 'Children Level 2' : 'Children Level 1';
-            }
-            if (score >= 76) return 'Conversation Level 1';
-            if (score >= 51) return 'Intermediate Level 1';
-            return 'Elementary Level 1';
-        }
-
-        const directSelect = document.getElementById('directSelectPendaftaran');
-        const directScore = document.getElementById('directScoreInput');
-        const directPreview = document.getElementById('directPreviewKelas');
-        const directPrefBox = document.getElementById('directPreferredJadwalBox');
-        const directPrefNote = document.getElementById('directPreferredJadwalNote');
-        const directPrefText = document.getElementById('directPreferredJadwalText');
-
-        function updateDirectPreview() {
-            if (!directSelect || !directScore || !directPreview) return;
-            const opt = directSelect.options[directSelect.selectedIndex];
-            const jenjang = opt ? opt.getAttribute('data-jenjang') : '';
-            directPreview.textContent = resolveAutoClassLabel(jenjang, directScore.value);
-        }
-
-        if (directSelect) {
-            directSelect.addEventListener('change', function () {
-                const opt = directSelect.options[directSelect.selectedIndex];
-                const prefDesc = opt ? opt.getAttribute('data-jadwal-desc') : '';
-                if (directPrefBox) {
-                    directPrefBox.textContent = (prefDesc && prefDesc !== '-') ? prefDesc : 'Pilih siswa terlebih dahulu';
-                }
-                if (directPrefNote && directPrefText) {
-                    if (prefDesc && prefDesc !== '-') {
-                        directPrefText.textContent = prefDesc;
-                        directPrefNote.classList.remove('d-none');
-                    } else {
-                        directPrefNote.classList.add('d-none');
-                    }
-                }
-                updateDirectPreview();
-            });
-        }
-        if (directScore) directScore.addEventListener('input', updateDirectPreview);
-
-        document.querySelectorAll('.js-auto-placement-score').forEach(function (input) {
-            input.addEventListener('input', function () {
-                const targetSel = input.getAttribute('data-preview-target');
-                const target = targetSel ? document.querySelector(targetSel) : null;
-                if (!target) return;
-                target.textContent = resolveAutoClassLabel(input.getAttribute('data-jenjang'), input.value);
-            });
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
         });
     })();
 </script>

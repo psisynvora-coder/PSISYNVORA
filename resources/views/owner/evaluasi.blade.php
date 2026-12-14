@@ -9,405 +9,455 @@
 
 @push('styles')
 <style>
-    .own-page-wrap {
+    .ev-page {
         display: flex;
         flex-direction: column;
         gap: 1.15rem;
     }
 
-    /* Header operasional bersih (selaras Monitoring & identitas IEC) */
-    .own-page-head {
-        background: #FFFFFF;
-        border: 1px solid #DFECE4;
-        border-radius: 16px;
-        padding: 1.2rem 1.4rem;
+    /* Header bersih sesuai acuan */
+    .ev-header {
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
         gap: 1rem;
+        padding: 0.2rem 0.1rem;
     }
 
-    .own-page-title {
-        font-size: 1.38rem;
+    .ev-title {
+        font-size: 1.42rem;
         font-weight: 800;
         color: #102A1E;
         letter-spacing: -0.02em;
-        margin: 0 0 0.25rem 0;
+        margin: 0 0 0.2rem 0;
         line-height: 1.25;
     }
 
-    .own-page-sub {
-        font-size: 0.86rem;
-        color: #566B60;
+    .ev-subtitle {
+        font-size: 0.87rem;
+        color: #556B60;
         margin: 0;
-        max-width: 640px;
-    }
-
-    .own-head-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.65rem;
     }
 
     /* Stepper 2 langkah */
-    .own-flow-steps {
+    .ev-stepper {
         display: inline-flex;
         flex-wrap: wrap;
         align-items: center;
         gap: 0.4rem;
-        background: #F4F9F6;
-        border: 1px solid #DCEAE2;
+        background: #F4F8F6;
+        border: 1px solid #DFECE4;
         border-radius: 999px;
-        padding: 0.28rem;
+        padding: 0.28rem 0.35rem;
     }
 
-    .own-flow-step {
+    .ev-step {
         display: inline-flex;
         align-items: center;
         gap: 0.42rem;
-        padding: 0.36rem 0.82rem;
+        padding: 0.38rem 0.88rem;
         border-radius: 999px;
-        font-size: 0.78rem;
+        font-size: 0.8rem;
         font-weight: 700;
         text-decoration: none;
-        color: #486154;
+        color: #466053;
         transition: background-color 0.15s ease, color 0.15s ease;
     }
 
-    .own-flow-step:hover {
+    .ev-step:hover {
         color: #06523A;
-        background: #E8F3EC;
+        background: #E6F2EB;
     }
 
-    .own-flow-step.is-active {
-        background: #06523A;
+    .ev-step.is-active {
+        background: #0A683B;
         color: #FFFFFF;
     }
 
-    .own-flow-num {
-        width: 18px;
-        height: 18px;
+    .ev-step-num {
+        width: 19px;
+        height: 19px;
         border-radius: 50%;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 0.68rem;
+        font-size: 0.69rem;
         font-weight: 800;
-        background: rgba(6, 82, 58, 0.12);
-        color: #06523A;
+        background: rgba(10, 104, 59, 0.13);
+        color: #0A683B;
     }
 
-    .own-flow-step.is-active .own-flow-num {
-        background: rgba(255, 255, 255, 0.22);
+    .ev-step.is-active .ev-step-num {
+        background: rgba(255, 255, 255, 0.24);
         color: #FFFFFF;
     }
 
-    .own-flow-arrow {
-        color: #8BA396;
-        font-size: 0.75rem;
+    .ev-step-sep {
+        color: #93A89C;
+        font-size: 0.76rem;
     }
 
-    /* Panel utama */
-    .own-panel {
+    /* Panel utama putih */
+    .ev-card {
         background: #FFFFFF;
-        border: 1px solid #DFECE4;
-        border-radius: 16px;
-        overflow: hidden;
+        border: 1px solid #E2ECE6;
+        border-radius: 18px;
+        padding: 1.35rem;
+        box-shadow: 0 2px 10px rgba(16, 42, 30, 0.03);
     }
 
-    /* KPI Strip 1 baris */
-    .own-kpi-strip {
+    /* 3 Kartu Ringkasan */
+    .ev-kpi-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        border-bottom: 1px solid #E8F0EB;
-        background: #FAFDFB;
+        gap: 1rem;
+        margin-bottom: 1.2rem;
     }
 
-    .own-kpi-item {
-        padding: 0.95rem 1.35rem;
-        border-right: 1px solid #E8F0EB;
+    .ev-kpi-card {
         display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: 0.75rem;
+        align-items: center;
+        gap: 0.95rem;
+        padding: 1.05rem 1.2rem;
+        border-radius: 14px;
+        border: 1px solid transparent;
     }
 
-    .own-kpi-item:last-child {
-        border-right: none;
+    .ev-kpi-card--green {
+        background: #EFF9F3;
+        border-color: #DCEFE3;
     }
 
-    .own-kpi-label {
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: #4D6559;
+    .ev-kpi-card--amber {
+        background: #FFF9EC;
+        border-color: #F8ECCB;
     }
 
-    .own-kpi-hint {
-        font-size: 0.73rem;
-        color: #71867B;
-        margin-top: 2px;
+    .ev-kpi-card--neutral {
+        background: #F4F7F6;
+        border-color: #E4ECE9;
     }
 
-    .own-kpi-num {
-        font-size: 1.48rem;
-        font-weight: 800;
-        color: #06523A;
-        line-height: 1;
-        white-space: nowrap;
+    .ev-kpi-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        flex-shrink: 0;
     }
 
-    .own-kpi-num.is-amber {
+    .ev-kpi-card--green .ev-kpi-icon {
+        background: #DDF3E6;
+        color: #0A683B;
+    }
+
+    .ev-kpi-card--amber .ev-kpi-icon {
+        background: #FCEEC9;
         color: #B45309;
     }
 
-    /* Bar Tab + Filter sebaris */
-    .own-toolbar {
-        padding: 0.85rem 1.35rem;
-        border-bottom: 1px solid #E8F0EB;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 0.85rem;
+    .ev-kpi-card--neutral .ev-kpi-icon {
+        background: #E5ECE9;
+        color: #475569;
     }
 
-    .eval-tabs {
-        display: inline-flex;
-        flex-wrap: wrap;
-        gap: 0.35rem;
-        border: none;
-        margin: 0;
-    }
-
-    .eval-tabs .nav-link {
-        border: 1px solid #D5E4DC;
-        background: #FFFFFF;
-        color: #385245;
+    .ev-kpi-label {
         font-size: 0.8rem;
         font-weight: 700;
-        padding: 0.42rem 0.9rem;
-        border-radius: 999px;
-        transition: all 0.15s ease;
+        color: #2B4237;
+        margin-bottom: 0.15rem;
     }
 
-    .eval-tabs .nav-link:hover {
-        border-color: #097A4A;
-        color: #06523A;
-        background: #F3FAF6;
+    .ev-kpi-value {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #085A34;
+        line-height: 1.15;
     }
 
-    .eval-tabs .nav-link.active {
-        background: #06523A;
-        border-color: #06523A;
-        color: #FFFFFF;
+    .ev-kpi-card--amber .ev-kpi-value {
+        color: #0F4B2F;
     }
 
-    .eval-filter-form {
+    .ev-kpi-card--neutral .ev-kpi-value {
+        color: #163A2A;
+    }
+
+    /* Baris Filter */
+    .ev-filter-bar {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.45rem;
+        gap: 0.7rem;
+        margin-bottom: 1.05rem;
     }
 
-    .eval-filter-form .form-select {
-        font-size: 0.81rem;
+    .ev-filter-label {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #0A683B;
+        margin-right: 0.15rem;
+    }
+
+    .ev-filter-select {
+        font-size: 0.84rem;
+        font-weight: 500;
+        color: #1B3327;
+        background-color: #FFFFFF;
+        border: 1px solid #D5E2DB;
         border-radius: 10px;
-        border-color: #D5E4DC;
-        padding-top: 0.38rem;
-        padding-bottom: 0.38rem;
+        padding: 0.44rem 2.1rem 0.44rem 0.85rem;
         width: auto;
         min-width: 175px;
     }
 
-    /* Tabel bersih & proporsional */
-    .eval-table-wrap {
+    .ev-filter-select:focus {
+        border-color: #0A683B;
+        box-shadow: 0 0 0 0.18rem rgba(10, 104, 59, 0.12);
+    }
+
+    /* Tabel Kelompok Kelas */
+    .ev-table-wrap {
         width: 100%;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
+        border: 1px solid #E4EEE8;
+        border-radius: 14px;
     }
 
-    .eval-table {
+    .ev-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.84rem;
         margin: 0;
+        font-size: 0.87rem;
+        min-width: 760px;
     }
 
-    .eval-table thead th {
-        background: #F4F9F6;
-        color: #264837;
+    .ev-table thead th {
+        background: #EFF7F2;
+        color: #1A3A2B;
         font-weight: 700;
-        font-size: 0.74rem;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        padding: 0.78rem 1.15rem;
-        border-bottom: 1px solid #DFECE4;
+        font-size: 0.82rem;
+        padding: 0.85rem 1.1rem;
+        border-bottom: 1px solid #DCEAE1;
         white-space: nowrap;
+        text-align: left;
     }
 
-    .eval-table tbody td {
-        padding: 0.95rem 1.15rem;
+    .ev-table thead th.ev-th-aksi {
+        width: 268px;
+        min-width: 268px;
+        text-align: right;
+        padding-right: 1.25rem;
+    }
+
+    .ev-table tbody td {
+        padding: 0.92rem 1.1rem;
         vertical-align: middle;
         border-bottom: 1px solid #EEF4F0;
-        color: #1A2F24;
+        color: #193125;
+        background: #FFFFFF;
     }
 
-    .eval-table tbody tr:last-child td {
+    .ev-table tbody tr:last-child td {
         border-bottom: none;
     }
 
-    .eval-table tbody tr:hover td {
+    .ev-table tbody tr:hover td {
         background: #FAFCFB;
     }
 
-    .eval-class-name {
+    .ev-group-name {
         font-weight: 700;
         color: #102A1E;
         font-size: 0.9rem;
     }
 
-    .eval-sub-text {
-        font-size: 0.77rem;
-        color: #5E7368;
-        margin-top: 2px;
+    .ev-schedule-text {
+        color: #364F42;
+        font-weight: 500;
+        white-space: nowrap;
     }
 
-    /* Progres tipis calon siswa baru menuju minimum 5 */
-    .eval-progress-track {
-        width: 130px;
-        max-width: 100%;
-        height: 5px;
-        border-radius: 999px;
-        background: #E6EFEA;
-        overflow: hidden;
-        margin: 5px 0;
+    .ev-dp-count {
+        font-weight: 700;
+        color: #102A1E;
+        white-space: nowrap;
     }
 
-    .eval-progress-fill {
-        height: 100%;
-        border-radius: 999px;
-        background: #097A4A;
-    }
-
-    .eval-progress-fill.is-short {
-        background: #DC2626;
-    }
-
-    .eval-progress-fill.is-over {
-        background: #DC2626;
-    }
-
-    /* Status chip tunggal per baris */
-    .eval-status-chip {
+    /* Status Pill */
+    .ev-status-pill {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 0.24rem 0.65rem;
-        border-radius: 999px;
-        font-size: 0.75rem;
+        gap: 0.38rem;
+        padding: 0.3rem 0.78rem;
+        border-radius: 8px;
+        font-size: 0.8rem;
         font-weight: 700;
         white-space: nowrap;
     }
 
-    .eval-status-chip--green {
+    .ev-status-pill--ready {
         background: #E8F6EE;
-        color: #085A34;
+        color: #086538;
     }
 
-    .eval-status-chip--red {
-        background: #FEE2E2;
-        color: #B91C1C;
+    .ev-status-pill--wait {
+        background: #FEF3D6;
+        color: #8A5306;
     }
 
-    .eval-status-chip--amber {
-        background: #FEF3C7;
-        color: #92400E;
+    /* Kolom Aksi — sejajar horizontal, lebar & posisi konsisten antarbaris */
+    .ev-td-aksi {
+        width: 268px;
+        min-width: 268px;
+        text-align: right;
+        white-space: nowrap;
+        padding-right: 1.1rem !important;
     }
 
-    .eval-reason {
-        font-size: 0.76rem;
-        margin-top: 4px;
-        line-height: 1.45;
-        max-width: 340px;
+    .ev-action-group {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        width: 248px;
     }
 
-    .eval-detail-btn {
-        border: 1px solid #D5E4DC;
-        background: #FFFFFF;
-        color: #385245;
-        font-size: 0.78rem;
-        font-weight: 600;
-        padding: 0.34rem 0.72rem;
+    .ev-action-group form {
+        margin: 0;
+        display: inline-flex;
+    }
+
+    .ev-btn-open {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 144px;
+        height: 36px;
+        padding: 0 12px;
         border-radius: 8px;
-        transition: all 0.15s ease;
+        border: 1px solid #0A683B;
+        background: #0A683B;
+        color: #FFFFFF;
+        font-size: 0.81rem;
+        font-weight: 700;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    .eval-detail-btn:hover {
-        border-color: #097A4A;
-        color: #06523A;
-        background: #F3FAF6;
+    .ev-btn-open:hover {
+        background: #085430;
+        border-color: #085430;
+        color: #FFFFFF;
     }
 
-    /* Footer ringkas 1 baris */
-    .own-panel-foot {
-        padding: 0.85rem 1.35rem;
-        border-top: 1px solid #E8F0EB;
-        background: #FAFDFB;
+    .ev-btn-detail {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 96px;
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid #CBDAD2;
+        background: #FFFFFF;
+        color: #0F4B2F;
+        font-size: 0.81rem;
+        font-weight: 600;
+        line-height: 1;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ev-btn-detail:hover {
+        background: #F2F9F5;
+        border-color: #0A683B;
+        color: #085430;
+    }
+
+    /* Footer ringkas */
+    .ev-footer {
         display: flex;
         flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
         gap: 0.75rem;
-        font-size: 0.8rem;
-        color: #546A5E;
+        margin-top: 1.05rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid #ECF2EE;
+        font-size: 0.82rem;
+        color: #566C61;
     }
 
-    .own-back-link {
+    .ev-footer-link {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
         font-weight: 700;
-        color: #06523A;
+        color: #0A683B;
         text-decoration: none;
     }
 
-    .own-back-link:hover {
-        color: #097A4A;
+    .ev-footer-link:hover {
+        color: #064D2B;
         text-decoration: underline;
     }
 
+    /* Badge status DP di modal detail */
+    .ev-dp-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.22rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .ev-dp-badge--green {
+        background: #E8F6EE;
+        color: #086538;
+    }
+
+    .ev-dp-badge--amber {
+        background: #FEF3D6;
+        color: #8A5306;
+    }
+
+    .ev-dp-badge--red {
+        background: #FEE2E2;
+        color: #B91C1C;
+    }
+
+    .ev-dp-badge--gray {
+        background: #F1F5F3;
+        color: #4B6056;
+    }
+
     @media (max-width: 991.98px) {
-        .own-kpi-strip {
+        .ev-kpi-grid {
             grid-template-columns: 1fr;
-        }
-
-        .own-kpi-item {
-            border-right: none;
-            border-bottom: 1px solid #E8F0EB;
-            padding: 0.85rem 1.15rem;
-        }
-
-        .own-kpi-item:last-child {
-            border-bottom: none;
+            gap: 0.75rem;
         }
     }
 
     @media (max-width: 767.98px) {
-        .own-page-head,
-        .own-toolbar,
-        .own-panel-foot {
-            padding-left: 1.05rem;
-            padding-right: 1.05rem;
+        .ev-card {
+            padding: 1rem;
         }
 
-        .eval-filter-form {
-            width: 100%;
-        }
-
-        .eval-filter-form .form-select {
-            flex: 1 1 140px;
+        .ev-filter-select {
+            flex: 1 1 150px;
             min-width: 0;
         }
     }
@@ -421,408 +471,401 @@
         $groups = $groupEvaluations ?? collect();
         $layakGroupCount = $groups->where('is_layak', true)->count();
         $belumLayakGroupCount = $groups->where('is_layak', false)->count();
-        $hasGroupQueue = $groups->isNotEmpty();
     @endphp
 
-    <div class="own-page-wrap">
-        <!-- 1. Header Bersih + Stepper 2 Langkah + Evaluasi Ulang -->
-        <header class="own-page-head">
+    <div class="ev-page">
+        <!-- 1. Header Bersih -->
+        <header class="ev-header">
             <div>
-                <h1 class="own-page-title">Evaluasi Pembukaan Kelas</h1>
-                <p class="own-page-sub">
-                    Tinjau jumlah siswa DP terverifikasi (minimal {{ $minRule }} siswa untuk pembukaan, kapasitas kelas maksimal {{ $maxRule }} siswa saat penempatan SAW) serta kesiapan ujian kelas lama.
+                <h1 class="ev-title">Evaluasi Pembukaan Kelas</h1>
+                <p class="ev-subtitle">
+                    Kelola pembukaan kelompok kelas berdasarkan jumlah DP terverifikasi (minimal {{ $minRule }} siswa).
                 </p>
-            </div>
-            <div class="own-head-actions">
-                <nav class="own-flow-steps" aria-label="Alur Pembukaan Kelompok Kelas">
-                    <a href="{{ route('owner.monitoring') }}" class="own-flow-step">
-                        <span class="own-flow-num">1</span>
-                        <span>Monitoring &amp; Ujian</span>
-                    </a>
-                    <i class="bi bi-chevron-right own-flow-arrow" aria-hidden="true"></i>
-                    <span class="own-flow-step is-active" aria-current="step">
-                        <span class="own-flow-num">2</span>
-                        <span>Evaluasi &amp; Buka Kelas</span>
-                    </span>
-                </nav>
-                <form method="POST" action="{{ route('owner.evaluasi.run') }}" class="m-0">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-iec-outline px-3 py-2 fw-semibold">
-                        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Evaluasi Ulang
-                    </button>
-                </form>
             </div>
         </header>
 
         @include('partials.flash-alerts')
 
-        <!-- 2. Panel Utama: KPI Strip + Tab (Antrean per Jadwal vs Ringkasan 8 Kategori) + Filter -->
-        <section class="own-panel" aria-label="Evaluasi dan Pembukaan Kelompok Kelas">
-            <!-- KPI Strip (100% data aktual) -->
-            <div class="own-kpi-strip">
-                <div class="own-kpi-item">
-                    <div>
-                        <div class="own-kpi-label">Kelompok Layak Dibuka</div>
-                        <div class="own-kpi-hint">Minimal {{ $minRule }} DP terverifikasi &amp; ujian terlaksana</div>
+        <!-- 2. Panel Utama: 3 Kartu Ringkasan + Filter + Tabel Kelompok -->
+        <section class="ev-card" aria-label="Evaluasi Kelompok Kelas">
+            <!-- Tiga Kartu Ringkasan (100% Data Aktual) -->
+            <div class="ev-kpi-grid">
+                <div class="ev-kpi-card ev-kpi-card--green">
+                    <div class="ev-kpi-icon" aria-hidden="true">
+                        <i class="bi bi-people"></i>
                     </div>
-                    <div class="own-kpi-num">{{ $layakGroupCount }}</div>
+                    <div>
+                        <div class="ev-kpi-label">Dapat Dibuka</div>
+                        <div class="ev-kpi-value">{{ $layakGroupCount }} kelompok</div>
+                    </div>
                 </div>
-                <div class="own-kpi-item">
-                    <div>
-                        <div class="own-kpi-label">Belum Memenuhi Syarat</div>
-                        <div class="own-kpi-hint">DP terverifikasi kurang dari {{ $minRule }} atau tunggu ujian</div>
+
+                <div class="ev-kpi-card ev-kpi-card--amber">
+                    <div class="ev-kpi-icon" aria-hidden="true">
+                        <i class="bi bi-clock"></i>
                     </div>
-                    <div class="own-kpi-num {{ $belumLayakGroupCount > 0 ? 'is-amber' : '' }}">{{ $belumLayakGroupCount }}</div>
+                    <div>
+                        <div class="ev-kpi-label">Menunggu Syarat</div>
+                        <div class="ev-kpi-value">{{ $belumLayakGroupCount }} kelompok</div>
+                    </div>
                 </div>
-                <div class="own-kpi-item">
-                    <div>
-                        <div class="own-kpi-label">Buka &amp; Kapasitas Kelas</div>
-                        <div class="own-kpi-hint">Min. {{ $minRule }} DP terverifikasi &bull; Kapasitas maks. {{ $maxRule }}</div>
+
+                <div class="ev-kpi-card ev-kpi-card--neutral">
+                    <div class="ev-kpi-icon" aria-hidden="true">
+                        <i class="bi bi-people"></i>
                     </div>
-                    <div class="own-kpi-num">{{ $minRule }}&ndash;{{ $maxRule }}</div>
+                    <div>
+                        <div class="ev-kpi-label">Kuota per Kelas</div>
+                        <div class="ev-kpi-value">{{ $minRule }} &ndash; {{ $maxRule }} siswa</div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Toolbar Tab + Filter Aktual -->
-            <div class="own-toolbar">
-                <ul class="nav eval-tabs" id="evalViewTabs" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button
-                            class="nav-link active"
-                            id="tab-antrean-btn"
-                            data-bs-toggle="tab"
-                            data-bs-target="#pane-antrean"
-                            type="button"
-                            role="tab"
-                            aria-controls="pane-antrean"
-                            aria-selected="true"
-                        >
-                            Antrean per Jadwal ({{ $groups->count() }})
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button
-                            class="nav-link"
-                            id="tab-kategori-btn"
-                            data-bs-toggle="tab"
-                            data-bs-target="#pane-kategori"
-                            type="button"
-                            role="tab"
-                            aria-controls="pane-kategori"
-                            aria-selected="false"
-                        >
-                            Ringkasan 8 Kategori ({{ $filteredRows->count() }})
-                        </button>
-                    </li>
-                </ul>
+            <!-- Filter Jenjang & Kategori -->
+            <form method="GET" action="{{ route('owner.evaluasi') }}" class="ev-filter-bar">
+                <span class="ev-filter-label">Filter:</span>
 
-                <form method="GET" action="{{ route('owner.evaluasi') }}" class="eval-filter-form">
-                    <label for="filter-jenjang" class="visually-hidden">Kelompok Jenjang Pendidikan</label>
-                    <select id="filter-jenjang" name="jenjang" class="form-select" onchange="this.form.submit()">
-                        <option value="">Semua Jenjang (4)</option>
-                        @foreach(\App\Models\Kelas::KELOMPOK_JENJANG as $jOpt)
-                            <option value="{{ $jOpt }}" {{ ($selectedJenjang ?? '') === $jOpt ? 'selected' : '' }}>
-                                Jenjang {{ $jOpt }}
-                            </option>
-                        @endforeach
-                    </select>
+                <label for="filter-jenjang" class="visually-hidden">Semua Jenjang</label>
+                <select id="filter-jenjang" name="jenjang" class="form-select ev-filter-select" onchange="this.form.submit()">
+                    <option value="">Semua Jenjang</option>
+                    @foreach(\App\Models\Kelas::KELOMPOK_JENJANG as $jOpt)
+                        <option value="{{ $jOpt }}" {{ ($selectedJenjang ?? '') === $jOpt ? 'selected' : '' }}>
+                            {{ $jOpt }}
+                        </option>
+                    @endforeach
+                </select>
 
-                    <label for="filter-level" class="visually-hidden">Kategori Kelompok Kelas</label>
-                    <select id="filter-level" name="level_id" class="form-select" onchange="this.form.submit()">
-                        <option value="">Semua Kategori (8)</option>
-                        @foreach($levels as $lvl)
-                            <option value="{{ $lvl->id }}" {{ $selectedLevelId === (int) $lvl->id ? 'selected' : '' }}>
-                                {{ $lvl->jenis_kelas }} {{ $lvl->nama_level }}
-                            </option>
-                        @endforeach
-                    </select>
+                <label for="filter-level" class="visually-hidden">Semua Kategori</label>
+                <select id="filter-level" name="level_id" class="form-select ev-filter-select" onchange="this.form.submit()">
+                    <option value="">Semua Kategori</option>
+                    @foreach($levels as $lvl)
+                        <option value="{{ $lvl->id }}" {{ $selectedLevelId === (int) $lvl->id ? 'selected' : '' }}>
+                            {{ $lvl->jenis_kelas }} {{ $lvl->nama_level }}
+                        </option>
+                    @endforeach
+                </select>
 
-                    <label for="filter-hasil" class="visually-hidden">Hasil Evaluasi</label>
-                    <select id="filter-hasil" name="hasil" class="form-select" onchange="this.form.submit()">
-                        <option value="">Semua Hasil</option>
-                        <option value="Layak" {{ $selectedHasil === 'Layak' ? 'selected' : '' }}>Layak</option>
-                        <option value="Belum" {{ $selectedHasil === 'Belum' ? 'selected' : '' }}>Belum</option>
-                    </select>
+                @if($selectedLevelId || ($selectedJenjang ?? '') !== '' || ($selectedHasil ?? '') !== '')
+                    <a href="{{ route('owner.evaluasi') }}" class="btn btn-sm btn-iec-outline">Reset</a>
+                @endif
+            </form>
 
-                    @if($selectedLevelId || ($selectedJenjang ?? '') !== '' || $selectedHasil !== '')
-                        <a href="{{ route('owner.evaluasi') }}" class="btn btn-sm btn-iec-outline">Reset</a>
-                    @endif
+            <!-- Tabel Kelompok Kelas -->
+            <div class="ev-table-wrap">
+                <table class="ev-table">
+                    <thead>
+                        <tr>
+                            <th>Kelompok (Jenjang)</th>
+                            <th>Jadwal</th>
+                            <th>DP Terverifikasi</th>
+                            <th>Status</th>
+                            <th class="ev-th-aksi">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($groups as $grp)
+                            @php
+                                $minReq = (int) ($grp['min_siswa'] ?? $minRule);
+                                $maxReq = (int) ($grp['max_siswa'] ?? $maxRule);
+                                $dpVerifiedCount = (int) ($grp['jumlah_dp_terverifikasi'] ?? $grp['jumlah_calon_siswa'] ?? 0);
+                                $peminatCount = (int) ($grp['jumlah_peminat'] ?? 0);
+                                $menungguVerifDp = (int) ($grp['jumlah_menunggu_verifikasi'] ?? 0);
+                                $kekurangan = (int) ($grp['kekurangan_siswa'] ?? max(0, $minReq - $dpVerifiedCount));
+                                $statusRaw = (string) ($grp['status_pembukaan'] ?? '');
+                                $isReady = (bool) ($grp['is_layak'] ?? false);
+                                $isAlreadyOpen = $statusRaw === 'Sudah Dibuka';
+                                $activePeriode = $grp['active_periode'] ?? null;
+
+                                $groupDisplayTitle = $grp['nama_kelompok_tabel']
+                                    ?? (($grp['level_nama'] ?? $grp['nama_kelompok']) . (!empty($grp['jenjang_pendidikan']) ? ' (' . $grp['jenjang_pendidikan'] . ')' : ''));
+                                $jadwalDisplay = $grp['jadwal_ringkas'] ?? $grp['jadwal_deskripsi'];
+
+                                $detailPayload = [
+                                    'title' => $groupDisplayTitle,
+                                    'jadwal' => $jadwalDisplay,
+                                    'jenjang' => $grp['jenjang_pendidikan'] ?? '-',
+                                    'dp_terverifikasi' => $dpVerifiedCount,
+                                    'min_siswa' => $minReq,
+                                    'max_siswa' => $maxReq,
+                                    'kekurangan' => $kekurangan,
+                                    'peminat_opsi_b' => $peminatCount,
+                                    'menunggu_verif_dp' => $menungguVerifDp,
+                                    'status_label' => $isReady ? 'Dapat Dibuka' : ($isAlreadyOpen ? 'Sudah Dibuka' : 'Menunggu Syarat'),
+                                    'is_ready' => $isReady,
+                                    'alasan' => (string) ($grp['alasan'] ?? ''),
+                                    'needs_exam_update' => ($dpVerifiedCount >= $minReq && empty($grp['ujian_terpenuhi'])),
+                                    'periode_48_text' => $activePeriode
+                                        ? (($activePeriode->batas_akhir_at ? $activePeriode->batas_akhir_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA' : '-') . ' (' . ($activePeriode->isActiveWindow() ? 'Aktif' : 'Berakhir') . ')')
+                                        : null,
+                                    'can_open_periode' => !empty($grp['can_open_confirmation_period']),
+                                    'can_extend_periode' => (!empty($grp['can_extend_confirmation_period']) && $activePeriode !== null),
+                                    'extend_action' => $activePeriode ? route('owner.kelas.perpanjang-periode', $activePeriode->id) : '',
+                                    'level_id' => (int) $grp['level_id'],
+                                    'jadwal_id' => (int) $grp['jadwal_id'],
+                                    'calon_siswas' => $grp['calon_siswas'] ?? [],
+                                ];
+                            @endphp
+                            <tr>
+                                <td>
+                                    <span class="ev-group-name">{{ $groupDisplayTitle }}</span>
+                                </td>
+                                <td>
+                                    <span class="ev-schedule-text">{{ $jadwalDisplay }}</span>
+                                </td>
+                                <td>
+                                    <span class="ev-dp-count">{{ $dpVerifiedCount }} / {{ $maxReq }} siswa</span>
+                                </td>
+                                <td>
+                                    @if($isReady)
+                                        <span class="ev-status-pill ev-status-pill--ready">
+                                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                            <span>Dapat Dibuka</span>
+                                        </span>
+                                    @elseif($isAlreadyOpen)
+                                        <span class="ev-status-pill ev-status-pill--ready">
+                                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                            <span>Sudah Dibuka</span>
+                                        </span>
+                                    @else
+                                        <span class="ev-status-pill ev-status-pill--wait">
+                                            <i class="bi bi-clock" aria-hidden="true"></i>
+                                            <span>Menunggu Syarat</span>
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="ev-td-aksi">
+                                    <div class="ev-action-group">
+                                        @if($isReady)
+                                            <form method="POST" action="{{ route('owner.kelas.buka-kelompok') }}">
+                                                @csrf
+                                                <input type="hidden" name="level_id" value="{{ $grp['level_id'] }}">
+                                                <input type="hidden" name="jadwal_id" value="{{ $grp['jadwal_id'] }}">
+                                                <input type="hidden" name="jenjang_pendidikan" value="{{ $grp['jenjang_pendidikan'] ?? '' }}">
+                                                <button
+                                                    type="submit"
+                                                    class="ev-btn-open"
+                                                    data-confirm="Buka kelompok {{ $groupDisplayTitle }} ({{ $jadwalDisplay }}) dengan {{ $dpVerifiedCount }} siswa DP terverifikasi?"
+                                                >
+                                                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                                                    <span>Buka Kelompok</span>
+                                                </button>
+                                            </form>
+                                        @endif
+
+                                        <button
+                                            type="button"
+                                            class="ev-btn-detail js-open-eval-detail"
+                                            data-group='@json($detailPayload)'
+                                        >
+                                            <i class="bi bi-eye" aria-hidden="true"></i>
+                                            <span>Detail</span>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5">
+                                    <div class="iec-empty-state py-4">
+                                        <i class="bi bi-people" aria-hidden="true"></i>
+                                        <p class="fw-semibold text-dark mb-1">Belum ada kelompok calon siswa pada filter yang dipilih.</p>
+                                        <p class="text-iec-muted mb-0" style="font-size: 0.82rem;">
+                                            Kelompok akan muncul otomatis saat calon siswa mendaftar dan memilih jadwal belajar.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer Ringkas (Navigasi Monitoring & Evaluasi Ulang Eksisting) -->
+            <div class="ev-footer">
+                <a href="{{ route('owner.monitoring') }}" class="ev-footer-link">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                    <span>Kembali ke Monitoring &amp; Ujian</span>
+                </a>
+                <form method="POST" action="{{ route('owner.evaluasi.run') }}" class="m-0">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-iec-outline px-3 fw-semibold">
+                        <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Evaluasi Ulang
+                    </button>
                 </form>
             </div>
+        </section>
+    </div>
 
-            <!-- Isi Kedua Tab -->
-            <div class="tab-content" id="evalViewTabContent">
-                <!-- TAB 1: ANTREAN PER JADWAL (LEVEL + JADWAL, CALON SISWA BARU BELUM DITEMPATKAN) -->
-                <div class="tab-pane fade show active" id="pane-antrean" role="tabpanel" aria-labelledby="tab-antrean-btn" tabindex="0">
-                    @if($hasGroupQueue)
-                        <div class="eval-table-wrap">
-                            <table class="eval-table">
-                                <thead>
-                                    <tr>
-                                        <th>Kelompok &amp; Jadwal</th>
-                                        <th>Progress DP</th>
-                                        <th>Status</th>
-                                        <th class="text-end">Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach($groups as $grp)
-                                        @php
-                                            $minReq = (int) ($grp['min_siswa'] ?? $minRule);
-                                            $maxReq = (int) ($grp['max_siswa'] ?? $maxRule);
-                                            $jumlahSaatIni = (int) $grp['jumlah_calon_siswa'];
-                                            $kekurangan = (int) ($grp['kekurangan_siswa'] ?? max(0, $minReq - $jumlahSaatIni));
-                                            $statusLabel = $grp['status_pembukaan'] ?? ($grp['is_layak'] ? 'Layak Dibuka' : ($jumlahSaatIni < $minReq ? 'Tidak Dapat Dibuka' : 'Belum Memenuhi Prasyarat'));
-                                            $chipClass = ($grp['is_layak'] || $statusLabel === 'Sudah Dibuka')
-                                                ? 'eval-status-chip--green'
-                                                : ($jumlahSaatIni < $minReq ? 'eval-status-chip--red' : 'eval-status-chip--amber');
-                                            $pctToMin = $minReq > 0 ? min(100, (int) round(($jumlahSaatIni / $minReq) * 100)) : 0;
-                                            $fillClass = $jumlahSaatIni < $minReq ? 'is-short' : '';
-                                            $needsExamUpdate = $jumlahSaatIni >= $minReq && empty($grp['ujian_terpenuhi']);
-                                            $activePeriode = $grp['active_periode'] ?? null;
-                                            $dpVerifiedCount = (int) ($grp['jumlah_dp_terverifikasi'] ?? $jumlahSaatIni);
-                                            $konfBerminatCount = (int) ($grp['jumlah_konfirmasi_berminat'] ?? 0);
-
-                                            if ($grp['is_layak']) {
-                                                $shortReason = 'Syarat terpenuhi, siap dibuka.';
-                                            } elseif ($statusLabel === 'Sudah Dibuka') {
-                                                $shortReason = 'Kelas sudah aktif berjalan.';
-                                            } elseif ($needsExamUpdate) {
-                                                $shortReason = 'Tunggu ujian kelas lama terlaksana.';
-                                            } elseif ($dpVerifiedCount < $minReq) {
-                                                $shortReason = 'Belum mencapai minimal ' . $minReq . ' siswa DP.';
-                                            } else {
-                                                $shortReason = \Illuminate\Support\Str::limit((string) ($grp['alasan'] ?? ''), 85);
-                                            }
-                                        @endphp
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex flex-wrap align-items-center gap-1">
-                                                    <span class="eval-class-name">{{ $grp['nama_kelompok'] }}</span>
-                                                    @if(!empty($grp['jenjang_pendidikan']))
-                                                        <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $grp['jenjang_pendidikan'] }}</span>
-                                                    @endif
-                                                </div>
-                                                <div class="eval-sub-text">{{ $grp['jadwal_deskripsi'] }}</div>
-                                                <div class="eval-sub-text">
-                                                    Minat: <strong>{{ $grp['jumlah_peminat'] }}</strong>
-                                                    @if($konfBerminatCount > 0)
-                                                        &bull; Konfirmasi: <strong>{{ $konfBerminatCount }}</strong>
-                                                    @endif
-                                                    &bull; DP: <strong>{{ $dpVerifiedCount }}</strong>
-                                                </div>
-                                                @if($activePeriode)
-                                                    <div class="eval-sub-text text-iec fw-semibold mt-1">
-                                                        Periode 48 Jam:
-                                                        {{ $activePeriode->batas_akhir_at ? $activePeriode->batas_akhir_at->timezone('Asia/Makassar')->format('d M, H.i') . ' WITA' : '-' }}
-                                                        ({{ $activePeriode->isActiveWindow() ? 'Aktif' : 'Berakhir' }})
-                                                    </div>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                <div class="fw-bold" style="font-size: 0.9rem;">{{ $dpVerifiedCount }} / {{ $minReq }} DP</div>
-                                                <div class="eval-progress-track" aria-hidden="true">
-                                                    <div class="eval-progress-fill {{ $fillClass }}" style="width: {{ max(6, $pctToMin) }}%;"></div>
-                                                </div>
-                                                @if($kekurangan > 0)
-                                                    <div class="text-danger fw-semibold" style="font-size: 0.75rem;">Kekurangan {{ $kekurangan }} siswa</div>
-                                                @else
-                                                    <div class="text-success fw-semibold" style="font-size: 0.75rem;">Memenuhi minimal</div>
-                                                @endif
-                                            </td>
-                                            <td>
-                                                <div>
-                                                    <span class="eval-status-chip {{ $chipClass }}">{{ $statusLabel }}</span>
-                                                </div>
-                                                <div class="eval-sub-text mt-1" title="{{ $grp['alasan'] }}">
-                                                    {{ $shortReason }}
-                                                </div>
-                                                @if($needsExamUpdate)
-                                                    <div class="mt-1">
-                                                        <a href="{{ route('owner.monitoring') }}" class="own-back-link" style="font-size: 0.75rem;">
-                                                            <span>Update di Monitoring</span>
-                                                            <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                                                        </a>
-                                                    </div>
-                                                @endif
-                                            </td>
-                                            <td class="text-end" style="white-space: nowrap;">
-                                                <div class="d-inline-flex flex-column align-items-end gap-1">
-                                                    @if(!empty($grp['can_open_confirmation_period']))
-                                                        <form method="POST" action="{{ route('owner.kelas.buka-periode-konfirmasi') }}" class="m-0">
-                                                            @csrf
-                                                            <input type="hidden" name="level_id" value="{{ $grp['level_id'] }}">
-                                                            <input type="hidden" name="jadwal_id" value="{{ $grp['jadwal_id'] }}">
-                                                            <input type="hidden" name="jenjang_pendidikan" value="{{ $grp['jenjang_pendidikan'] ?? '' }}">
-                                                            <button type="submit" class="btn btn-sm btn-iec-outline px-3 fw-semibold">
-                                                                <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Konfirmasi 48 Jam
-                                                            </button>
-                                                        </form>
-                                                    @endif
-
-                                                    @if(!empty($grp['can_extend_confirmation_period']) && $activePeriode)
-                                                        <form method="POST" action="{{ route('owner.kelas.perpanjang-periode', $activePeriode->id) }}" class="m-0">
-                                                            @csrf
-                                                            <input type="hidden" name="reopen_expired" value="1">
-                                                            <button type="submit" class="btn btn-sm btn-outline-warning text-dark px-3 fw-semibold">
-                                                                <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Perpanjang +48 Jam
-                                                            </button>
-                                                        </form>
-                                                    @endif
-
-                                                    @if($grp['is_layak'])
-                                                        <form method="POST" action="{{ route('owner.kelas.buka-kelompok') }}" class="m-0">
-                                                            @csrf
-                                                            <input type="hidden" name="level_id" value="{{ $grp['level_id'] }}">
-                                                            <input type="hidden" name="jadwal_id" value="{{ $grp['jadwal_id'] }}">
-                                                            <input type="hidden" name="jenjang_pendidikan" value="{{ $grp['jenjang_pendidikan'] ?? '' }}">
-                                                            <button
-                                                                type="submit"
-                                                                class="btn btn-sm btn-iec px-3"
-                                                                data-confirm="Buka kelas {{ $grp['nama_kelompok'] }} ({{ $grp['jadwal_deskripsi'] }}) dengan {{ $dpVerifiedCount }} siswa DP terverifikasi?"
-                                                            >
-                                                                <i class="bi bi-door-open me-1" aria-hidden="true"></i>Buka Kelas
-                                                            </button>
-                                                        </form>
-                                                    @elseif($statusLabel === 'Sudah Dibuka')
-                                                        <button type="button" class="btn btn-sm btn-outline-success px-3" disabled title="Kelompok kelas pada level dan jadwal ini sudah dibuka dan sedang aktif.">
-                                                            <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Sudah Dibuka
-                                                        </button>
-                                                    @else
-                                                        <button type="button" class="btn btn-sm btn-iec-outline px-3" disabled title="{{ $grp['alasan'] }}">
-                                                            <i class="bi bi-lock me-1" aria-hidden="true"></i>Tidak Dapat Dibuka
-                                                        </button>
-                                                    @endif
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @else
-                        <div class="iec-empty-state py-5">
-                            <i class="bi bi-people" aria-hidden="true"></i>
-                            <p class="fw-semibold text-dark mb-1">Belum ada antrean calon siswa baru untuk pembukaan kelompok pada filter ini.</p>
-                            <p class="text-iec-muted mb-3" style="font-size: 0.82rem;">
-                                Data siswa yang sudah aktif belajar berada di halaman <strong>Monitoring Periode &amp; Ujian</strong>, bukan pada antrean pembukaan kelompok baru.
-                            </p>
-                            <button type="button" class="btn btn-sm btn-iec-outline js-switch-to-kategori">
-                                Lihat Ringkasan 8 Kategori
-                            </button>
-                        </div>
-                    @endif
+    <!-- Modal Detail Kelompok & Daftar Calon Siswa -->
+    <div class="modal fade" id="modalDetailEvaluasi" tabindex="-1" aria-labelledby="modalDetailEvaluasiLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+                <div class="modal-header border-bottom">
+                    <div>
+                        <h5 class="modal-title fw-bold text-iec mb-0" id="modalDetailEvaluasiLabel">Detail Kelompok Kelas</h5>
+                        <div id="evDetailSubtitle" class="text-iec-muted small"></div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
+                <div class="modal-body">
+                    <div id="evDetailSummaryGrid" class="row g-2 mb-3" style="font-size: 0.84rem;"></div>
 
-                <!-- TAB 2: RINGKASAN 8 KATEGORI RESMI IEC (TETAP DIPERTAHANKAN UTUH) -->
-                <div class="tab-pane fade" id="pane-kategori" role="tabpanel" aria-labelledby="tab-kategori-btn" tabindex="0">
-                    <div class="eval-table-wrap">
-                        <table class="eval-table">
-                            <thead>
+                    <div id="evDetailReasonBox" class="p-3 rounded-3 border bg-light mb-3" style="font-size: 0.83rem;"></div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold text-dark mb-0" style="font-size: 0.88rem;">Daftar Calon Siswa &amp; Status DP</h6>
+                        <span id="evDetailStudentCount" class="text-iec-muted" style="font-size: 0.78rem;"></span>
+                    </div>
+                    <div class="table-responsive border rounded-3">
+                        <table class="table table-sm align-middle mb-0" style="font-size: 0.82rem;">
+                            <thead class="table-light">
                                 <tr>
-                                    <th>Kategori Kelas (8 Kategori)</th>
-                                    <th>Calon Siswa Baru</th>
-                                    <th>Periode / Ujian</th>
-                                    <th>Hasil &amp; Status</th>
-                                    <th class="text-end">Detail</th>
+                                    <th class="ps-3">Nama Siswa</th>
+                                    <th>Jenjang</th>
+                                    <th>Jalur</th>
+                                    <th class="pe-3 text-end">Status DP</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                @forelse($filteredRows as $row)
-                                    @php
-                                        $rowMin = (int) ($row['min_siswa'] ?? $minRule);
-                                        $rowMax = (int) ($row['max_siswa'] ?? $maxRule);
-                                        $rowAntrean = (int) $row['antrean'];
-                                        $rowKurang = (int) ($row['kekurangan_siswa'] ?? max(0, $rowMin - $rowAntrean));
-                                        $rowChipClass = $row['hasil'] === 'Layak'
-                                            ? 'eval-status-chip--green'
-                                            : ($row['status'] === 'Tidak Dapat Dibuka' ? 'eval-status-chip--red' : 'eval-status-chip--amber');
-                                        $detailRows = [
-                                            ['label' => 'Kategori Kelas', 'value' => $row['nama']],
-                                            ['label' => 'Jumlah Kelompok Terdaftar', 'value' => $row['jumlah_kelompok'] . ' kelompok'],
-                                            ['label' => 'DP Terverifikasi Admin', 'value' => $rowAntrean . ' siswa'],
-                                            ['label' => 'Daftar Minat Opsi B (Belum DP)', 'value' => (int) ($row['peminat'] ?? 0) . ' siswa'],
-                                            ['label' => 'Syarat Buka / Kapasitas Kelas', 'value' => 'Minimum ' . $rowMin . ' DP terverifikasi, Kapasitas kelas maksimal ' . $rowMax . ' siswa'],
-                                            ['label' => 'Kekurangan Siswa', 'value' => $rowKurang > 0 ? 'Kekurangan ' . $rowKurang . ' siswa DP terverifikasi' : '0 (Memenuhi batas minimum)'],
-                                            ['label' => 'Kondisi Periode / Ujian', 'value' => $row['periode_ujian']],
-                                            ['label' => 'Hasil Evaluasi', 'value' => $row['hasil']],
-                                            ['label' => 'Status', 'value' => $row['status']],
-                                            ['label' => 'Catatan Evaluasi', 'value' => $row['ringkasan_catatan']],
-                                        ];
-                                    @endphp
-                                    <tr>
-                                        <td>
-                                            <div class="eval-class-name">{{ $row['nama'] }}</div>
-                                            <div class="eval-sub-text">{{ $row['jumlah_kelompok'] }} kelompok terdaftar</div>
-                                        </td>
-                                        <td>
-                                            <div class="fw-bold">{{ $rowAntrean }} DP terverifikasi</div>
-                                            <div class="eval-sub-text">Min. {{ $rowMin }} DP &bull; Daftar Minat Opsi B: {{ (int) ($row['peminat'] ?? 0) }}</div>
-                                            @if($rowKurang > 0)
-                                                <div class="text-danger fw-semibold" style="font-size: 0.74rem;">Kekurangan {{ $rowKurang }} DP terverifikasi</div>
-                                            @else
-                                                <div class="text-success fw-semibold" style="font-size: 0.74rem;">Memenuhi minimum {{ $rowMin }} DP terverifikasi</div>
-                                            @endif
-                                        </td>
-                                        <td>{{ $row['periode_ujian'] }}</td>
-                                        <td>
-                                            <div>
-                                                <span class="eval-status-chip {{ $rowChipClass }}">{{ $row['status'] }}</span>
-                                            </div>
-                                            <div class="eval-sub-text">Hasil: <strong>{{ $row['hasil'] }}</strong></div>
-                                        </td>
-                                        <td class="text-end" style="white-space: nowrap;">
-                                            <button
-                                                type="button"
-                                                class="eval-detail-btn js-iec-detail"
-                                                data-detail-title="Rincian Evaluasi — {{ $row['nama'] }}"
-                                                data-detail-rows='@json($detailRows)'
-                                            >
-                                                <i class="bi bi-eye me-1" aria-hidden="true"></i>Lihat Detail
-                                            </button>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="5">
-                                            <div class="iec-empty-state">
-                                                <i class="bi bi-clipboard2-check" aria-hidden="true"></i>
-                                                <p class="mb-0">Tidak ada kategori kelas yang cocok dengan filter ini.</p>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
+                            <tbody id="evDetailStudentsBody"></tbody>
                         </table>
                     </div>
                 </div>
+                <div class="modal-footer border-top d-flex flex-wrap justify-content-between gap-2">
+                    <div class="d-flex flex-wrap gap-2">
+                        <form id="evFormKonfirmasi48" method="POST" action="{{ route('owner.kelas.buka-periode-konfirmasi') }}" class="m-0 d-none">
+                            @csrf
+                            <input type="hidden" name="level_id" id="evKonfLevelId">
+                            <input type="hidden" name="jadwal_id" id="evKonfJadwalId">
+                            <input type="hidden" name="jenjang_pendidikan" id="evKonfJenjang">
+                            <button type="submit" class="btn btn-sm btn-iec-outline px-3 fw-semibold">
+                                <i class="bi bi-clock-history me-1" aria-hidden="true"></i>Buka Periode Konfirmasi 48 Jam
+                            </button>
+                        </form>
+                        <form id="evFormPerpanjang48" method="POST" action="" class="m-0 d-none">
+                            @csrf
+                            <input type="hidden" name="reopen_expired" value="1">
+                            <button type="submit" class="btn btn-sm btn-outline-warning text-dark px-3 fw-semibold">
+                                <i class="bi bi-arrow-clockwise me-1" aria-hidden="true"></i>Perpanjang +48 Jam
+                            </button>
+                        </form>
+                    </div>
+                    <button type="button" class="btn btn-iec-outline" data-bs-dismiss="modal">Tutup</button>
+                </div>
             </div>
-
-            <!-- Footer Ringkas 1 Baris -->
-            <div class="own-panel-foot">
-                <span>
-                    <i class="bi bi-info-circle me-1 text-iec" aria-hidden="true"></i>
-                    Menampilkan antrean calon siswa baru yang belum ditempatkan.
-                </span>
-                <a href="{{ route('owner.monitoring') }}" class="own-back-link">
-                    <i class="bi bi-arrow-left" aria-hidden="true"></i>
-                    <span>Kembali ke Monitoring Periode &amp; Ujian</span>
-                </a>
-            </div>
-        </section>
+        </div>
     </div>
 @endsection
 
 @push('scripts')
 <script>
     (function () {
+        const modalEl = document.getElementById('modalDetailEvaluasi');
+        if (!modalEl) return;
+
+        const titleEl = document.getElementById('modalDetailEvaluasiLabel');
+        const subEl = document.getElementById('evDetailSubtitle');
+        const summaryGrid = document.getElementById('evDetailSummaryGrid');
+        const reasonBox = document.getElementById('evDetailReasonBox');
+        const studentCountEl = document.getElementById('evDetailStudentCount');
+        const studentsBody = document.getElementById('evDetailStudentsBody');
+        const formKonf = document.getElementById('evFormKonfirmasi48');
+        const formPerpanjang = document.getElementById('evFormPerpanjang48');
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         document.addEventListener('click', function (e) {
-            const btn = e.target.closest('.js-switch-to-kategori');
+            const btn = e.target.closest('.js-open-eval-detail');
             if (!btn) return;
-            const tabBtn = document.getElementById('tab-kategori-btn');
-            if (tabBtn && window.bootstrap && bootstrap.Tab) {
-                bootstrap.Tab.getOrCreateInstance(tabBtn).show();
+
+            let data = null;
+            try { data = JSON.parse(btn.getAttribute('data-group') || 'null'); } catch (err) { data = null; }
+            if (!data) return;
+
+            if (titleEl) titleEl.textContent = 'Detail Kelompok — ' + (data.title || '');
+            if (subEl) subEl.textContent = data.jadwal || '';
+
+            const summaryItems = [
+                { label: 'Kelompok & Jenjang', value: data.title || '-' },
+                { label: 'Jadwal Belajar', value: data.jadwal || '-' },
+                { label: 'DP Terverifikasi Admin', value: (data.dp_terverifikasi ?? 0) + ' / ' + (data.max_siswa ?? 13) + ' siswa (Min. ' + (data.min_siswa ?? 5) + ')' },
+                { label: 'Status Pembukaan', value: data.status_label || '-' },
+                { label: 'Menunggu Verifikasi DP', value: (data.menunggu_verif_dp ?? 0) + ' siswa' },
+                { label: 'Peminat Jadwal (Belum DP)', value: (data.peminat_opsi_b ?? 0) + ' siswa' },
+            ];
+            if (data.periode_48_text) {
+                summaryItems.push({ label: 'Periode Konfirmasi 48 Jam', value: data.periode_48_text });
             }
+
+            if (summaryGrid) {
+                summaryGrid.innerHTML = summaryItems.map(function (item) {
+                    return '<div class="col-md-6">' +
+                        '<div class="p-2 px-3 rounded-3 border bg-light h-100">' +
+                            '<div class="text-iec-muted" style="font-size: 0.72rem;">' + escapeHtml(item.label) + '</div>' +
+                            '<div class="fw-semibold text-dark mt-1">' + escapeHtml(item.value) + '</div>' +
+                        '</div>' +
+                    '</div>';
+                }).join('');
+            }
+
+            if (reasonBox) {
+                let reasonHtml = '<div class="text-iec-muted mb-1" style="font-size: 0.74rem; font-weight: 700;">Keterangan Evaluasi</div>' +
+                    '<div class="text-dark">' + escapeHtml(data.alasan || '-') + '</div>';
+                if (data.needs_exam_update) {
+                    reasonHtml += '<div class="mt-2"><a href="{{ route('owner.monitoring') }}" class="ev-footer-link" style="font-size: 0.78rem;">Perbarui Status Ujian di Monitoring &amp; Ujian <i class="bi bi-arrow-right"></i></a></div>';
+                }
+                reasonBox.innerHTML = reasonHtml;
+            }
+
+            const students = Array.isArray(data.calon_siswas) ? data.calon_siswas : [];
+            if (studentCountEl) {
+                studentCountEl.textContent = students.length + ' calon siswa';
+            }
+
+            if (studentsBody) {
+                if (students.length === 0) {
+                    studentsBody.innerHTML = '<tr><td colspan="4" class="text-center text-iec-muted py-3">Belum ada calon siswa terdaftar pada kelompok ini.</td></tr>';
+                } else {
+                    studentsBody.innerHTML = students.map(function (st) {
+                        const tone = ['green', 'amber', 'red', 'gray'].includes(st.dp_tone) ? st.dp_tone : 'gray';
+                        return '<tr>' +
+                            '<td class="ps-3 fw-semibold text-dark">' + escapeHtml(st.nama) + '</td>' +
+                            '<td>' + escapeHtml(st.jenjang) + '</td>' +
+                            '<td>' + escapeHtml(st.jalur) + '</td>' +
+                            '<td class="pe-3 text-end"><span class="ev-dp-badge ev-dp-badge--' + tone + '">' + escapeHtml(st.dp_label) + '</span></td>' +
+                        '</tr>';
+                    }).join('');
+                }
+            }
+
+            if (formKonf) {
+                if (data.can_open_periode) {
+                    document.getElementById('evKonfLevelId').value = data.level_id || '';
+                    document.getElementById('evKonfJadwalId').value = data.jadwal_id || '';
+                    document.getElementById('evKonfJenjang').value = data.jenjang || '';
+                    formKonf.classList.remove('d-none');
+                } else {
+                    formKonf.classList.add('d-none');
+                }
+            }
+
+            if (formPerpanjang) {
+                if (data.can_extend_periode && data.extend_action) {
+                    formPerpanjang.action = data.extend_action;
+                    formPerpanjang.classList.remove('d-none');
+                } else {
+                    formPerpanjang.action = '';
+                    formPerpanjang.classList.add('d-none');
+                }
+            }
+
+            bootstrap.Modal.getOrCreateInstance(modalEl).show();
         });
     })();
 </script>

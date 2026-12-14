@@ -57,29 +57,34 @@ class WhatsAppService
         string $level,
         string $jadwal,
         ?bool $isInitialScheduleMatch = null,
-        ?string $linkPenawaran = null
+        ?string $linkPenawaran = null,
+        ?string $jenjangPendidikan = null
     ): string {
         $tautan = $linkPenawaran ?: route('siswa.penawaran-jadwal');
 
         if ($isInitialScheduleMatch === true) {
-            $header = 'Owner IEC telah memeriksa ketersediaan jadwal dan mengirimkan penawaran konfirmasi kelas (jadwal pilihan awal tersedia).';
-            $arahan = 'Silakan login ke website IEC pada menu Penawaran Jadwal untuk melakukan konfirmasi keikutsertaan sebelum melanjutkan pembayaran DP:';
+            $header = 'Kami dari Synvora IEC ingin menawarkan jadwal kelas berikut (jadwal pilihan awal Anda tersedia):';
+            $arahan = 'Silakan login ke website Synvora IEC melalui menu Penawaran Jadwal untuk melihat dan mengonfirmasi penawaran tersebut sebelum melanjutkan pembayaran DP:';
         } elseif ($isInitialScheduleMatch === false) {
-            $header = 'Owner IEC telah mengirimkan penawaran jadwal alternatif karena jadwal pilihan awal belum tersedia.';
-            $arahan = 'Silakan login ke website IEC pada menu Penawaran Jadwal untuk memilih Opsi A (terima jadwal alternatif), Opsi B (tunggu jadwal awal dibuka), atau Opsi C (batalkan pendaftaran):';
+            $header = 'Jadwal pilihan awal Anda belum tersedia. Kami dari Synvora IEC menawarkan jadwal alternatif berikut:';
+            $arahan = 'Silakan login ke website Synvora IEC melalui menu Penawaran Jadwal untuk memilih Opsi A (terima jadwal alternatif), Opsi B (menunggu kelas jadwal awal dibuka), atau Opsi C (batalkan pendaftaran):';
         } else {
-            $header = 'Owner IEC telah mengirimkan penawaran penempatan kelas untuk Anda.';
-            $arahan = 'Silakan login ke website IEC pada menu Penawaran Jadwal untuk meninjau dan melakukan konfirmasi:';
+            $header = 'Kami dari Synvora IEC ingin menawarkan jadwal kelas berikut:';
+            $arahan = 'Silakan login ke website Synvora IEC melalui menu Penawaran Jadwal untuk melihat dan mengonfirmasi penawaran tersebut:';
         }
+
+        $jenjangLine = !empty($jenjangPendidikan) ? "Jenjang: {$jenjangPendidikan}\n" : '';
 
         return "Halo {$namaSiswa},\n\n"
             . "{$header}\n\n"
             . "Jenis Kelas: {$jenisKelas}\n"
             . "Level: {$level}\n"
-            . "Jadwal: {$jadwal}\n\n"
+            . $jenjangLine
+            . "Jadwal: {$jadwal}\n"
+            . "Batas Konfirmasi: 2 hari (48 jam)\n\n"
             . "{$arahan}\n"
             . "{$tautan}\n\n"
-            . "Catatan: Konfirmasi hanya dilakukan melalui website IEC. Pesan WhatsApp ini hanya bersifat pemberitahuan.\n\n"
+            . "Catatan: Konfirmasi hanya dapat dilakukan melalui website IEC. Jika tidak ada balasan/konfirmasi dalam 2 hari (48 jam), Anda dianggap tidak mengikuti kelas tersebut.\n\n"
             . 'Terima kasih.';
     }
 
@@ -162,7 +167,8 @@ class WhatsAppService
             $namaLevel,
             $jadwalText,
             $isInitialScheduleMatch,
-            route('siswa.penawaran-jadwal')
+            route('siswa.penawaran-jadwal'),
+            $pendaftaran->jenjang_pendidikan ?: $siswa->jenjang_pendidikan
         );
         $templateName = config('whatsapp.templates.penempatan_kelas') ?: null;
 
@@ -824,6 +830,217 @@ class WhatsAppService
             $pendaftaran,
             $idempotencyKey,
             WhatsappNotification::TYPE_KONFIRMASI,
+            $pesan
+        );
+    }
+
+    /**
+     * Notifikasi WA Pembayaran DP setelah siswa menyetujui penawaran jadwal.
+     * Mencantumkan batas waktu 2 hari (48 jam); bila melewati batas tanpa konfirmasi/DP,
+     * pendaftaran dianggap tidak mengikuti kelas tersebut.
+     */
+    public function queueDpPaymentNotification(Pendaftaran $pendaftaran): ?WhatsappNotification
+    {
+        if (!Schema::hasTable('whatsapp_notifications')) {
+            return null;
+        }
+
+        $pendaftaran->loadMissing(['siswa', 'kelas.level', 'kelas.jadwal', 'level', 'jadwal']);
+        $siswa = $pendaftaran->siswa;
+        if (!$siswa) {
+            return null;
+        }
+
+        $kelasIdKey = (int) ($pendaftaran->kelas_id ?? 0);
+        $idempotencyKey = 'tagihan_dp:pendaftaran:' . $pendaftaran->id . ':kelas:' . $kelasIdKey;
+        $existing = WhatsappNotification::where('idempotency_key', $idempotencyKey)->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        $level = ($pendaftaran->kelas && $pendaftaran->kelas->level) ? $pendaftaran->kelas->level : $pendaftaran->level;
+        $jadwal = ($pendaftaran->kelas && $pendaftaran->kelas->jadwal) ? $pendaftaran->kelas->jadwal : $pendaftaran->jadwal;
+        $jenisKelas = $level ? $level->jenis_kelas : '-';
+        $namaLevel = $level ? $level->nama_level : '-';
+        $jadwalText = $jadwal ? $jadwal->deskripsi : '-';
+        $nominalDp = (int) ($pendaftaran->nominal_dp ?? 0);
+        $nominalText = $nominalDp > 0 ? ('Rp ' . number_format($nominalDp, 0, ',', '.')) : 'Sesuai tagihan pada portal';
+        $batasText = $pendaftaran->batas_waktu_dp_at
+            ? $pendaftaran->batas_waktu_dp_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA (2 hari / 48 jam)'
+            : '2 hari (48 jam)';
+        $linkBayar = route('siswa.pembayaran');
+
+        $pesan = "Halo {$siswa->nama},\n\n"
+            . "Terima kasih telah menyetujui penawaran jadwal kelas IEC.\n\n"
+            . "Detail Kelas:\n"
+            . "• Jenis Kelas: {$jenisKelas}\n"
+            . "• Level: {$namaLevel}\n"
+            . "• Jadwal: {$jadwalText}\n"
+            . "• Nominal DP: {$nominalText}\n"
+            . "• Batas Pembayaran DP: {$batasText}\n\n"
+            . "Silakan login ke website IEC pada menu Pembayaran untuk menyelesaikan DP dan mengunggah bukti pembayaran:\n"
+            . "{$linkBayar}\n\n"
+            . "Catatan: Jika tidak ada konfirmasi/pembayaran DP dalam 2 hari (48 jam), Anda dianggap tidak mengikuti kelas tersebut.\n\n"
+            . 'Terima kasih.';
+
+        return $this->dispatchLoggedNotification(
+            $siswa,
+            $pendaftaran,
+            $idempotencyKey,
+            WhatsappNotification::TYPE_KONFIRMASI,
+            $pesan
+        );
+    }
+
+    public function buildOptionBNoticeMessage(Pendaftaran $pendaftaran): string
+    {
+        $pendaftaran->loadMissing(['siswa', 'level', 'jadwal']);
+        $namaSiswa = $pendaftaran->siswa ? $pendaftaran->siswa->nama : 'Calon Siswa';
+        $jadwalText = $pendaftaran->jadwal ? $pendaftaran->jadwal->deskripsi : 'jadwal pilihan Anda';
+        $linkPenawaran = route('siswa.penawaran-jadwal');
+
+        return "Halo, {$namaSiswa}!\n\n"
+            . "Terima kasih telah mendaftar di Synvora IEC.\n\n"
+            . "Jadwal pilihan Anda ({$jadwalText}) saat ini belum tersedia. Anda dapat memilih untuk menunggu hingga kelompok kelas dengan jadwal pilihan Anda dibuka (belum perlu membayar DP sebelum kelas dibuka).\n\n"
+            . "Silakan login ke website Synvora IEC untuk melakukan konfirmasi:\n"
+            . "{$linkPenawaran}\n\n"
+            . "Website: https://synvoraiec.web.id/\n\n"
+            . "Terima kasih.\n"
+            . 'Synvora IEC.';
+    }
+
+    public function buildOptionCNoticeMessage(Pendaftaran $pendaftaran): string
+    {
+        $pendaftaran->loadMissing(['siswa', 'level', 'jadwal']);
+        $namaSiswa = $pendaftaran->siswa ? $pendaftaran->siswa->nama : 'Calon Siswa';
+        $jadwalText = $pendaftaran->jadwal ? $pendaftaran->jadwal->deskripsi : 'jadwal pilihan awal';
+        $linkPenawaran = route('siswa.penawaran-jadwal');
+
+        return "Halo, {$namaSiswa}!\n\n"
+            . "Terkait pendaftaran Anda di Synvora IEC, jadwal pilihan awal ({$jadwalText}) saat ini belum tersedia.\n\n"
+            . "Jika tidak ingin menunggu pembukaan kelas, Anda dapat membatalkan pendaftaran melalui website IEC (riwayat pendaftaran tetap tersimpan).\n\n"
+            . "Silakan login untuk melakukan konfirmasi:\n"
+            . "{$linkPenawaran}\n\n"
+            . "Website: https://synvoraiec.web.id/\n\n"
+            . "Terima kasih.\n"
+            . 'Synvora IEC.';
+    }
+
+    public function buildUnavailableScheduleNoticeMessage(Pendaftaran $pendaftaran): string
+    {
+        return $this->buildOptionBNoticeMessage($pendaftaran);
+    }
+
+    /**
+     * Satu sumber penyusun pratinjau pesan WhatsApp untuk Modal Penawaran Owner
+     * agar teks pratinjau 100% identik dengan pesan yang dikirim melalui Fonnte.
+     *
+     * @return array{nama_penerima: string, nomor_wa: string, jenis_penawaran: string, jadwal_ditawarkan: string, isi_pesan: string}
+     */
+    public function buildOfferPreviewPayload(Pendaftaran $pendaftaran, string $mode, ?\App\Models\Kelas $kelas = null): array
+    {
+        $pendaftaran->loadMissing(['siswa', 'level', 'jadwal', 'tesPenempatan']);
+        $siswa = $pendaftaran->siswa;
+        $namaSiswa = $siswa ? $siswa->nama : '-';
+        $nomorWa = $siswa ? ($siswa->no_whatsapp ?: '-') : '-';
+        $jenjang = $pendaftaran->jenjang_pendidikan ?: ($siswa?->jenjang_pendidikan ?? null);
+
+        if ($mode === 'opsi_c') {
+            return [
+                'nama_penerima' => $namaSiswa,
+                'nomor_wa' => $nomorWa,
+                'jenis_penawaran' => 'Opsi C — Informasi Pembatalan (Konfirmasi di Website)',
+                'jadwal_ditawarkan' => $pendaftaran->jadwal ? ($pendaftaran->jadwal->deskripsi . ' (Belum Tersedia)') : 'Belum Tersedia',
+                'isi_pesan' => $this->buildOptionCNoticeMessage($pendaftaran),
+            ];
+        }
+
+        if (in_array($mode, ['opsi_b', 'kirim_tidak_tersedia'], true) || !$kelas) {
+            return [
+                'nama_penerima' => $namaSiswa,
+                'nomor_wa' => $nomorWa,
+                'jenis_penawaran' => 'Opsi B — Menunggu Kelas Dibuka',
+                'jadwal_ditawarkan' => $pendaftaran->jadwal ? ($pendaftaran->jadwal->deskripsi . ' (Menunggu Pembukaan)') : 'Menunggu Pembukaan Kelas',
+                'isi_pesan' => $this->buildOptionBNoticeMessage($pendaftaran),
+            ];
+        }
+
+        $kelas->loadMissing(['level', 'jadwal']);
+        $level = $kelas->level ?: $pendaftaran->level;
+        $jadwal = $kelas->jadwal ?: $pendaftaran->jadwal;
+        $jenisKelas = $level ? $level->jenis_kelas : '-';
+        $namaLevel = $level ? $level->nama_level : '-';
+        $jadwalText = $jadwal
+            ? $jadwal->hari . ' (' . substr((string) $jadwal->jam_mulai, 0, 5) . '–' . substr((string) $jadwal->jam_selesai, 0, 5) . ' WITA)'
+            : '-';
+
+        $jadwalAwalId = ($pendaftaran->tesPenempatan && $pendaftaran->tesPenempatan->jadwal_awal_id)
+            ? (int) $pendaftaran->tesPenempatan->jadwal_awal_id
+            : (int) $pendaftaran->jadwal_id;
+        $isInitialMatch = ($jadwal && $jadwalAwalId > 0) ? ((int) $jadwal->id === $jadwalAwalId) : null;
+
+        $jenisPenawaran = $isInitialMatch === true
+            ? 'Penawaran Jadwal Awal Tersedia (Konfirmasi Kelas)'
+            : 'Opsi A — Penawaran Jadwal Alternatif';
+
+        $isiPesan = $this->buildPlacementMessage(
+            $namaSiswa,
+            $jenisKelas,
+            $namaLevel,
+            $jadwalText,
+            $isInitialMatch,
+            route('siswa.penawaran-jadwal'),
+            $jenjang
+        );
+
+        return [
+            'nama_penerima' => $namaSiswa,
+            'nomor_wa' => $nomorWa,
+            'jenis_penawaran' => $jenisPenawaran,
+            'jadwal_ditawarkan' => trim($kelas->displayGroupName() . ' — ' . $jadwalText),
+            'isi_pesan' => $isiPesan,
+        ];
+    }
+
+    /**
+     * Pemberitahuan WA ketika jadwal pilihan awal siswa belum memiliki kelas aktif
+     * (Opsi B: Menunggu Kelas Dibuka atau Opsi C: Informasi Pembatalan via Website).
+     */
+    public function queueUnavailableScheduleNoticeForStudent(Pendaftaran $pendaftaran, string $optionMode = 'opsi_b'): ?WhatsappNotification
+    {
+        if (!Schema::hasTable('whatsapp_notifications')) {
+            return null;
+        }
+
+        $pendaftaran->loadMissing(['siswa', 'level', 'jadwal']);
+        $siswa = $pendaftaran->siswa;
+        if (!$siswa) {
+            return null;
+        }
+
+        $normalizedMode = $optionMode === 'opsi_c' ? 'opsi_c' : 'opsi_b';
+        $idempotencyKey = 'penawaran_' . $normalizedMode . ':pendaftaran:' . $pendaftaran->id;
+        $existing = WhatsappNotification::where('idempotency_key', $idempotencyKey)->first();
+        if ($existing) {
+            if ($existing->status_pengiriman === WhatsappNotification::STATUS_GAGAL) {
+                $existing->pesan = $normalizedMode === 'opsi_c'
+                    ? $this->buildOptionCNoticeMessage($pendaftaran)
+                    : $this->buildOptionBNoticeMessage($pendaftaran);
+                $existing->save();
+                return $this->sendNotificationRecord($existing);
+            }
+            return $existing;
+        }
+
+        $pesan = $normalizedMode === 'opsi_c'
+            ? $this->buildOptionCNoticeMessage($pendaftaran)
+            : $this->buildOptionBNoticeMessage($pendaftaran);
+
+        return $this->dispatchLoggedNotification(
+            $siswa,
+            $pendaftaran,
+            $idempotencyKey,
+            WhatsappNotification::TYPE_PENEMPATAN,
             $pesan
         );
     }

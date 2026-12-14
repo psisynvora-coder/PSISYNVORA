@@ -90,55 +90,15 @@ class DatabaseSeeder extends Seeder
             $jadwals[$jd['deskripsi']] = Jadwal::firstOrCreate(['deskripsi' => $jd['deskripsi']], $jd);
         }
 
-        // 5. Seed Kelompok Kelas Contoh
-        $kelasEl1 = Kelas::firstOrCreate([
-            'level_id' => $levels['Elementary Level 1']->id,
-            'jadwal_id' => $jadwals['Sen/Rab/Jum 15.00–16.30']->id,
-        ], [
-            'kuota' => 13,
-            'jumlah_siswa' => 12,
-            'periode_mulai' => '2026-08-01',
-            'periode_selesai' => '2026-10-31',
-            'status_periode' => 'Selesai',
-            'status_ujian' => 'Terlaksana',
-            'status' => 'Dibuka',
-        ]);
-
-        Kelas::firstOrCreate([
-            'level_id' => $levels['Children Level 1']->id,
-            'jadwal_id' => $jadwals['Sel/Kam/Sab 16.30–18.00']->id,
-        ], [
-            'kuota' => 13,
-            'jumlah_siswa' => 10,
-            'periode_mulai' => '2026-09-01',
-            'periode_selesai' => '2026-11-30',
-            'status_periode' => 'Berjalan',
-            'status_ujian' => 'Belum',
-            'status' => 'Dibuka',
-        ]);
-
-        Kelas::firstOrCreate([
-            'level_id' => $levels['Elementary Level 2']->id,
-            'jadwal_id' => $jadwals['Sen/Rab/Jum 16.30–18.00']->id,
-        ], [
-            'kuota' => 13,
-            'jumlah_siswa' => 8,
-            'periode_mulai' => '2026-08-01',
-            'periode_selesai' => '2026-10-31',
-            'status_periode' => 'Selesai',
-            'status_ujian' => 'Terlaksana',
-            'status' => 'Dibuka',
-        ]);
-
-        // 6. Seed Kriteria & Bobot SAW (FR-060)
+        // 5. Seed Kriteria & Bobot SAW (FR-060)
         KriteriaSaw::firstOrCreate(['kode' => 'C1'], ['nama_kriteria' => 'Lama Menunggu', 'jenis' => 'Benefit', 'bobot' => 0.40]);
         KriteriaSaw::firstOrCreate(['kode' => 'C2'], ['nama_kriteria' => 'Kecocokan Jadwal', 'jenis' => 'Benefit', 'bobot' => 0.35]);
-        KriteriaSaw::firstOrCreate(['kode' => 'C3'], ['nama_kriteria' => 'Kesediaan Mengikuti Kelas Berjalan', 'jenis' => 'Benefit', 'bobot' => 0.25]);
+        KriteriaSaw::firstOrCreate(['kode' => 'C3'], ['nama_kriteria' => 'Ketersediaan Guru', 'jenis' => 'Benefit', 'bobot' => 0.25]);
 
-        // 7. Seed Aturan Pembukaan Kelas (FR-080)
+        // 6. Seed Aturan Pembukaan Kelas (FR-080)
         AturanPembukaanKelas::firstOrCreate(['kode_aturan' => 'MIN_CALON_SISWA'], [
             'nama_aturan' => 'Minimal Calon Siswa',
-            'deskripsi' => 'Jumlah minimal calon siswa pada waiting list untuk membuka kelas baru.',
+            'deskripsi' => 'Jumlah minimal calon siswa DP terverifikasi Admin untuk membuka kelas baru.',
             'nilai_kondisi' => '5',
         ]);
         AturanPembukaanKelas::firstOrCreate(['kode_aturan' => 'MAX_CALON_SISWA'], [
@@ -146,51 +106,5 @@ class DatabaseSeeder extends Seeder
             'deskripsi' => 'Kapasitas maksimal siswa per kelompok jadwal.',
             'nilai_kondisi' => '13',
         ]);
-
-        // 8. Seed Data Profil Siswa untuk siswa01 (Nur) + Waiting List + Notifikasi
-        $siswaNur = Siswa::firstOrCreate(
-            ['user_id' => $siswaUser->id],
-            [
-                'nama' => 'Nur',
-                'no_whatsapp' => '081234567890',
-                'jenjang_pendidikan' => 'SMA',
-                'riwayat_kursus' => 'Belum pernah',
-                'tgl_daftar' => now()->subDays(10)->toDateString(),
-                'status' => 'Menunggu',
-            ]
-        );
-
-        $pendaftaranNur = Pendaftaran::firstOrCreate(
-            ['siswa_id' => $siswaNur->id],
-            [
-                'jenjang_pendidikan' => 'SMA',
-                'riwayat_kursus' => 'Belum pernah',
-                'level_id' => $levels['Elementary Level 1']->id,
-                'jadwal_id' => $jadwals['Sen/Rab/Jum 15.00–16.30']->id,
-                'tgl_daftar' => now()->subDays(10),
-                'status' => 'Menunggu',
-            ]
-        );
-
-        WaitingList::firstOrCreate(
-            ['pendaftaran_id' => $pendaftaranNur->id],
-            [
-                'kelas_id' => $kelasEl1->id,
-                'tgl_masuk' => now()->subDays(10),
-                'lama_menunggu' => 10,
-                'kesediaan_kelas_berjalan' => 'Bersedia',
-                'status' => 'Menunggu',
-            ]
-        );
-
-        Notifikasi::firstOrCreate(
-            ['siswa_id' => $siswaNur->id, 'judul' => 'Pendaftaran berhasil'],
-            [
-                'jenis_notifikasi' => 'Pendaftaran',
-                'pesan' => 'Data pendaftaran berhasil dicatat. Anda terdaftar pada waiting list untuk kelompok tujuan Elementary Level 1.',
-                'tanggal_kirim' => now()->subDays(10),
-                'status_baca' => false,
-            ]
-        );
     }
 }

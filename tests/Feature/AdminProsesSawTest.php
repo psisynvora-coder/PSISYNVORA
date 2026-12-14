@@ -129,7 +129,7 @@ class AdminProsesSawTest extends TestCase
     {
         $this->actingAs($this->admin)->get('/admin/proses-saw?kelas_id=' . $this->kelasActive->id)
             ->assertOk()
-            ->assertSee('Belum ada siswa resmi dalam waiting list untuk kelompok ini.')
+            ->assertSee('Belum ada siswa dalam Waiting List untuk kelompok ini.')
             ->assertViewHas('canRunSaw', false)
             ->assertViewHas('canProceedPlacement', false);
     }
@@ -220,5 +220,31 @@ class AdminProsesSawTest extends TestCase
             ->assertSee('Nilai C3')
             ->assertSee('11,00')
             ->assertDontSee('Siswa Belum Verif');
+    }
+
+    public function test_dropdown_only_lists_active_eligible_classes_with_valid_jenjang(): void
+    {
+        $legacyClass = Kelas::create([
+            'level_id' => $this->kelasActive->level_id,
+            'jadwal_id' => $this->kelasActive->jadwal_id,
+            'jenjang_pendidikan' => null,
+            'kuota' => 13,
+            'jumlah_siswa' => 10,
+            'periode_mulai' => '2026-08-01',
+            'status_periode' => 'Selesai',
+            'status_ujian' => 'Terlaksana',
+            'status' => 'Dibuka',
+        ]);
+
+        $resp = $this->actingAs($this->admin)->get(route('admin.proses-saw'));
+        $resp->assertOk();
+
+        $options = $resp->viewData('kelasOptions');
+        $optionIds = $options->pluck('id')->all();
+
+        $this->assertContains($this->kelasActive->id, $optionIds);
+        $this->assertNotContains($legacyClass->id, $optionIds);
+        $this->assertNotContains($this->kelasFull->id, $optionIds);
+        $this->assertNotContains($this->kelasTwoMonths->id, $optionIds);
     }
 }

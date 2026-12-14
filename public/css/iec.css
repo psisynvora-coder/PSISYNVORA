@@ -1837,3 +1837,194 @@ textarea:focus-visible,
         flex: 1 1 auto;
     }
 }
+
+/* ==================== GLOBAL TYPOGRAPHY SCALE & MOBILE RESPONSIVENESS ==================== */
+body {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.iec-banner h1,
+.own-page-title,
+.ev-title,
+.atr-title,
+.lap-title,
+.vp-banner-title,
+.wl-banner-title {
+    font-size: clamp(1.18rem, 1.1vw + 0.85rem, 1.38rem) !important;
+    line-height: 1.25;
+}
+
+.iec-banner p,
+.own-page-sub,
+.ev-subtitle,
+.atr-subtitle {
+    font-size: 0.82rem;
+}
+
+.iec-card-title,
+.own-card-title,
+.lap-section-title,
+.atr-card-head-title {
+    font-size: 0.94rem;
+}
+
+.iec-stat-value,
+.own-kpi-num,
+.ev-kpi-value,
+.lap-ops-value,
+.wl-stat-num,
+.vp-stat-num {
+    font-size: 1.32rem;
+}
+
+.iec-stat-label-normal,
+.own-kpi-label,
+.ev-kpi-label,
+.lap-ops-label,
+.wl-stat-label,
+.vp-stat-label {
+    font-size: 0.78rem;
+}
+
+.iec-table,
+.own-table,
+.mon-table,
+.eval-table,
+.ev-table,
+.atr-table,
+.lap-table {
+    font-size: 0.8125rem;
+}
+
+.iec-table thead th,
+.own-table thead th,
+.mon-table thead th,
+.ev-table thead th,
+.atr-table thead th,
+.lap-table thead th {
+    font-size: 0.75rem;
+}
+
+.btn-iec,
+.btn-iec-outline,
+.btn-sm,
+.iec-input,
+.iec-select,
+.form-control,
+.form-select {
+    font-size: 0.82rem;
+}
+
+.iec-label,
+.form-label {
+    font-size: 0.78rem;
+}
+
+.iec-sidebar-link {
+    font-size: 0.84rem;
+    padding: 9px 13px;
+}
+
+@media (max-width: 991.98px) {
+    html,
+    body {
+        overflow-x: hidden;
+        max-width: 100%;
+    }
+
+    .iec-main {
+        min-width: 0;
+        max-width: 100%;
+        padding: 1rem 0.95rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    body {
+        font-size: 13.5px;
+    }
+
+    .iec-main {
+        padding: 0.85rem 0.75rem;
+    }
+
+    .iec-card,
+    .own-card,
+    .ev-card,
+    .atr-card,
+    .lap-card {
+        padding: 0.95rem;
+    }
+
+    .own-page-wrap,
+    .ev-page,
+    .atr-page,
+    .lap-page,
+    .vp-wrap,
+    .wl-wrap {
+        gap: 0.85rem;
+    }
+
+    .iec-table-wrap,
+    .own-table-wrap,
+    .mon-table-wrap,
+    .ev-table-wrap,
+    .atr-table-wrap,
+    .lap-table-wrap,
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .wl-subbar,
+    .wl-action-btns,
+    .lap-header-actions {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .wl-action-btns > a,
+    .lap-header-actions > a,
+    .lap-header-actions > button {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+
+    .wl-banner-art,
+    .vp-banner-art {
+        display: none;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .iec-banner h1,
+    .own-page-title,
+    .ev-title,
+    .atr-title,
+    .lap-title,
+    .vp-banner-title,
+    .wl-banner-title {
+        font-size: 1.15rem !important;
+    }
+
+    .iec-stat-value,
+    .own-kpi-num,
+    .ev-kpi-value,
+    .lap-ops-value,
+    .wl-stat-num,
+    .vp-stat-num {
+        font-size: 1.2rem;
+    }
+
+    .modal-dialog {
+        margin: 0.5rem auto;
+        max-width: calc(100vw - 1rem) !important;
+    }
+
+    .modal-body {
+        padding: 0.9rem;
+    }
+}

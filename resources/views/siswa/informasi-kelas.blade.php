@@ -478,16 +478,13 @@
         <div class="row g-3 mb-4" id="ikKelasGrid">
             @foreach($kelasBerjalanList as $kelas)
                 @php
-                    $isHistoris = (bool) ($kelas['is_kelas_historis'] ?? empty($kelas['jenjang_pendidikan']));
                     $jenjangKelas = $kelas['jenjang_pendidikan'] ?? null;
-                    $isOpen = !$isHistoris && $kelas['status_penerimaan'] === 'Aktif';
-                    $isFull = !$isHistoris && $kelas['status_penerimaan'] === 'Penuh';
+                    $isOpen = $kelas['status_penerimaan'] === 'Aktif';
+                    $isFull = $kelas['status_penerimaan'] === 'Penuh';
                     $toneKey = $isOpen ? 'is-open' : ($isFull ? 'is-full' : 'is-closed');
-                    $pillLabel = $isHistoris
-                        ? 'Data Historis'
-                        : ($isOpen
-                            ? 'Tersedia'
-                            : ($isFull ? 'Penuh' : 'Pendaftaran Ditutup'));
+                    $pillLabel = $isOpen
+                        ? 'Tersedia'
+                        : ($isFull ? 'Penuh' : 'Pendaftaran Ditutup');
                     $fillPct = $kelas['kapasitas'] > 0
                         ? min(100, (int) round(($kelas['jumlah_siswa'] / $kelas['kapasitas']) * 100))
                         : 0;
@@ -500,8 +497,6 @@
                                     <h3 class="ik-class-name">{{ $kelas['nama_kelompok_lengkap'] ?? $kelas['nama_kelas'] }}</h3>
                                     @if($jenjangKelas)
                                         <span class="badge bg-success-subtle text-success border border-success-subtle me-1" style="font-size: 0.68rem;">{{ $jenjangKelas }}</span>
-                                    @else
-                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle me-1" style="font-size: 0.68rem;">Data Historis (Jenjang NULL)</span>
                                     @endif
                                     @if($kelas['is_kelas_siswa'])
                                         <span class="ik-tag-match">

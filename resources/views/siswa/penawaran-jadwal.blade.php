@@ -1254,8 +1254,19 @@
                 <!-- Status: Siswa Pernah Kursus yang Masih Menunggu Tes & Keputusan Owner -->
                 <div class="pj-next-strip">
                     <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
-                    <span>Kategori kelas dan levelmu sedang menunggu hasil tes penempatan dan keputusan dari <strong>Owner IEC</strong>. Setelah ditetapkan, status ketersediaan jadwal akan otomatis tampil di halaman ini.</span>
+                    <span>Kategori kelas dan levelmu sedang menunggu hasil tes penempatan offline dan keputusan dari <strong>Owner IEC</strong>. Setelah ditetapkan, status ketersediaan jadwal akan otomatis tampil di halaman ini.</span>
                 </div>
+                <section class="pj-card mt-3" aria-label="Informasi Pelaksanaan Tes Offline" style="background: #F4FAF6; border: 1px solid #CBE7D8;">
+                    <div class="fw-bold text-success mb-2" style="font-size: 0.92rem;">
+                        <i class="bi bi-geo-alt-fill me-1" aria-hidden="true"></i>Informasi Pelaksanaan Tes Penempatan Offline
+                    </div>
+                    <div class="d-flex flex-column gap-1" style="font-size: 0.84rem; color: #1F3B2E;">
+                        <div><strong>Metode Tes:</strong> Offline (tatap muka), tidak dilakukan secara online melalui website.</div>
+                        <div><strong>Tempat:</strong> Bimbingan Belajar International English Course (IEC).</div>
+                        <div><strong>Tanggal &amp; Waktu Tes:</strong> Sesuai jadwal yang ditentukan dan dikonfirmasi pihak IEC &bull; <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold">Menunggu Penjadwalan Tes</span></div>
+                        <div><strong>Petunjuk:</strong> Calon siswa wajib datang langsung ke tempat bimbel IEC sesuai jadwal tes yang telah ditentukan.</div>
+                    </div>
+                </section>
             @endif
         @else
             <section class="pj-card d-flex flex-wrap justify-content-between align-items-center gap-3">

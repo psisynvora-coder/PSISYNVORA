@@ -104,26 +104,50 @@ class AppServiceProvider extends ServiceProvider
                         })
                         ->count();
 
-                    $sidebarBadges['admin_verifikasi'] = Pendaftaran::whereIn('status_pembayaran', [
+                    $cancelledStatuses = ['Dibatalkan', 'Dibatalkan oleh Siswa', 'Dibatalkan Siswa'];
+                    $pendingPayStatuses = [
                         'Menunggu Pemeriksaan Admin',
                         'Menunggu Verifikasi',
                         'Menunggu Konfirmasi Owner',
-                    ])
-                        ->whereNotNull('bukti_pembayaran')
-                        ->count();
+                    ];
+                    $hasTxTable = Schema::hasTable('pembayaran_transaksis');
 
-                    $sidebarBadges['admin_menunggu_owner'] = Pendaftaran::where('status', '!=', 'Ditempatkan')
-                        ->where(function ($q) {
-                            $q->where('penempatan_oleh_owner', false)
-                                ->orWhereNull('kelas_id')
-                                ->orWhereNull('level_id');
+                    $sidebarBadges['admin_verifikasi'] = Pendaftaran::whereNotIn('status', $cancelledStatuses)
+                        ->where(function ($q) use ($pendingPayStatuses, $hasTxTable) {
+                            $q->where(function ($sub) use ($pendingPayStatuses) {
+                                $sub->whereIn('status_pembayaran', $pendingPayStatuses)
+                                    ->whereNotNull('bukti_pembayaran');
+                            });
+                            if ($hasTxTable) {
+                                $q->orWhereHas('pembayaranTransaksis', function ($txq) use ($pendingPayStatuses) {
+                                    $txq->whereIn('status', $pendingPayStatuses);
+                                });
+                            }
                         })
                         ->count();
+
+                    // Siswa menunggu keputusan Owner bukan tugas Admin
+                    $sidebarBadges['admin_menunggu_owner'] = 0;
                 }
             } elseif ($user->hasRole('Owner')) {
                 $ownerPendingPlacement = 0;
                 if (Schema::hasTable('pendaftarans') && Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {
-                    $ownerPendingPlacement = Pendaftaran::where('status', '!=', 'Ditempatkan')
+                    $hasAlurCol = Schema::hasColumn('pendaftarans', 'status_alur');
+                    $ownerPendingPlacement = Pendaftaran::whereNotIn('status', [
+                        'Ditempatkan',
+                        'Dibatalkan',
+                        'Dibatalkan oleh Siswa',
+                        'Dibatalkan Siswa',
+                    ])
+                        ->when($hasAlurCol, function ($q) {
+                            $q->where(function ($sub) {
+                                $sub->whereNull('status_alur')
+                                    ->orWhereNotIn('status_alur', [
+                                        Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA,
+                                        Pendaftaran::STATUS_ALUR_KEDALUWARSA,
+                                    ]);
+                            });
+                        })
                         ->where(function ($q) {
                             $q->where('penempatan_oleh_owner', false)
                                 ->orWhereNull('kelas_id')

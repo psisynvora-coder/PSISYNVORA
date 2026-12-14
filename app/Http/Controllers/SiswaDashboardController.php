@@ -40,6 +40,7 @@ class SiswaDashboardController extends Controller
 
         $kelasBerjalan = Kelas::with(['level', 'jadwal'])
             ->whereNotNull('jadwal_id')
+            ->when(Schema::hasColumn('kelas', 'jenjang_pendidikan'), fn ($q) => $q->whereNotNull('jenjang_pendidikan'))
             ->get()
             ->filter(function (Kelas $kelas) use ($service) {
                 if (!$kelas->level || !$kelas->jadwal) {
@@ -57,12 +58,12 @@ class SiswaDashboardController extends Controller
                 return [
                     'id' => $kelas->id,
                     'level_id' => $kelas->level_id,
-                    'jenjang_pendidikan' => $kelas->jenjang_pendidikan,
+                    'jenjang_pendidikan' => Kelas::normalizeJenjangGroup($kelas->jenjang_pendidikan),
                     'is_kelas_historis' => $kelas->requiresOwnerJenjangAssignment(),
                     'jenis_kelas' => $kelas->level->jenis_kelas,
                     'nama_level' => $kelas->level->nama_level,
                     'nama_kelas' => trim($kelas->level->jenis_kelas . ' ' . $kelas->level->nama_level),
-                    'nama_kelompok_lengkap' => $kelas->displayGroupName(),
+                    'nama_kelompok_lengkap' => $kelas->displayCleanGroupName(),
                     'jadwal' => $kelas->jadwal->deskripsi,
                     'nama_guru' => $kelas->nama_guru ? trim((string) $kelas->nama_guru) : null,
                     'jumlah_siswa' => $jumlahSiswa,
@@ -476,6 +477,11 @@ class SiswaDashboardController extends Controller
                 if ($validated['aksi_jadwal'] === 'pilih_kelas') {
                     $kategori = 'Pilihan Opsi A (Terima Jadwal)';
                     $detail = 'Siswa memilih Opsi A (menerima jadwal aktif yang tersedia dan lanjut ke pembayaran DP).';
+                    try {
+                        app(WhatsAppService::class)->queueDpPaymentNotification($freshP);
+                    } catch (\Throwable $e) {
+                        // Notifikasi WA DP tidak boleh memblokir respons siswa
+                    }
                 } elseif ($validated['aksi_jadwal'] === 'tunggu_kelas') {
                     $kategori = 'Pilihan Opsi B (Menunggu Pembukaan Kelas)';
                     $detail = 'Siswa memilih Opsi B untuk menunggu kelas dengan jadwal pilihan awal dibuka.';

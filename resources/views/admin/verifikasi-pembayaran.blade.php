@@ -61,7 +61,7 @@
         color: #FFFFFF;
         letter-spacing: -0.02em;
         line-height: 1.2;
-        margin: 0 0 0.28rem 0;
+        margin: 0;
     }
 
     .vp-banner-sub {
@@ -532,7 +532,6 @@
                 <div class="vp-banner-icon" aria-hidden="true"><i class="bi bi-file-earmark-check"></i></div>
                 <div class="min-w-0">
                     <h1 class="vp-banner-title">Verifikasi Pembayaran</h1>
-                    <p class="vp-banner-sub">Cocokkan bukti transfer/QRIS siswa dengan mutasi pembayaran masuk, lalu konfirmasi kelayakan pembayaran untuk masuk ke antrean Waiting List.</p>
                 </div>
             </div>
             <div class="vp-banner-art" aria-hidden="true">
@@ -596,14 +595,6 @@
                 </div>
             </a>
         </section>
-
-        <!-- CATATAN BATAS AKSES MUTASI ADMIN -->
-        <div class="vp-access-note" role="note">
-            <i class="bi bi-shield-lock-fill" aria-hidden="true"></i>
-            <div>
-                <strong>Akses Mutasi Terbatas:</strong> Admin hanya memeriksa kecocokan bukti bayar dengan mutasi pembayaran masuk (tanpa akses ke saldo maupun laporan keuangan penuh Owner).
-            </div>
-        </div>
 
         <!-- 3. BAR PENCARIAN & FILTER RINGKAS (2 DROPDOWN UTAMA) -->
         <form method="GET" action="{{ route('admin.verifikasi-pembayaran') }}" class="vp-filter-bar" role="search">

@@ -71,8 +71,9 @@ class AdminDashboardController extends Controller
 
         foreach ($levels as $level) {
             $categoryName = trim($level->jenis_kelas . ' ' . $level->nama_level);
+            $validClasses = $level->kelas->reject(fn (Kelas $k) => $k->requiresOwnerJenjangAssignment());
 
-            if ($level->kelas->isEmpty()) {
+            if ($validClasses->isEmpty()) {
                 $rows->push([
                     'option_key' => 'level:' . $level->id,
                     'id' => null,
@@ -98,7 +99,7 @@ class AdminDashboardController extends Controller
                 continue;
             }
 
-            foreach ($level->kelas->sortBy('jadwal_id') as $kelas) {
+            foreach ($validClasses->sortBy('jadwal_id') as $kelas) {
                 $kapasitas = min((int) ($kelas->kuota ?? 13), 13);
                 $jumlahSiswa = (int) ($kelas->jumlah_siswa ?? 0);
                 $hasSchedule = $kelas->jadwal_id !== null && $kelas->jadwal !== null;
@@ -113,12 +114,12 @@ class AdminDashboardController extends Controller
                     'option_key' => 'kelas:' . $kelas->id,
                     'id' => $kelas->id,
                     'level_id' => $level->id,
-                    'jenjang_pendidikan' => $kelas->jenjang_pendidikan,
+                    'jenjang_pendidikan' => Kelas::normalizeJenjangGroup($kelas->jenjang_pendidikan),
                     'is_kelas_historis' => $kelas->requiresOwnerJenjangAssignment(),
                     'jenis_kelas' => $level->jenis_kelas,
                     'nama_level' => $level->nama_level,
                     'nama' => $categoryName,
-                    'nama_kelompok' => $kelas->displayGroupName(),
+                    'nama_kelompok' => $kelas->displayCleanGroupName(),
                     'jadwal' => $hasSchedule ? $kelas->jadwal->deskripsi : 'Belum memiliki jadwal',
                     'nama_guru' => $kelas->nama_guru ?? null,
                     'periode_mulai' => $kelas->periode_mulai,
@@ -142,7 +143,21 @@ class AdminDashboardController extends Controller
         $placedWlIds = \Illuminate\Support\Facades\DB::table('penempatan_kelas')->pluck('waiting_list_id');
 
         return Pendaftaran::with(['siswa', 'level', 'jadwal', 'kelas.level', 'kelas.jadwal'])
-            ->where('status', '!=', 'Ditempatkan')
+            ->whereNotIn('status', [
+                'Ditempatkan',
+                'Dibatalkan',
+                'Dibatalkan oleh Siswa',
+                'Dibatalkan Siswa',
+            ])
+            ->when(Schema::hasColumn('pendaftarans', 'status_alur'), function ($q) {
+                $q->where(function ($sub) {
+                    $sub->whereNull('status_alur')
+                        ->orWhereNotIn('status_alur', [
+                            Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA,
+                            Pendaftaran::STATUS_ALUR_KEDALUWARSA,
+                        ]);
+                });
+            })
             ->where(function ($q) use ($hasEligibilityCols) {
                 if ($hasEligibilityCols) {
                     $q->where('penempatan_oleh_owner', false)
@@ -272,11 +287,23 @@ class AdminDashboardController extends Controller
             return;
         }
 
+        $cancelledStatuses = ['Dibatalkan', 'Dibatalkan oleh Siswa', 'Dibatalkan Siswa'];
+        $hasAlurCol = Schema::hasColumn('pendaftarans', 'status_alur');
+
         switch ($statusFilter) {
             case 'Menunggu Penempatan Owner':
             case 'Menunggu Penempatan':
             case 'Pendaftaran Berhasil':
-                $query->where('status', '!=', 'Ditempatkan')
+                $query->whereNotIn('status', array_merge(['Ditempatkan'], $cancelledStatuses))
+                    ->when($hasAlurCol, function ($q) {
+                        $q->where(function ($sub) {
+                            $sub->whereNull('status_alur')
+                                ->orWhereNotIn('status_alur', [
+                                    Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA,
+                                    Pendaftaran::STATUS_ALUR_KEDALUWARSA,
+                                ]);
+                        });
+                    })
                     ->where(function ($q) {
                         $q->where('penempatan_oleh_owner', false)
                             ->orWhereNull('kelas_id')
@@ -285,7 +312,8 @@ class AdminDashboardController extends Controller
                 break;
 
             case 'Menunggu Pembayaran':
-                $query->where('penempatan_oleh_owner', true)
+                $query->whereNotIn('status', $cancelledStatuses)
+                    ->where('penempatan_oleh_owner', true)
                     ->whereNotNull('kelas_id')
                     ->whereNotNull('level_id')
                     ->whereNull('bukti_pembayaran')
@@ -297,25 +325,49 @@ class AdminDashboardController extends Controller
 
             case 'Menunggu Verifikasi Pembayaran':
             case 'Menunggu Pemeriksaan Admin':
-                $query->whereIn('status_pembayaran', ['Menunggu Verifikasi', 'Menunggu Pemeriksaan Admin'])
-                    ->whereNotNull('bukti_pembayaran');
+                $pendingPayStatuses = [
+                    'Menunggu Pemeriksaan Admin',
+                    'Menunggu Verifikasi',
+                    'Menunggu Konfirmasi Owner',
+                ];
+                $hasTxTable = Schema::hasTable('pembayaran_transaksis');
+                $query->whereNotIn('status', $cancelledStatuses)
+                    ->where(function ($q) use ($pendingPayStatuses, $hasTxTable) {
+                        $q->where(function ($sub) use ($pendingPayStatuses) {
+                            $sub->whereIn('status_pembayaran', $pendingPayStatuses)
+                                ->whereNotNull('bukti_pembayaran');
+                        });
+                        if ($hasTxTable) {
+                            $q->orWhereHas('pembayaranTransaksis', function ($txq) use ($pendingPayStatuses) {
+                                $txq->whereIn('status', $pendingPayStatuses);
+                            });
+                        }
+                    });
                 break;
 
             case 'Menunggu Konfirmasi Owner':
-                $query->where('status_pembayaran', 'Menunggu Konfirmasi Owner');
+                $query->whereNotIn('status', $cancelledStatuses)
+                    ->where('status_pembayaran', 'Menunggu Konfirmasi Owner');
                 break;
 
             case 'Perlu Perbaikan Pembayaran':
-                $query->where('status_pembayaran', 'Perlu Perbaikan');
+                $query->whereNotIn('status', $cancelledStatuses)
+                    ->where('status_pembayaran', 'Perlu Perbaikan');
                 break;
 
             case 'Menunggu dalam Waiting List':
-                $query->where('penempatan_oleh_owner', true)
+                $placedWlIds = \Illuminate\Support\Facades\DB::table('penempatan_kelas')->pluck('waiting_list_id');
+                $query->whereNotIn('status', $cancelledStatuses)
+                    ->where('penempatan_oleh_owner', true)
                     ->whereNotNull('kelas_id')
                     ->whereNotNull('level_id')
                     ->where('status_pembayaran', 'Terverifikasi')
-                    ->whereHas('waitingList', function ($q) {
-                        $q->where('status', 'Menunggu');
+                    ->whereHas('waitingList', function ($q) use ($placedWlIds) {
+                        $q->where('status', 'Menunggu')
+                            ->whereNotIn('id', $placedWlIds);
+                        if (Schema::hasColumn('waiting_lists', 'waiting_list_type')) {
+                            $q->where('waiting_list_type', WaitingList::TYPE_PENEMPATAN);
+                        }
                     });
                 break;
 
@@ -340,15 +392,27 @@ class AdminDashboardController extends Controller
         $calonSiswaCount = Pendaftaran::count();
         $calonSiswaHariIniCount = Pendaftaran::whereDate('created_at', now()->toDateString())->count();
 
-        // 2. Menunggu Pemeriksaan / Verifikasi Admin (termasuk transaksi lama berstatus Menunggu Konfirmasi Owner)
-        $menungguVerifikasiQuery = Pendaftaran::query();
+        // 2. Menunggu Pemeriksaan / Verifikasi Admin (sinkron dengan Verifikasi Pembayaran & Sidebar Admin, termasuk DP & Pelunasan)
+        $cancelledStatuses = ['Dibatalkan', 'Dibatalkan oleh Siswa', 'Dibatalkan Siswa'];
+        $menungguVerifikasiQuery = Pendaftaran::whereNotIn('status', $cancelledStatuses);
         if ($hasEligibilityCols) {
-            $menungguVerifikasiQuery->whereIn('status_pembayaran', [
+            $pendingPayStatuses = [
                 'Menunggu Pemeriksaan Admin',
                 'Menunggu Verifikasi',
                 'Menunggu Konfirmasi Owner',
-            ])
-                ->whereNotNull('bukti_pembayaran');
+            ];
+            $hasTxTable = Schema::hasTable('pembayaran_transaksis');
+            $menungguVerifikasiQuery->where(function ($q) use ($pendingPayStatuses, $hasTxTable) {
+                $q->where(function ($sub) use ($pendingPayStatuses) {
+                    $sub->whereIn('status_pembayaran', $pendingPayStatuses)
+                        ->whereNotNull('bukti_pembayaran');
+                });
+                if ($hasTxTable) {
+                    $q->orWhereHas('pembayaranTransaksis', function ($txq) use ($pendingPayStatuses) {
+                        $txq->whereIn('status', $pendingPayStatuses);
+                    });
+                }
+            });
         } else {
             $menungguVerifikasiQuery->whereIn('status', [
                 'Menunggu Verifikasi Pembayaran',
@@ -465,7 +529,7 @@ class AdminDashboardController extends Controller
         ));
     }
 
-    public function calonSiswa(Request $request)
+    public function calonSiswa(Request $request, WaitingListService $service)
     {
         $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')
             && Schema::hasColumn('pendaftarans', 'status_pembayaran');
@@ -508,7 +572,7 @@ class AdminDashboardController extends Controller
         $perluPerbaikanCount = $perluPerbaikanQuery->count();
 
         $waitingListCount = $this->officialWaitingListQuery($hasEligibilityCols)->count();
-        $kelompokKelasCount = Kelas::where('status', '!=', 'Ditutup')->count();
+        $kelompokKelasCount = $this->buildAllEightCategoryClasses($service)->where('status_kelompok', 'Aktif')->count();
 
         return view('admin.calon-siswa', compact(
             'pendaftarans',
@@ -800,10 +864,18 @@ class AdminDashboardController extends Controller
             ->groupBy('kelas_id')
             ->pluck('total', 'kelas_id');
 
-        $kelasOptions = $this->buildAllEightCategoryClasses($service)->map(function ($opt) use ($wlCountsByKelas) {
-            $opt['wl_count'] = $opt['id'] ? (int) ($wlCountsByKelas[$opt['id']] ?? 0) : 0;
-            return $opt;
-        });
+        $kelasOptions = $this->buildAllEightCategoryClasses($service)
+            ->filter(function ($opt) {
+                return !empty($opt['id'])
+                    && empty($opt['is_kelas_historis'])
+                    && !empty($opt['jenjang_pendidikan'])
+                    && !empty($opt['is_eligible']);
+            })
+            ->map(function ($opt) use ($wlCountsByKelas) {
+                $opt['wl_count'] = (int) ($wlCountsByKelas[$opt['id']] ?? 0);
+                return $opt;
+            })
+            ->values();
 
         $isDummyMode = $request->query('mode') === 'uji';
         $requestedKey = (string) $request->query('kelompok', '');
@@ -814,9 +886,9 @@ class AdminDashboardController extends Controller
         } elseif ($requestedKelasId) {
             $selectedOption = $kelasOptions->firstWhere('id', (int) $requestedKelasId);
         } else {
-            // Prioritaskan kelompok kelas aktif yang memiliki kandidat resmi waiting list agar tidak tampil 0 kandidat
-            $selectedOption = $kelasOptions->first(fn ($opt) => $opt['is_eligible'] && $opt['wl_count'] > 0)
-                ?: ($kelasOptions->firstWhere('is_eligible', true) ?: $kelasOptions->first());
+            // Prioritaskan kelompok kelas aktif yang memiliki kandidat resmi waiting list
+            $selectedOption = $kelasOptions->first(fn ($opt) => $opt['wl_count'] > 0)
+                ?: $kelasOptions->first();
         }
 
         $selectedKelas = ($selectedOption && $selectedOption['id'])
@@ -996,7 +1068,14 @@ class AdminDashboardController extends Controller
         $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')
             && Schema::hasColumn('pendaftarans', 'status_pembayaran');
 
-        $kelasOptions = $this->buildAllEightCategoryClasses($service);
+        $kelasOptions = $this->buildAllEightCategoryClasses($service)
+            ->filter(function ($opt) {
+                return !empty($opt['id'])
+                    && empty($opt['is_kelas_historis'])
+                    && !empty($opt['jenjang_pendidikan'])
+                    && !empty($opt['is_eligible']);
+            })
+            ->values();
 
         $requestedKey = (string) $request->query('kelompok', '');
         $requestedKelasId = $request->query('kelas_id');
@@ -1006,7 +1085,7 @@ class AdminDashboardController extends Controller
         } elseif ($requestedKelasId) {
             $selectedOption = $kelasOptions->firstWhere('id', (int) $requestedKelasId);
         } else {
-            $selectedOption = $kelasOptions->firstWhere('is_eligible', true) ?: $kelasOptions->first();
+            $selectedOption = $kelasOptions->first();
         }
 
         $selectedKelas = ($selectedOption && $selectedOption['id'])

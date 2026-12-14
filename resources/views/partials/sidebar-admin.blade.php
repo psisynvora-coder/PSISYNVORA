@@ -12,9 +12,6 @@
     </a>
     <a href="{{ route('admin.calon-siswa') }}" class="iec-sidebar-link {{ request()->routeIs('admin.calon-siswa') ? 'active' : '' }}" @if(request()->routeIs('admin.calon-siswa')) aria-current="page" @endif>
         <span class="iec-sidebar-link-main"><i class="bi bi-people"></i><span>Data Calon Siswa</span></span>
-        @if(!empty($sidebarBadges['admin_menunggu_owner']))
-            <span class="iec-sidebar-badge">{{ $sidebarBadges['admin_menunggu_owner'] }}</span>
-        @endif
     </a>
     <a href="{{ route('admin.verifikasi-pembayaran') }}" class="iec-sidebar-link {{ request()->routeIs('admin.verifikasi-pembayaran') ? 'active' : '' }}" @if(request()->routeIs('admin.verifikasi-pembayaran')) aria-current="page" @endif>
         <span class="iec-sidebar-link-main"><i class="bi bi-credit-card"></i><span>Verifikasi Pembayaran</span></span>

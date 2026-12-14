@@ -138,6 +138,7 @@ Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->grou
     Route::post('/tes-penempatan/{pendaftaran}/kirim-penawaran', [OwnerDashboardController::class, 'kirimPenawaranDariTes'])->name('tes-penempatan.kirim-penawaran');
     Route::post('/penempatan/{pendaftaran}', [OwnerDashboardController::class, 'tetapkanPenempatan'])->name('penempatan.tetapkan');
     Route::post('/penawaran/{pendaftaran}', [OwnerDashboardController::class, 'kirimPenawaranPertama'])->name('penawaran.kirim');
+    Route::post('/penawaran/{pendaftaran}/preview-wa', [OwnerDashboardController::class, 'previewPenawaranWa'])->name('penawaran.preview-wa');
     Route::post('/penawaran/{offer}/batalkan', [OwnerDashboardController::class, 'batalkanPenawaran'])->name('penawaran.batalkan');
     Route::get('/chat/{siswa}', [OwnerDashboardController::class, 'getChatSiswa'])->name('chat.show');
     Route::post('/chat/{siswa}', [OwnerDashboardController::class, 'kirimChatSiswa'])->name('chat.send');

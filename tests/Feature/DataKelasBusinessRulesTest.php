@@ -420,11 +420,15 @@ class DataKelasBusinessRulesTest extends TestCase
         $resp = $this->actingAs($admin)->get(route('admin.data-kelas'));
         $resp->assertOk();
         $resp->assertSee('Belum Tersedia');
-        $resp->assertSee('Data Historis');
+        $resp->assertDontSee('Data Kelas Lama');
+        $resp->assertDontSee('Data Historis');
+        $resp->assertDontSee('Jenjang NULL');
+        $resp->assertDontSee('Belum ditetapkan jenjang');
 
         $rows = $resp->viewData('filteredRows')->keyBy('level_id');
         $this->assertFalse((bool) $rows[$lvlUnscheduled->id]['is_kelas_historis']);
         $this->assertSame('Belum Tersedia', $rows[$lvlUnscheduled->id]['status_penerimaan']);
-        $this->assertTrue((bool) $rows[$lvlLegacy->id]['is_kelas_historis']);
+        $this->assertSame(0, (int) $rows[$lvlLegacy->id]['jumlah_siswa']);
+        $this->assertSame('Belum Tersedia', $rows[$lvlLegacy->id]['status_penerimaan']);
     }
 }

@@ -850,7 +850,6 @@
                                     required
                                 >
                             </div>
-                            <div class="reg-helper">Sesuai nama resmi calon siswa.</div>
                             <div class="reg-error-msg {{ $errors->has('nama_lengkap') ? '' : 'd-none' }}" data-error-for="nama_lengkap">
                                 <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
                                 <span>{{ $errors->first('nama_lengkap') }}</span>
@@ -872,7 +871,6 @@
                                     required
                                 >
                             </div>
-                            <div class="reg-helper">Nomor aktif diawali 08 (10–15 digit angka). Dapat diperbarui kapan saja di Pengaturan Akun.</div>
                             <div class="reg-error-msg {{ $errors->has('no_whatsapp') ? '' : 'd-none' }}" data-error-for="no_whatsapp">
                                 <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
                                 <span>{{ $errors->first('no_whatsapp') }}</span>
@@ -894,7 +892,6 @@
                                     required
                                 >
                             </div>
-                            <div class="reg-helper">Dipakai untuk akun siswa dan pemulihan kata sandi.</div>
                             <div class="reg-error-msg {{ $errors->has('email') ? '' : 'd-none' }}" data-error-for="email">
                                 <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
                                 <span>{{ $errors->first('email') }}</span>
@@ -912,7 +909,6 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="reg-helper">Membantu penentuan kategori kelas awal yang sesuai.</div>
                             <div class="reg-error-msg {{ $errors->has('jenjang_pendidikan') ? '' : 'd-none' }}" data-error-for="jenjang_pendidikan">
                                 <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
                                 <span>{{ $errors->first('jenjang_pendidikan') }}</span>
@@ -938,7 +934,7 @@
 
                         <div class="reg-field {{ $errors->has('riwayat_kursus') ? 'is-error' : '' }}" data-field="riwayat_kursus">
                             <div class="d-flex flex-column gap-3">
-                                <label class="reg-radio-card" for="belum_pernah">
+                                <label class="reg-radio-card align-items-center" for="belum_pernah">
                                     <input
                                         type="radio"
                                         name="riwayat_kursus"
@@ -947,15 +943,10 @@
                                         {{ old('riwayat_kursus') === 'Belum pernah' ? 'checked' : '' }}
                                         required
                                     >
-                                    <div>
-                                        <div class="fw-bold" style="font-size: 0.96rem; color: var(--reg-text);">Belum Pernah</div>
-                                        <div style="font-size: 0.83rem; color: var(--reg-muted); line-height: 1.5;">
-                                            Kelas awal ditentukan otomatis sesuai jenjang pendidikan (tanpa tes penempatan).
-                                        </div>
-                                    </div>
+                                    <div class="fw-bold" style="font-size: 0.96rem; color: var(--reg-text);">Belum Pernah</div>
                                 </label>
 
-                                <label class="reg-radio-card" for="pernah">
+                                <label class="reg-radio-card align-items-center" for="pernah">
                                     <input
                                         type="radio"
                                         name="riwayat_kursus"
@@ -964,12 +955,7 @@
                                         {{ old('riwayat_kursus') === 'Pernah' ? 'checked' : '' }}
                                         required
                                     >
-                                    <div>
-                                        <div class="fw-bold" style="font-size: 0.96rem; color: var(--reg-text);">Pernah</div>
-                                        <div style="font-size: 0.83rem; color: var(--reg-muted); line-height: 1.5;">
-                                            Wajib mengikuti tes penempatan offline; kategori kelas &amp; level ditetapkan oleh Owner IEC.
-                                        </div>
-                                    </div>
+                                    <div class="fw-bold" style="font-size: 0.96rem; color: var(--reg-text);">Pernah</div>
                                 </label>
                             </div>
 
@@ -977,22 +963,6 @@
                                 <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
                                 <span>{{ $errors->first('riwayat_kursus') }}</span>
                             </div>
-                        </div>
-
-                        <div id="autoLevelPreviewStep2" class="reg-info-soft d-none mb-3">
-                            <div class="fw-bold mb-1" style="color: var(--reg-green-dark);">
-                                <i class="bi bi-check-circle-fill me-1" aria-hidden="true"></i>
-                                Kelas Awal Otomatis: <span id="autoLevelTextStep2">Elementary Level 1</span>
-                            </div>
-                            <div>Anda akan ditempatkan pada Level 1 sesuai jenjang pendidikan (tanpa tes penempatan).</div>
-                        </div>
-
-                        <div id="priorCoursePreviewStep2" class="reg-info-amber d-none mb-3">
-                            <div class="fw-bold mb-1">
-                                <i class="bi bi-clipboard2-check-fill me-1" aria-hidden="true"></i>
-                                Wajib Tes Penempatan Offline
-                            </div>
-                            <div>Setelah mendaftar, Anda akan mengikuti tes penempatan offline dan Owner IEC menetapkan kategori kelas serta level sesuai hasil tes.</div>
                         </div>
 
                         <div id="tempatKursusWrapper" class="reg-field d-none {{ $errors->has('tempat_kursus_sebelumnya') ? 'is-error' : '' }}" data-field="tempat_kursus_sebelumnya">
@@ -1029,58 +999,82 @@
                     <!-- TAHAP 3: PEMILIHAN JADWAL -->
                     <div class="reg-step-pane d-none" data-step-pane="3">
                         <h2 class="reg-step-title">Pilih Jadwal Belajar</h2>
-                        <p class="reg-step-sub">Pilih satu kelompok hari dan satu sesi waktu belajar (WITA).</p>
+                        <p class="reg-step-sub">Pilih satu kombinasi kelompok hari dan sesi waktu belajar (WITA).</p>
 
-                        <div id="autoLevelPreviewStep3" class="reg-info-soft d-none mb-3">
-                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                <div class="fw-bold" style="color: var(--reg-green-dark);">
-                                    Kelas Awal: <span id="autoLevelTextStep3">Elementary Level 1</span>
-                                </div>
-                                <span class="badge bg-success-subtle text-success fw-semibold">Otomatis (Level 1)</span>
-                            </div>
-                            <div id="scheduleSlotStatusHint" class="mt-1">
-                                Pilih hari dan jam belajar di bawah ini untuk melihat ketersediaan kelas (maks. 13 siswa).
-                            </div>
-                        </div>
+                        @php
+                            $oldHari = old('pilihan_hari', '');
+                            $oldWaktu = old('pilihan_waktu', '');
+                            $dayGroups = [
+                                [
+                                    'label' => 'Kelompok Hari A',
+                                    'title' => 'Senin, Rabu, Jumat',
+                                    'value' => 'Senin / Rabu / Jumat',
+                                    'key' => 'senin/rabu/jumat',
+                                    'sessions' => [
+                                        ['id' => 'slot_a_1', 'name' => 'Sesi 1 – Sore A', 'time' => '15.00–16.30', 'display' => '15.00–16.30 WITA'],
+                                        ['id' => 'slot_a_2', 'name' => 'Sesi 2 – Sore B', 'time' => '16.30–18.00', 'display' => '16.30–18.00 WITA'],
+                                        ['id' => 'slot_a_3', 'name' => 'Sesi 3 – Malam', 'time' => '19.00–20.30', 'display' => '19.00–20.30 WITA'],
+                                    ],
+                                ],
+                                [
+                                    'label' => 'Kelompok Hari B',
+                                    'title' => 'Selasa, Kamis, Sabtu',
+                                    'value' => 'Selasa / Kamis / Sabtu',
+                                    'key' => 'selasa/kamis/sabtu',
+                                    'sessions' => [
+                                        ['id' => 'slot_b_1', 'name' => 'Sesi 1 – Sore A', 'time' => '15.00–16.30', 'display' => '15.00–16.30 WITA'],
+                                        ['id' => 'slot_b_2', 'name' => 'Sesi 2 – Sore B', 'time' => '16.30–18.00', 'display' => '16.30–18.00 WITA'],
+                                        ['id' => 'slot_b_3', 'name' => 'Sesi 3 – Malam', 'time' => '19.00–20.30', 'display' => '19.00–20.30 WITA'],
+                                    ],
+                                ],
+                            ];
+                        @endphp
 
-                        <div id="noOpenedScheduleNotice" class="alert alert-warning border-0 d-none mb-3" style="border-radius: 12px; font-size: 0.86rem;">
-                            <i class="bi bi-calendar-x me-1" aria-hidden="true"></i>
-                            <strong>Belum ada jadwal kelompok kelas yang dibuka oleh Owner IEC</strong> untuk jenjang pendidikan dan jalur pendaftaran yang Anda pilih. Silakan hubungi Admin IEC atau coba kembali setelah Owner membuka kelompok kelas.
-                        </div>
-
-                        <div id="hariFieldWrap" class="reg-field {{ $errors->has('pilihan_hari') ? 'is-error' : '' }}" data-field="pilihan_hari">
-                            <label class="reg-label">Kelompok Hari <span class="text-danger">*</span></label>
-                            <div class="reg-choice-grid cols-2">
-                                <label class="reg-choice-card js-hari-card" data-hari-key="senin/rabu/jumat" for="hari_sen_rab_jum">
-                                    <input type="radio" name="pilihan_hari" id="hari_sen_rab_jum" value="Senin / Rabu / Jumat" {{ old('pilihan_hari') === 'Senin / Rabu / Jumat' ? 'checked' : '' }} required>
-                                    <span>Senin, Rabu, Jumat</span>
-                                </label>
-                                <label class="reg-choice-card js-hari-card" data-hari-key="selasa/kamis/sabtu" for="hari_sel_kam_sab">
-                                    <input type="radio" name="pilihan_hari" id="hari_sel_kam_sab" value="Selasa / Kamis / Sabtu" {{ old('pilihan_hari') === 'Selasa / Kamis / Sabtu' ? 'checked' : '' }} required>
-                                    <span>Selasa, Kamis, Sabtu</span>
-                                </label>
+                        <div id="hariFieldWrap" class="reg-field {{ ($errors->has('pilihan_hari') || $errors->has('pilihan_waktu')) ? 'is-error' : '' }}" data-field="pilihan_hari">
+                            <label class="reg-label">Pilih Satu Kombinasi Kelompok Hari &amp; Sesi Waktu (WITA) <span class="text-danger">*</span></label>
+                            <div class="row g-3">
+                                @foreach($dayGroups as $dg)
+                                    <div class="col-md-6">
+                                        <div class="p-3 rounded-4 border bg-white h-100" style="border-color: var(--reg-border) !important;">
+                                            <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                                                <div>
+                                                    <div class="text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 0.06em; color: var(--reg-green);">{{ $dg['label'] }}</div>
+                                                    <div class="fw-bold text-dark" style="font-size: 0.96rem;">{{ $dg['title'] }}</div>
+                                                </div>
+                                                <i class="bi bi-calendar-week text-success fs-5" aria-hidden="true"></i>
+                                            </div>
+                                            <div class="d-flex flex-column gap-2">
+                                                @foreach($dg['sessions'] as $ses)
+                                                    @php
+                                                        $isChecked = ($oldHari === $dg['value'] && $oldWaktu === $ses['time']);
+                                                    @endphp
+                                                    <label class="reg-choice-card js-schedule-slot-card w-100 justify-content-between" for="{{ $ses['id'] }}" style="padding: 0.65rem 0.85rem;">
+                                                        <span class="d-flex align-items-center gap-2">
+                                                            <input
+                                                                type="radio"
+                                                                name="pilihan_kombinasi_jadwal"
+                                                                id="{{ $ses['id'] }}"
+                                                                value="{{ $dg['value'] }}|{{ $ses['time'] }}"
+                                                                data-hari="{{ $dg['value'] }}"
+                                                                data-waktu="{{ $ses['time'] }}"
+                                                                {{ $isChecked ? 'checked' : '' }}
+                                                                required
+                                                            >
+                                                            <span class="fw-semibold text-dark" style="font-size: 0.85rem;">{{ $ses['name'] }}</span>
+                                                        </span>
+                                                        <span class="badge bg-success-subtle text-success fw-semibold" style="font-size: 0.75rem;">{{ $ses['display'] }}</span>
+                                                    </label>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
                             </div>
+                            <input type="hidden" name="pilihan_hari" id="pilihan_hari_hidden" value="{{ $oldHari }}">
+                            <input type="hidden" name="pilihan_waktu" id="pilihan_waktu_hidden" value="{{ $oldWaktu }}">
                             <div class="reg-error-msg {{ $errors->has('pilihan_hari') ? '' : 'd-none' }}" data-error-for="pilihan_hari">
                                 <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
                                 <span>{{ $errors->first('pilihan_hari') }}</span>
-                            </div>
-                        </div>
-
-                        <div id="waktuFieldWrap" class="reg-field {{ $errors->has('pilihan_waktu') ? 'is-error' : '' }}" data-field="pilihan_waktu">
-                            <label class="reg-label">Pilihan Waktu (WITA) <span class="text-danger">*</span></label>
-                            <div class="reg-choice-grid cols-3">
-                                <label class="reg-choice-card js-waktu-card" data-waktu-key="15:00" for="waktu_1">
-                                    <input type="radio" name="pilihan_waktu" id="waktu_1" value="15.00–16.30" {{ old('pilihan_waktu') === '15.00–16.30' ? 'checked' : '' }} required>
-                                    <span>15.00 – 16.30</span>
-                                </label>
-                                <label class="reg-choice-card js-waktu-card" data-waktu-key="16:30" for="waktu_2">
-                                    <input type="radio" name="pilihan_waktu" id="waktu_2" value="16.30–18.00" {{ old('pilihan_waktu') === '16.30–18.00' ? 'checked' : '' }} required>
-                                    <span>16.30 – 18.00</span>
-                                </label>
-                                <label class="reg-choice-card js-waktu-card" data-waktu-key="19:00" for="waktu_3">
-                                    <input type="radio" name="pilihan_waktu" id="waktu_3" value="19.00–20.30" {{ old('pilihan_waktu') === '19.00–20.30' ? 'checked' : '' }} required>
-                                    <span>19.00 – 20.30</span>
-                                </label>
                             </div>
                             <div class="reg-error-msg {{ $errors->has('pilihan_waktu') ? '' : 'd-none' }}" data-error-for="pilihan_waktu">
                                 <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
@@ -1089,11 +1083,6 @@
                         </div>
 
                         <input type="hidden" name="jadwal" id="jadwal_combined" value="{{ old('jadwal') }}">
-
-                        <div class="reg-info-soft mb-3">
-                            <i class="bi bi-info-circle-fill text-success me-1" aria-hidden="true"></i>
-                            Pilihan jadwal ini merupakan preferensi awal Anda; penempatan kelas dan ketersediaan kuota (maks. 13 siswa) diproses sesuai aturan IEC.
-                        </div>
 
                         <div class="mb-4">
                             <label class="d-flex align-items-start gap-2 p-3 rounded-3 border bg-white" for="whatsapp_consent" style="cursor: pointer; border-color: var(--reg-border) !important;">
@@ -1226,93 +1215,28 @@
             if (priorPreview2) priorPreview2.classList.toggle('d-none', !isPernah);
 
             if (isBelum && slotHint) {
-                const h = document.querySelector('input[name="pilihan_hari"]:checked');
-                const w = document.querySelector('input[name="pilihan_waktu"]:checked');
-                if (h && w) {
-                    const key = h.value.replace(/\s+/g, '').toLowerCase() + '|' + w.value.replace('.', ':').slice(0, 5);
-                    const rawJenjang = (jenjangSelect ? jenjangSelect.value : '').trim().toLowerCase();
-                    const jenjangGroup = (rawJenjang === 'sma' || rawJenjang === 'smk' || rawJenjang === 'sma/smk')
-                        ? 'SMA/SMK'
-                        : (rawJenjang === 'sd' ? 'SD' : (rawJenjang === 'smp' ? 'SMP' : (rawJenjang === 'umum' ? 'Umum' : '')));
-                    const slotMap = ((scheduleAvailability[info.jenis] || {})[jenjangGroup]) || {};
-                    const slot = slotMap[key];
-                    if (slot && slot.accepting) {
-                        slotHint.innerHTML = 'Status jadwal untuk <strong>' + info.label + '</strong>: <span class="badge bg-success-subtle text-success">Tersedia</span> — memenuhi ketentuan untuk dilanjutkan ke konfirmasi Owner.';
-                        clearFieldError('pilihan_waktu', false);
-                    } else if (slot && slot.status && slot.status !== 'Belum Dibuka') {
-                        slotHint.innerHTML = 'Status jadwal untuk <strong>' + info.label + '</strong>: <span class="badge bg-warning-subtle text-warning-emphasis">' + slot.status + '</span> — setelah mendaftar, Anda dapat memilih Opsi A, B, atau C di portal siswa.';
-                        clearFieldError('pilihan_waktu', false);
-                    } else {
-                        slotHint.innerHTML = 'Status jadwal untuk <strong>' + info.label + '</strong>: <span class="badge bg-danger-subtle text-danger">Belum Dibuka</span> — jadwal ini belum dibuka dan tidak dapat dipilih pada formulir pendaftaran.';
-                    }
-                } else {
-                    slotHint.textContent = 'Pilih hari dan jam belajar di bawah ini untuk melihat ketersediaan kelas (maks. 13 siswa).';
-                }
+                slotHint.textContent = 'Pilih hari dan jam belajar yang Anda inginkan sebagai preferensi jadwal awal. Ketersediaan kelompok kelas akan ditinjau oleh Owner IEC.';
+                clearFieldError('pilihan_waktu', false);
             }
             syncOpenedSchedulesUI();
         }
 
-        function resolveJenjangGroupKey() {
-            const rawJenjang = (jenjangSelect ? jenjangSelect.value : '').trim().toLowerCase();
-            if (rawJenjang === 'sma' || rawJenjang === 'smk' || rawJenjang === 'sma/smk') return 'SMA/SMK';
-            if (rawJenjang === 'sd') return 'SD';
-            if (rawJenjang === 'smp') return 'SMP';
-            if (rawJenjang === 'umum') return 'Umum';
-            return '';
-        }
-
-        function getActiveOpenedSlots() {
-            const track = (radioPernah && radioPernah.checked) ? 'pernah' : 'belum_pernah';
-            const grp = resolveJenjangGroupKey();
-            if (!grp) return [];
-            const trackMap = openedSlotOptions[track] || {};
-            return Array.isArray(trackMap[grp]) ? trackMap[grp] : [];
-        }
-
         function syncOpenedSchedulesUI() {
-            const slots = getActiveOpenedSlots();
-            const hasSlots = slots.length > 0;
-            const allowedDays = new Set(slots.map(s => s.hari_key));
-
-            if (noOpenedNotice) noOpenedNotice.classList.toggle('d-none', hasSlots);
-            if (hariFieldWrap) hariFieldWrap.classList.toggle('d-none', !hasSlots);
-            if (waktuFieldWrap) waktuFieldWrap.classList.toggle('d-none', !hasSlots);
-            if (submitBtn) submitBtn.disabled = !hasSlots;
+            if (noOpenedNotice) noOpenedNotice.classList.add('d-none');
+            if (hariFieldWrap) hariFieldWrap.classList.remove('d-none');
+            if (waktuFieldWrap) waktuFieldWrap.classList.remove('d-none');
+            if (submitBtn) submitBtn.disabled = false;
 
             hariCards.forEach(function (card) {
-                const key = card.getAttribute('data-hari-key') || '';
+                card.classList.remove('d-none');
                 const input = card.querySelector('input[name="pilihan_hari"]');
-                const visible = hasSlots && allowedDays.has(key);
-                card.classList.toggle('d-none', !visible);
-                if (input) {
-                    input.disabled = !visible;
-                    if (!visible && input.checked) {
-                        input.checked = false;
-                    }
-                }
+                if (input) input.disabled = false;
             });
 
-            const selectedDayInput = document.querySelector('input[name="pilihan_hari"]:checked');
-            const selectedDayKey = selectedDayInput
-                ? selectedDayInput.value.replace(/\s+/g, '').toLowerCase()
-                : '';
-            const matchingTimes = new Set(
-                slots
-                    .filter(s => !selectedDayKey || s.hari_key === selectedDayKey)
-                    .map(s => s.waktu_key)
-            );
-
             waktuCards.forEach(function (card) {
-                const key = card.getAttribute('data-waktu-key') || '';
+                card.classList.remove('d-none');
                 const input = card.querySelector('input[name="pilihan_waktu"]');
-                const visible = hasSlots && matchingTimes.has(key);
-                card.classList.toggle('d-none', !visible);
-                if (input) {
-                    input.disabled = !visible;
-                    if (!visible && input.checked) {
-                        input.checked = false;
-                    }
-                }
+                if (input) input.disabled = false;
             });
 
             syncJadwal();
@@ -1352,9 +1276,20 @@
         }
 
         function syncJadwal() {
-            const h = document.querySelector('input[name="pilihan_hari"]:checked');
-            const w = document.querySelector('input[name="pilihan_waktu"]:checked');
-            jadwalCombined.value = (h && w) ? (h.value + ' • ' + w.value) : '';
+            const combo = document.querySelector('input[name="pilihan_kombinasi_jadwal"]:checked');
+            const hariHidden = document.getElementById('pilihan_hari_hidden');
+            const waktuHidden = document.getElementById('pilihan_waktu_hidden');
+            if (combo) {
+                const hVal = combo.getAttribute('data-hari') || '';
+                const wVal = combo.getAttribute('data-waktu') || '';
+                if (hariHidden) hariHidden.value = hVal;
+                if (waktuHidden) waktuHidden.value = wVal;
+                jadwalCombined.value = (hVal && wVal) ? (hVal + ' • ' + wVal) : '';
+            } else {
+                if (hariHidden) hariHidden.value = '';
+                if (waktuHidden) waktuHidden.value = '';
+                jadwalCombined.value = '';
+            }
         }
 
         function validateStep(step) {
@@ -1418,44 +1353,15 @@
             }
 
             if (step === 3) {
-                const activeSlots = getActiveOpenedSlots();
-                if (activeSlots.length === 0) {
-                    return false;
-                }
-                const h = document.querySelector('input[name="pilihan_hari"]:checked');
-                const w = document.querySelector('input[name="pilihan_waktu"]:checked');
-                if (!h) {
-                    setFieldError('pilihan_hari', 'Silakan pilih kelompok hari belajar.');
+                syncJadwal();
+                const combo = document.querySelector('input[name="pilihan_kombinasi_jadwal"]:checked');
+                if (!combo) {
+                    setFieldError('pilihan_hari', 'Silakan pilih satu kombinasi kelompok hari dan sesi waktu belajar.');
                     valid = false;
                 } else {
                     clearFieldError('pilihan_hari', false);
-                }
-
-                if (!w) {
-                    setFieldError('pilihan_waktu', 'Silakan pilih sesi waktu belajar.');
-                    valid = false;
-                } else {
                     clearFieldError('pilihan_waktu', false);
                 }
-
-                if (valid && h && w) {
-                    const key = h.value.replace(/\s+/g, '').toLowerCase() + '|' + w.value.replace('.', ':').slice(0, 5);
-                    const isBelum = radioBelum && radioBelum.checked;
-                    if (isBelum) {
-                        const info = resolveAutoClassInfo();
-                        const slotMap = scheduleAvailability[info.jenis] || {};
-                        const slot = slotMap[key];
-                        if (!slot) {
-                            setFieldError('pilihan_waktu', 'Jadwal ini belum dibuka untuk ' + info.label + '. Silakan pilih jadwal yang sudah dibuka.');
-                            valid = false;
-                        }
-                    } else if (!openedScheduleSlots[key]) {
-                        setFieldError('pilihan_waktu', 'Jadwal ini belum dibuka di IEC. Silakan pilih jadwal yang sudah dibuka.');
-                        valid = false;
-                    }
-                }
-
-                if (valid) syncJadwal();
                 return valid;
             }
 
@@ -1492,11 +1398,8 @@
         if (radioPernah) radioPernah.addEventListener('change', function () { clearFieldError('riwayat_kursus', false); toggleTempatKursus(); updateAutoClassPreview(); });
         if (radioBelum) radioBelum.addEventListener('change', function () { clearFieldError('riwayat_kursus', false); toggleTempatKursus(); updateAutoClassPreview(); });
 
-        document.querySelectorAll('input[name="pilihan_hari"]').forEach(function (el) {
-            el.addEventListener('change', function () { clearFieldError('pilihan_hari', false); syncJadwal(); updateAutoClassPreview(); });
-        });
-        document.querySelectorAll('input[name="pilihan_waktu"]').forEach(function (el) {
-            el.addEventListener('change', function () { clearFieldError('pilihan_waktu', false); syncJadwal(); updateAutoClassPreview(); });
+        document.querySelectorAll('input[name="pilihan_kombinasi_jadwal"]').forEach(function (el) {
+            el.addEventListener('change', function () { clearFieldError('pilihan_hari', false); clearFieldError('pilihan_waktu', false); syncJadwal(); updateAutoClassPreview(); });
         });
 
         if (form) {

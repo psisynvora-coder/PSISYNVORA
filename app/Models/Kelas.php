@@ -111,6 +111,19 @@ class Kelas extends Model
         return self::normalizeJenjangGroup($this->jenjang_pendidikan) === $studentGroup;
     }
 
+    public static function buildCanonicalGroupName(?Level $level, ?string $jenjangPendidikan, ?int $fallbackId = null): string
+    {
+        $levelName = $level
+            ? trim($level->jenis_kelas . ' ' . $level->nama_level)
+            : ($fallbackId ? 'Kelompok #' . $fallbackId : 'Kelas IEC');
+
+        $jenjangGroup = self::normalizeJenjangGroup($jenjangPendidikan);
+
+        return $jenjangGroup !== null
+            ? $levelName . ' – ' . $jenjangGroup
+            : $levelName;
+    }
+
     public function displayGroupName(): string
     {
         if (!empty($this->nama_kelompok)) {
@@ -126,6 +139,18 @@ class Kelas extends Model
         return $jenjangGroup !== null
             ? $levelName . ' — ' . $jenjangGroup
             : $levelName . ' (Belum ditetapkan jenjang)';
+    }
+
+    /**
+     * Nama kelompok bersih untuk tampilan UI (tanpa sufiks teknis "Belum ditetapkan jenjang").
+     */
+    public function displayCleanGroupName(): string
+    {
+        if (!empty($this->nama_kelompok)) {
+            return (string) $this->nama_kelompok;
+        }
+
+        return self::buildCanonicalGroupName($this->level, $this->jenjang_pendidikan, $this->id);
     }
 
     public function scopeForJenjangGroup($query, ?string $studentJenjang)
