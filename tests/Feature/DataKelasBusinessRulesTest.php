@@ -145,7 +145,7 @@ class DataKelasBusinessRulesTest extends TestCase
         $this->assertFalse($service->isClassAcceptingStudents($finishedClass));
 
         $resp = $this->actingAs($admin)->get(route('admin.data-kelas'));
-        $resp->assertOk();
+        $resp->assertOk()->assertDontSee('Tambah Kelompok Jadwal');
         $resp->assertSee('Belum Dimulai');
         $resp->assertSee('Berjalan');
         $resp->assertSee('Selesai');
@@ -256,15 +256,36 @@ class DataKelasBusinessRulesTest extends TestCase
             'kuota' => 13,
         ])->assertForbidden();
 
-        // Admin mencoba membuka ulang lewat admin.data-kelas.store -> DITOLAK
-        $adminStoreResp = $this->actingAs($admin)->post(route('admin.data-kelas.store'), [
+        // Admin mencoba membuka ulang lewat admin.data-kelas.store -> DITOLAK 403 (wewenang eksklusif Owner)
+        $this->actingAs($admin)->post(route('admin.data-kelas.store'), [
             'level_id' => $level->id,
             'jadwal_id' => $jadwal->id,
             'periode_mulai' => now()->toDateString(),
             'kuota' => 13,
-        ]);
-        $adminStoreResp->assertRedirect(route('admin.data-kelas'));
-        $adminStoreResp->assertSessionHasErrors('kelas');
+        ])->assertForbidden();
+
+        // Siapkan minimal 5 calon siswa yang menunggu pembukaan kelompok baru
+        for ($i = 1; $i <= 5; $i++) {
+            $s = \App\Models\Siswa::create([
+                'nama' => 'Calon Baru ' . $i,
+                'no_whatsapp' => '08128888000' . $i,
+                'jenjang_pendidikan' => 'SMA',
+                'riwayat_kursus' => 'Belum pernah',
+                'tgl_daftar' => now()->toDateString(),
+                'status' => 'Menunggu',
+            ]);
+            \App\Models\Pendaftaran::create([
+                'siswa_id' => $s->id,
+                'jenjang_pendidikan' => 'SMA',
+                'riwayat_kursus' => 'Belum pernah',
+                'level_id' => $level->id,
+                'jadwal_id' => $jadwal->id,
+                'tgl_daftar' => now(),
+                'status' => 'Menunggu Pembukaan Kelas',
+                'status_alur' => \App\Models\Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS,
+                'status_pembayaran' => 'Belum Bayar',
+            ]);
+        }
 
         // Owner membuka kelompok kelas baru tanpa mengubah kelas lama
         $newGroupResp = $this->actingAs($owner)->post(route('owner.kelas.store'), [

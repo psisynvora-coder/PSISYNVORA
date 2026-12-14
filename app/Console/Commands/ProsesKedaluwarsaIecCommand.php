@@ -104,7 +104,11 @@ class ProsesKedaluwarsaIecCommand extends Command
             ->where('batas_waktu_dp_at', '<=', $now)
             ->get();
 
+        $affectedKelasIds = [];
         foreach ($expiredDp as $p) {
+            if ($p->kelas_id) {
+                $affectedKelasIds[] = (int) $p->kelas_id;
+            }
             $p->update([
                 'status_alur' => Pendaftaran::STATUS_ALUR_KEDALUWARSA,
                 'status' => 'Kedaluwarsa',
@@ -121,7 +125,19 @@ class ProsesKedaluwarsaIecCommand extends Command
             $dpExpired++;
         }
 
-        $this->info("Selesai: pengingat={$reminderSent}, pilihan_kedaluwarsa={$choiceExpired}, dp_kedaluwarsa={$dpExpired}.");
+        // Gantikan slot kosong akibat DP kedaluwarsa dengan kandidat berperingkat SAW tertinggi berikutnya
+        $promotedCount = 0;
+        if (!empty($affectedKelasIds)) {
+            $aturanService = app(\App\Services\AturanPembukaanService::class);
+            foreach (array_unique($affectedKelasIds) as $kelasId) {
+                $kelas = \App\Models\Kelas::with(['level', 'jadwal'])->find($kelasId);
+                if ($kelas) {
+                    $promotedCount += $aturanService->linkWaitingStudentsToNewClass($kelas);
+                }
+            }
+        }
+
+        $this->info("Selesai: pengingat={$reminderSent}, pilihan_kedaluwarsa={$choiceExpired}, dp_kedaluwarsa={$dpExpired}, pengganti_saw={$promotedCount}.");
 
         return self::SUCCESS;
     }

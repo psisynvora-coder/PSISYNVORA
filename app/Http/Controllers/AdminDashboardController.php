@@ -8,6 +8,7 @@ use App\Models\KriteriaSaw;
 use App\Models\Level;
 use App\Models\PembayaranTransaksi;
 use App\Models\Pendaftaran;
+use App\Models\QrisSetting;
 use App\Models\WaitingList;
 use App\Models\WhatsappNotification;
 use App\Services\WaitingListService;
@@ -182,17 +183,26 @@ class AdminDashboardController extends Controller
         $p->has_owner_complete = $hasOwnerComplete;
         $p->preferensi_jadwal = $p->jadwal ? $p->jadwal->deskripsi : '-';
 
-        // Separate payment status label (never conflated with Owner placement)
-        if ($hasEligibilityCols) {
+        // Separate payment status label (never conflated with Owner placement; never show bill before eligible)
+        $statusAlur = Schema::hasColumn('pendaftarans', 'status_alur') ? (string) ($p->status_alur ?? '') : '';
+        if ($statusAlur === Pendaftaran::STATUS_ALUR_DIBATALKAN_SISWA || str_contains($statusLower, 'dibatalkan')) {
+            $p->status_pembayaran_label = 'Dibatalkan';
+        } elseif ($statusAlur === Pendaftaran::STATUS_ALUR_MENUNGGU_PEMBUKAAN_KELAS) {
+            $p->status_pembayaran_label = 'Belum Diperlukan';
+        } elseif ($hasEligibilityCols) {
             $payLower = mb_strtolower(trim((string) ($p->status_pembayaran ?? '')));
             if ($payLower === 'terverifikasi') {
                 $p->status_pembayaran_label = 'Terverifikasi';
+            } elseif ($payLower === 'menunggu konfirmasi owner') {
+                $p->status_pembayaran_label = 'Menunggu Konfirmasi Owner';
             } elseif ($payLower === 'perlu perbaikan') {
-                $p->status_pembayaran_label = 'Perlu Perbaikan Pembayaran';
-            } elseif ($payLower === 'menunggu verifikasi' && !empty($p->bukti_pembayaran)) {
-                $p->status_pembayaran_label = 'Menunggu Verifikasi Pembayaran';
+                $p->status_pembayaran_label = 'Perlu Perbaikan';
+            } elseif (in_array($payLower, ['menunggu verifikasi', 'menunggu pemeriksaan admin'], true) && !empty($p->bukti_pembayaran)) {
+                $p->status_pembayaran_label = 'Menunggu Pemeriksaan Admin';
+            } elseif (!$hasOwnerComplete) {
+                $p->status_pembayaran_label = 'Belum Tersedia';
             } elseif (!empty($p->metode_pembayaran) && empty($p->bukti_pembayaran)) {
-                $p->status_pembayaran_label = 'Menunggu Bukti Pembayaran';
+                $p->status_pembayaran_label = 'Menunggu Pembayaran';
             } else {
                 $p->status_pembayaran_label = 'Menunggu Pembayaran';
             }
@@ -267,8 +277,13 @@ class AdminDashboardController extends Controller
                 break;
 
             case 'Menunggu Verifikasi Pembayaran':
-                $query->where('status_pembayaran', 'Menunggu Verifikasi')
+            case 'Menunggu Pemeriksaan Admin':
+                $query->whereIn('status_pembayaran', ['Menunggu Verifikasi', 'Menunggu Pemeriksaan Admin'])
                     ->whereNotNull('bukti_pembayaran');
+                break;
+
+            case 'Menunggu Konfirmasi Owner':
+                $query->where('status_pembayaran', 'Menunggu Konfirmasi Owner');
                 break;
 
             case 'Perlu Perbaikan Pembayaran':
@@ -302,13 +317,17 @@ class AdminDashboardController extends Controller
         $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')
             && Schema::hasColumn('pendaftarans', 'status_pembayaran');
 
-        // 1. Calon Siswa Baru (total registrations)
+        // 1. Calon Siswa Baru (total registrations & today's increment)
         $calonSiswaCount = Pendaftaran::count();
+        $calonSiswaHariIniCount = Pendaftaran::whereDate('created_at', now()->toDateString())->count();
 
-        // 2. Menunggu Verifikasi (payments genuinely awaiting Admin verification)
+        // 2. Menunggu Pemeriksaan Admin
         $menungguVerifikasiQuery = Pendaftaran::query();
         if ($hasEligibilityCols) {
-            $menungguVerifikasiQuery->where('status_pembayaran', 'Menunggu Verifikasi')
+            $menungguVerifikasiQuery->whereIn('status_pembayaran', [
+                'Menunggu Pemeriksaan Admin',
+                'Menunggu Verifikasi',
+            ])
                 ->whereNotNull('bukti_pembayaran');
         } else {
             $menungguVerifikasiQuery->whereIn('status', [
@@ -331,9 +350,49 @@ class AdminDashboardController extends Controller
             ->limit(6)
             ->get();
 
-        // 4. All 8 Class Categories & Active Groups (strictly counting Aktif groups)
+        // 4. All 8 Class Categories & Active Groups (strictly max 13 & 2-month closure enforced)
         $kelasAktifList = $this->buildAllEightCategoryClasses($service);
         $kelompokKelasAktifCount = $kelasAktifList->where('status_kelompok', 'Aktif')->count();
+        $kelasMendekatiPenuhCount = $kelasAktifList->filter(
+            fn ($k) => $k['status_kelompok'] === 'Aktif' && (int) $k['jumlah_siswa'] >= 10
+        )->count();
+        $kelasBelumJadwalCount = $kelasAktifList->where('status_kelompok', 'Belum memiliki jadwal')->count();
+
+        $activeClassesOnly = $kelasAktifList->filter(fn ($k) => $k['id'] !== null && in_array($k['status_kelompok'], ['Aktif', 'Penuh'], true));
+        $totalSiswaDiKelasAktif = (int) $activeClassesOnly->sum('jumlah_siswa');
+        $totalKapasitasKelasAktif = (int) $activeClassesOnly->sum(fn ($k) => min((int) ($k['kapasitas'] ?? 13), 13));
+        $keterisianKelasPersen = $totalKapasitasKelasAktif > 0
+            ? (int) min(100, round(($totalSiswaDiKelasAktif / $totalKapasitasKelasAktif) * 100))
+            : 0;
+
+        // 4b. Grafik Perkembangan Pendaftaran (100% dari database asli: 7 Hari Terakhir & 6 Bulan Terakhir)
+        $chart7DaysLabels = [];
+        $chart7DaysValues = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $day = now()->subDays($i);
+            $dateStr = $day->toDateString();
+            $chart7DaysLabels[] = $day->format('d M');
+            $chart7DaysValues[] = Pendaftaran::where(function ($q) use ($dateStr) {
+                $q->whereDate('tgl_daftar', $dateStr)
+                    ->orWhere(function ($sub) use ($dateStr) {
+                        $sub->whereNull('tgl_daftar')->whereDate('created_at', $dateStr);
+                    });
+            })->count();
+        }
+
+        $chartMonthlyLabels = [];
+        $chartMonthlyValues = [];
+        for ($m = 5; $m >= 0; $m--) {
+            $monthStart = now()->startOfMonth()->subMonths($m);
+            $monthEnd = (clone $monthStart)->endOfMonth();
+            $chartMonthlyLabels[] = $monthStart->format('M Y');
+            $chartMonthlyValues[] = Pendaftaran::where(function ($q) use ($monthStart, $monthEnd) {
+                $q->whereBetween('tgl_daftar', [$monthStart->toDateString(), $monthEnd->toDateString()])
+                    ->orWhere(function ($sub) use ($monthStart, $monthEnd) {
+                        $sub->whereNull('tgl_daftar')->whereBetween('created_at', [$monthStart, $monthEnd]);
+                    });
+            })->count();
+        }
 
         // 5. Pending Owner placement decisions (single source of truth shared with calonSiswa)
         $menungguProsesPenempatanCount = $this->pendingOwnerPlacementQuery($hasEligibilityCols)->count();
@@ -362,9 +421,15 @@ class AdminDashboardController extends Controller
 
         return view('admin.dashboard', compact(
             'calonSiswaCount',
+            'calonSiswaHariIniCount',
             'menungguVerifikasiCount',
             'waitingListCount',
             'kelompokKelasAktifCount',
+            'kelasMendekatiPenuhCount',
+            'kelasBelumJadwalCount',
+            'totalSiswaDiKelasAktif',
+            'totalKapasitasKelasAktif',
+            'keterisianKelasPersen',
             'menungguProsesPenempatanCount',
             'siapSawCount',
             'siapPenempatanCount',
@@ -372,7 +437,11 @@ class AdminDashboardController extends Controller
             'notifikasiKelasDibuka',
             'pendaftaranTerbaru',
             'waitingListTerbaru',
-            'kelasAktifList'
+            'kelasAktifList',
+            'chart7DaysLabels',
+            'chart7DaysValues',
+            'chartMonthlyLabels',
+            'chartMonthlyValues'
         ));
     }
 
@@ -381,7 +450,7 @@ class AdminDashboardController extends Controller
         $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')
             && Schema::hasColumn('pendaftarans', 'status_pembayaran');
 
-        $search = trim((string) $request->query('q', ''));
+        $search = trim((string) $request->query('q', $request->query('search', '')));
         $statusFilter = trim((string) $request->query('status', ''));
         $mode = trim((string) $request->query('filter', ''));
         $onlyPendingOwner = $mode === 'menunggu_owner';
@@ -401,7 +470,8 @@ class AdminDashboardController extends Controller
             $this->applyCalonSiswaStatusFilter($query, $statusFilter, $hasEligibilityCols);
         }
 
-        $pendaftarans = $query->get()->map(fn (Pendaftaran $p) => $this->enrichPendaftaranStatus($p, $hasEligibilityCols));
+        $pendaftarans = $query->paginate(15)->withQueryString();
+        $pendaftarans->through(fn (Pendaftaran $p) => $this->enrichPendaftaranStatus($p, $hasEligibilityCols));
         $totalPendaftar = Pendaftaran::count();
         $menungguOwnerCount = $this->pendingOwnerPlacementQuery($hasEligibilityCols)->count();
 
@@ -436,15 +506,25 @@ class AdminDashboardController extends Controller
         ));
     }
 
-    public function waitingList(Request $request)
+    public function waitingList(Request $request, WaitingListService $service)
     {
         $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')
             && Schema::hasColumn('pendaftarans', 'status_pembayaran');
+        $hasAlurCol = Schema::hasColumn('pendaftarans', 'status_alur');
 
         $levelFilter = $request->query('level_id');
         $jadwalFilter = $request->query('jadwal_id');
+        $search = trim((string) $request->query('q', ''));
+        $activeTab = trim((string) $request->query('tab', 'resmi'));
+        if (!in_array($activeTab, ['resmi', 'menunggu_dp', 'daftar_minat'], true)) {
+            $activeTab = 'resmi';
+        }
 
-        $query = $this->officialWaitingListQuery($hasEligibilityCols)
+        // 1. Tab 1: Waiting List Resmi (Penempatan Owner + Pembayaran Terverifikasi Owner -> siap SAW)
+        $baseOfficialQuery = $this->officialWaitingListQuery($hasEligibilityCols);
+        $statWlResmi = (clone $baseOfficialQuery)->count();
+
+        $query = (clone $baseOfficialQuery)
             ->orderByRaw('CASE WHEN ranking IS NULL THEN 1 ELSE 0 END ASC')
             ->orderBy('ranking', 'asc')
             ->orderByDesc('skor_saw')
@@ -458,14 +538,68 @@ class AdminDashboardController extends Controller
             $query->whereHas('kelas', fn ($q) => $q->where('jadwal_id', $jadwalFilter));
         }
 
+        if ($search !== '') {
+            $query->whereHas('pendaftaran.siswa', function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                    ->orWhere('no_whatsapp', 'like', "%{$search}%");
+            });
+        }
+
         $waitingLists = $query->get();
 
-        // Jalur 1 — Waiting List Pembukaan Kelas (Tanpa DP, dipisahkan ketat dari Jalur 2 SAW)
-        $openingQuery = WaitingList::with(['pendaftaran.siswa', 'level', 'jadwal'])
+        // 2. Tab 2: Menunggu Pembayaran DP (termasuk peminat kedaluwarsa DP yang bisa dikirim ulang notifikasi)
+        $baseMenungguDpQuery = Pendaftaran::with(['siswa', 'kelas.level', 'kelas.jadwal', 'level', 'jadwal'])
+            ->whereNotIn('status', ['Ditempatkan', 'Dibatalkan', 'Dibatalkan oleh Siswa', 'Dibatalkan Siswa', 'Menunggu Pembukaan Kelas'])
+            ->where(function ($q) use ($hasEligibilityCols, $hasAlurCol) {
+                if ($hasEligibilityCols) {
+                    $q->where('penempatan_oleh_owner', true)
+                        ->whereNotNull('kelas_id')
+                        ->where(function ($sub) {
+                            $sub->whereNull('status_pembayaran')
+                                ->orWhereNotIn('status_pembayaran', ['Terverifikasi']);
+                        });
+                } elseif ($hasAlurCol) {
+                    $q->whereIn('status_alur', [Pendaftaran::STATUS_ALUR_MENUNGGU_DP, Pendaftaran::STATUS_ALUR_KEDALUWARSA]);
+                }
+            });
+
+        $statMenungguDp = (clone $baseMenungguDpQuery)->count();
+
+        $menungguDpQuery = (clone $baseMenungguDpQuery)
+            ->orderByRaw($hasAlurCol ? "CASE WHEN status_alur = 'Kedaluwarsa' THEN 0 ELSE 1 END ASC" : 'id DESC')
+            ->orderByDesc('id');
+
+        if ($levelFilter) {
+            $menungguDpQuery->where(function ($q) use ($levelFilter) {
+                $q->where('level_id', $levelFilter)
+                    ->orWhereHas('kelas', fn ($kq) => $kq->where('level_id', $levelFilter));
+            });
+        }
+        if ($jadwalFilter) {
+            $menungguDpQuery->where(function ($q) use ($jadwalFilter) {
+                $q->where('jadwal_id', $jadwalFilter)
+                    ->orWhereHas('kelas', fn ($kq) => $kq->where('jadwal_id', $jadwalFilter));
+            });
+        }
+        if ($search !== '') {
+            $menungguDpQuery->whereHas('siswa', function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                    ->orWhere('no_whatsapp', 'like', "%{$search}%");
+            });
+        }
+
+        $menungguDpList = $menungguDpQuery->get();
+
+        // 3. Tab 3: Daftar Minat — Pembukaan Kelas (Opsi B, Tanpa DP, Non-SAW)
+        $baseOpeningQuery = WaitingList::with(['pendaftaran.siswa', 'level', 'jadwal'])
             ->when(Schema::hasColumn('waiting_lists', 'waiting_list_type'), function ($q) {
                 $q->where('waiting_list_type', WaitingList::TYPE_PEMBUKAAN_KELAS);
             })
-            ->whereIn('status', ['Menunggu Pembukaan Kelas', 'Menunggu Konfirmasi Keikutsertaan', 'Menunggu Pembayaran'])
+            ->whereIn('status', ['Menunggu Pembukaan Kelas', 'Menunggu Konfirmasi Keikutsertaan', 'Menunggu Pembayaran']);
+
+        $statDaftarMinat = (clone $baseOpeningQuery)->count();
+
+        $openingQuery = (clone $baseOpeningQuery)
             ->orderBy('tgl_masuk', 'asc')
             ->orderBy('id', 'asc');
 
@@ -475,15 +609,16 @@ class AdminDashboardController extends Controller
         if ($jadwalFilter && Schema::hasColumn('waiting_lists', 'jadwal_id')) {
             $openingQuery->where('jadwal_id', $jadwalFilter);
         }
+        if ($search !== '') {
+            $openingQuery->whereHas('pendaftaran.siswa', function ($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                    ->orWhere('no_whatsapp', 'like', "%{$search}%");
+            });
+        }
 
         $openingWaitingLists = $openingQuery->get();
 
-        $levels = Level::orderByRaw("CASE jenis_kelas WHEN 'Children' THEN 1 WHEN 'Elementary' THEN 2 WHEN 'Intermediate' THEN 3 WHEN 'Conversation' THEN 4 ELSE 5 END ASC")
-            ->orderBy('nama_level')
-            ->get();
-        $jadwals = Jadwal::orderBy('id')->get();
-
-        $peminatKedaluwarsa = Schema::hasColumn('pendaftarans', 'status_alur')
+        $peminatKedaluwarsa = $hasAlurCol
             ? Pendaftaran::with(['siswa', 'kelas.level', 'kelas.jadwal', 'level', 'jadwal'])
                 ->where('status_alur', Pendaftaran::STATUS_ALUR_KEDALUWARSA)
                 ->where('sumber_dp_pembukaan_kelas', true)
@@ -491,14 +626,73 @@ class AdminDashboardController extends Controller
                 ->get()
             : collect();
 
+        // 4. Informasi ringkas kelas-kelas terbuka agar Admin tahu kelas apa yang terbuka & jumlah siswanya
+        $openClasses = Kelas::with(['level', 'jadwal'])
+            ->whereNotNull('jadwal_id')
+            ->get()
+            ->filter(fn (Kelas $k) => $service->isClassAcceptingStudents($k))
+            ->map(function (Kelas $k) use ($service) {
+                $maxKuota = min((int) ($k->kuota ?? 13), 13);
+                $aktif = (int) ($k->jumlah_siswa ?? 0);
+                $sisa = max(0, $maxKuota - $aktif);
+                $namaKelas = $k->level ? trim($k->level->jenis_kelas . ' ' . $k->level->nama_level) : 'Kelas #' . $k->id;
+                $jadwalText = $k->jadwal ? $k->jadwal->deskripsi : '-';
+                $usiaMinggu = $k->periode_mulai
+                    ? max(0, (int) \Carbon\Carbon::parse($k->periode_mulai)->diffInWeeks(now()))
+                    : null;
+
+                return [
+                    'id' => $k->id,
+                    'level_id' => $k->level_id,
+                    'jadwal_id' => $k->jadwal_id,
+                    'nama' => $namaKelas,
+                    'jadwal' => $jadwalText,
+                    'aktif' => $aktif,
+                    'kuota' => $maxKuota,
+                    'sisa' => $sisa,
+                    'status_penerimaan' => $service->resolveAdmissionStatus($k),
+                    'usia_text' => $usiaMinggu !== null ? ($usiaMinggu . ' minggu') : 'Baru dibuka',
+                ];
+            })
+            ->values();
+
+        $statKelasTerbuka = $openClasses->count();
+
+        $selectedKelasInfo = null;
+        if ($levelFilter || $jadwalFilter) {
+            $selectedKelasInfo = $openClasses->first(function (array $row) use ($levelFilter, $jadwalFilter) {
+                if ($levelFilter && (string) $row['level_id'] !== (string) $levelFilter) {
+                    return false;
+                }
+                if ($jadwalFilter && (string) $row['jadwal_id'] !== (string) $jadwalFilter) {
+                    return false;
+                }
+                return true;
+            });
+        }
+
+        $levels = Level::orderByRaw("CASE jenis_kelas WHEN 'Children' THEN 1 WHEN 'Elementary' THEN 2 WHEN 'Intermediate' THEN 3 WHEN 'Conversation' THEN 4 ELSE 5 END ASC")
+            ->orderBy('nama_level')
+            ->get();
+        $jadwals = Jadwal::orderBy('id')->get();
+
         return view('admin.waiting-list', compact(
             'waitingLists',
+            'menungguDpList',
             'openingWaitingLists',
             'peminatKedaluwarsa',
+            'openClasses',
+            'selectedKelasInfo',
+            'statWlResmi',
+            'statMenungguDp',
+            'statDaftarMinat',
+            'statKelasTerbuka',
             'levels',
             'jadwals',
             'levelFilter',
-            'jadwalFilter'
+            'jadwalFilter',
+            'search',
+            'activeTab'
         ));
     }
 
@@ -533,47 +727,9 @@ class AdminDashboardController extends Controller
         ));
     }
 
-    public function storeKelas(Request $request, WaitingListService $service)
+    public function storeKelas(Request $request)
     {
-        $validated = $request->validate([
-            'level_id' => ['required', 'exists:levels,id'],
-            'jadwal_id' => ['required', 'exists:jadwals,id'],
-            'kuota' => ['required', 'integer', 'min:1', 'max:13'],
-            'periode_mulai' => ['nullable', 'date'],
-        ]);
-
-        $existing = Kelas::where('level_id', $validated['level_id'])
-            ->where('jadwal_id', $validated['jadwal_id'])
-            ->orderByDesc('id')
-            ->first();
-
-        if ($existing && ($service->isClassRunningTwoMonths($existing) || $service->resolveAdmissionStatus($existing) === 'Ditutup')) {
-            return redirect()->route('admin.data-kelas')->withErrors([
-                'kelas' => 'Kelompok kelas ini sudah ditutup (berjalan >= 2 bulan atau selesai). Pembukaan kelompok kelas baru merupakan wewenang Owner IEC.',
-            ]);
-        }
-
-        if ($existing) {
-            return redirect()->route('admin.data-kelas')->with('success', 'Kelompok kelas pada jadwal tersebut sudah tersedia.');
-        }
-
-        $periodeMulai = $validated['periode_mulai'] ?? now()->toDateString();
-        $statusPeriode = \Carbon\Carbon::parse($periodeMulai)->startOfDay()->isFuture()
-            ? 'Belum Dimulai'
-            : 'Berjalan';
-
-        Kelas::create([
-            'level_id' => $validated['level_id'],
-            'jadwal_id' => $validated['jadwal_id'],
-            'kuota' => min((int) $validated['kuota'], 13),
-            'jumlah_siswa' => 0,
-            'periode_mulai' => $periodeMulai,
-            'status_periode' => $statusPeriode,
-            'status_ujian' => 'Belum',
-            'status' => 'Dibuka',
-        ]);
-
-        return redirect()->route('admin.data-kelas')->with('success', 'Kelompok kelas berhasil disimpan.');
+        abort(403, 'Pembukaan kelompok kelas baru merupakan kewenangan eksklusif Owner IEC. Admin hanya memantau Data Kelas.');
     }
 
     public function prosesSaw(Request $request, WaitingListService $service)
@@ -796,13 +952,18 @@ class AdminDashboardController extends Controller
             ->with('success', 'Siswa berhasil ditempatkan sesuai urutan peringkat SAW.');
     }
 
-    public function verifikasiPembayaran(WaitingListService $service)
+    public function verifikasiPembayaran(Request $request, WaitingListService $service)
     {
         $hasEligibilityCols = Schema::hasColumn('pendaftarans', 'status_pembayaran');
         $hasDetailCols = Schema::hasColumn('pendaftarans', 'metode_pembayaran')
             && Schema::hasColumn('pendaftarans', 'nominal_dp');
 
-        $pendaftarans = Pendaftaran::with(['siswa', 'level', 'jadwal', 'kelas.level', 'kelas.jadwal', 'verifier'])
+        $search = trim((string) $request->query('q', ''));
+        $statusFilter = trim((string) $request->query('status', ''));
+        $jenisFilter = trim((string) $request->query('jenis', ''));
+        $metodeFilter = trim((string) $request->query('metode', ''));
+
+        $allMapped = Pendaftaran::with(['siswa', 'level', 'jadwal', 'kelas.level', 'kelas.jadwal', 'verifier'])
             ->whereNotIn('status', [
                 'Menunggu Pembukaan Kelas',
                 'Menunggu Keputusan Siswa',
@@ -822,7 +983,7 @@ class AdminDashboardController extends Controller
                 }
             })
             ->when($hasEligibilityCols, function ($q) {
-                $q->orderByRaw("CASE WHEN status_pembayaran = 'Menunggu Verifikasi' THEN 0 WHEN status_pembayaran = 'Perlu Perbaikan' THEN 1 WHEN status_pembayaran = 'Menunggu Bukti Pembayaran' THEN 2 WHEN status_pembayaran = 'Belum Bayar' THEN 3 ELSE 4 END ASC");
+                $q->orderByRaw("CASE WHEN status_pembayaran IN ('Menunggu Pemeriksaan Admin', 'Menunggu Verifikasi') THEN 0 WHEN status_pembayaran = 'Perlu Perbaikan' THEN 1 WHEN status_pembayaran = 'Menunggu Konfirmasi Owner' THEN 2 WHEN status_pembayaran = 'Menunggu Bukti Pembayaran' THEN 3 WHEN status_pembayaran = 'Belum Bayar' THEN 4 ELSE 5 END ASC");
             })
             ->orderByDesc('id')
             ->get()
@@ -851,49 +1012,109 @@ class AdminDashboardController extends Controller
                 $p->has_proof_file = !empty($p->bukti_pembayaran)
                     && Storage::disk('local')->exists($p->bukti_pembayaran);
 
-                $metode = ($hasDetailCols && !empty($p->metode_pembayaran)) ? $p->metode_pembayaran : null;
+                $metode = $p->pending_tx
+                    ? $p->pending_tx->metode_pembayaran
+                    : ($p->latest_tx
+                        ? $p->latest_tx->metode_pembayaran
+                        : (($hasDetailCols && !empty($p->metode_pembayaran)) ? $p->metode_pembayaran : null));
+
+                $pendingStatus = $p->pending_tx ? (string) $p->pending_tx->status : '';
+                $latestStatus = $p->latest_tx ? (string) $p->latest_tx->status : '';
                 $rawPay = $hasEligibilityCols ? trim((string) ($p->status_pembayaran ?? '')) : '';
                 $rawPayLower = mb_strtolower($rawPay);
 
-                if ($rawPayLower === 'terverifikasi') {
-                    $resolvedStatus = 'Terverifikasi';
-                } elseif ($rawPayLower === 'perlu perbaikan') {
+                if (
+                    in_array($pendingStatus, [PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN, 'Menunggu Verifikasi'], true)
+                    || (in_array($rawPayLower, ['menunggu pemeriksaan admin', 'menunggu verifikasi'], true) && !empty($p->bukti_pembayaran) && $pendingStatus !== PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER)
+                ) {
+                    $resolvedStatus = 'Menunggu Pemeriksaan Admin';
+                    $canAdminVerify = true;
+                } elseif (
+                    $pendingStatus === PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER
+                    || $latestStatus === PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER
+                    || $rawPayLower === 'menunggu konfirmasi owner'
+                ) {
+                    $resolvedStatus = 'Menunggu Konfirmasi Owner';
+                    $canAdminVerify = false;
+                } elseif (
+                    $latestStatus === PembayaranTransaksi::STATUS_PERLU_PERBAIKAN
+                    || $rawPayLower === 'perlu perbaikan'
+                ) {
                     $resolvedStatus = 'Perlu Perbaikan';
-                } elseif ($rawPayLower === 'menunggu verifikasi' && !empty($p->bukti_pembayaran)) {
-                    $resolvedStatus = 'Menunggu Verifikasi';
-                } elseif ($metode !== null && empty($p->bukti_pembayaran)) {
-                    $resolvedStatus = 'Menunggu Bukti Pembayaran';
+                    $canAdminVerify = false;
+                } elseif (
+                    $summary['is_lunas']
+                    || $summary['has_verified_dp']
+                    || $rawPayLower === 'terverifikasi'
+                ) {
+                    $resolvedStatus = 'Terverifikasi';
+                    $canAdminVerify = false;
                 } else {
                     $resolvedStatus = 'Menunggu Pembayaran';
+                    $canAdminVerify = false;
                 }
 
                 $p->resolved_metode = $metode ?: 'Belum Dipilih';
                 $p->resolved_status_pembayaran = $resolvedStatus;
-                $p->can_admin_verify = ($p->pending_tx !== null)
-                    || ($hasEligibilityCols && $resolvedStatus === 'Menunggu Verifikasi' && !empty($p->bukti_pembayaran));
-
-                $hasOwnerPlace = $hasEligibilityCols
-                    ? ((bool) $p->penempatan_oleh_owner && $p->kelas_id !== null && $p->level_id !== null)
-                    : ($lvl !== null);
-                $canDirectCash = false;
-                if ($hasOwnerPlace && !$p->can_admin_verify && empty($summary['is_lunas'])) {
-                    if (!empty($summary['has_verified_dp'])) {
-                        $canDirectCash = (int) ($summary['sisa_tagihan'] ?? 0) > 0;
-                    } else {
-                        try {
-                            $service->assertEligibleForDpPayment($p);
-                            $canDirectCash = true;
-                        } catch (InvalidArgumentException $e) {
-                            $canDirectCash = false;
-                        }
-                    }
-                }
-                $p->can_record_direct_cash = $canDirectCash;
+                $p->can_admin_verify = $canAdminVerify;
 
                 return $p;
             });
 
-        return view('admin.verifikasi-pembayaran', compact('pendaftarans', 'hasEligibilityCols', 'hasDetailCols'));
+        // 4 Statistik Aktual dari Database (sebelum filter)
+        $statMenungguAdmin = $allMapped->where('resolved_status_pembayaran', 'Menunggu Pemeriksaan Admin')->count();
+        $statMenungguOwner = $allMapped->where('resolved_status_pembayaran', 'Menunggu Konfirmasi Owner')->count();
+        $statPerluPerbaikan = $allMapped->where('resolved_status_pembayaran', 'Perlu Perbaikan')->count();
+        $statTerverifikasi = $allMapped->where('resolved_status_pembayaran', 'Terverifikasi')->count();
+
+        // Terapkan 4 filter (search nama/WA, status, jenis DP/Lunas, metode QRIS/Tunai)
+        $filtered = $allMapped->filter(function (Pendaftaran $p) use ($search, $statusFilter, $jenisFilter, $metodeFilter) {
+            if ($search !== '') {
+                $needle = mb_strtolower($search);
+                $nama = mb_strtolower((string) ($p->siswa?->nama ?? ''));
+                $wa = mb_strtolower((string) ($p->siswa?->no_whatsapp ?? ''));
+                if (!str_contains($nama, $needle) && !str_contains($wa, $needle)) {
+                    return false;
+                }
+            }
+            if ($statusFilter !== '' && $p->resolved_status_pembayaran !== $statusFilter) {
+                return false;
+            }
+            if ($jenisFilter !== '' && mb_strtolower((string) $p->resolved_jenis_pembayaran) !== mb_strtolower($jenisFilter)) {
+                return false;
+            }
+            if ($metodeFilter !== '' && mb_strtolower((string) $p->resolved_metode) !== mb_strtolower($metodeFilter)) {
+                return false;
+            }
+            return true;
+        })->values();
+
+        $perPage = 10;
+        $currentPage = \Illuminate\Pagination\LengthAwarePaginator::resolveCurrentPage();
+        $pendaftarans = new \Illuminate\Pagination\LengthAwarePaginator(
+            $filtered->forPage($currentPage, $perPage)->values(),
+            $filtered->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ]
+        );
+
+        return view('admin.verifikasi-pembayaran', compact(
+            'pendaftarans',
+            'hasEligibilityCols',
+            'hasDetailCols',
+            'statMenungguAdmin',
+            'statMenungguOwner',
+            'statPerluPerbaikan',
+            'statTerverifikasi',
+            'search',
+            'statusFilter',
+            'jenisFilter',
+            'metodeFilter'
+        ));
     }
 
     public function lihatBuktiPembayaran(Pendaftaran $pendaftaran)
@@ -902,7 +1123,7 @@ class AdminDashboardController extends Controller
             abort(404, 'Bukti pembayaran tidak ditemukan.');
         }
 
-        return Storage::disk('local')->response($pendaftaran->bukti_pembayaran);
+        return response()->file(storage_path('app/' . ltrim($pendaftaran->bukti_pembayaran, '/')));
     }
 
     public function lihatBuktiTransaksi(PembayaranTransaksi $transaksi)
@@ -916,24 +1137,26 @@ class AdminDashboardController extends Controller
 
     public function prosesVerifikasiPembayaran(Request $request, Pendaftaran $pendaftaran, WaitingListService $service)
     {
-        $isPerbaikan = $request->input('keputusan') === 'perbaikan';
+        $keputusan = (string) $request->input('keputusan', '');
 
-        $rules = [
-            'keputusan' => ['required', 'in:valid,perbaikan'],
+        // Batasan keras RBAC: Admin DILARANG memberikan status Terverifikasi secara final
+        if (in_array($keputusan, ['valid', 'terverifikasi', 'konfirmasi'], true)) {
+            abort(403, 'Admin tidak berwenang memberikan status Terverifikasi secara final. Teruskan transaksi ke Owner setelah pemeriksaan administratif.');
+        }
+
+        $isPerbaikan = $keputusan === 'perbaikan';
+
+        $request->validate([
+            'keputusan' => ['required', 'in:teruskan_owner,perbaikan'],
             'catatan_pembayaran' => $isPerbaikan
                 ? ['required', 'string', 'min:5', 'max:500']
                 : ['nullable', 'string', 'max:500'],
-        ];
-
-        $messages = [
-            'keputusan.required' => 'Silakan pilih keputusan verifikasi.',
-            'keputusan.in' => 'Keputusan verifikasi tidak valid.',
-            'catatan_pembayaran.required' => 'Catatan perbaikan wajib diisi jika status diubah menjadi Perlu Perbaikan.',
-            'catatan_pembayaran.min' => 'Catatan perbaikan minimal berisi 5 karakter.',
-            'catatan_pembayaran.max' => 'Catatan perbaikan maksimal berisi 500 karakter.',
-        ];
-
-        $request->validate($rules, $messages);
+        ], [
+            'keputusan.required' => 'Silakan pilih tindakan pemeriksaan administratif.',
+            'keputusan.in' => 'Tindakan Admin hanya dapat meneruskan ke Owner (teruskan_owner) atau meminta perbaikan (perbaikan).',
+            'catatan_pembayaran.required' => 'Alasan perbaikan wajib diisi apabila meminta perbaikan bukti pembayaran.',
+            'catatan_pembayaran.min' => 'Alasan perbaikan minimal berisi 5 karakter.',
+        ]);
 
         $transaksiId = $request->filled('transaksi_id') ? (int) $request->input('transaksi_id') : null;
         $targetTx = ($transaksiId && Schema::hasTable('pembayaran_transaksis'))
@@ -943,24 +1166,25 @@ class AdminDashboardController extends Controller
 
         if (empty($proofPath)) {
             return redirect()->route('admin.verifikasi-pembayaran')
-                ->withErrors(['verifikasi' => 'Aksi verifikasi tidak tersedia karena bukti pembayaran belum diunggah.']);
+                ->withErrors(['verifikasi' => 'Pemeriksaan tidak dapat dilakukan karena bukti pembayaran belum diunggah.']);
         }
 
-        $isValid = !$isPerbaikan;
-        $service->verifyPaymentByAdmin(
-            $pendaftaran,
-            $isValid,
-            $request->input('catatan_pembayaran'),
-            Auth::id(),
-            $transaksiId
-        );
+        try {
+            $service->reviewPaymentByAdmin(
+                $pendaftaran,
+                !$isPerbaikan,
+                $request->input('catatan_pembayaran'),
+                (int) Auth::id(),
+                $transaksiId
+            );
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('admin.verifikasi-pembayaran')
+                ->withErrors(['verifikasi' => $e->getMessage()]);
+        }
 
-        $summaryAfter = $service->getPaymentSummary($pendaftaran->fresh());
-        $msg = $isValid
-            ? ($summaryAfter['is_lunas']
-                ? 'Pembayaran berhasil diverifikasi. Status tagihan siswa kini Lunas.'
-                : 'Pembayaran DP berhasil diverifikasi valid (DP Terverifikasi).')
-            : 'Transaksi pembayaran ditolak dan status diperbarui menjadi Perlu Perbaikan.';
+        $msg = !$isPerbaikan
+            ? 'Pembayaran berhasil diajukan kepada Owner untuk pemeriksaan dan keputusan final (Menunggu Konfirmasi Owner).'
+            : 'Permintaan perbaikan bukti pembayaran berhasil disimpan dan dikirim ke siswa (Perlu Perbaikan).';
 
         return redirect()->route('admin.verifikasi-pembayaran')->with('success', $msg);
     }
@@ -1037,51 +1261,36 @@ class AdminDashboardController extends Controller
             ->with('success', 'Pengiriman ulang notifikasi WhatsApp telah diproses.');
     }
 
-    public function terimaTunaiLangsung(Request $request, Pendaftaran $pendaftaran, WaitingListService $service)
+    public function pengaturanQris()
     {
-        $validated = $request->validate([
-            'jenis_pembayaran' => ['required', 'in:DP,Lunas,Pelunasan'],
-            'nomor_kuitansi' => ['nullable', 'string', 'max:120'],
-            'bukti_kuitansi' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:2048'],
-        ], [
-            'jenis_pembayaran.required' => 'Pilih jenis pembayaran tunai terlebih dahulu.',
-            'jenis_pembayaran.in' => 'Jenis pembayaran tunai harus DP, Lunas, atau Pelunasan.',
-            'bukti_kuitansi.mimes' => 'Foto kuitansi harus berformat JPG, JPEG, atau PNG.',
-            'bukti_kuitansi.max' => 'Ukuran foto kuitansi maksimal 2 MB.',
-        ]);
+        return redirect()->route('admin.dashboard')
+            ->withErrors(['akses' => 'Akses ke Pengaturan QRIS tidak tersedia untuk akun Admin.']);
+    }
 
-        $proofPath = null;
-        if ($request->hasFile('bukti_kuitansi')) {
-            $proofPath = $request->file('bukti_kuitansi')->store('private/bukti-pembayaran', 'local');
+    public function uploadQris(Request $request)
+    {
+        abort(403, 'Pengelolaan rekening resmi dan QRIS merupakan kewenangan eksklusif Owner IEC.');
+    }
+
+    public function toggleQris(Request $request)
+    {
+        abort(403, 'Pengelolaan rekening resmi dan QRIS merupakan kewenangan eksklusif Owner IEC.');
+    }
+
+    public function tampilkanGambarQris()
+    {
+        $setting = QrisSetting::current();
+        if (!$setting || !$setting->hasImageFile()) {
+            abort(404, 'Gambar QRIS tidak ditemukan.');
         }
 
-        $note = !empty($validated['nomor_kuitansi'])
-            ? 'Tunai di kantor IEC — Kuitansi: ' . trim($validated['nomor_kuitansi'])
-            : null;
-
-        try {
-            $updated = $service->recordAndVerifyCashPaymentByAdmin(
-                $pendaftaran,
-                $validated['jenis_pembayaran'],
-                $note,
-                (int) Auth::id(),
-                $proofPath
-            );
-        } catch (InvalidArgumentException $e) {
-            if ($proofPath && Storage::disk('local')->exists($proofPath)) {
-                Storage::disk('local')->delete($proofPath);
-            }
-
-            return redirect()->route('admin.verifikasi-pembayaran')
-                ->withErrors(['pembayaran' => $e->getMessage()]);
+        /** @var \App\Models\User|null $user */
+        $user = Auth::user();
+        if (!$setting->is_active && (!$user || !$user->hasAnyRole(['Owner', 'Admin']))) {
+            abort(404, 'QRIS sedang tidak aktif.');
         }
 
-        $namaSiswa = $pendaftaran->siswa ? $pendaftaran->siswa->nama : ('Siswa #' . $pendaftaran->siswa_id);
-        $summaryAfter = $service->getPaymentSummary($updated);
-        $statusLabel = $summaryAfter['is_lunas'] ? 'Lunas' : 'DP Terverifikasi';
-
-        return redirect()->route('admin.verifikasi-pembayaran')
-            ->with('success', "Pembayaran tunai ({$validated['jenis_pembayaran']}) atas nama {$namaSiswa} berhasil dicatat dan langsung berstatus {$statusLabel}. Laporan keuangan Owner telah diperbarui otomatis.");
+        return Storage::disk('public')->response($setting->image_path);
     }
 
     public function kirimUlangNotifikasiDp(Pendaftaran $pendaftaran, \App\Services\AturanPembukaanService $aturanService)
