@@ -878,20 +878,6 @@
                                         'tone' => $item['offer_status_tone'],
                                         'size' => 'sm',
                                     ])
-                                    @php $rowWa = $item['latest_wa'] ?? null; @endphp
-                                    <div class="text-muted mt-1" style="font-size: 0.72rem;">
-                                        <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>
-                                        WA:
-                                        @if(!$rowWa)
-                                            <span>Belum dikirim</span>
-                                        @elseif($rowWa->status_pengiriman === \App\Models\WhatsappNotification::STATUS_GAGAL)
-                                            <span class="text-danger fw-semibold">Gagal</span>
-                                        @elseif(in_array($rowWa->status_pengiriman, [\App\Models\WhatsappNotification::STATUS_TERKIRIM, \App\Models\WhatsappNotification::STATUS_DITERIMA, \App\Models\WhatsappNotification::STATUS_DIBACA], true))
-                                            <span class="text-success fw-semibold">{{ $rowWa->status_pengiriman }}</span>
-                                        @else
-                                            <span>{{ $rowWa->status_pengiriman }}</span>
-                                        @endif
-                                    </div>
                                 </td>
                                 <td class="text-nowrap">
                                     {{ ($tes && $tes->dinilai_at) ? $tes->dinilai_at->timezone('Asia/Makassar')->format('d M Y') : '-' }}
@@ -1095,7 +1081,7 @@
                                                 </div>
                                             </div>
                                             <button type="submit" class="btn btn-sm btn-iec rounded-pill px-3 fw-semibold">
-                                                <i class="bi bi-send-check me-1" aria-hidden="true"></i>{{ $item['has_pending_offer'] ? 'Kirim Ulang Penawaran Konfirmasi' : 'Kirim Penawaran & WhatsApp' }}
+                                                <i class="bi bi-send-check me-1" aria-hidden="true"></i>{{ $item['has_pending_offer'] ? 'Kirim Ulang Penawaran Konfirmasi' : 'Kirim Penawaran ke Dashboard Siswa' }}
                                             </button>
                                         </form>
                                     @else
@@ -1115,7 +1101,7 @@
                                                         @endforeach
                                                     </select>
                                                     <button type="submit" class="btn btn-sm btn-iec rounded-pill px-3 fw-semibold">
-                                                        <i class="bi bi-send me-1" aria-hidden="true"></i>Kirim Penawaran &amp; WhatsApp
+                                                        <i class="bi bi-send me-1" aria-hidden="true"></i>Kirim Penawaran ke Dashboard Siswa
                                                     </button>
                                                 </div>
                                             </form>
@@ -1132,7 +1118,7 @@
                                                 @endif
                                             </div>
                                             <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
-                                                <i class="bi bi-bell me-1" aria-hidden="true"></i>Kirim Pemberitahuan &amp; WhatsApp (Opsi B / C)
+                                                <i class="bi bi-bell me-1" aria-hidden="true"></i>Kirim Pemberitahuan ke Dashboard Siswa (Opsi B / C)
                                             </button>
                                         </form>
                                     @endif
@@ -1143,130 +1129,6 @@
                                 @endif
                             </div>
                         @endif
-
-                        <!-- Bagian D: Informasi Penawaran, Status Pengiriman WhatsApp & Pembayaran -->
-                        @php
-                            $latestWa = $item['latest_wa'] ?? null;
-                            $waHistory = $item['wa_history'] ?? collect();
-                            $latestOfferRow = $item['latest_offer'] ?? null;
-                            $jadwalAlternatifText = ($latestOfferRow && $latestOfferRow->kelas && $latestOfferRow->kelas->jadwal && (!$jdwAwal || (int) $latestOfferRow->kelas->jadwal->id !== (int) $jdwAwal->id))
-                                ? $latestOfferRow->kelas->jadwal->deskripsi
-                                : (($tes && $tes->jadwalAkhir && (!$jdwAwal || (int) $tes->jadwalAkhir->id !== (int) $jdwAwal->id))
-                                    ? $tes->jadwalAkhir->deskripsi
-                                    : '-');
-                        @endphp
-                        <div class="tp-detail-section">
-                            <div class="tp-detail-sec-title">
-                                <i class="bi bi-whatsapp" aria-hidden="true"></i>
-                                <span>4. Informasi Penawaran &amp; Status Pengiriman WhatsApp</span>
-                            </div>
-
-                            <div class="tp-info-kv mb-3">
-                                <div>
-                                    <div class="tp-kv-label">Nama Siswa &amp; Kategori/Level</div>
-                                    <div class="tp-kv-val">
-                                        {{ $p->siswa?->nama ?? '-' }} &bull;
-                                        {{ $lvl ? ($lvl->jenis_kelas . ' ' . $lvl->nama_level) : 'Belum ditentukan' }}
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="tp-kv-label">Jadwal Pilihan Awal / Alternatif</div>
-                                    <div class="tp-kv-val">
-                                        {{ $jdwAwal ? $jdwAwal->deskripsi : '-' }}
-                                        @if($jadwalAlternatifText !== '-')
-                                            <div class="text-success small">Alternatif: {{ $jadwalAlternatifText }}</div>
-                                        @endif
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="tp-kv-label">Status Penawaran &amp; Konfirmasi Siswa</div>
-                                    <div class="tp-kv-val">
-                                        {{ $item['offer_status_label'] }}
-                                        <span class="text-muted fw-normal small">({{ $tes?->keputusan_siswa ?? $p->status }})</span>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="tp-kv-label">Status Pembayaran</div>
-                                    <div class="tp-kv-val">
-                                        {{ $p->status_pembayaran ?: 'Belum Bayar' }}
-                                        @if(($paySummary['total_terverifikasi'] ?? 0) > 0)
-                                            <span class="text-success small">(Terverifikasi Rp {{ number_format((int) $paySummary['total_terverifikasi'], 0, ',', '.') }})</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Status WhatsApp -->
-                            <div class="p-3 rounded-3 border bg-light mb-3">
-                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
-                                    <div>
-                                        <div class="tp-kv-label">Pemberitahuan WhatsApp (Fonnte)</div>
-                                        @if($latestWa)
-                                            <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
-                                                @php
-                                                    $waTone = match($latestWa->status_pengiriman) {
-                                                        \App\Models\WhatsappNotification::STATUS_TERKIRIM,
-                                                        \App\Models\WhatsappNotification::STATUS_DITERIMA,
-                                                        \App\Models\WhatsappNotification::STATUS_DIBACA => 'green',
-                                                        \App\Models\WhatsappNotification::STATUS_GAGAL => 'red',
-                                                        \App\Models\WhatsappNotification::STATUS_DILEWATI => 'gray',
-                                                        default => 'yellow',
-                                                    };
-                                                @endphp
-                                                @include('partials.status-badge', ['status' => $latestWa->status_pengiriman, 'tone' => $waTone, 'size' => 'sm'])
-                                                <span class="text-muted small">
-                                                    Terakhir: {{ ($latestWa->sent_at ?? $latestWa->created_at)?->timezone('Asia/Makassar')->format('d M Y, H.i') ?? '-' }} WITA
-                                                </span>
-                                            </div>
-                                            @if($latestWa->status_pengiriman === \App\Models\WhatsappNotification::STATUS_GAGAL && $latestWa->keterangan_kesalahan)
-                                                <div class="text-danger small mt-1">
-                                                    <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ $latestWa->keterangan_kesalahan }}
-                                                </div>
-                                            @elseif($latestWa->status_pengiriman === \App\Models\WhatsappNotification::STATUS_DILEWATI && $latestWa->keterangan_kesalahan)
-                                                <div class="text-muted small mt-1">{{ $latestWa->keterangan_kesalahan }}</div>
-                                            @endif
-                                        @else
-                                            <div class="small text-muted mt-1">Pemberitahuan WhatsApp belum dikirim.</div>
-                                        @endif
-                                    </div>
-
-                                    @if($latestWa && $latestWa->status_pengiriman === \App\Models\WhatsappNotification::STATUS_GAGAL)
-                                        <form action="{{ route('owner.whatsapp.retry', $latestWa->id) }}" method="POST" class="m-0">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">
-                                                <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Coba Kirim Ulang WhatsApp
-                                            </button>
-                                        </form>
-                                    @endif
-                                </div>
-                            </div>
-
-                            @if($offersHistory->isNotEmpty())
-                                <div class="small fw-bold text-dark mb-2">Riwayat Penawaran Jadwal ({{ $offersHistory->count() }})</div>
-                                <div class="d-flex flex-column gap-2">
-                                    @foreach($offersHistory as $off)
-                                        <div class="p-2 px-3 rounded-3 border bg-light d-flex flex-wrap justify-content-between align-items-center gap-2" style="font-size: 0.82rem;">
-                                            <div>
-                                                <span class="fw-bold">#{{ $off->urutan_penawaran }}</span> &bull;
-                                                <span>{{ $off->kelas?->level?->jenis_kelas }} {{ $off->kelas?->level?->nama_level }}</span>
-                                                ({{ $off->kelas?->jadwal?->deskripsi ?? '-' }})
-                                                <div class="text-muted" style="font-size: 0.74rem;">
-                                                    Dikirim: {{ $off->offered_at ? $off->offered_at->timezone('Asia/Makassar')->format('d M Y H.i') : '-' }}
-                                                    @if($off->alasan_penolakan)
-                                                        &bull; Catatan: {{ $off->alasan_penolakan }}
-                                                    @endif
-                                                </div>
-                                            </div>
-                                            <div class="d-flex align-items-center gap-2">
-                                                @include('partials.status-badge', ['status' => $off->status_penawaran, 'size' => 'sm'])
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            @else
-                                <div class="small text-muted">Belum ada riwayat penawaran jadwal yang dikirimkan untuk siswa ini.</div>
-                            @endif
-                        </div>
                     </div>
                 </div>
             </div>

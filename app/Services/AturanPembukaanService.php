@@ -959,16 +959,6 @@ class AturanPembukaanService
             return $tes->fresh(['pendaftaran', 'siswa', 'level', 'jadwal', 'jadwalAwal', 'jadwalAkhir', 'kelas']);
         });
 
-        try {
-            app(WhatsAppService::class)->queueAlternativeScheduleOfferNotification($pendaftaran->fresh(), $updatedTes);
-        } catch (Throwable $e) {
-            Log::warning('Gagal mengirim notifikasi WhatsApp pemberitahuan Opsi B/C', [
-                'pendaftaran_id' => $pendaftaran->id,
-                'tes_penempatan_id' => $updatedTes->id,
-                'error' => $e->getMessage(),
-            ]);
-        }
-
         return $updatedTes;
     }
 
