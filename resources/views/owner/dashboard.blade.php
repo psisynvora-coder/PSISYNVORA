@@ -604,10 +604,6 @@
                     <i class="bi bi-calendar3" aria-hidden="true"></i>
                     <span>{{ now()->timezone('Asia/Makassar')->translatedFormat('d M Y') }}</span>
                 </span>
-                <button type="button" class="own-hero-btn" data-bs-toggle="modal" data-bs-target="#modalBukaKelasBaru">
-                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                    <span>Buka Kelompok</span>
-                </button>
             </div>
         </section>
 
@@ -1248,74 +1244,78 @@
 
     <!-- Modal Buka Kelompok Kelas Baru (Wewenang Owner) -->
     <div class="modal fade" id="modalBukaKelasBaru" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <form action="{{ route('owner.kelas.store') }}" method="POST" class="modal-content" style="border-radius: 14px;">
                 @csrf
-                <div class="modal-header border-bottom">
-                    <h5 class="modal-title fw-bold text-iec">Buka Kelompok Kelas Baru</h5>
+                <div class="modal-header border-bottom py-2 px-3">
+                    <h5 class="modal-title fw-bold text-iec" style="font-size: 1rem;">Buka Kelompok Kelas Baru</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body">
-                    <div id="bukaKelasContextInfo" class="alert alert-light border d-none mb-3" style="border-radius: 10px; font-size: 0.82rem;">
-                        <div class="fw-bold text-iec mb-1"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Data Referensi Calon Siswa</div>
+                <div class="modal-body p-3">
+                    <div id="bukaKelasContextInfo" class="alert alert-light border d-none mb-2 py-2 px-3" style="border-radius: 10px; font-size: 0.8rem;">
+                        <div class="fw-bold text-iec mb-1"><i class="bi bi-person-badge me-1" aria-hidden="true"></i>Referensi Calon Siswa</div>
                         <div id="bukaKelasContextText"></div>
                     </div>
-                    <p class="text-iec-muted mb-3" style="font-size: 0.82rem;">
-                        Pembukaan kelompok baru wajib memenuhi aturan Rule-Based IEC: minimum <strong>{{ $openingRules['min_siswa'] ?? 5 }} siswa</strong>, maksimum <strong>{{ $openingRules['max_siswa'] ?? 13 }} siswa</strong>, dan ujian kelas sebelumnya wajib berstatus <strong>Terlaksana</strong>.
-                    </p>
-                    <div class="mb-3">
-                        <label for="bukaKelasJenjang" class="form-label iec-label">Kelompok Jenjang Pendidikan</label>
-                        <select id="bukaKelasJenjang" name="jenjang_pendidikan" class="form-select iec-select" required>
-                            @foreach(($kelolaJenjangOptions ?? \App\Models\Kelas::KELOMPOK_JENJANG) as $jOpt)
-                                <option value="{{ $jOpt }}">{{ $jOpt }}</option>
-                            @endforeach
-                        </select>
-                        <div class="text-iec-muted mt-1" style="font-size: 0.74rem;">Siswa SMA dan SMK digabung ke dalam satu kelompok <strong>SMA/SMK</strong>.</div>
-                    </div>
-                    <div class="mb-3">
-                        <label for="bukaKelasLevelId" class="form-label iec-label">Jenis Kelas &amp; Level</label>
-                        <select id="bukaKelasLevelId" name="level_id" class="form-select iec-select" required>
-                            @foreach($levels as $lvl)
-                                <option value="{{ $lvl->id }}">{{ $lvl->jenis_kelas }} {{ $lvl->nama_level }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="bukaKelasJadwalId" class="form-label iec-label">Jadwal (Kelompok Hari &amp; Waktu)</label>
-                        <select id="bukaKelasJadwalId" name="jadwal_id" class="form-select iec-select" required>
-                            @foreach($jadwals as $jdw)
-                                <option value="{{ $jdw->id }}">{{ $jdw->deskripsi }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="mb-3">
-                        <label for="bukaKelasNamaKelompok" class="form-label iec-label">Nama Kelompok Kelas (Opsional)</label>
-                        <input type="text" id="bukaKelasNamaKelompok" name="nama_kelompok" class="form-control iec-input" placeholder="Contoh: Elementary Level 1 – SMA/SMK Sore">
-                    </div>
-                    <div id="bukaKelasEligibilityBox" class="alert alert-warning border-0 mb-3" style="border-radius: 10px; font-size: 0.82rem;">
-                        <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
-                            <strong>Status Kelayakan Pembukaan</strong>
-                            <span id="bukaKelasStatusBadge" class="badge bg-danger">Tidak Dapat Dibuka</span>
+
+                    <div class="row g-2">
+                        <div class="col-md-6">
+                            <label for="bukaKelasJenjang" class="form-label iec-label mb-1">Jenjang</label>
+                            <select id="bukaKelasJenjang" name="jenjang_pendidikan" class="form-select iec-select" required>
+                                @foreach(($kelolaJenjangOptions ?? \App\Models\Kelas::KELOMPOK_JENJANG) as $jOpt)
+                                    <option value="{{ $jOpt }}">{{ $jOpt }}</option>
+                                @endforeach
+                            </select>
                         </div>
-                        <div id="bukaKelasMetrics" class="mb-1">Jumlah siswa saat ini: 0 siswa &bull; Minimum: 5 siswa &bull; Kekurangan: 5 siswa</div>
-                        <div id="bukaKelasReason">Kelas tidak dapat dibuka karena jumlah siswa belum memenuhi batas minimum 5 orang.</div>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label iec-label">Nama Guru</label>
-                        <input type="text" name="nama_guru" class="form-control iec-input" placeholder="Contoh: Miss Sarah" required>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label iec-label">Tanggal Mulai Kelas Baru</label>
-                        <input type="date" name="periode_mulai" class="form-control iec-input" value="{{ now()->toDateString() }}" required>
-                    </div>
-                    <div class="mb-0">
-                        <label class="form-label iec-label">Kapasitas Maksimal (5–13 siswa)</label>
-                        <input type="number" name="kuota" class="form-control iec-input" value="13" min="5" max="13" required>
+                        <div class="col-md-6">
+                            <label for="bukaKelasLevelId" class="form-label iec-label mb-1">Kelas &amp; Level</label>
+                            <select id="bukaKelasLevelId" name="level_id" class="form-select iec-select" required>
+                                @foreach($levels as $lvl)
+                                    <option value="{{ $lvl->id }}">{{ $lvl->jenis_kelas }} {{ $lvl->nama_level }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="bukaKelasJadwalId" class="form-label iec-label mb-1">Jadwal</label>
+                            <select id="bukaKelasJadwalId" name="jadwal_id" class="form-select iec-select" required>
+                                @foreach($jadwals as $jdw)
+                                    <option value="{{ $jdw->id }}">{{ $jdw->deskripsi }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="bukaKelasNamaKelompok" class="form-label iec-label mb-1">Nama Kelompok (Opsional)</label>
+                            <input type="text" id="bukaKelasNamaKelompok" name="nama_kelompok" class="form-control iec-input" placeholder="Opsional">
+                        </div>
+
+                        <div class="col-12">
+                            <div id="bukaKelasEligibilityBox" class="alert alert-warning border-0 mb-0 py-2 px-3" style="border-radius: 10px; font-size: 0.78rem;">
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-1">
+                                    <strong>Status Kelayakan</strong>
+                                    <span id="bukaKelasStatusBadge" class="badge bg-danger">Tidak Dapat Dibuka</span>
+                                </div>
+                                <div id="bukaKelasMetrics" class="mb-0">0 siswa &bull; Min. 5 siswa</div>
+                                <div id="bukaKelasReason" class="mt-1"></div>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label iec-label mb-1">Nama Guru</label>
+                            <input type="text" name="nama_guru" class="form-control iec-input" placeholder="Contoh: Miss Sarah" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label iec-label mb-1">Tanggal Mulai</label>
+                            <input type="date" name="periode_mulai" class="form-control iec-input" value="{{ now()->toDateString() }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label iec-label mb-1">Kapasitas (5–13)</label>
+                            <input type="number" name="kuota" class="form-control iec-input" value="13" min="5" max="13" required>
+                        </div>
                     </div>
                 </div>
-                <div class="modal-footer border-top">
-                    <button type="button" class="btn btn-iec-outline" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" id="btnSubmitBukaKelas" class="btn btn-iec" disabled>Buka Kelompok Baru</button>
+                <div class="modal-footer border-top py-2 px-3">
+                    <button type="button" class="btn btn-sm btn-iec-outline px-3" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" id="btnSubmitBukaKelas" class="btn btn-sm btn-iec px-3" disabled>Buka Kelompok Baru</button>
                 </div>
             </form>
         </div>
