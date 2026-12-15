@@ -673,14 +673,14 @@
                             <div class="adm-task-info">
                                 <div class="adm-task-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
                                 <div class="min-w-0">
-                                    <div class="adm-task-name">Penawaran Jadwal &amp; Seleksi SAW</div>
-                                    <div class="adm-task-desc">Calon siswa menunggu penawaran jadwal atau proses seleksi SAW</div>
+                                    <div class="adm-task-name">Menunggu Penawaran &amp; Konfirmasi</div>
+                                    <div class="adm-task-desc">Calon siswa menunggu penawaran jadwal atau konfirmasi</div>
                                 </div>
                             </div>
                             <div class="adm-task-right">
                                 <span class="adm-count-circle adm-count-circle--blue">{{ $menungguProsesPenempatanCount }}</span>
                                 <a href="{{ route('admin.calon-siswa', ['status' => 'Menunggu Penempatan Owner']) }}" class="adm-pill-btn">
-                                    <span>Kelola Antrean</span>
+                                    <span>Lihat Calon Siswa</span>
                                     <i class="bi bi-arrow-right" aria-hidden="true"></i>
                                 </a>
                             </div>

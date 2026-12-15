@@ -923,7 +923,7 @@
                 'tone' => 'yellow',
                 'badge' => 'Menunggu Verifikasi Pembayaran',
                 'judul' => 'Bukti pembayaranmu sedang diperiksa',
-                'pesan' => 'Bukti pembayaran Anda sedang diperiksa oleh Admin IEC. Kabar akan datang lewat WhatsApp dan Notifikasi.',
+                'pesan' => 'Bukti pembayaran Anda sedang diperiksa oleh Admin IEC. Informasi hasil pemeriksaan akan muncul di Notifikasi sistem.',
                 'cta_label' => null,
                 'cta_url' => null,
             ];
@@ -942,7 +942,7 @@
                 'tone' => 'yellow',
                 'badge' => 'Menunggu Pembukaan Kelas',
                 'judul' => 'Kelas pilihanmu belum dibuka',
-                'pesan' => 'Kelas pilihanmu belum dibuka. Kamu belum perlu bayar DP. Kami akan mengabari lewat WhatsApp dan Notifikasi.',
+                'pesan' => 'Kelas pilihanmu belum dibuka. Kamu belum perlu membayar biaya pendaftaran. Kabar akan muncul di Notifikasi sistem.',
                 'cta_label' => null,
                 'cta_url' => null,
             ];
@@ -951,7 +951,7 @@
                 'tone' => 'green',
                 'badge' => 'DP Terverifikasi',
                 'judul' => 'Kamu resmi berada di Waiting List',
-                'pesan' => 'Menunggu penempatan kelas sesuai prioritas. Kabar akan datang lewat WhatsApp dan Notifikasi.',
+                'pesan' => 'Menunggu penempatan kelas sesuai prioritas. Kabar penempatan akan muncul di Notifikasi sistem.',
                 'cta_label' => 'Lihat Antrean Saya',
                 'cta_url' => route('siswa.posisi-antrean'),
             ];
@@ -997,7 +997,7 @@
                     'tone' => 'yellow',
                     'badge' => 'Menunggu Konfirmasi Owner',
                     'judul' => 'Pendaftaranmu sedang diproses Owner IEC',
-                    'pesan' => 'Kabar akan datang lewat WhatsApp dan Notifikasi setelah konfirmasi selesai.',
+                    'pesan' => 'Kabar selanjutnya akan muncul di Notifikasi sistem setelah konfirmasi selesai.',
                     'cta_label' => null,
                     'cta_url' => null,
                 ];

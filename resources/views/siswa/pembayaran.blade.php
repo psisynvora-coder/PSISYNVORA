@@ -1051,13 +1051,19 @@
                         </div>
                     </section>
 
-                    <!-- 4. Form Unggah / Kirim Ulang Bukti Pembayaran (khusus metode QRIS) -->
+                    <!-- 4. Form Unggah / Kirim Ulang Bukti Pembayaran (QRIS & Kuitansi Tunai IEC) -->
                     <section class="pay-card" id="panelUploadBukti">
                         <h2 class="pay-section-head mb-1">
                             <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
-                            <span>{{ $isRevisionMode ? 'Kirim Ulang Bukti Pembayaran' : 'Unggah Bukti Pembayaran' }}</span>
+                            <span id="uploadBuktiHeading"
+                                  data-qris="{{ $isRevisionMode ? 'Kirim Ulang Bukti Pembayaran' : 'Unggah Bukti Pembayaran' }}"
+                                  data-tunai="{{ $isRevisionMode ? 'Kirim Ulang Bukti Kuitansi Tunai IEC' : 'Unggah Bukti Kuitansi Tunai IEC' }}">
+                                {{ $isRevisionMode ? 'Kirim Ulang Bukti Pembayaran' : 'Unggah Bukti Pembayaran' }}
+                            </span>
                         </h2>
-                        <p class="text-iec-muted small mb-3">
+                        <p class="text-iec-muted small mb-3" id="uploadBuktiDesc"
+                           data-qris="{{ $isRevisionMode ? 'Silakan unggah bukti pembayaran baru yang lebih jelas dan sesuai dengan nominal transaksi.' : 'Unggah foto atau tangkapan layar bukti transaksi QRIS Anda.' }}"
+                           data-tunai="Unggah foto kuitansi pembayaran tunai resmi yang diberikan dari kantor IEC agar dapat diverifikasi Admin.">
                             {{ $isRevisionMode
                                 ? 'Silakan unggah bukti pembayaran baru yang lebih jelas dan sesuai dengan nominal transaksi.'
                                 : 'Unggah foto atau tangkapan layar bukti transaksi QRIS Anda.' }}
@@ -1066,7 +1072,10 @@
                         <div class="pay-upload-zone">
                             <label for="bukti_pembayaran" class="d-block mb-2" style="cursor: pointer;">
                                 <i class="bi bi-cloud-arrow-up fs-2 text-iec d-block mb-1" aria-hidden="true"></i>
-                                <span class="fw-bold text-dark d-block" style="font-size: 0.96rem;">Pilih atau seret file bukti pembayaran di sini</span>
+                                <span class="fw-bold text-dark d-block" id="uploadBuktiLabel"
+                                      data-qris="Pilih atau seret file bukti pembayaran di sini"
+                                      data-tunai="Pilih atau seret foto kuitansi resmi dari IEC di sini"
+                                      style="font-size: 0.96rem;">Pilih atau seret file bukti pembayaran di sini</span>
                                 <span class="text-iec-muted small">Format: <strong>JPG, JPEG, PNG</strong> &bull; Maksimal <strong>2 MB</strong></span>
                             </label>
                             <input
@@ -1097,7 +1106,11 @@
 
                         <button type="submit" class="pay-submit-btn">
                             <i class="bi bi-upload" aria-hidden="true"></i>
-                            <span>{{ $isRevisionMode ? 'Kirim Ulang Bukti Pembayaran' : 'Kirim Bukti Pembayaran' }}</span>
+                            <span id="uploadBuktiBtnText"
+                                  data-qris="{{ $isRevisionMode ? 'Kirim Ulang Bukti Pembayaran' : 'Kirim Bukti Pembayaran' }}"
+                                  data-tunai="{{ $isRevisionMode ? 'Kirim Ulang Bukti Kuitansi' : 'Kirim Bukti Kuitansi' }}">
+                                {{ $isRevisionMode ? 'Kirim Ulang Bukti Pembayaran' : 'Kirim Bukti Pembayaran' }}
+                            </span>
                         </button>
                     </section>
                 </form>
@@ -1158,7 +1171,7 @@
                         <div class="small text-iec-muted mb-3">{{ $officeSettings['hours'] ?? 'Senin – Sabtu, 14.30 – 20.30 WITA' }}</div>
                         <div class="p-3 rounded-3 small w-100" style="background: #EFF9F3; color: #085A34; line-height: 1.5;">
                             <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
-                            Penerimaan uang tunai dicatat dan diverifikasi langsung oleh <strong>Admin IEC</strong> dengan nomor kuitansi resmi. Tidak perlu mengunggah bukti QRIS.
+                            Setelah membayar tunai di kantor IEC, <strong>unggah foto kuitansi resmi dari IEC</strong> pada formulir di samping agar diverifikasi oleh Admin IEC.
                         </div>
                     </section>
 
@@ -1170,7 +1183,7 @@
                         <ol class="pay-steps-list">
                             <li>
                                 <span class="pay-step-num">1</span>
-                                <div>Pilih jenis pembayaran (<strong>Bayar DP</strong> atau <strong>Bayar Lunas</strong>).</div>
+                                <div>Periksa nominal tagihan pembayaran Anda.</div>
                             </li>
                             <li>
                                 <span class="pay-step-num">2</span>
@@ -1182,7 +1195,7 @@
                             </li>
                             <li>
                                 <span class="pay-step-num">4</span>
-                                <div>{{ $isRevisionMode ? 'Unggah ulang bukti pembayaran yang jelas (jika menggunakan QRIS).' : 'Unggah bukti pembayaran (jika menggunakan QRIS).' }}</div>
+                                <div>{{ $isRevisionMode ? 'Unggah ulang bukti QRIS atau foto kuitansi tunai resmi dari IEC.' : 'Unggah bukti QRIS atau foto kuitansi tunai resmi dari IEC.' }}</div>
                             </li>
                         </ol>
                     </section>
@@ -1278,8 +1291,16 @@
             const isTunai = checked.value === 'Tunai';
             if (panelQris) panelQris.classList.toggle('d-none', isTunai);
             if (panelTunai) panelTunai.classList.toggle('d-none', !isTunai);
-            if (panelUpload) panelUpload.classList.toggle('d-none', isTunai);
-            if (fileInput) fileInput.required = !isTunai;
+            if (panelUpload) panelUpload.classList.remove('d-none');
+            if (fileInput) fileInput.required = true;
+
+            const modeKey = isTunai ? 'data-tunai' : 'data-qris';
+            ['uploadBuktiHeading', 'uploadBuktiDesc', 'uploadBuktiLabel', 'uploadBuktiBtnText'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el && el.getAttribute(modeKey)) {
+                    el.textContent = el.getAttribute(modeKey);
+                }
+            });
         }
 
         jenisRadios.forEach(r => r.addEventListener('change', syncJenis));

@@ -979,7 +979,7 @@
                     <div>
                         <span class="pj-pill-amber">Menunggu Pembukaan Kelas</span>
                         <h2 class="pj-hero-title">Kamu masuk Daftar Minat — belum perlu bayar DP</h2>
-                        <p class="pj-hero-desc">Pilihanmu untuk menunggu jadwal awal dibuka telah tersimpan. Kamu belum masuk Waiting List dan belum perlu membayar DP. Kami akan mengabarimu lewat WhatsApp dan Notifikasi begitu kelas dibuka oleh Owner IEC.</p>
+                        <p class="pj-hero-desc">Pilihanmu untuk menunggu jadwal awal dibuka telah tersimpan. Kamu belum masuk Waiting List dan belum perlu membayar biaya pendaftaran. Kabar akan muncul di Notifikasi sistem begitu kelas dibuka oleh Owner IEC.</p>
                     </div>
                 </section>
 

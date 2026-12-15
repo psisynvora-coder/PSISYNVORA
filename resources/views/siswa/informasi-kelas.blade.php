@@ -445,7 +445,7 @@
         @else
             <h2 class="ik-my-title">{{ $statusNotice['lead'] ?? 'Menunggu Penentuan Kelas' }}</h2>
             <p class="ik-my-desc">
-                {{ $statusNotice['body'] ?? 'Program, level, dan jadwal belajarmu akan dikabarkan lewat WhatsApp dan Notifikasi.' }}
+                {{ $statusNotice['body'] ?? 'Program, level, dan jadwal belajarmu akan dikabarkan melalui Notifikasi di sistem.' }}
             </p>
         @endif
     </div>
