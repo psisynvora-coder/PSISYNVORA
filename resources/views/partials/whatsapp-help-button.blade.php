@@ -1,5 +1,5 @@
 @php
-    $rawWa = preg_replace('/[^0-9]/', '', (string) config('iec_payment.office.whatsapp', '6282293259049'));
+    $rawWa = preg_replace('/[^0-9]/', '', (string) config('iec_payment.office.whatsapp', '6283157353530'));
     if (str_starts_with($rawWa, '0')) {
         $rawWa = '62' . substr($rawWa, 1);
     }

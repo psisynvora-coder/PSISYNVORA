@@ -1567,7 +1567,7 @@
 </head>
 <body>
 @php
-    $waRaw = (string) config('iec_payment.office.whatsapp', '6282293259049');
+    $waRaw = (string) config('iec_payment.office.whatsapp', '6283157353530');
     $waNumber = preg_replace('/[^0-9]/', '', $waRaw);
     $waText = rawurlencode('Halo IEC Parepare, saya ingin bertanya mengenai informasi kursus bahasa Inggris.');
     $waUrl = $waNumber !== '' ? "https://wa.me/{$waNumber}?text={$waText}" : null;
@@ -2530,9 +2530,9 @@
                                 <div class="iec-about-label">WhatsApp</div>
                                 <div class="iec-about-val">
                                     @if($waUrl)
-                                        <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none" style="color: #0D9468;">+62 822-9325-9049</a>
+                                        <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none" style="color: #0D9468;">+62 831-5735-3530</a>
                                     @else
-                                        +62 822-9325-9049
+                                        +62 831-5735-3530
                                     @endif
                                 </div>
                             </div>
@@ -2802,7 +2802,7 @@
                 @if($waUrl)
                     <span class="d-none d-md-inline">&middot;</span>
                     <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer">
-                        <i class="bi bi-whatsapp text-success me-1" aria-hidden="true"></i>+62 822-9325-9049
+                        <i class="bi bi-whatsapp text-success me-1" aria-hidden="true"></i>+62 831-5735-3530
                     </a>
                 @endif
                 <span class="d-none d-md-inline">&middot;</span>

@@ -17,7 +17,7 @@ return [
     'office' => [
         'address' => env('IEC_OFFICE_ADDRESS', 'Jln. H. Agussalim No. 150, Kota Parepare, Sulawesi Selatan'),
         'hours' => env('IEC_OFFICE_HOURS', 'Senin – Sabtu, 14.30 – 20.30 WITA'),
-        'whatsapp' => env('IEC_WHATSAPP_NUMBER', '6282293259049'),
+        'whatsapp' => env('IEC_WHATSAPP_NUMBER', '6283157353530'),
     ],
 
     /*

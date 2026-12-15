@@ -435,7 +435,7 @@
 <body>
 @php
     $selectedRole = old('role', 'siswa');
-    $waRaw = (string) config('iec_payment.office.whatsapp', '6282293259049');
+    $waRaw = (string) config('iec_payment.office.whatsapp', '6283157353530');
     $waNumber = preg_replace('/[^0-9]/', '', $waRaw);
     $waUrl = $waNumber !== '' ? 'https://wa.me/' . $waNumber : null;
 @endphp
@@ -727,8 +727,9 @@
                         </div>
                         @if($waUrl)
                             <div>
-                                <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer">
-                                    <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>+62 822-9325-9049
+                               <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer">
+                                    <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>
+                                    +{{ $waNumber }}
                                 </a>
                             </div>
                         @endif

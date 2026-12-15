@@ -29,9 +29,9 @@
                     </span>
                 </div>
                 <div class="iec-topbar-group">
-                    <a href="tel:+6282293259049" class="iec-topbar-item">
+                    <a href="https://wa.me/6283157353530" target="_blank" rel="noopener noreferrer" class="iec-topbar-item">
                         <i class="bi bi-whatsapp"></i>
-                        <span>+62 822-9325-9049</span>
+                        <span>+62 831-5735-3530</span>
                     </a>
                     <span class="iec-topbar-divider d-none d-sm-inline-block" aria-hidden="true"></span>
                     <span class="iec-topbar-item d-none d-sm-inline-flex">
@@ -138,7 +138,7 @@
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <i class="bi bi-whatsapp text-success"></i>
-                            <strong class="text-white">+62 822-9325-9049</strong>
+                            <strong class="text-white">+62 831-5735-3530</strong>
                         </div>
                         <div class="d-flex align-items-center gap-2">
                             <i class="bi bi-clock text-warning"></i>

@@ -121,7 +121,6 @@
             line-height: 1.15;
             color: #FFFFFF;
         }
-
         .reg-brand-sub {
             display: block;
             font-size: 0.72rem;
@@ -343,7 +342,6 @@
         .reg-field {
             margin-bottom: 1.15rem;
         }
-
         .reg-label {
             display: block;
             font-size: 0.86rem;
@@ -466,27 +464,14 @@
         }
 
         /* Kartu Pilihan Jadwal (Step 3) */
-        .reg-choice-grid {
-            display: grid;
-            gap: 0.7rem;
-        }
-
-        .reg-choice-grid.cols-2 {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .reg-choice-grid.cols-3 {
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
-
         .reg-choice-card {
             position: relative;
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 0.9rem 0.75rem;
+            justify-content: space-between;
+            text-align: left;
+            padding: 0.65rem 0.85rem;
             border-radius: 13px;
             border: 1.5px solid var(--reg-border);
             background: #FFFFFF;
@@ -495,7 +480,7 @@
             font-size: 0.89rem;
             color: var(--reg-text);
             transition: all 0.15s ease;
-            min-height: 60px;
+            min-height: 50px;
         }
 
         .reg-choice-card input[type="radio"] {
@@ -603,11 +588,6 @@
                 font-size: 0.76rem;
             }
 
-            .reg-choice-grid.cols-2,
-            .reg-choice-grid.cols-3 {
-                grid-template-columns: 1fr;
-            }
-
             .reg-actions-row {
                 flex-direction: column-reverse;
             }
@@ -621,7 +601,7 @@
 </head>
 <body>
 @php
-    $waRaw = (string) config('iec_payment.office.whatsapp', '6282293259049');
+    $waRaw = (string) config('iec_payment.office.whatsapp', '6283157353530');
     $waNumber = preg_replace('/[^0-9]/', '', $waRaw);
     $waUrl = $waNumber !== ''
         ? 'https://wa.me/' . $waNumber . '?text=' . rawurlencode('Halo Admin IEC, saya butuh bantuan mengenai pendaftaran kursus.')
@@ -719,7 +699,7 @@
         <!-- 1. Peserta Umum / Mahasiswi Membawa Laptop & Buku "English" (Kiri) -->
         <g transform="translate(18, 28)">
             <!-- Rambut Bob Rapi -->
-            <path d="M30 52C30 28 43 17 63 17C83 17 96 28 96 52V84C96 89 91 93 85 93H41C35 93 30 89 30 84V52Z" fill="#5C3A28"/>
+             <path d="M30 52C30 28 43 17 63 17C83 17 96 28 96 52V84C96 89 91 93 85 93H41C35 93 30 89 30 84V52Z" fill="#5C3A28"/>
             <circle cx="63" cy="54" r="22" fill="#FED7AA"/>
             <path d="M41 44C46 31 55 27 64 27C74 27 81 31 85 44C78 38 71 36 63 36C55 36 47 38 41 44Z" fill="#5C3A28"/>
             <circle cx="55" cy="54" r="2.3" fill="#1E293B"/>
@@ -828,7 +808,7 @@
                     </div>
                 @endif
 
-                <form id="iecRegistrationForm" action="{{ route('pendaftaran.submit') }}" method="POST" novalidate>
+                <form id="iecRegistrationForm" action="{{ route('pendaftaran.submit') }}" method="POST" data-initial-step="{{ $initialStep }}" novalidate>
                     @csrf
 
                     <!-- TAHAP 1: DATA DIRI -->
@@ -1048,7 +1028,7 @@
                                                     @php
                                                         $isChecked = ($oldHari === $dg['value'] && $oldWaktu === $ses['time']);
                                                     @endphp
-                                                    <label class="reg-choice-card js-schedule-slot-card w-100 justify-content-between" for="{{ $ses['id'] }}" style="padding: 0.65rem 0.85rem;">
+                                                    <label class="reg-choice-card js-schedule-slot-card w-100" for="{{ $ses['id'] }}">
                                                         <span class="d-flex align-items-center gap-2">
                                                             <input
                                                                 type="radio"
@@ -1120,7 +1100,7 @@
                     <span>
                         Butuh bantuan?
                         <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer">
-                            <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>+62 822-9325-9049
+                            <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>+62 831-5735-3530
                         </a>
                     </span>
                 @endif
@@ -1136,7 +1116,8 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
     (function () {
-        let currentStep = {{ $initialStep }};
+        const form = document.getElementById('iecRegistrationForm');
+        let currentStep = Number(form ? form.getAttribute('data-initial-step') : 1) || 1;
         const panes = document.querySelectorAll('[data-step-pane]');
         const indicators = document.querySelectorAll('[data-step-indicator]');
         const lines = document.querySelectorAll('[data-step-line]');
@@ -1149,22 +1130,7 @@
         const emailInput = document.getElementById('email');
         const jenjangSelect = document.getElementById('jenjang_pendidikan');
         const jadwalCombined = document.getElementById('jadwal_combined');
-        const form = document.getElementById('iecRegistrationForm');
         const submitBtn = document.getElementById('btnSubmitRegistration');
-        const autoPreview2 = document.getElementById('autoLevelPreviewStep2');
-        const autoPreview3 = document.getElementById('autoLevelPreviewStep3');
-        const priorPreview2 = document.getElementById('priorCoursePreviewStep2');
-        const autoText2 = document.getElementById('autoLevelTextStep2');
-        const autoText3 = document.getElementById('autoLevelTextStep3');
-        const slotHint = document.getElementById('scheduleSlotStatusHint');
-        const scheduleAvailability = @json($scheduleAvailability ?? ['Children' => [], 'Elementary' => []]);
-        const openedScheduleSlots = @json($openedScheduleSlots ?? []);
-        const openedSlotOptions = @json($openedSlotOptions ?? ['belum_pernah' => [], 'pernah' => []]);
-        const hariFieldWrap = document.getElementById('hariFieldWrap');
-        const waktuFieldWrap = document.getElementById('waktuFieldWrap');
-        const noOpenedNotice = document.getElementById('noOpenedScheduleNotice');
-        const hariCards = document.querySelectorAll('.js-hari-card');
-        const waktuCards = document.querySelectorAll('.js-waktu-card');
 
         function setFieldError(fieldName, message) {
             const wrap = document.querySelector('[data-field="' + fieldName + '"]');
@@ -1194,52 +1160,6 @@
             if (errEl) {
                 errEl.classList.add('d-none');
             }
-        }
-
-        function resolveAutoClassInfo() {
-            const jenjang = jenjangSelect ? jenjangSelect.value : '';
-            const jenis = jenjang === 'SD' ? 'Children' : 'Elementary';
-            return { jenis: jenis, label: jenis + ' Level 1' };
-        }
-
-        function updateAutoClassPreview() {
-            const info = resolveAutoClassInfo();
-            if (autoText2) autoText2.textContent = info.label;
-            if (autoText3) autoText3.textContent = info.label;
-
-            const isBelum = radioBelum && radioBelum.checked;
-            const isPernah = radioPernah && radioPernah.checked;
-
-            if (autoPreview2) autoPreview2.classList.toggle('d-none', !isBelum);
-            if (autoPreview3) autoPreview3.classList.toggle('d-none', !isBelum);
-            if (priorPreview2) priorPreview2.classList.toggle('d-none', !isPernah);
-
-            if (isBelum && slotHint) {
-                slotHint.textContent = 'Pilih hari dan jam belajar yang Anda inginkan sebagai preferensi jadwal awal. Ketersediaan kelompok kelas akan ditinjau oleh Owner IEC.';
-                clearFieldError('pilihan_waktu', false);
-            }
-            syncOpenedSchedulesUI();
-        }
-
-        function syncOpenedSchedulesUI() {
-            if (noOpenedNotice) noOpenedNotice.classList.add('d-none');
-            if (hariFieldWrap) hariFieldWrap.classList.remove('d-none');
-            if (waktuFieldWrap) waktuFieldWrap.classList.remove('d-none');
-            if (submitBtn) submitBtn.disabled = false;
-
-            hariCards.forEach(function (card) {
-                card.classList.remove('d-none');
-                const input = card.querySelector('input[name="pilihan_hari"]');
-                if (input) input.disabled = false;
-            });
-
-            waktuCards.forEach(function (card) {
-                card.classList.remove('d-none');
-                const input = card.querySelector('input[name="pilihan_waktu"]');
-                if (input) input.disabled = false;
-            });
-
-            syncJadwal();
         }
 
         function goToStep(step) {
@@ -1284,11 +1204,11 @@
                 const wVal = combo.getAttribute('data-waktu') || '';
                 if (hariHidden) hariHidden.value = hVal;
                 if (waktuHidden) waktuHidden.value = wVal;
-                jadwalCombined.value = (hVal && wVal) ? (hVal + ' • ' + wVal) : '';
+                if (jadwalCombined) jadwalCombined.value = (hVal && wVal) ? (hVal + ' • ' + wVal) : '';
             } else {
                 if (hariHidden) hariHidden.value = '';
                 if (waktuHidden) waktuHidden.value = '';
-                jadwalCombined.value = '';
+                if (jadwalCombined) jadwalCombined.value = '';
             }
         }
 
@@ -1383,7 +1303,6 @@
             });
         });
 
-        // Clear inline errors immediately when user edits
         if (namaInput) namaInput.addEventListener('input', function () { if (this.value.trim()) clearFieldError('nama_lengkap', true); });
         if (waInput) {
             waInput.addEventListener('input', function () {
@@ -1392,20 +1311,24 @@
             });
         }
         if (emailInput) emailInput.addEventListener('input', function () { if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value.trim())) clearFieldError('email', true); });
-        if (jenjangSelect) jenjangSelect.addEventListener('change', function () { if (this.value) clearFieldError('jenjang_pendidikan', true); updateAutoClassPreview(); });
+        if (jenjangSelect) jenjangSelect.addEventListener('change', function () { if (this.value) clearFieldError('jenjang_pendidikan', true); });
         if (tempatInput) tempatInput.addEventListener('input', function () { if (this.value.trim()) clearFieldError('tempat_kursus_sebelumnya', true); });
 
-        if (radioPernah) radioPernah.addEventListener('change', function () { clearFieldError('riwayat_kursus', false); toggleTempatKursus(); updateAutoClassPreview(); });
-        if (radioBelum) radioBelum.addEventListener('change', function () { clearFieldError('riwayat_kursus', false); toggleTempatKursus(); updateAutoClassPreview(); });
+        if (radioPernah) radioPernah.addEventListener('change', function () { clearFieldError('riwayat_kursus', false); toggleTempatKursus(); });
+        if (radioBelum) radioBelum.addEventListener('change', function () { clearFieldError('riwayat_kursus', false); toggleTempatKursus(); });
 
         document.querySelectorAll('input[name="pilihan_kombinasi_jadwal"]').forEach(function (el) {
-            el.addEventListener('change', function () { clearFieldError('pilihan_hari', false); clearFieldError('pilihan_waktu', false); syncJadwal(); updateAutoClassPreview(); });
+            el.addEventListener('change', function () {
+                clearFieldError('pilihan_hari', false);
+                clearFieldError('pilihan_waktu', false);
+                syncJadwal();
+            });
         });
 
         if (form) {
             form.addEventListener('submit', function (e) {
-                if (!validateStep(1)) { e.preventDefault(); goToStep(1); validateStep(1); return; }
-                if (!validateStep(2)) { e.preventDefault(); goToStep(2); validateStep(2); return; }
+                if (!validateStep(1)) { e.preventDefault(); goToStep(1); return; }
+                if (!validateStep(2)) { e.preventDefault(); goToStep(2); return; }
                 if (!validateStep(3)) { e.preventDefault(); return; }
                 if (submitBtn) {
                     submitBtn.disabled = true;
@@ -1416,7 +1339,6 @@
 
         toggleTempatKursus();
         syncJadwal();
-        updateAutoClassPreview();
         goToStep(currentStep);
     })();
 </script>
