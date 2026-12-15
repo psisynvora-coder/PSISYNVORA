@@ -39,6 +39,9 @@ class TesPenempatan extends Model
         'catatan_owner',
         'status_hasil',
         'dinilai_at',
+        'jadwal_tes_at',
+        'jadwal_tes_dikirim_at',
+        'catatan_jadwal_tes',
     ];
 
     protected $casts = [
@@ -46,6 +49,8 @@ class TesPenempatan extends Model
         'alternatif_kelas_ids' => 'array',
         'total_nilai' => 'decimal:2',
         'dinilai_at' => 'datetime',
+        'jadwal_tes_at' => 'datetime',
+        'jadwal_tes_dikirim_at' => 'datetime',
         'keputusan_siswa_at' => 'datetime',
         'dibatalkan_at' => 'datetime',
     ];
@@ -88,5 +93,62 @@ class TesPenempatan extends Model
     public function kelas()
     {
         return $this->belongsTo(Kelas::class);
+    }
+
+    /**
+     * Format lengkap jadwal tes offline dalam zona waktu WITA, mis:
+     * "Rabu, 17 Des 2026 • 16.00 WITA".
+     */
+    public function formattedJadwalTes(): ?string
+    {
+        if (!$this->jadwal_tes_at) {
+            return null;
+        }
+
+        $wita = $this->jadwal_tes_at->copy()->timezone('Asia/Makassar');
+        $hariMap = [
+            0 => 'Minggu',
+            1 => 'Senin',
+            2 => 'Selasa',
+            3 => 'Rabu',
+            4 => 'Kamis',
+            5 => 'Jumat',
+            6 => 'Sabtu',
+        ];
+        $bulanMap = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+            5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+            9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+        ];
+
+        $hari = $hariMap[(int) $wita->dayOfWeek] ?? $wita->format('l');
+        $bulan = $bulanMap[(int) $wita->month] ?? $wita->format('M');
+
+        return "{$hari}, {$wita->format('d')} {$bulan} {$wita->format('Y')} • {$wita->format('H.i')} WITA";
+    }
+
+    /**
+     * Format ringkas untuk badge tabel, mis: "Rab, 17 Des • 16.00".
+     */
+    public function shortJadwalTes(): ?string
+    {
+        if (!$this->jadwal_tes_at) {
+            return null;
+        }
+
+        $wita = $this->jadwal_tes_at->copy()->timezone('Asia/Makassar');
+        $hariShort = [
+            0 => 'Min', 1 => 'Sen', 2 => 'Sel', 3 => 'Rab',
+            4 => 'Kam', 5 => 'Jum', 6 => 'Sab',
+        ];
+        $bulanMap = [
+            1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr',
+            5 => 'Mei', 6 => 'Jun', 7 => 'Jul', 8 => 'Agu',
+            9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+        ];
+
+        return ($hariShort[(int) $wita->dayOfWeek] ?? $wita->format('D'))
+            . ', ' . $wita->format('d') . ' ' . ($bulanMap[(int) $wita->month] ?? $wita->format('M'))
+            . ' • ' . $wita->format('H.i');
     }
 }

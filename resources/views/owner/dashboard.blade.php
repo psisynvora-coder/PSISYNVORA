@@ -15,155 +15,183 @@
         margin: 0;
         display: flex;
         flex-direction: column;
-        gap: 1.2rem;
+        gap: 1.15rem;
     }
 
-    /* 1. HEADER BANNER SAMBUTAN OWNER */
+    /* 1. HEADER BANNER OWNER KHAS IEC */
     .own-hero {
         position: relative;
         overflow: hidden;
-        border-radius: 18px;
-        background: linear-gradient(112deg, #F6FBF8 0%, #EDF8F1 56%, #E2F3E8 100%);
-        border: 1px solid #DCECE2;
-        padding: 1.25rem 1.65rem;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #054430 0%, #076342 58%, #0C8456 100%);
+        padding: 1.35rem 1.6rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 1.25rem;
-        box-shadow: 0 4px 14px rgba(19, 42, 31, 0.03);
+        flex-wrap: wrap;
+        gap: 0.9rem 1.25rem;
+        box-shadow: 0 8px 22px rgba(5, 68, 48, 0.16);
+    }
+
+    .own-hero::after {
+        content: "";
+        position: absolute;
+        right: -40px;
+        top: -55px;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0) 70%);
+        pointer-events: none;
     }
 
     .own-hero-text {
         position: relative;
-        z-index: 2;
-        border-left: 4px solid #097A4A;
-        padding-left: 1rem;
+        z-index: 1;
         min-width: 0;
     }
 
     .own-hero-title {
-        font-size: clamp(1.32rem, 1.5vw + 0.85rem, 1.72rem);
+        font-size: clamp(1.28rem, 1.2vw + 0.88rem, 1.58rem);
         font-weight: 800;
-        color: #132A3A;
+        color: #FFFFFF;
         letter-spacing: -0.02em;
-        line-height: 1.2;
-        margin: 0 0 0.22rem 0;
+        line-height: 1.22;
+        margin: 0 0 0.25rem 0;
     }
 
     .own-hero-greet {
-        font-size: clamp(0.92rem, 0.35vw + 0.84rem, 1.04rem);
-        font-weight: 700;
-        color: #097A4A;
-        margin: 0 0 0.2rem 0;
-    }
-
-    .own-hero-sub {
-        font-size: clamp(0.82rem, 0.2vw + 0.78rem, 0.9rem);
-        color: #4A5E54;
+        font-size: 0.88rem;
+        font-weight: 500;
+        color: rgba(236, 253, 245, 0.88);
         margin: 0;
-        line-height: 1.48;
-        max-width: 660px;
     }
 
-    .own-hero-art {
+    .own-hero-meta {
         position: relative;
         z-index: 1;
-        flex-shrink: 0;
-        width: 310px;
-        max-width: 36%;
-        margin: -1.25rem -1.65rem -1.25rem 0;
-        align-self: stretch;
         display: flex;
-        align-items: flex-end;
-        justify-content: flex-end;
-        pointer-events: none;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.65rem;
     }
 
-    .own-hero-art svg {
-        width: 100%;
-        height: 100%;
-        min-height: 108px;
-        display: block;
+    .own-hero-date {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.42rem 0.85rem;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #FFFFFF;
+        font-size: 0.8rem;
+        font-weight: 600;
     }
 
-    /* 2. EMPAT KARTU STATISTIK PASTEL */
+    .own-hero-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.48rem 1rem;
+        border-radius: 10px;
+        background: #FFFFFF;
+        color: #06523A;
+        border: 0;
+        font-size: 0.83rem;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .own-hero-btn:hover {
+        background: #ECFDF5;
+        color: #054430;
+        transform: translateY(-1px);
+    }
+
+    /* 2. EMPAT KARTU STATISTIK ELEGAN (SATU PALET MEREK IEC) */
     .own-stats-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 1rem;
+        gap: 0.95rem;
     }
 
     .own-stat-card {
         display: flex;
         align-items: center;
         gap: 0.9rem;
-        padding: 1.1rem 1.25rem;
-        border-radius: 16px;
+        padding: 1.05rem 1.15rem;
+        border-radius: 14px;
         text-decoration: none;
-        border: 1px solid transparent;
-        box-shadow: 0 3px 10px rgba(19, 42, 31, 0.03);
-        transition: transform 0.16s ease, box-shadow 0.16s ease;
+        background: #FFFFFF;
+        border: 1px solid #DCE8E1;
+        box-shadow: 0 3px 12px rgba(6, 82, 58, 0.045);
+        transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
         min-width: 0;
     }
 
     .own-stat-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 18px rgba(19, 42, 31, 0.065);
+        border-color: #9DD1B5;
+        box-shadow: 0 8px 20px rgba(6, 82, 58, 0.085);
     }
 
-    .own-stat-card--green { background: #EDF9F1; border-color: #D6EFE0; }
-    .own-stat-card--cream { background: #FEF6E6; border-color: #F6E2BA; }
-    .own-stat-card--blue  { background: #EFF2FE; border-color: #DBE2FA; }
-    .own-stat-card--mint  { background: #EEF8F3; border-color: #D5ECE0; }
-
-    .own-stat-icon {
-        width: 46px;
-        height: 46px;
-        border-radius: 13px;
+    .own-stat-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.3rem;
+        font-size: 1.2rem;
         flex-shrink: 0;
+        background: #ECF7F1;
+        color: #097A4A;
     }
 
-    .own-stat-card--green .own-stat-icon,
-    .own-stat-card--mint .own-stat-icon  { background: rgba(9, 122, 74, 0.13); color: #097A4A; }
-    .own-stat-card--cream .own-stat-icon { background: rgba(217, 119, 6, 0.14); color: #B45309; }
-    .own-stat-card--blue .own-stat-icon  { background: rgba(67, 56, 202, 0.12); color: #3730A3; }
+    .own-stat-card--cream .own-stat-icon-box {
+        background: #FEF3C7;
+        color: #B45309;
+    }
+
+    .own-stat-card--blue .own-stat-icon-box {
+        background: #F1F5F9;
+        color: #334155;
+    }
 
     .own-stat-label {
-        font-size: 0.8rem;
+        font-size: 0.79rem;
         font-weight: 700;
-        color: #374F43;
+        color: #4A5F54;
         line-height: 1.25;
-        margin-bottom: 0.2rem;
+        margin-bottom: 0.15rem;
     }
 
     .own-stat-num {
-        font-size: 1.62rem;
+        font-size: 1.58rem;
         font-weight: 800;
-        color: #132A3A;
-        line-height: 1.1;
-        letter-spacing: -0.02em;
+        color: #132A1F;
+        line-height: 1.12;
+        font-variant-numeric: tabular-nums;
     }
 
     .own-stat-sub {
-        font-size: 0.72rem;
-        color: #5C7066;
+        font-size: 0.73rem;
+        color: #6B7E74;
         margin-top: 2px;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
-    /* 3. KARTU KONTEN MODERN */
+    /* 3. KARTU KONTEN */
     .own-card {
         background: #FFFFFF;
-        border: 1px solid #E1ECE5;
-        border-radius: 18px;
-        padding: 1.3rem 1.45rem;
-        box-shadow: 0 4px 14px rgba(19, 42, 31, 0.035);
+        border: 1px solid #DCE8E1;
+        border-radius: 14px;
+        padding: 1.25rem 1.35rem;
+        box-shadow: 0 3px 12px rgba(6, 82, 58, 0.04);
         display: flex;
         flex-direction: column;
         min-width: 0;
@@ -175,30 +203,32 @@
         justify-content: space-between;
         gap: 12px;
         flex-wrap: wrap;
+        padding-bottom: 0.8rem;
         margin-bottom: 0.9rem;
+        border-bottom: 1px solid #EEF4F0;
     }
 
     .own-card-title {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        font-size: 1rem;
+        font-size: 0.98rem;
         font-weight: 800;
-        color: #132A3A;
+        color: #132A1F;
         margin: 0;
         line-height: 1.3;
     }
 
     .own-card-title i {
         color: #097A4A;
-        font-size: 1.08rem;
+        font-size: 1.05rem;
         flex-shrink: 0;
     }
 
     .own-card-sub {
-        font-size: 0.81rem;
+        font-size: 0.8rem;
         color: #5C6E64;
-        margin: 0.25rem 0 0 0;
+        margin: 0.22rem 0 0 0;
         line-height: 1.45;
     }
 
@@ -232,29 +262,30 @@
     }
 
     .own-btn-pill {
-        background-color: #06523A;
+        background: linear-gradient(135deg, #097A4A 0%, #06523A 100%);
         color: #FFFFFF;
-        border: 1px solid #06523A;
-        border-radius: 999px;
+        border: 0;
+        border-radius: 10px;
         font-weight: 700;
-        font-size: 0.83rem;
-        padding: 0.5rem 1.15rem;
+        font-size: 0.82rem;
+        padding: 0.5rem 1.05rem;
         display: inline-flex;
         align-items: center;
         gap: 6px;
         white-space: nowrap;
-        transition: background-color 0.15s ease, transform 0.15s ease;
+        text-decoration: none;
+        box-shadow: 0 3px 10px rgba(6, 82, 58, 0.18);
+        transition: filter 0.15s ease, transform 0.15s ease;
     }
 
     .own-btn-pill:hover,
     .own-btn-pill:focus {
-        background-color: #097A4A;
-        border-color: #097A4A;
+        filter: brightness(1.07);
         color: #FFFFFF;
         transform: translateY(-1px);
     }
 
-    /* Tombol ringkas Lihat Penawaran (WA) khusus tabel Evaluasi & Penawaran */
+    /* Tombol Kirim Penawaran di tabel Evaluasi & Penawaran */
     .own-offer-wa-btn {
         display: inline-flex;
         align-items: center;
@@ -262,32 +293,33 @@
         gap: 6px;
         width: fit-content;
         max-width: 100%;
-        height: 36px;
-        padding: 0 14px;
-        border-radius: 999px;
-        border: 1px solid #0A683B;
+        height: 34px;
+        padding: 0 13px;
+        border-radius: 8px;
+        border: 1.5px solid #097A4A;
         background-color: #FFFFFF;
-        color: #0A683B;
-        font-size: 13px;
-        font-weight: 600;
+        color: #097A4A;
+        font-size: 12.5px;
+        font-weight: 700;
         line-height: 1;
         white-space: nowrap;
         cursor: pointer;
-        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .own-offer-wa-btn:hover,
     .own-offer-wa-btn:focus {
-        background-color: #EFF9F3;
-        border-color: #085430;
-        color: #085430;
+        background-color: #097A4A;
+        border-color: #097A4A;
+        color: #FFFFFF;
+        box-shadow: 0 3px 8px rgba(9, 122, 74, 0.18);
     }
 
     /* 4. GRID 2 KOLOM TENGAH */
     .own-row-mid {
         display: grid;
         grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-        gap: 1.15rem;
+        gap: 1rem;
         align-items: stretch;
     }
 
@@ -296,13 +328,13 @@
         width: 100%;
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
-        border-radius: 12px;
+        border: 1px solid #E3ECE7;
+        border-radius: 10px;
     }
 
     .own-table {
         width: 100%;
-        border-collapse: separate;
-        border-spacing: 0;
+        border-collapse: collapse;
         font-size: 0.84rem;
         margin: 0;
     }
@@ -318,20 +350,10 @@
         white-space: nowrap;
     }
 
-    .own-table thead th:first-child {
-        border-top-left-radius: 10px;
-        border-bottom-left-radius: 10px;
-    }
-
-    .own-table thead th:last-child {
-        border-top-right-radius: 10px;
-        border-bottom-right-radius: 10px;
-    }
-
     .own-table tbody td {
         padding: 12px 13px;
         vertical-align: middle;
-        border-bottom: 1px solid #EEF4F0;
+        border-bottom: 1px solid #EDF3EF;
         color: #1E3228;
     }
 
@@ -340,48 +362,46 @@
     }
 
     .own-table tbody tr:hover td {
-        background-color: #F8FCF9;
+        background-color: #F7FBF9;
     }
 
     .own-empty-box {
         text-align: center;
-        padding: 2rem 1rem;
+        padding: 1.25rem 1rem;
         color: #6B7D74;
-        font-size: 0.86rem;
+        font-size: 0.84rem;
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 0.45rem;
-        flex: 1;
+        flex-wrap: wrap;
+        gap: 0.5rem;
     }
 
     .own-empty-box i {
-        font-size: 1.75rem;
-        color: #A3C1B1;
+        font-size: 1.05rem;
+        color: #84A995;
     }
 
     /* 6. RINGKASAN WAITING LIST (8 KARTU KECIL) */
     .own-wl-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 0.75rem;
+        gap: 0.65rem;
     }
 
     .own-wl-tile {
-        background: #F8FBF9;
-        border: 1px solid #E3EFE8;
-        border-radius: 12px;
-        padding: 0.85rem 1rem;
+        background: #FAFDFB;
+        border: 1px solid #E1EAE5;
+        border-radius: 8px;
+        padding: 0.75rem 0.9rem;
         display: flex;
         flex-direction: column;
-        gap: 0.45rem;
-        transition: border-color 0.15s ease, background-color 0.15s ease;
+        gap: 0.4rem;
+        transition: border-color 0.15s ease;
     }
 
     .own-wl-tile:hover {
-        border-color: #B9DEC8;
-        background: #F2FAF5;
+        border-color: #B4C9BD;
     }
 
     .own-wl-tile-top {
@@ -541,24 +561,15 @@
         .own-wl-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-
-        .own-hero-art {
-            width: 220px;
-        }
     }
 
     @media (max-width: 767.98px) {
         .own-hero {
-            padding: 1.1rem 1.15rem;
-        }
-
-        .own-hero-art {
-            display: none;
+            padding: 0.95rem 1rem;
         }
 
         .own-card {
-            padding: 1.05rem 1rem;
-            border-radius: 15px;
+            padding: 1rem;
         }
     }
 
@@ -582,36 +593,21 @@
 
 @section('content')
     <div class="own-wrap">
-        <!-- 1. HEADER SAMBUTAN OWNER -->
+        <!-- 1. HEADER BANNER OWNER -->
         <section class="own-hero" aria-label="Sambutan Dashboard Owner">
             <div class="own-hero-text">
                 <h1 class="own-hero-title">Dashboard Owner</h1>
-                <p class="own-hero-greet mb-0">Selamat datang, {{ Auth::user()->name ?? 'Owner IEC' }} (Owner)</p>
+                <p class="own-hero-greet">Selamat datang, {{ Auth::user()->name ?? 'Owner IEC' }} &middot; Kendali pendaftaran, penawaran kelas, &amp; laporan</p>
             </div>
-            <div class="own-hero-art" aria-hidden="true">
-                <svg viewBox="0 0 360 120" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMax meet">
-                    <path d="M12 120C72 86 152 80 232 98C288 110 330 92 360 76V120H12Z" fill="#097A4A" opacity="0.14"/>
-                    <path d="M118 120V82H134V72L139 62L144 72V82H166V120H118Z" fill="#7AC79A" opacity="0.5"/>
-                    <path d="M236 120V38L244 20L250 6L256 20L264 38V120H236Z" fill="#6BBF8E" opacity="0.78"/>
-                    <rect x="240" y="44" width="20" height="20" rx="2" fill="#06523A" opacity="0.58"/>
-                    <circle cx="250" cy="54" r="6.5" fill="#FEF3C7"/>
-                    <g transform="translate(174, 74)">
-                        <rect x="0" y="6" width="52" height="30" rx="6" fill="#DC2626"/>
-                        <rect x="5" y="10" width="11" height="8" rx="2" fill="#FEE2E2"/>
-                        <rect x="19" y="10" width="11" height="8" rx="2" fill="#FEE2E2"/>
-                        <rect x="33" y="10" width="13" height="8" rx="2" fill="#FEE2E2"/>
-                        <circle cx="12" cy="37" r="4.5" fill="#1E293B"/>
-                        <circle cx="40" cy="37" r="4.5" fill="#1E293B"/>
-                    </g>
-                    <line x1="296" y1="100" x2="306" y2="30" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
-                    <g transform="translate(306, 32) rotate(8)">
-                        <rect x="0" y="0" width="42" height="26" rx="3" fill="#1E3A8A"/>
-                        <path d="M0 0L42 26M42 0L0 26" stroke="#FFFFFF" stroke-width="4.5"/>
-                        <path d="M0 0L42 26M42 0L0 26" stroke="#DC2626" stroke-width="1.8"/>
-                        <path d="M21 0V26M0 13H42" stroke="#FFFFFF" stroke-width="7"/>
-                        <path d="M21 0V26M0 13H42" stroke="#DC2626" stroke-width="3.6"/>
-                    </g>
-                </svg>
+            <div class="own-hero-meta">
+                <span class="own-hero-date">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    <span>{{ now()->timezone('Asia/Makassar')->translatedFormat('d M Y') }}</span>
+                </span>
+                <button type="button" class="own-hero-btn" data-bs-toggle="modal" data-bs-target="#modalBukaKelasBaru">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    <span>Buka Kelompok</span>
+                </button>
             </div>
         </section>
 
@@ -642,38 +638,38 @@
         <!-- 2. EMPAT KARTU STATISTIK -->
         <section class="own-stats-grid" aria-label="Ringkasan Statistik Owner">
             <a href="#section-penawaran-pertama" class="own-stat-card own-stat-card--green">
-                <div class="own-stat-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
+                <div class="own-stat-icon-box" aria-hidden="true"><i class="bi bi-people"></i></div>
                 <div class="min-w-0">
                     <div class="own-stat-label">Calon Siswa</div>
                     <div class="own-stat-num">{{ $totalPendaftar }}</div>
-                    <div class="own-stat-sub">Total pendaftaran masuk</div>
+                    <div class="own-stat-sub">Total pendaftar masuk</div>
                 </div>
             </a>
 
             <a href="#section-penawaran-pertama" class="own-stat-card own-stat-card--cream">
-                <div class="own-stat-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></div>
+                <div class="own-stat-icon-box" aria-hidden="true"><i class="bi bi-hourglass-split"></i></div>
                 <div class="min-w-0">
                     <div class="own-stat-label">Menunggu Penawaran</div>
                     <div class="own-stat-num">{{ $menungguOwnerCount }}</div>
-                    <div class="own-stat-sub">Belum diberi penawaran</div>
+                    <div class="own-stat-sub">Perlu penawaran awal</div>
                 </div>
             </a>
 
             <a href="#section-ubah-jadwal" class="own-stat-card own-stat-card--blue">
-                <div class="own-stat-icon" aria-hidden="true"><i class="bi bi-calendar2-event"></i></div>
+                <div class="own-stat-icon-box" aria-hidden="true"><i class="bi bi-calendar2-event"></i></div>
                 <div class="min-w-0">
                     <div class="own-stat-label">Ubah Jadwal</div>
                     <div class="own-stat-num">{{ $scheduleChangeRequests->count() }}</div>
-                    <div class="own-stat-sub">Menunggu tindak lanjut</div>
+                    <div class="own-stat-sub">Menunggu jadwal baru</div>
                 </div>
             </a>
 
             <a href="{{ route('owner.monitoring') }}" class="own-stat-card own-stat-card--mint">
-                <div class="own-stat-icon" aria-hidden="true"><i class="bi bi-layers"></i></div>
+                <div class="own-stat-icon-box" aria-hidden="true"><i class="bi bi-layers"></i></div>
                 <div class="min-w-0">
                     <div class="own-stat-label">Kelompok Aktif</div>
                     <div class="own-stat-num">{{ $kelompokAktifCount }}</div>
-                    <div class="own-stat-sub">Menerima siswa (maks. 13)</div>
+                    <div class="own-stat-sub">Maks. 13 siswa per kelas</div>
                 </div>
             </a>
         </section>
@@ -876,28 +872,30 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <div class="fw-semibold" style="font-size: 0.82rem;">{{ $p->jadwal ? $p->jadwal->deskripsi : '-' }}</div>
-                                        <div class="text-iec-muted" style="font-size: 0.73rem;">
-                                            {{ $isAutoBeginnerWithClass ? 'Jadwal tersedia — siap dikonfirmasi' : 'Preferensi ketersediaan' }}
-                                        </div>
+                                        <div class="fw-semibold" style="font-size: 0.83rem;">{{ $p->jadwal ? $p->jadwal->deskripsi : '-' }}</div>
+                                        @if($isAutoBeginnerWithClass)
+                                            <div class="text-success" style="font-size: 0.74rem;">Jadwal tersedia &mdash; siap dikonfirmasi</div>
+                                        @endif
                                     </td>
                                     <td>
                                         @if($isPriorCandidate && !$p->level_id)
-                                            <a href="{{ route('owner.tes-penempatan') }}" class="btn btn-sm btn-iec-outline rounded-pill px-3">
-                                                <i class="bi bi-clipboard2-check me-1" aria-hidden="true"></i>Evaluasi Tes
+                                            <a href="{{ route('owner.tes-penempatan') }}" class="btn btn-sm btn-iec-outline px-3">
+                                                Evaluasi Tes
                                             </a>
                                         @else
-                                            <div class="d-flex flex-column align-items-start gap-2" style="min-width: 200px;">
+                                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
                                                 @if($matchedInitialKelas)
-                                                    <div class="small text-success fw-semibold">
-                                                        <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Jadwal awal tersedia ({{ $matchedInitialKelas->displayGroupName() }})
-                                                    </div>
+                                                    <span class="badge bg-success-subtle text-success fw-semibold">
+                                                        Tersedia ({{ $matchedInitialKelas->displayGroupName() }})
+                                                    </span>
                                                 @elseif($candidateEligibleKelas->isNotEmpty())
-                                                    <div class="small text-warning-emphasis fw-semibold">
-                                                        <i class="bi bi-calendar2-range me-1" aria-hidden="true"></i>Jadwal awal belum tersedia &bull; {{ $candidateEligibleKelas->count() }} alternatif aktif
-                                                    </div>
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis fw-semibold">
+                                                        {{ $candidateEligibleKelas->count() }} alternatif aktif
+                                                    </span>
                                                 @else
-                                                    <div class="text-iec-muted small">Jadwal pilihan belum memiliki kelompok aktif (&lt; 2 bln &amp; &lt; 13 siswa).</div>
+                                                    <span class="badge bg-secondary-subtle text-secondary fw-semibold">
+                                                        Belum ada kelas aktif
+                                                    </span>
                                                 @endif
 
                                                 <button

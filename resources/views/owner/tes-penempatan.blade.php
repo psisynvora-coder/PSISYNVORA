@@ -12,128 +12,132 @@
     .tp-wrap {
         display: flex;
         flex-direction: column;
-        gap: 1.25rem;
+        gap: 1rem;
     }
 
     /* Header Halaman */
     .tp-header {
-        background: #FFFFFF;
-        border: 1px solid #E2ECE7;
-        border-radius: 16px;
-        padding: 1.15rem 1.4rem;
+        background: linear-gradient(120deg, #054430 0%, #076342 58%, #0C8456 100%);
+        border-radius: 14px;
+        padding: 1.15rem 1.45rem;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 1rem;
-        box-shadow: 0 2px 10px rgba(13, 110, 78, 0.04);
+        gap: 0.85rem 1rem;
+        box-shadow: 0 6px 18px rgba(5, 68, 48, 0.14);
     }
 
     .tp-header-main {
         display: flex;
         align-items: center;
-        gap: 0.9rem;
+        gap: 0.85rem;
+        min-width: 0;
     }
 
     .tp-header-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        background: #E8F6EF;
-        color: #0B6E4F;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.3rem;
-        flex-shrink: 0;
-    }
-
-    .tp-title {
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: #102A1E;
-        letter-spacing: -0.02em;
-        margin: 0;
-    }
-
-    .tp-subtitle {
-        font-size: 0.87rem;
-        color: #5A7065;
-        margin: 0.15rem 0 0;
-    }
-
-    /* 4 Kartu Ringkasan Pastel */
-    .tp-kpi-grid {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 1rem;
-    }
-
-    .tp-kpi-card {
-        border-radius: 14px;
-        padding: 1.05rem 1.15rem;
-        display: flex;
-        align-items: center;
-        gap: 0.9rem;
-        border: 1px solid transparent;
-        box-shadow: 0 3px 12px rgba(15, 23, 42, 0.035);
-    }
-
-    .tp-kpi-card--blue {
-        background: linear-gradient(135deg, #F0F7FF 0%, #E6F0FD 100%);
-        border-color: #D6E4FB;
-    }
-
-    .tp-kpi-card--green {
-        background: linear-gradient(135deg, #ECFDF5 0%, #DFF7EB 100%);
-        border-color: #C6EEDB;
-    }
-
-    .tp-kpi-card--amber {
-        background: linear-gradient(135deg, #FFFBEB 0%, #FEF3D1 100%);
-        border-color: #F6DF9F;
-    }
-
-    .tp-kpi-card--purple {
-        background: linear-gradient(135deg, #F5F3FF 0%, #EDE9FE 100%);
-        border-color: #DDD6FE;
-    }
-
-    .tp-kpi-icon {
-        width: 44px;
-        height: 44px;
-        border-radius: 50%;
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: #FFFFFF;
         display: inline-flex;
         align-items: center;
         justify-content: center;
         font-size: 1.2rem;
         flex-shrink: 0;
-        background: rgba(255, 255, 255, 0.85);
     }
 
-    .tp-kpi-card--blue .tp-kpi-icon { color: #2563EB; border: 1.5px solid #BFDBFE; }
-    .tp-kpi-card--green .tp-kpi-icon { color: #059669; border: 1.5px solid #A7F3D0; }
-    .tp-kpi-card--amber .tp-kpi-icon { color: #D97706; border: 1.5px solid #FDE68A; }
-    .tp-kpi-card--purple .tp-kpi-icon { color: #7C3AED; border: 1.5px solid #DDD6FE; }
+    .tp-title {
+        font-size: 1.28rem;
+        font-weight: 800;
+        color: #FFFFFF;
+        letter-spacing: -0.02em;
+        margin: 0;
+    }
+
+    .tp-subtitle {
+        font-size: 0.83rem;
+        color: rgba(236, 253, 245, 0.88);
+        margin: 0.15rem 0 0;
+    }
+
+    .tp-guide-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.42rem 0.9rem;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        color: #FFFFFF;
+        font-size: 0.79rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+    }
+
+    .tp-guide-toggle-btn:hover {
+        background: rgba(255, 255, 255, 0.24);
+        color: #FFFFFF;
+    }
+
+    /* 4 Kartu Ringkasan (Satu Palet Merek IEC) */
+    .tp-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.9rem;
+    }
+
+    .tp-kpi-card {
+        background: #FFFFFF;
+        border: 1px solid #DCE8E1;
+        border-radius: 12px;
+        padding: 0.95rem 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        box-shadow: 0 2px 10px rgba(6, 82, 58, 0.04);
+    }
+
+    .tp-kpi-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+        background: #ECF7F1;
+        color: #097A4A;
+    }
+
+    .tp-kpi-card--blue .tp-kpi-icon { background: #F1F5F9; color: #334155; }
+    .tp-kpi-card--green .tp-kpi-icon { background: #ECF7F1; color: #097A4A; }
+    .tp-kpi-card--amber .tp-kpi-icon { background: #FEF3C7; color: #B45309; }
+    .tp-kpi-card--purple .tp-kpi-icon { background: #ECF7F1; color: #065F46; }
 
     .tp-kpi-label {
-        font-size: 0.8rem;
-        font-weight: 600;
-        color: #475569;
-        margin-bottom: 0.15rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #4A5F54;
+        margin-bottom: 0.12rem;
     }
 
     .tp-kpi-val {
-        font-size: 1.45rem;
+        font-size: 1.42rem;
         font-weight: 800;
-        color: #0F172A;
+        color: #132A1F;
         line-height: 1.1;
+        font-variant-numeric: tabular-nums;
     }
 
     .tp-kpi-val small {
-        font-size: 0.85rem;
+        font-size: 0.8rem;
         font-weight: 600;
-        color: #475569;
+        color: #5C7066;
         margin-left: 2px;
     }
 
@@ -205,21 +209,38 @@
         color: #0B6E4F;
     }
 
-    /* Empty State Ringkas (sesuai gambar referensi) */
+    /* Empty State Ringkas */
     .tp-empty-state {
         text-align: center;
-        padding: 2.35rem 1rem;
+        padding: 1.25rem 1rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .tp-empty-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: #ECF7F1;
+        color: #097A4A;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        margin-bottom: 0.25rem;
     }
 
     .tp-empty-title {
-        font-size: 1.08rem;
-        font-weight: 800;
-        color: #0F172A;
-        margin: 0.85rem 0 0.25rem;
+        font-size: 0.94rem;
+        font-weight: 700;
+        color: #132A1F;
+        margin: 0;
     }
 
     .tp-empty-sub {
-        font-size: 0.86rem;
+        font-size: 0.82rem;
         color: #64748B;
         margin: 0;
     }
@@ -555,79 +576,26 @@
                     <p class="tp-subtitle">Evaluasi hasil tes offline dan penentuan kategori kelas serta level bagi calon siswa pernah kursus.</p>
                 </div>
             </div>
+            <button type="button"
+                    class="tp-guide-toggle-btn"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#tpGuideCollapse"
+                    aria-expanded="false"
+                    aria-controls="tpGuideCollapse">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                <span>Alur &amp; Info Tes Offline</span>
+            </button>
         </section>
 
-        @include('partials.flash-alerts')
-
-        @if($errors->has('tes'))
-            <div class="alert alert-danger rounded-3 border-0 shadow-sm mb-0" role="alert">
-                <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ $errors->first('tes') }}
-            </div>
-        @endif
-        @if($errors->has('whatsapp'))
-            <div class="alert alert-warning rounded-3 border-0 shadow-sm mb-0" role="alert">
-                <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>{{ $errors->first('whatsapp') }}
-            </div>
-        @endif
-
-        <!-- 2. RINGKASAN EVALUASI (4 KARTU REAL DATABASE) -->
-        <section class="tp-kpi-grid" aria-label="Ringkasan Evaluasi Tes Penempatan">
-            <div class="tp-kpi-card tp-kpi-card--blue">
-                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
-                <div>
-                    <div class="tp-kpi-label">Belum Dievaluasi</div>
-                    <div class="tp-kpi-val">{{ $belumDievaluasiCount }} <small>siswa</small></div>
-                    <div class="tp-kpi-desc">Menunggu evaluasi Owner</div>
+        <!-- PANDUAN ALUR TES (TERLIPAT DEFAULT AGAR TIDAK PADAT) -->
+        <div class="collapse" id="tpGuideCollapse">
+            <section class="tp-guide-card" aria-label="Alur Tes dan Informasi Pelaksanaan Tes Offline">
+                <div class="tp-guide-head">
+                    <div class="d-flex align-items-center gap-2">
+                        <i class="bi bi-signpost-split text-success" aria-hidden="true"></i>
+                        <h2 class="tp-card-title mb-0" style="font-size: 0.94rem;">Alur Tes dan Penempatan Siswa &amp; Info Tes Offline</h2>
+                    </div>
                 </div>
-            </div>
-
-            <div class="tp-kpi-card tp-kpi-card--green">
-                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-check-circle"></i></div>
-                <div>
-                    <div class="tp-kpi-label">Sudah Dievaluasi</div>
-                    <div class="tp-kpi-val">{{ $sudahDievaluasiCount }} <small>siswa</small></div>
-                    <div class="tp-kpi-desc">Kategori &amp; level ditetapkan</div>
-                </div>
-            </div>
-
-            <div class="tp-kpi-card tp-kpi-card--amber">
-                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></div>
-                <div>
-                    <div class="tp-kpi-label">Menunggu Konfirmasi</div>
-                    <div class="tp-kpi-val">{{ $menungguKonfirmasiCount }} <small>siswa</small></div>
-                    <div class="tp-kpi-desc">Menunggu respons penawaran</div>
-                </div>
-            </div>
-
-            <div class="tp-kpi-card tp-kpi-card--purple">
-                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-check2-circle"></i></div>
-                <div>
-                    <div class="tp-kpi-label">Selesai Penawaran</div>
-                    <div class="tp-kpi-val">{{ $selesaiPenawaranCount }} <small>siswa</small></div>
-                    <div class="tp-kpi-desc">Proses penawaran selesai</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 2B. ALUR TES & INFORMASI PELAKSANAAN TES OFFLINE (RINGKAS & DAPAT DILIPAT) -->
-        <section class="tp-guide-card" aria-label="Alur Tes dan Informasi Pelaksanaan Tes Offline">
-            <div class="tp-guide-head">
-                <div class="d-flex align-items-center gap-2">
-                    <i class="bi bi-signpost-split text-success" aria-hidden="true"></i>
-                    <h2 class="tp-card-title mb-0" style="font-size: 0.94rem;">Alur Tes dan Penempatan Siswa &amp; Info Tes Offline</h2>
-                </div>
-                <button type="button"
-                        class="btn btn-sm btn-outline-success rounded-pill px-3"
-                        data-bs-toggle="collapse"
-                        data-bs-target="#tpGuideCollapse"
-                        aria-expanded="true"
-                        aria-controls="tpGuideCollapse"
-                        style="font-size: 0.76rem;">
-                    <i class="bi bi-chevron-expand me-1" aria-hidden="true"></i>Tampilkan / Ringkas
-                </button>
-            </div>
-
-            <div class="collapse show" id="tpGuideCollapse">
                 <div class="tp-guide-grid">
                     <div>
                         <ol class="tp-flow-list">
@@ -696,6 +664,76 @@
                         </div>
                     </div>
                 </div>
+            </section>
+        </div>
+
+        @include('partials.flash-alerts')
+
+        @if(session('wa_schedule_url'))
+            <div class="alert alert-success border-0 shadow-sm rounded-3 mb-0 d-flex flex-wrap align-items-center justify-content-between gap-2" role="region" aria-label="Kirim Jadwal Tes ke WhatsApp">
+                <div class="small">
+                    <i class="bi bi-whatsapp me-1 text-success" aria-hidden="true"></i>
+                    <strong>Siap dikirim ke WhatsApp {{ session('wa_schedule_student', 'Siswa') }}</strong>
+                    @if(session('wa_schedule_text'))
+                        <span class="text-muted ms-1">({{ session('wa_schedule_text') }})</span>
+                    @endif
+                </div>
+                <a href="{{ session('wa_schedule_url') }}"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">
+                    <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Kirim via WhatsApp
+                </a>
+            </div>
+        @endif
+
+        @if($errors->has('tes'))
+            <div class="alert alert-danger rounded-3 border-0 shadow-sm mb-0" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ $errors->first('tes') }}
+            </div>
+        @endif
+        @if($errors->has('whatsapp'))
+            <div class="alert alert-warning rounded-3 border-0 shadow-sm mb-0" role="alert">
+                <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>{{ $errors->first('whatsapp') }}
+            </div>
+        @endif
+
+        <!-- 2. RINGKASAN EVALUASI (4 KARTU REAL DATABASE) -->
+        <section class="tp-kpi-grid" aria-label="Ringkasan Evaluasi Tes Penempatan">
+            <div class="tp-kpi-card tp-kpi-card--blue">
+                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-people"></i></div>
+                <div>
+                    <div class="tp-kpi-label">Belum Dievaluasi</div>
+                    <div class="tp-kpi-val">{{ $belumDievaluasiCount }} <small>siswa</small></div>
+                    <div class="tp-kpi-desc">Menunggu evaluasi Owner</div>
+                </div>
+            </div>
+
+            <div class="tp-kpi-card tp-kpi-card--green">
+                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-check-circle"></i></div>
+                <div>
+                    <div class="tp-kpi-label">Sudah Dievaluasi</div>
+                    <div class="tp-kpi-val">{{ $sudahDievaluasiCount }} <small>siswa</small></div>
+                    <div class="tp-kpi-desc">Kategori &amp; level ditetapkan</div>
+                </div>
+            </div>
+
+            <div class="tp-kpi-card tp-kpi-card--amber">
+                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-hourglass-split"></i></div>
+                <div>
+                    <div class="tp-kpi-label">Menunggu Konfirmasi</div>
+                    <div class="tp-kpi-val">{{ $menungguKonfirmasiCount }} <small>siswa</small></div>
+                    <div class="tp-kpi-desc">Menunggu respons penawaran</div>
+                </div>
+            </div>
+
+            <div class="tp-kpi-card tp-kpi-card--purple">
+                <div class="tp-kpi-icon" aria-hidden="true"><i class="bi bi-check2-circle"></i></div>
+                <div>
+                    <div class="tp-kpi-label">Selesai Penawaran</div>
+                    <div class="tp-kpi-val">{{ $selesaiPenawaranCount }} <small>siswa</small></div>
+                    <div class="tp-kpi-desc">Proses penawaran selesai</div>
+                </div>
             </div>
         </section>
 
@@ -719,14 +757,7 @@
         <section id="section-menunggu-evaluasi" class="tp-card" aria-label="Daftar Siswa Menunggu Evaluasi">
             @if($pendingCandidates->isEmpty())
                 <div class="tp-empty-state">
-                    <svg width="86" height="78" viewBox="0 0 86 78" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <circle cx="43" cy="39" r="34" fill="#ECFDF5"/>
-                        <rect x="26" y="16" width="34" height="44" rx="6" fill="#FFFFFF" stroke="#B7EAD2" stroke-width="2"/>
-                        <rect x="35" y="12" width="16" height="8" rx="3" fill="#0B6E4F"/>
-                        <path d="M33 30H53M33 38H48M33 46H44" stroke="#94A3B8" stroke-width="2.2" stroke-linecap="round"/>
-                        <circle cx="56" cy="54" r="11" fill="#0B6E4F"/>
-                        <path d="M51.5 54L54.5 57L61 50.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
+                    <div class="tp-empty-icon" aria-hidden="true"><i class="bi bi-check2-square"></i></div>
                     <h2 class="tp-empty-title">Belum ada calon siswa yang menunggu evaluasi tes penempatan.</h2>
                     <p class="tp-empty-sub">Semua calon siswa yang pernah kursus sudah selesai dievaluasi.</p>
                 </div>
@@ -776,13 +807,23 @@
                                     </td>
                                     <td>
                                         @include('partials.status-badge', ['status' => 'Belum Dievaluasi', 'tone' => 'yellow', 'size' => 'sm'])
+                                        @if($tes && $tes->jadwal_tes_at)
+                                            <div class="text-success fw-semibold mt-1" style="font-size: 0.74rem;">
+                                                <i class="bi bi-clock me-1" aria-hidden="true"></i>Tes: {{ $tes->shortJadwalTes() }}
+                                            </div>
+                                        @else
+                                            <div class="text-muted mt-1" style="font-size: 0.73rem;">Jadwal tes belum diatur</div>
+                                        @endif
                                     </td>
                                     <td class="text-end">
+                                        @php
+                                            $hasTestScheduleRow = $tes && $tes->jadwal_tes_at !== null;
+                                        @endphp
                                         <button type="button"
-                                                class="btn btn-sm btn-iec rounded-pill px-3 fw-semibold"
+                                                class="btn btn-sm {{ $hasTestScheduleRow ? 'btn-iec' : 'btn-iec-outline' }} rounded-pill px-3 fw-semibold"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#modalDetailTes{{ $p->id }}">
-                                            <i class="bi bi-pencil-square me-1" aria-hidden="true"></i>Evaluasi Tes
+                                            <i class="bi {{ $hasTestScheduleRow ? 'bi-pencil-square' : 'bi-calendar-plus' }} me-1" aria-hidden="true"></i>{{ $hasTestScheduleRow ? 'Evaluasi Tes' : 'Atur Jadwal Tes' }}
                                         </button>
                                     </td>
                                 </tr>
@@ -926,6 +967,8 @@
             $selectedNamaLevel = old('nama_level', $lvl?->nama_level ?? '');
             $hasAcceptedOrLater = in_array($item['stage_bucket'], ['selesai_penawaran'], true)
                 && !in_array($item['offer_status_label'], ['Dibatalkan Siswa', 'Kedaluwarsa', 'Tidak Berminat'], true);
+            $hasTestSchedule = $tes && $tes->jadwal_tes_at !== null;
+            $isScheduleOnlyStage = !$isEval && !$hasTestSchedule;
         @endphp
         <div class="modal fade" id="modalDetailTes{{ $p->id }}" tabindex="-1" aria-labelledby="modalLabelTes{{ $p->id }}" aria-hidden="true">
             <div class="modal-dialog modal-lg modal-dialog-scrollable">
@@ -933,7 +976,7 @@
                     <div class="modal-header bg-light border-bottom px-4 py-3">
                         <div>
                             <h2 class="modal-title fs-5 fw-bold text-dark mb-0" id="modalLabelTes{{ $p->id }}">
-                                Detail Evaluasi &amp; Penempatan — {{ $p->siswa ? $p->siswa->nama : '-' }}
+                                {{ $isScheduleOnlyStage ? 'Jadwalkan Tes Penempatan' : 'Detail Evaluasi & Penempatan' }} — {{ $p->siswa ? $p->siswa->nama : '-' }}
                             </h2>
                             @php
                                 $jenjangNorm = \App\Models\Kelas::normalizeJenjangGroup($p->jenjang_pendidikan);
@@ -978,20 +1021,146 @@
                                 <div style="grid-column: 1 / -1;">
                                     <div class="tp-kv-label">Pelaksanaan &amp; Status Jadwal Tes Offline</div>
                                     <div class="tp-kv-val">
-                                        Offline (tatap muka) &bull; Bimbingan Belajar International English Course (IEC)
+                                        @if($tes && $tes->jadwal_tes_at)
+                                            <span class="text-success">{{ $tes->formattedJadwalTes() }}</span>
+                                            &bull; IEC Parepare
+                                        @else
+                                            Offline (tatap muka) &bull; Bimbingan Belajar International English Course (IEC)
+                                        @endif
                                         <span class="ms-1">
                                             @if($tes && $tes->dinilai_at)
                                                 @include('partials.status-badge', ['status' => 'Tes Sudah Dievaluasi', 'tone' => 'green', 'size' => 'sm'])
+                                            @elseif($tes && $tes->jadwal_tes_at)
+                                                @include('partials.status-badge', ['status' => 'Jadwal Tes Ditetapkan', 'tone' => 'green', 'size' => 'sm'])
                                             @else
                                                 @include('partials.status-badge', ['status' => 'Menunggu Penjadwalan Tes', 'tone' => 'yellow', 'size' => 'sm'])
                                             @endif
                                         </span>
                                     </div>
+                                    @if($tes && !empty($tes->catatan_jadwal_tes))
+                                        <div class="small text-muted mt-1">Catatan jadwal: {{ $tes->catatan_jadwal_tes }}</div>
+                                    @endif
+                                    @if($tes && $tes->jadwal_tes_at && !empty($item['jadwal_tes_wa_url']))
+                                        <div class="mt-2">
+                                            <a href="{{ $item['jadwal_tes_wa_url'] }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer"
+                                               class="btn btn-sm btn-success rounded-pill px-3 fw-semibold">
+                                                <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Kirim via WhatsApp
+                                            </a>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         </div>
 
+                        @if(!$isEval)
+                            @php
+                                $defaultTesWita = $tes && $tes->jadwal_tes_at
+                                    ? $tes->jadwal_tes_at->copy()->timezone('Asia/Makassar')
+                                    : now('Asia/Makassar')->addDay()->setTime(16, 0);
+                            @endphp
+                            @if($isScheduleOnlyStage)
+                                <!-- Tahap 1: Fokus Kirim Jadwal Tes Offline (Form Nilai Disembunyikan) -->
+                                <div class="tp-detail-section">
+                                    <div class="tp-detail-sec-title">
+                                        <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                                        <span>2. Kirim Jadwal Tes Offline (Hari &amp; Jam)</span>
+                                    </div>
+                                    <form action="{{ route('owner.tes-penempatan.jadwal-tes', $p->id) }}" method="POST">
+                                        @csrf
+                                        <div class="row g-2 align-items-end">
+                                            <div class="col-md-4">
+                                                <label for="tanggal_tes_{{ $p->id }}" class="form-label iec-label">Tanggal Tes <span class="text-danger">*</span></label>
+                                                <input type="date" id="tanggal_tes_{{ $p->id }}" name="tanggal_tes"
+                                                       value="{{ old('tanggal_tes', $defaultTesWita->format('Y-m-d')) }}"
+                                                       class="form-control iec-input" required>
+                                            </div>
+                                            <div class="col-md-3">
+                                                <label for="jam_tes_{{ $p->id }}" class="form-label iec-label">Jam (WITA) <span class="text-danger">*</span></label>
+                                                <input type="time" id="jam_tes_{{ $p->id }}" name="jam_tes"
+                                                       value="{{ old('jam_tes', $defaultTesWita->format('H:i')) }}"
+                                                       class="form-control iec-input" required>
+                                            </div>
+                                            <div class="col-md-5">
+                                                <label for="catatan_jadwal_tes_{{ $p->id }}" class="form-label iec-label">Catatan (Opsional)</label>
+                                                <input type="text" id="catatan_jadwal_tes_{{ $p->id }}" name="catatan_jadwal_tes"
+                                                       value="{{ old('catatan_jadwal_tes', $tes?->catatan_jadwal_tes) }}"
+                                                       class="form-control iec-input" placeholder="Mis: Ruang 1 / bawa alat tulis">
+                                            </div>
+                                        </div>
+                                        <div class="mt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                            <span class="small text-muted">Tersimpan di portal siswa; setelah simpan muncul tombol kirim ke WhatsApp siswa.</span>
+                                            <button type="submit" class="btn btn-iec rounded-pill px-4 fw-semibold">
+                                                <i class="bi bi-send me-1" aria-hidden="true"></i>Kirim Jadwal Tes
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+
+                                <div class="text-end mb-2">
+                                    <button type="button"
+                                            class="btn btn-link btn-sm text-decoration-none text-muted p-0"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#collapseEvalDirect{{ $p->id }}"
+                                            aria-expanded="false"
+                                            aria-controls="collapseEvalDirect{{ $p->id }}">
+                                        Siswa sudah tes langsung? Input nilai &amp; penempatan <i class="bi bi-chevron-down ms-1" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            @else
+                                <!-- Tahap 2: Jadwal sudah ada, form ubah jadwal dilipat agar fokus ke input nilai -->
+                                <div class="d-flex justify-content-end mb-2">
+                                    <button type="button"
+                                            class="btn btn-link btn-sm text-decoration-none text-success fw-semibold p-0"
+                                            data-bs-toggle="collapse"
+                                            data-bs-target="#collapseScheduleEdit{{ $p->id }}"
+                                            aria-expanded="false"
+                                            aria-controls="collapseScheduleEdit{{ $p->id }}">
+                                        <i class="bi bi-calendar2-week me-1" aria-hidden="true"></i>Ubah / Kirim Ulang Jadwal Tes
+                                    </button>
+                                </div>
+                                <div class="collapse mb-3" id="collapseScheduleEdit{{ $p->id }}">
+                                    <div class="tp-detail-section mb-0">
+                                        <div class="tp-detail-sec-title">
+                                            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+                                            <span>Perbarui Jadwal Tes Offline (Hari &amp; Jam)</span>
+                                        </div>
+                                        <form action="{{ route('owner.tes-penempatan.jadwal-tes', $p->id) }}" method="POST">
+                                            @csrf
+                                            <div class="row g-2 align-items-end">
+                                                <div class="col-md-4">
+                                                    <label for="tanggal_tes_{{ $p->id }}" class="form-label iec-label">Tanggal Tes <span class="text-danger">*</span></label>
+                                                    <input type="date" id="tanggal_tes_{{ $p->id }}" name="tanggal_tes"
+                                                           value="{{ old('tanggal_tes', $defaultTesWita->format('Y-m-d')) }}"
+                                                           class="form-control iec-input" required>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <label for="jam_tes_{{ $p->id }}" class="form-label iec-label">Jam (WITA) <span class="text-danger">*</span></label>
+                                                    <input type="time" id="jam_tes_{{ $p->id }}" name="jam_tes"
+                                                           value="{{ old('jam_tes', $defaultTesWita->format('H:i')) }}"
+                                                           class="form-control iec-input" required>
+                                                </div>
+                                                <div class="col-md-5">
+                                                    <label for="catatan_jadwal_tes_{{ $p->id }}" class="form-label iec-label">Catatan (Opsional)</label>
+                                                    <input type="text" id="catatan_jadwal_tes_{{ $p->id }}" name="catatan_jadwal_tes"
+                                                           value="{{ old('catatan_jadwal_tes', $tes?->catatan_jadwal_tes) }}"
+                                                           class="form-control iec-input" placeholder="Mis: Ruang 1 / bawa alat tulis">
+                                                </div>
+                                            </div>
+                                            <div class="mt-2 d-flex justify-content-end">
+                                                <button type="submit" class="btn btn-sm btn-iec-outline rounded-pill px-3 fw-semibold">
+                                                    <i class="bi bi-send me-1" aria-hidden="true"></i>Perbarui Jadwal Tes
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            @endif
+                        @endif
+
                         <!-- Bagian B: Keputusan Penempatan Owner -->
+                        <div class="{{ $isScheduleOnlyStage ? 'collapse' : '' }}" id="collapseEvalDirect{{ $p->id }}">
                         <div class="tp-detail-section">
                             <div class="tp-detail-sec-title">
                                 <i class="bi bi-award" aria-hidden="true"></i>
@@ -1044,8 +1213,7 @@
                                 @endif
                             </form>
                         </div>
-
-                        <!-- Bagian C: Pemeriksaan Ketersediaan Jadwal & Kirim Penawaran -->
+                        </div>
                         @if($isEval && $lvl)
                             <div class="tp-detail-section">
                                 <div class="tp-detail-sec-title">

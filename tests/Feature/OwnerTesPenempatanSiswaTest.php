@@ -324,4 +324,69 @@ class OwnerTesPenempatanSiswaTest extends TestCase
         $this->assertNotNull($wl->skor_saw);
         $this->assertSame(1, (int) $wl->ranking);
     }
+
+    public function test_owner_can_schedule_offline_placement_test_and_notify_student(): void
+    {
+        [$uBelum, , $pBelum] = $this->createCandidate('budi_belum_tes', 'Budi Belum', 'Belum pernah');
+        [$uPernah, , $pPernah] = $this->createCandidate('sari_pernah_tes', 'Sari Pernah', 'Pernah');
+
+        // Siswa Belum Pernah tidak bisa dijadwalkan tes penempatan
+        $this->actingAs($this->owner)->post(route('owner.tes-penempatan.jadwal-tes', $pBelum->id), [
+            'tanggal_tes' => '2026-12-17',
+            'jam_tes' => '16:00',
+        ])->assertSessionHasErrors('tes');
+
+        // Sebelum dijadwalkan, tombol barisnya bertuliskan Atur Jadwal Tes
+        $this->actingAs($this->owner)->get(route('owner.tes-penempatan'))
+            ->assertOk()
+            ->assertSee('Sari Pernah')
+            ->assertSee('Atur Jadwal Tes');
+
+        // Owner menjadwalkan tes offline untuk siswa Pernah kursus
+        $scheduleResp = $this->actingAs($this->owner)->post(route('owner.tes-penempatan.jadwal-tes', $pPernah->id), [
+            'tanggal_tes' => '2026-12-16',
+            'jam_tes' => '16:30',
+            'catatan_jadwal_tes' => 'Bawa alat tulis ke Ruang 1',
+        ]);
+        $scheduleResp->assertRedirect(route('owner.tes-penempatan', ['pendaftaran_id' => $pPernah->id]))
+            ->assertSessionHas('success')
+            ->assertSessionHas('wa_schedule_url');
+
+        $waUrl = (string) session('wa_schedule_url');
+        $this->assertStringStartsWith('https://wa.me/628', $waUrl);
+        $this->assertStringContainsString('Rabu%2C%2016%20Des%202026', $waUrl);
+
+        // Saat Fonnte dinonaktifkan, tidak membuat log kegagalan WhatsAppNotification
+        $this->assertDatabaseMissing('whatsapp_notifications', [
+            'pendaftaran_id' => $pPernah->id,
+            'status_pengiriman' => 'Gagal',
+        ]);
+
+        $tes = TesPenempatan::where('pendaftaran_id', $pPernah->id)->firstOrFail();
+        $this->assertSame(TesPenempatan::STATUS_BELUM_DINILAI, $tes->status_hasil);
+        $this->assertNotNull($tes->jadwal_tes_at);
+        $this->assertSame('Rabu, 16 Des 2026 • 16.30 WITA', $tes->formattedJadwalTes());
+        $this->assertSame('Bawa alat tulis ke Ruang 1', $tes->catatan_jadwal_tes);
+
+        // Notifikasi portal siswa terbuat dengan informasi hari, tanggal & jam
+        $notif = \App\Models\Notifikasi::where('siswa_id', $pPernah->siswa_id)->latest('id')->firstOrFail();
+        $this->assertSame('Jadwal Tes Penempatan Offline', $notif->judul);
+        $this->assertStringContainsString('Rabu, 16 Des 2026 • 16.30 WITA', $notif->pesan);
+
+        // Halaman Owner tetap menampilkan siswa di Menunggu Evaluasi dengan badge jadwal tes, tombol Evaluasi Tes, & link Kirim via WhatsApp
+        $this->actingAs($this->owner)->get(route('owner.tes-penempatan'))
+            ->assertOk()
+            ->assertSee('Sari Pernah')
+            ->assertSee('Tes: Rab, 16 Des • 16.30')
+            ->assertSee('Evaluasi Tes')
+            ->assertSee('Kirim via WhatsApp')
+            ->assertSee('https://wa.me/628');
+
+        // Dashboard siswa menampilkan hari, tanggal & jam tes offline
+        $this->actingAs($uPernah)->get(route('siswa.dashboard'))
+            ->assertOk()
+            ->assertSee('Jadwal Tes Ditetapkan')
+            ->assertSee('Rabu, 16 Des 2026 • 16.30 WITA')
+            ->assertSee('Bawa alat tulis ke Ruang 1');
+    }
 }

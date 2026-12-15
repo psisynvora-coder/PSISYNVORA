@@ -134,6 +134,7 @@ Route::middleware(['auth', 'role:Admin'])->prefix('admin')->name('admin.')->grou
 Route::middleware(['auth', 'role:Owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::get('/dashboard', [OwnerDashboardController::class, 'index'])->name('dashboard');
     Route::get('/tes-penempatan', [OwnerDashboardController::class, 'tesPenempatan'])->name('tes-penempatan');
+    Route::post('/tes-penempatan/{pendaftaran}/jadwal-tes', [OwnerDashboardController::class, 'simpanJadwalTesPenempatan'])->name('tes-penempatan.jadwal-tes');
     Route::post('/tes-penempatan/{pendaftaran}', [OwnerDashboardController::class, 'simpanEvaluasiTesPenempatan'])->name('tes-penempatan.simpan');
     Route::post('/tes-penempatan/{pendaftaran}/kirim-penawaran', [OwnerDashboardController::class, 'kirimPenawaranDariTes'])->name('tes-penempatan.kirim-penawaran');
     Route::post('/penempatan/{pendaftaran}', [OwnerDashboardController::class, 'tetapkanPenempatan'])->name('penempatan.tetapkan');

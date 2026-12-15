@@ -1633,6 +1633,8 @@ class OwnerDashboardController extends Controller
                 ->groupBy('pendaftaran_id')
             : collect();
 
+        $waService = app(WhatsAppService::class);
+
         // Hanya calon siswa dengan riwayat_kursus = Pernah (Belum Pernah tidak mengikuti tes penempatan)
         $allPriorStudents = Pendaftaran::with([
             'siswa',
@@ -1648,7 +1650,7 @@ class OwnerDashboardController extends Controller
             ->whereRaw("LOWER(riwayat_kursus) NOT LIKE '%belum%'")
             ->orderByDesc('id')
             ->get()
-            ->map(function (Pendaftaran $p) use ($existingTestsByPendaftaran, $allActiveClasses, $waByPendaftaran, $aturanService, $waitingListService) {
+            ->map(function (Pendaftaran $p) use ($existingTestsByPendaftaran, $allActiveClasses, $waByPendaftaran, $aturanService, $waitingListService, $waService) {
                 $tes = $existingTestsByPendaftaran->get($p->id);
                 $isEvaluated = $tes !== null
                     && $tes->dinilai_at !== null
@@ -1786,6 +1788,9 @@ class OwnerDashboardController extends Controller
                     'payment_summary' => $paySummary,
                     'wa_history' => $waHistory,
                     'latest_wa' => $latestWa,
+                    'jadwal_tes_wa_url' => ($tes && $tes->jadwal_tes_at)
+                        ? $waService->buildPlacementTestScheduleWaUrl($p, $tes)
+                        : null,
                 ];
             });
 
@@ -1840,6 +1845,77 @@ class OwnerDashboardController extends Controller
             'statusFilter',
             'activeTab'
         ));
+    }
+
+    public function simpanJadwalTesPenempatan(Request $request, Pendaftaran $pendaftaran, AturanPembukaanService $aturanService)
+    {
+        if (!$aturanService->isPriorCourseStudent($pendaftaran)) {
+            return redirect()->route('owner.tes-penempatan')
+                ->withErrors(['tes' => 'Penjadwalan tes penempatan hanya berlaku untuk siswa yang pernah kursus.']);
+        }
+
+        $validated = $request->validate([
+            'tanggal_tes' => ['required', 'date'],
+            'jam_tes' => ['required', 'date_format:H:i'],
+            'catatan_jadwal_tes' => ['nullable', 'string', 'max:255'],
+        ], [
+            'tanggal_tes.required' => 'Tanggal pelaksanaan tes wajib dipilih.',
+            'jam_tes.required' => 'Jam pelaksanaan tes wajib diisi.',
+            'jam_tes.date_format' => 'Format jam tes harus HH:MM (contoh: 16:00).',
+        ]);
+
+        try {
+            $jadwalTesAtUtc = \Carbon\Carbon::createFromFormat(
+                'Y-m-d H:i',
+                $validated['tanggal_tes'] . ' ' . $validated['jam_tes'],
+                'Asia/Makassar'
+            )->utc();
+
+            $tes = $aturanService->schedulePlacementTestByOwner(
+                $pendaftaran,
+                $jadwalTesAtUtc,
+                $validated['catatan_jadwal_tes'] ?? null,
+                (int) Auth::id()
+            );
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('owner.tes-penempatan', ['pendaftaran_id' => $pendaftaran->id])
+                ->withInput()
+                ->withErrors(['tes' => $e->getMessage()]);
+        }
+
+        $pendaftaran->loadMissing('siswa');
+        $siswaNama = $pendaftaran->siswa ? $pendaftaran->siswa->nama : ('Siswa #' . $pendaftaran->siswa_id);
+        $jadwalText = $tes->formattedJadwalTes() ?? ($validated['tanggal_tes'] . ' ' . $validated['jam_tes'] . ' WITA');
+        $msg = "Jadwal tes offline untuk {$siswaNama} ({$jadwalText}) berhasil disimpan ke portal siswa.";
+
+        $waService = app(WhatsAppService::class);
+        $waScheduleUrl = $waService->buildPlacementTestScheduleWaUrl($pendaftaran, $tes);
+
+        if ($waService->isConfigured() && Schema::hasTable('whatsapp_notifications')) {
+            $latestWa = WhatsappNotification::where('pendaftaran_id', $pendaftaran->id)->latest('id')->first();
+            if ($latestWa && str_starts_with((string) $latestWa->idempotency_key, 'penempatan:jadwal_tes:')) {
+                if ($latestWa->status_pengiriman === WhatsappNotification::STATUS_TERKIRIM) {
+                    $msg .= ' Pemberitahuan WhatsApp berhasil terkirim.';
+                } elseif ($latestWa->status_pengiriman === WhatsappNotification::STATUS_DILEWATI) {
+                    $msg .= ' WhatsApp dilewati karena siswa belum mengaktifkan izin notifikasi WA.';
+                } elseif ($latestWa->status_pengiriman === WhatsappNotification::STATUS_GAGAL) {
+                    $msg .= ' Catatan: pengiriman WhatsApp gagal (' . ($latestWa->keterangan_kesalahan ?: 'periksa koneksi Fonnte') . ').';
+                }
+            }
+        }
+
+        $redirect = redirect()->route('owner.tes-penempatan', ['pendaftaran_id' => $pendaftaran->id])
+            ->with('success', $msg);
+
+        if ($waScheduleUrl) {
+            $redirect->with([
+                'wa_schedule_url' => $waScheduleUrl,
+                'wa_schedule_student' => $siswaNama,
+                'wa_schedule_text' => $jadwalText,
+            ]);
+        }
+
+        return $redirect;
     }
 
     public function simpanEvaluasiTesPenempatan(Request $request, Pendaftaran $pendaftaran, AturanPembukaanService $aturanService)
