@@ -368,11 +368,11 @@
         height: 36px;
         padding: 0 12px;
         border-radius: 8px;
-        border: 1px solid #CBDAD2;
-        background: #FFFFFF;
-        color: #0F4B2F;
+        border: 1px solid #B7DFC8;
+        background: #EAF6EF;
+        color: #0A683B;
         font-size: 0.81rem;
-        font-weight: 600;
+        font-weight: 700;
         line-height: 1;
         white-space: nowrap;
         cursor: pointer;
@@ -380,9 +380,9 @@
     }
 
     .ev-btn-detail:hover {
-        background: #F2F9F5;
+        background: #0A683B;
         border-color: #0A683B;
-        color: #085430;
+        color: #FFFFFF;
     }
 
     /* Footer ringkas */
@@ -402,15 +402,23 @@
     .ev-footer-link {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
+        gap: 0.45rem;
+        padding: 0.52rem 1rem;
+        border-radius: 10px;
+        background: #EAF6EF;
+        border: 1px solid #B7DFC8;
+        font-size: 0.83rem;
         font-weight: 700;
         color: #0A683B;
         text-decoration: none;
+        transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
 
     .ev-footer-link:hover {
-        color: #064D2B;
-        text-decoration: underline;
+        background: #0A683B;
+        border-color: #0A683B;
+        color: #FFFFFF;
+        text-decoration: none;
     }
 
     /* Badge status DP di modal detail */
@@ -474,15 +482,13 @@
     @endphp
 
     <div class="ev-page">
-        <!-- 1. Header Bersih -->
-        <header class="ev-header">
-            <div>
-                <h1 class="ev-title">Evaluasi Pembukaan Kelas</h1>
-                <p class="ev-subtitle">
-                    Kelola pembukaan kelompok kelas berdasarkan jumlah DP terverifikasi (minimal {{ $minRule }} siswa).
-                </p>
-            </div>
-        </header>
+        <!-- 1. Header Banner Hijau -->
+        <div class="iec-banner">
+            <h1>Evaluasi Pembukaan Kelas</h1>
+            <p>
+                Kelola pembukaan kelompok kelas berdasarkan jumlah pendaftaran terverifikasi (minimal {{ $minRule }} siswa).
+            </p>
+        </div>
 
         @include('partials.flash-alerts')
 
@@ -688,7 +694,7 @@
                 </a>
                 <form method="POST" action="{{ route('owner.evaluasi.run') }}" class="m-0">
                     @csrf
-                    <button type="submit" class="btn btn-sm btn-iec-outline px-3 fw-semibold">
+                    <button type="submit" class="btn btn-sm btn-iec px-3 py-2 fw-semibold" style="border-radius: 10px;">
                         <i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>Evaluasi Ulang
                     </button>
                 </form>

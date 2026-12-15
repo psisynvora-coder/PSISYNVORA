@@ -1832,7 +1832,7 @@ class AturanPembukaanService
 
         if ($latestKelas) {
             $periodeSelesai = mb_strtolower(trim((string) $latestKelas->status_periode)) === 'selesai'
-                || $this->waitingListService->isClassRunningTwoMonths($latestKelas);
+                || $this->waitingListService->isClassClosedByMaterial($latestKelas);
 
             $rawUjian = mb_strtolower(trim((string) $latestKelas->status_ujian));
             $ujianTerlaksana = $rawUjian === 'terlaksana';

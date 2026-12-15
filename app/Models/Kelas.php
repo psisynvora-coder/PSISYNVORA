@@ -23,12 +23,17 @@ class Kelas extends Model
         'level_id', 'jadwal_id', 'jenjang_pendidikan', 'nama_kelompok', 'nama_guru', 'kuota', 'jumlah_siswa',
         'periode_mulai', 'periode_selesai', 'status_periode', 'status_ujian',
         'tgl_ujian', 'jumlah_lulus', 'jumlah_tidak_lulus', 'catatan_monitoring',
+        'total_pertemuan', 'pertemuan_terlaksana', 'batas_peringatan_materi', 'batas_penutupan_materi',
         'status', 'owner_approved_reopen', 'opened_notified_at',
     ];
 
     protected $casts = [
         'owner_approved_reopen' => 'boolean',
         'opened_notified_at' => 'datetime',
+        'total_pertemuan' => 'integer',
+        'pertemuan_terlaksana' => 'integer',
+        'batas_peringatan_materi' => 'integer',
+        'batas_penutupan_materi' => 'integer',
     ];
 
     public function level()

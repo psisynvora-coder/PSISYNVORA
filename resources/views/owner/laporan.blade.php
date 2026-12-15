@@ -380,10 +380,167 @@
     }
 
     @media print {
+        @page {
+            size: A4 portrait;
+            margin: 8mm 10mm;
+        }
+
+        body {
+            background: #FFFFFF !important;
+            font-size: 10px !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .iec-navbar,
+        .iec-sidebar,
+        #mobileSidebar,
+        .iec-skip-link,
         .lap-header-actions,
         #ownerLaporanFilterForm,
-        .lap-detail-btn {
+        .lap-detail-btn,
+        .lap-table th:last-child,
+        .lap-table td:last-child {
             display: none !important;
+        }
+
+        .iec-app-shell,
+        .iec-main {
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            min-height: auto !important;
+        }
+
+        .lap-page {
+            gap: 8px !important;
+        }
+
+        .iec-banner {
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 2px solid #0A683B !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            padding: 0 0 6px 0 !important;
+            margin-bottom: 2px !important;
+        }
+
+        .iec-banner h1 {
+            color: #0A683B !important;
+            font-size: 15px !important;
+            margin: 0 0 2px 0 !important;
+        }
+
+        .iec-banner p {
+            color: #475569 !important;
+            font-size: 10px !important;
+            margin: 0 !important;
+        }
+
+        .lap-card {
+            padding: 8px 10px !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+            break-inside: avoid;
+        }
+
+        .lap-section-title {
+            font-size: 11px !important;
+            margin-bottom: 6px !important;
+        }
+
+        .lap-total-row {
+            margin-bottom: 6px !important;
+        }
+
+        .lap-total-label {
+            font-size: 10px !important;
+        }
+
+        .lap-total-value {
+            font-size: 18px !important;
+        }
+
+        .lap-total-meta {
+            font-size: 9.5px !important;
+        }
+
+        .lap-pending-note {
+            font-size: 9px !important;
+            padding: 2px 7px !important;
+        }
+
+        .lap-sub-grid,
+        .lap-ops-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 6px !important;
+        }
+
+        .lap-sub-card,
+        .lap-ops-card {
+            padding: 6px 8px !important;
+            border-radius: 6px !important;
+            box-shadow: none !important;
+        }
+
+        .lap-sub-label,
+        .lap-ops-label {
+            font-size: 9px !important;
+            margin-bottom: 2px !important;
+        }
+
+        .lap-sub-value,
+        .lap-ops-value {
+            font-size: 12.5px !important;
+        }
+
+        .lap-sub-count {
+            font-size: 8.5px !important;
+        }
+
+        .lap-track-line {
+            margin-top: 6px !important;
+            padding-top: 5px !important;
+            font-size: 9px !important;
+            gap: 10px !important;
+        }
+
+        .lap-table-wrap {
+            overflow: visible !important;
+            border-radius: 6px !important;
+        }
+
+        .lap-table {
+            min-width: 0 !important;
+            width: 100% !important;
+            font-size: 9px !important;
+        }
+
+        .lap-table thead th,
+        .lap-table tbody td {
+            padding: 4px 6px !important;
+            font-size: 9px !important;
+        }
+
+        .lap-wl-list {
+            gap: 4px !important;
+        }
+
+        .lap-wl-row {
+            grid-template-columns: 145px 1fr 55px !important;
+            gap: 8px !important;
+        }
+
+        .lap-wl-name,
+        .lap-wl-count {
+            font-size: 9.5px !important;
+        }
+
+        .lap-wl-track {
+            height: 6px !important;
         }
     }
 </style>
@@ -399,20 +556,23 @@
     @endphp
 
     <div class="lap-page">
-        <!-- 1. Header Laporan Operasional & Keuangan -->
-        <header class="lap-header">
-            <h1 class="lap-title">Laporan Operasional &amp; Keuangan IEC</h1>
+        <!-- 1. Header Banner Hijau -->
+        <div class="iec-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="mb-1">Laporan Operasional &amp; Keuangan IEC</h1>
+                <p class="mb-0">Ringkasan penerimaan biaya pendaftaran, kursus bulanan, dan status transaksi.</p>
+            </div>
             <div class="lap-header-actions">
-                <a href="{{ route('owner.pengaturan-qris') }}" class="lap-btn lap-btn--outline">
+                <a href="{{ route('owner.pengaturan-qris') }}" class="lap-btn" style="background: rgba(255,255,255,0.14); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.32);">
                     <i class="bi bi-qr-code" aria-hidden="true"></i>
                     <span>Pengaturan QRIS</span>
                 </a>
-                <button type="button" class="lap-btn lap-btn--primary" onclick="window.print()">
+                <button type="button" class="lap-btn" style="background: #FFFFFF; color: #0A683B; border: 1px solid #FFFFFF;" onclick="window.print()">
                     <i class="bi bi-printer" aria-hidden="true"></i>
                     <span>Cetak / Unduh</span>
                 </button>
             </div>
-        </header>
+        </div>
 
         <!-- 2. Filter Laporan -->
         <form method="GET" action="{{ route('owner.laporan') }}" class="lap-card" id="ownerLaporanFilterForm">

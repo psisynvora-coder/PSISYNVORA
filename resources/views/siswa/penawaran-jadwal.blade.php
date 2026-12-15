@@ -40,55 +40,50 @@
     }
 
     .pj-header-title {
-        font-size: clamp(1.35rem, 1.6vw + 0.9rem, 1.85rem);
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        line-height: 1.22;
-        margin: 0 0 0.35rem 0;
+        font-size: clamp(1.08rem, 0.8vw + 0.85rem, 1.32rem);
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        line-height: 1.25;
+        margin: 0 0 0.25rem 0;
         color: #FFFFFF;
     }
 
     .pj-header-sub {
-        font-size: clamp(0.875rem, 0.25vw + 0.82rem, 0.96rem);
+        font-size: 0.82rem;
         color: rgba(236, 253, 245, 0.9);
-        line-height: 1.48;
+        line-height: 1.45;
         margin: 0;
         max-width: 620px;
     }
 
     .pj-header-art {
-        position: relative;
-        z-index: 1;
-        flex-shrink: 0;
-        width: 96px;
-        opacity: 0.92;
-        pointer-events: none;
+        display: none !important;
     }
 
     /* Kartu Umum */
     .pj-card {
         background: #FFFFFF;
         border: 1px solid #E1ECE5;
-        border-radius: 18px;
-        padding: 1.4rem 1.6rem;
-        box-shadow: 0 4px 14px rgba(19, 42, 31, 0.035);
+        border-radius: 14px;
+        padding: 1.05rem 1.2rem;
+        box-shadow: 0 2px 10px rgba(19, 42, 31, 0.03);
     }
 
     .pj-card-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        gap: 8px;
         flex-wrap: wrap;
-        margin-bottom: 1.1rem;
+        margin-bottom: 0.85rem;
     }
 
     .pj-card-title {
         display: inline-flex;
         align-items: center;
-        gap: 9px;
-        font-size: clamp(1.0625rem, 0.6vw + 0.92rem, 1.22rem);
-        font-weight: 800;
+        gap: 7px;
+        font-size: clamp(0.9rem, 0.3vw + 0.82rem, 0.98rem);
+        font-weight: 700;
         color: #132A3A;
         line-height: 1.3;
         margin: 0;
@@ -96,8 +91,12 @@
 
     .pj-card-title i {
         color: #097A4A;
-        font-size: 1.15rem;
+        font-size: 0.98rem;
         flex-shrink: 0;
+    }
+
+    .pj-hero-title {
+        font-size: clamp(0.95rem, 0.4vw + 0.84rem, 1.08rem) !important;
     }
 
     /* Grid Informasi Siswa */
@@ -1199,20 +1198,19 @@
                         @endif
                     </div>
 
-                    <!-- SATU tombol utama di bagian paling bawah kartu (bukan di samping info jadwal) -->
-                    <div class="text-center pt-2 border-top">
+                    <div class="d-flex justify-content-start pt-2 border-top">
                         @if(!empty($isPlaced))
-                            <a href="{{ route('siswa.informasi-kelas') }}" class="pj-btn-primary px-5">
+                            <a href="{{ route('siswa.informasi-kelas') }}" class="pj-btn-primary px-4">
                                 <span>Lihat Informasi Kelas</span>
                                 <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </a>
                         @elseif(!empty($isInWaitingList))
-                            <a href="{{ route('siswa.posisi-antrean') }}" class="pj-btn-primary px-5">
+                            <a href="{{ route('siswa.posisi-antrean') }}" class="pj-btn-primary px-4">
                                 <span>Lihat Antrean Saya</span>
                                 <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </a>
                         @else
-                            <a href="{{ route('siswa.pembayaran') }}" class="pj-btn-primary px-5">
+                            <a href="{{ route('siswa.pembayaran') }}" class="pj-btn-primary px-4">
                                 <span>Lanjut ke Pembayaran</span>
                                 <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </a>
@@ -1272,7 +1270,7 @@
                 <div class="pj-card-head">
                     <h3 class="pj-card-title">
                         <i class="bi bi-envelope-paper" aria-hidden="true"></i>
-                        <span>Penawaran Jadwal #{{ $latestOffer->urutan_penawaran }}</span>
+                        <span>Riwayat Penawaran Jadwal</span>
                     </h3>
                     @include('partials.status-badge', ['status' => $latestOffer->status_penawaran, 'size' => 'sm'])
                 </div>

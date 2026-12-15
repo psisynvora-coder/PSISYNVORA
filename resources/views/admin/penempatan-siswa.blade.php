@@ -56,7 +56,7 @@
 
     @if($terkunciDuaBulan)
         <div class="alert alert-warning border-0 mb-3" style="border-radius: 10px; font-size: 0.86rem;">
-            Kelompok kelas ini sudah berjalan minimal 2 bulan sehingga tidak dapat menerima siswa baru meskipun kuota belum penuh.
+            Penerimaan siswa baru pada kelompok kelas ini sudah ditutup karena perkembangan materi telah mencapai batas penutupan yang ditetapkan Owner.
         </div>
     @endif
 

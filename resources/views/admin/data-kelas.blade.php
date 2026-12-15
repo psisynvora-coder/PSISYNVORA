@@ -225,6 +225,9 @@
                                     @if(!empty($row['nama_guru']))
                                         <div class="dk-guru-sub">Guru: {{ $row['nama_guru'] }}</div>
                                     @endif
+                                    @if(!empty($row['material_summary']['has_material_data']))
+                                        <div class="dk-guru-sub">Materi: {{ $row['material_summary']['label'] }}</div>
+                                    @endif
                                 </td>
                                 <td>
                                     @if($jenjangRow)

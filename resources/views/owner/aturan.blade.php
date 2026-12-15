@@ -51,11 +51,11 @@
         margin: 0;
     }
 
-    /* Grid 2 kolom atas: Pengaturan + Persyaratan Pembukaan */
+    /* Grid atas: Pengaturan penuh */
     .atr-top-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1.1rem;
+        grid-template-columns: 1fr;
+        gap: 1rem;
     }
 
     .atr-card {
@@ -91,11 +91,17 @@
         padding: 1.15rem 1.2rem;
     }
 
-    /* 2x2 kotak input pengaturan */
+    /* 4 kolom kotak input pengaturan (2 kolom di layar kecil) */
     .atr-setting-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 0.85rem;
+    }
+
+    @media (max-width: 991.98px) {
+        .atr-setting-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
     }
 
     .atr-setting-box {
@@ -541,16 +547,11 @@
     @endphp
 
     <div class="atr-page">
-        <!-- 1. Judul Halaman (Tanpa Tombol Navigasi Atas) -->
-        <header class="atr-header">
-            <div class="atr-header-icon" aria-hidden="true">
-                <i class="bi bi-gear"></i>
-            </div>
-            <div>
-                <h1 class="atr-title">Aturan Pembukaan Kelas</h1>
-                <p class="atr-subtitle">Atur batas siswa dan waktu pembayaran.</p>
-            </div>
-        </header>
+        <!-- 1. Header Banner Hijau -->
+        <div class="iec-banner">
+            <h1>Aturan Pembukaan Kelas</h1>
+            <p>Atur batas siswa dan waktu pembayaran.</p>
+        </div>
 
         @include('partials.flash-alerts')
 
@@ -625,7 +626,7 @@
                             </div>
 
                             <div class="atr-setting-box">
-                                <label for="batas_waktu_dp_jam" class="atr-setting-label">Batas pembayaran DP</label>
+                                <label for="batas_waktu_dp_jam" class="atr-setting-label">Batas pembayaran pendaftaran</label>
                                 <div class="atr-setting-input-row">
                                     <input
                                         type="number"
@@ -647,180 +648,9 @@
                     </form>
                 </div>
             </section>
-
-            <!-- Bagian Persyaratan Pembukaan (Otomatis dari Monitoring Periode & Ujian) -->
-            <section class="atr-card" aria-label="Persyaratan Pembukaan">
-                <div class="atr-card-head">
-                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                    <h2 class="atr-card-head-title">Persyaratan Pembukaan</h2>
-                </div>
-                <div class="atr-card-body">
-                    <div class="atr-req-list">
-                        <div class="atr-req-item">
-                            <div class="atr-req-left">
-                                <i class="bi bi-calendar2-check" aria-hidden="true"></i>
-                                <span class="atr-req-label">Periode kelas sebelumnya</span>
-                            </div>
-                            @if(!empty($statusInfo['periode_terpenuhi']))
-                                <span class="atr-req-pill atr-req-pill--ok">
-                                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                                    <span>Selesai</span>
-                                </span>
-                            @else
-                                <span class="atr-req-pill atr-req-pill--wait">
-                                    <i class="bi bi-clock" aria-hidden="true"></i>
-                                    <span>Belum selesai</span>
-                                </span>
-                            @endif
-                        </div>
-
-                        <div class="atr-req-item">
-                            <div class="atr-req-left">
-                                <i class="bi bi-clipboard-check" aria-hidden="true"></i>
-                                <span class="atr-req-label">Ujian kelas sebelumnya</span>
-                            </div>
-                            @if(!empty($statusInfo['ujian_terpenuhi']))
-                                <span class="atr-req-pill atr-req-pill--ok">
-                                    <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                                    <span>Terlaksana</span>
-                                </span>
-                            @else
-                                <span class="atr-req-pill atr-req-pill--wait">
-                                    <i class="bi bi-clock" aria-hidden="true"></i>
-                                    <span>Belum terlaksana</span>
-                                </span>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-            </section>
         </div>
 
-        <!-- 4. Daftar Kelompok Kelas -->
-        <section class="atr-card" aria-label="Daftar Kelompok Kelas">
-            <div class="atr-table-head-bar">
-                <i class="bi bi-people" aria-hidden="true"></i>
-                <h2 class="atr-card-head-title">Daftar Kelompok</h2>
-            </div>
-
-            <div class="atr-table-wrap">
-                <table class="atr-table">
-                    <thead>
-                        <tr>
-                            <th>Kelompok (Jenjang)</th>
-                            <th>Jadwal</th>
-                            <th>Pendaftaran Terverifikasi</th>
-                            <th>Status</th>
-                            <th class="atr-th-aksi">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($groups as $grp)
-                            @php
-                                $minReq = (int) ($grp['min_siswa'] ?? $minRule);
-                                $maxReq = (int) ($grp['max_siswa'] ?? $maxRule);
-                                $dpVerifiedCount = (int) ($grp['jumlah_dp_terverifikasi'] ?? $grp['jumlah_calon_siswa'] ?? 0);
-                                $peminatCount = (int) ($grp['jumlah_peminat'] ?? 0);
-                                $menungguVerifDp = (int) ($grp['jumlah_menunggu_verifikasi'] ?? 0);
-                                $isReady = (bool) ($grp['is_layak'] ?? false);
-                                $isFull = ($grp['status_kelompok_kelas'] ?? '') === 'Penuh';
-
-                                $groupDisplayTitle = $grp['nama_kelompok_tabel']
-                                    ?? (($grp['level_nama'] ?? $grp['nama_kelompok']) . (!empty($grp['jenjang_pendidikan']) ? ' (' . $grp['jenjang_pendidikan'] . ')' : ''));
-                                $jadwalDisplay = $grp['jadwal_ringkas'] ?? $grp['jadwal_deskripsi'];
-
-                                $detailPayload = [
-                                    'title' => $groupDisplayTitle,
-                                    'kategori_level' => $grp['level_nama'] ?? $grp['nama_kelompok'],
-                                    'jenjang' => $grp['jenjang_pendidikan'] ?? '-',
-                                    'jadwal' => $jadwalDisplay,
-                                    'dp_terverifikasi' => $dpVerifiedCount,
-                                    'min_siswa' => $minReq,
-                                    'max_siswa' => $maxReq,
-                                    'peminat_opsi_b' => $peminatCount,
-                                    'menunggu_verif_dp' => $menungguVerifDp,
-                                    'status_label' => $isReady ? 'Dapat Dibuka' : ($isFull ? 'Penuh' : 'Menunggu'),
-                                    'alasan' => (string) ($grp['alasan'] ?? ''),
-                                    'calon_siswas' => $grp['calon_siswas'] ?? [],
-                                ];
-                            @endphp
-                            <tr>
-                                <td>
-                                    <span class="atr-group-name">{{ $groupDisplayTitle }}</span>
-                                </td>
-                                <td>
-                                    <span class="atr-schedule-text">{{ $jadwalDisplay }}</span>
-                                </td>
-                                <td>
-                                    <span class="atr-dp-count">{{ $dpVerifiedCount }} / {{ $maxReq }} siswa</span>
-                                </td>
-                                <td>
-                                    @if($isReady)
-                                        <span class="atr-status-pill atr-status-pill--ready">
-                                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                                            <span>Dapat Dibuka</span>
-                                        </span>
-                                    @elseif($isFull)
-                                        <span class="atr-status-pill atr-status-pill--full">
-                                            <i class="bi bi-lock-fill" aria-hidden="true"></i>
-                                            <span>Penuh</span>
-                                        </span>
-                                    @else
-                                        <span class="atr-status-pill atr-status-pill--wait">
-                                            <i class="bi bi-clock" aria-hidden="true"></i>
-                                            <span>Menunggu</span>
-                                        </span>
-                                    @endif
-                                </td>
-                                <td class="atr-td-aksi">
-                                    <div class="atr-action-group">
-                                        @if($isReady)
-                                            <form method="POST" action="{{ route('owner.kelas.buka-kelompok') }}">
-                                                @csrf
-                                                <input type="hidden" name="level_id" value="{{ $grp['level_id'] }}">
-                                                <input type="hidden" name="jadwal_id" value="{{ $grp['jadwal_id'] }}">
-                                                <input type="hidden" name="jenjang_pendidikan" value="{{ $grp['jenjang_pendidikan'] ?? '' }}">
-                                                <button
-                                                    type="submit"
-                                                    class="atr-btn-open"
-                                                    data-confirm="Buka kelompok {{ $groupDisplayTitle }} ({{ $jadwalDisplay }}) dengan {{ $dpVerifiedCount }} siswa DP terverifikasi?"
-                                                >
-                                                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
-                                                    <span>Buka Kelompok</span>
-                                                </button>
-                                            </form>
-                                        @endif
-
-                                        <button
-                                            type="button"
-                                            class="atr-btn-detail js-open-atr-detail"
-                                            data-group='@json($detailPayload)'
-                                        >
-                                            <i class="bi bi-eye" aria-hidden="true"></i>
-                                            <span>Detail</span>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5">
-                                    <div class="iec-empty-state py-4">
-                                        <i class="bi bi-people" aria-hidden="true"></i>
-                                        <p class="fw-semibold text-dark mb-1">Belum ada kelompok yang menunggu pembukaan.</p>
-                                        <p class="text-iec-muted mb-0" style="font-size: 0.82rem;">
-                                            Kelompok akan tampil otomatis ketika calon siswa mendaftar dan memilih jadwal belajar.
-                                        </p>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-        <!-- 5. Tombol Batal & Simpan Aturan -->
+        <!-- 3. Tombol Batal & Simpan Aturan -->
         <div class="atr-save-bar">
             <button type="reset" form="formAturanPembukaan" class="atr-btn-cancel" id="btnBatalAturan">Batal</button>
             <button type="submit" form="formAturanPembukaan" class="atr-btn-save" id="btnSimpanAturan">

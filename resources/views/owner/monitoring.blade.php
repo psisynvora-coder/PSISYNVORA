@@ -376,15 +376,21 @@
     .own-next-link {
         display: inline-flex;
         align-items: center;
-        gap: 0.35rem;
+        gap: 0.45rem;
+        padding: 0.55rem 1.05rem;
+        border-radius: 10px;
+        background: #0A683B;
+        color: #FFFFFF;
+        font-size: 0.84rem;
         font-weight: 700;
-        color: #06523A;
         text-decoration: none;
+        transition: background-color 0.15s ease;
     }
 
     .own-next-link:hover {
-        color: #097A4A;
-        text-decoration: underline;
+        background: #085430;
+        color: #FFFFFF;
+        text-decoration: none;
     }
 
     @media (max-width: 991.98px) {
@@ -435,17 +441,29 @@
     @endphp
 
     <div class="own-page-wrap">
-        <!-- 1. Header Bersih -->
-        <header class="own-page-head">
-            <div>
-                <h1 class="own-page-title">Monitoring Periode &amp; Ujian</h1>
-                <p class="own-page-sub">
-                    Pantau perkembangan pembelajaran, penyelesaian periode, dan pelaksanaan ujian setiap kelompok kelas.
-                </p>
-            </div>
-        </header>
+        <!-- 1. Header Banner Hijau -->
+        <div class="iec-banner">
+            <h1>Monitoring Periode &amp; Ujian</h1>
+            <p>
+                Pantau perkembangan pembelajaran, penyelesaian periode, dan pelaksanaan ujian setiap kelompok kelas.
+            </p>
+        </div>
 
         @include('partials.flash-alerts')
+
+        @if(isset($materialWarnings) && $materialWarnings->isNotEmpty())
+            <div class="alert alert-warning border-warning-subtle mb-0" role="alert" style="border-radius: 12px; font-size: 0.84rem;">
+                <div class="fw-bold text-dark mb-1">
+                    <i class="bi bi-exclamation-triangle-fill text-warning me-1" aria-hidden="true"></i>
+                    Peringatan Perkembangan Materi ({{ $materialWarnings->count() }} kelompok)
+                </div>
+                <ul class="mb-0 ps-3">
+                    @foreach($materialWarnings as $mwRow)
+                        <li>{{ $mwRow['material_summary']['warning_message'] }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
         <!-- 2. Panel Utama: KPI Strip + Filter + Tabel Tunggal -->
         <section class="own-panel" aria-label="Pemantauan Kelompok Kelas Berjalan">
@@ -525,12 +543,22 @@
                                 $displayNamaKelompok = $row['nama_kelompok_lengkap'] ?? $row['nama_kelompok'];
                                 $legacyInspection = $row['legacy_inspection'] ?? null;
 
+                                $matSum = $row['material_summary'] ?? null;
+                                $matLabel = $matSum['label'] ?? 'Belum dicatat';
+                                $matLimitText = ($matSum && ($matSum['batas_peringatan'] || $matSum['batas_penutupan']))
+                                    ? 'Peringatan: ' . ($matSum['batas_peringatan'] ? 'pertemuan ' . $matSum['batas_peringatan'] : '—')
+                                      . ' • Tutup otomatis: ' . ($matSum['batas_penutupan'] ? 'pertemuan ' . $matSum['batas_penutupan'] : '—')
+                                    : 'Belum ditetapkan Owner';
+
                                 $detailRows = [
                                     ['label' => 'Nama Kelas', 'value' => $displayNamaKelompok],
                                     ['label' => 'Jenjang Pendidikan', 'value' => $jenjangRow ?: '—'],
                                     ['label' => 'Jadwal Belajar', 'value' => $row['jadwal']],
                                     ['label' => 'Guru Pengajar', 'value' => $row['nama_guru']],
                                     ['label' => 'Jumlah Siswa', 'value' => $row['jumlah_siswa'] . '/' . $row['kapasitas'] . ' siswa'],
+                                    ['label' => 'Status Penerimaan', 'value' => $row['status_penerimaan']],
+                                    ['label' => 'Perkembangan Materi', 'value' => $matLabel],
+                                    ['label' => 'Batas Materi (Owner)', 'value' => $matLimitText],
                                     ['label' => 'Periode Belajar', 'value' => $row['tgl_mulai'] . ' – ' . $row['tgl_selesai']],
                                     ['label' => 'Status Periode', 'value' => $row['status_periode']],
                                     ['label' => 'Status Ujian Akhir', 'value' => $row['status_ujian']],
@@ -558,6 +586,11 @@
                                     'selesai' => $row['raw_periode_selesai'],
                                     'status_periode' => $row['raw_status_periode'],
                                     'status_ujian' => $row['raw_status_ujian'],
+                                    'status_penerimaan' => $row['raw_status_penerimaan'] ?? 'Dibuka',
+                                    'total_pertemuan' => $row['raw_total_pertemuan'] ?? '',
+                                    'pertemuan_terlaksana' => $row['raw_pertemuan_terlaksana'] ?? 0,
+                                    'batas_peringatan_materi' => $row['raw_batas_peringatan_materi'] ?? '',
+                                    'batas_penutupan_materi' => $row['raw_batas_penutupan_materi'] ?? '',
                                     'tgl_ujian' => $row['raw_tgl_ujian'],
                                     'lulus' => $row['raw_jumlah_lulus'] ?? '',
                                     'tidak_lulus' => $row['raw_jumlah_tidak_lulus'] ?? '',
@@ -586,6 +619,12 @@
                                 </td>
                                 <td style="white-space: nowrap;">
                                     <div class="mon-student-count">{{ $row['jumlah_siswa'] }}/{{ $row['kapasitas'] }} siswa</div>
+                                    <div class="mon-sub-text">Materi: {{ $matLabel }}</div>
+                                    @if(!empty($matSum['is_warning']))
+                                        <div class="mon-admission-note is-full">Hampir selesai</div>
+                                    @elseif($row['status_penerimaan'] === 'Ditutup')
+                                        <div class="mon-admission-note is-closed">Penerimaan Ditutup</div>
+                                    @endif
                                 </td>
                                 <td style="white-space: nowrap;">
                                     <div class="fw-semibold" style="font-size: 0.83rem;">{{ $row['tgl_mulai'] }} &ndash; {{ $row['tgl_selesai'] }}</div>
@@ -715,7 +754,7 @@
                             <input type="date" id="monPeriodeSelesai" name="periode_selesai" class="form-control iec-input">
                         </div>
 
-                        <div class="col-md-6">
+                        <div class="col-md-4">
                             <label for="monStatusPeriode" class="form-label iec-label">Status Periode <span class="text-danger">*</span></label>
                             <select id="monStatusPeriode" name="status_periode" class="form-select iec-select" required>
                                 <option value="Belum Dimulai">Belum Dimulai</option>
@@ -723,12 +762,36 @@
                                 <option value="Selesai">Selesai (Tuntas 1 Periode)</option>
                             </select>
                         </div>
-                        <div class="col-md-6">
-                            <label for="monStatusUjian" class="form-label iec-label">Status Ujian Akhir Periode <span class="text-danger">*</span></label>
+                        <div class="col-md-4">
+                            <label for="monStatusPenerimaan" class="form-label iec-label">Penerimaan Siswa Baru</label>
+                            <select id="monStatusPenerimaan" name="status_penerimaan" class="form-select iec-select">
+                                <option value="Dibuka">Dibuka (Selama &lt; 13 &amp; belum batas materi)</option>
+                                <option value="Ditutup">Ditutup</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="monStatusUjian" class="form-label iec-label">Status Ujian Akhir <span class="text-danger">*</span></label>
                             <select id="monStatusUjian" name="status_ujian" class="form-select iec-select" required>
                                 <option value="Belum">Belum Terlaksana</option>
                                 <option value="Terlaksana">Terlaksana</option>
                             </select>
+                        </div>
+
+                        <div class="col-md-3">
+                            <label for="monTotalPertemuan" class="form-label iec-label">Total Pertemuan</label>
+                            <input type="number" id="monTotalPertemuan" name="total_pertemuan" min="1" max="200" class="form-control iec-input" placeholder="Misal: 24">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="monPertemuanTerlaksana" class="form-label iec-label">Pertemuan Berjalan</label>
+                            <input type="number" id="monPertemuanTerlaksana" name="pertemuan_terlaksana" min="0" max="200" class="form-control iec-input" placeholder="Misal: 12">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="monBatasPeringatan" class="form-label iec-label">Batas Peringatan</label>
+                            <input type="number" id="monBatasPeringatan" name="batas_peringatan_materi" min="1" max="200" class="form-control iec-input" placeholder="Opsional">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="monBatasPenutupan" class="form-label iec-label">Batas Tutup Otomatis</label>
+                            <input type="number" id="monBatasPenutupan" name="batas_penutupan_materi" min="1" max="200" class="form-control iec-input" placeholder="Opsional">
                         </div>
 
                         <div class="col-md-4">
@@ -773,7 +836,12 @@
             const mulaiEl = document.getElementById('monPeriodeMulai');
             const selesaiEl = document.getElementById('monPeriodeSelesai');
             const statusPeriodeEl = document.getElementById('monStatusPeriode');
+            const statusPenerimaanEl = document.getElementById('monStatusPenerimaan');
             const statusUjianEl = document.getElementById('monStatusUjian');
+            const totalPertemuanEl = document.getElementById('monTotalPertemuan');
+            const pertemuanTerlaksanaEl = document.getElementById('monPertemuanTerlaksana');
+            const batasPeringatanEl = document.getElementById('monBatasPeringatan');
+            const batasPenutupanEl = document.getElementById('monBatasPenutupan');
             const tglUjianEl = document.getElementById('monTglUjian');
             const lulusEl = document.getElementById('monJumlahLulus');
             const tidakLulusEl = document.getElementById('monJumlahTidakLulus');
@@ -795,7 +863,12 @@
                 if (mulaiEl) mulaiEl.value = payload.mulai || '';
                 if (selesaiEl) selesaiEl.value = payload.selesai || '';
                 if (statusPeriodeEl) statusPeriodeEl.value = payload.status_periode || 'Berjalan';
+                if (statusPenerimaanEl) statusPenerimaanEl.value = payload.status_penerimaan || 'Dibuka';
                 if (statusUjianEl) statusUjianEl.value = payload.status_ujian || 'Belum';
+                if (totalPertemuanEl) totalPertemuanEl.value = payload.total_pertemuan !== undefined && payload.total_pertemuan !== null ? String(payload.total_pertemuan) : '';
+                if (pertemuanTerlaksanaEl) pertemuanTerlaksanaEl.value = payload.pertemuan_terlaksana !== undefined && payload.pertemuan_terlaksana !== null ? String(payload.pertemuan_terlaksana) : '0';
+                if (batasPeringatanEl) batasPeringatanEl.value = payload.batas_peringatan_materi !== undefined && payload.batas_peringatan_materi !== null ? String(payload.batas_peringatan_materi) : '';
+                if (batasPenutupanEl) batasPenutupanEl.value = payload.batas_penutupan_materi !== undefined && payload.batas_penutupan_materi !== null ? String(payload.batas_penutupan_materi) : '';
                 if (tglUjianEl) tglUjianEl.value = payload.tgl_ujian || '';
                 if (lulusEl) lulusEl.value = payload.lulus !== undefined && payload.lulus !== null ? String(payload.lulus) : '';
                 if (tidakLulusEl) tidakLulusEl.value = payload.tidak_lulus !== undefined && payload.tidak_lulus !== null ? String(payload.tidak_lulus) : '';

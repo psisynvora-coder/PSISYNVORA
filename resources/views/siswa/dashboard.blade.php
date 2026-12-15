@@ -23,30 +23,14 @@
     .sd-welcome-banner {
         position: relative;
         overflow: hidden;
-        border-radius: 20px;
-        background:
-            radial-gradient(circle at 76% 35%, rgba(52, 211, 153, 0.25) 0%, rgba(13, 110, 78, 0) 54%),
-            linear-gradient(135deg, #0D6E4E 0%, #128961 52%, #16A371 100%);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        padding: 1.7rem 2rem;
-        min-height: 154px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0D6E4E 0%, #11805B 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 1.05rem 1.35rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 1.25rem;
-        box-shadow: 0 12px 30px rgba(13, 110, 78, 0.18);
-    }
-
-    .sd-welcome-banner::before {
-        content: '';
-        position: absolute;
-        width: 280px;
-        height: 280px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.06);
-        right: 22%;
-        bottom: -140px;
-        pointer-events: none;
+        gap: 1rem;
     }
 
     .sd-welcome-content {
@@ -54,43 +38,40 @@
         z-index: 2;
         max-width: 560px;
         min-width: 0;
-        padding: 0.15rem 0;
     }
 
     .sd-welcome-name {
-        font-size: clamp(1.45rem, 1.8vw + 0.95rem, 1.98rem);
-        font-weight: 800;
+        font-size: clamp(1.08rem, 0.8vw + 0.85rem, 1.32rem);
+        font-weight: 700;
         color: #FFFFFF;
         line-height: 1.25;
-        letter-spacing: -0.02em;
-        margin: 0 0 0.38rem 0;
+        letter-spacing: -0.015em;
+        margin: 0 0 0.25rem 0;
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 6px;
     }
 
     .sd-welcome-sub {
-        font-size: clamp(0.88rem, 0.25vw + 0.83rem, 0.96rem);
-        color: rgba(255, 255, 255, 0.9);
-        line-height: 1.5;
+        font-size: clamp(0.8rem, 0.2vw + 0.76rem, 0.86rem);
+        color: rgba(255, 255, 255, 0.88);
+        line-height: 1.45;
         margin: 0;
     }
 
     .sd-jenjang-pill {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        margin-top: 0.8rem;
-        padding: 0.32rem 0.88rem;
+        gap: 5px;
+        margin-top: 0.55rem;
+        padding: 0.24rem 0.72rem;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.18);
-        backdrop-filter: blur(6px);
-        -webkit-backdrop-filter: blur(6px);
-        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: rgba(255, 255, 255, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.26);
         color: #FFFFFF;
-        font-size: clamp(0.75rem, 0.15vw + 0.72rem, 0.82rem);
-        font-weight: 700;
+        font-size: 0.74rem;
+        font-weight: 600;
     }
 
     .sd-welcome-art {
@@ -183,20 +164,24 @@
     }
 
     .sd-action-title {
-        font-size: clamp(1.125rem, 0.8vw + 0.9rem, 1.38rem);
-        font-weight: 800;
+        font-size: clamp(0.96rem, 0.45vw + 0.84rem, 1.1rem);
+        font-weight: 700;
         color: #132A3A;
-        line-height: 1.28;
-        letter-spacing: -0.015em;
-        margin: 0.7rem 0 0.42rem 0;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        margin: 0.55rem 0 0.3rem 0;
     }
 
     .sd-action-desc {
-        font-size: clamp(0.88rem, 0.22vw + 0.84rem, 0.96rem);
+        font-size: clamp(0.81rem, 0.18vw + 0.77rem, 0.86rem);
         color: #4A5A52;
         line-height: 1.5;
         margin: 0;
-        max-width: 430px;
+        max-width: 460px;
+    }
+
+    .sd-calendar-art {
+        display: none !important;
     }
 
     .sd-deadline-note {
@@ -1076,7 +1061,7 @@
         $journeySteps = [
             ['label' => 'Daftar', 'state' => $step1],
             ['label' => 'Pilih Kelas', 'state' => $step2],
-            ['label' => 'Bayar DP', 'state' => $step3],
+            ['label' => 'Pembayaran', 'state' => $step3],
             ['label' => 'Antrean', 'state' => $step4],
             ['label' => 'Ditempatkan', 'state' => $step5],
             ['label' => 'Konfirmasi', 'state' => $step6],
@@ -1103,7 +1088,6 @@
             <div class="sd-welcome-content">
                 <h1 class="sd-welcome-name">
                     <span>Halo, {{ $namaSiswa }}!</span>
-                    <span aria-hidden="true">👋</span>
                 </h1>
                 <p class="sd-welcome-sub">Selamat datang di International English Course (IEC).</p>
                 @if($jenjangLabel)

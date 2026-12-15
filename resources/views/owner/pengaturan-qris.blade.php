@@ -33,8 +33,8 @@
 @section('content')
     <div class="iec-banner d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <h1>Pengaturan QRIS Resmi IEC</h1>
-            <p>Kelola, unggah, ganti, aktifkan, atau nonaktifkan foto QRIS resmi International English Course untuk pembayaran siswa.</p>
+            <h1>Pengaturan QRIS</h1>
+            <p>Kelola gambar QRIS pembayaran siswa.</p>
         </div>
         @include('partials.status-badge', [
             'status' => 'Status: ' . ($qrisActive ? 'QRIS Aktif' : 'Belum Aktif'),
@@ -62,12 +62,11 @@
                         <img src="{{ route('qris.gambar') }}?v={{ $qris->updated_at ? $qris->updated_at->timestamp : time() }}" alt="QRIS Resmi International English Course (IEC)">
                     </div>
 
-                    <div class="text-iec-muted mb-3" style="font-size: 0.78rem; line-height: 1.55;">
-                        <strong>Catatan kualitas:</strong> Pastikan seluruh pola titik QR code terlihat jelas serta uji pemindaian menggunakan aplikasi pembayaran sebelum mengandalkan gambar ini.
-                        @if($qris->updated_at)
-                            <div class="mt-1">Terakhir diperbarui: {{ $qris->updated_at->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA @if($qris->updater) oleh {{ $qris->updater->name }} @endif</div>
-                        @endif
-                    </div>
+                    @if($qris->updated_at)
+                        <div class="text-iec-muted mb-3" style="font-size: 0.78rem;">
+                            Diperbarui: {{ $qris->updated_at->timezone('Asia/Makassar')->format('d M Y, H:i') }} WITA
+                        </div>
+                    @endif
 
                     <form action="{{ route('owner.pengaturan-qris.toggle') }}" method="POST">
                         @csrf
@@ -88,12 +87,12 @@
         <!-- Kanan: Unggah / Ganti Foto QRIS -->
         <div class="col-lg-6">
             <div class="iec-card h-100">
-                <div class="iec-card-title mb-3">{{ $qrisHasImage ? 'Ganti Gambar QRIS Resmi' : 'Unggah Foto QRIS Resmi IEC' }}</div>
+                <div class="iec-card-title mb-3">{{ $qrisHasImage ? 'Ganti Gambar QRIS' : 'Unggah Gambar QRIS' }}</div>
 
                 <form action="{{ route('owner.pengaturan-qris.upload') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="mb-3">
-                        <label for="qris_image" class="form-label iec-label">Pilih File Foto QRIS Resmi IEC <span class="text-danger">*</span></label>
+                        <label for="qris_image" class="form-label iec-label">Pilih File QRIS <span class="text-danger">*</span></label>
                         <input
                             type="file"
                             id="qris_image"
@@ -102,8 +101,8 @@
                             accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                             required
                         >
-                        <div class="text-iec-muted mt-1" style="font-size: 13px;">
-                            Format yang diterima: <strong>JPG, JPEG, atau PNG</strong> (maksimal <strong>4 MB</strong>). Gunakan foto asli QRIS resmi IEC tanpa mengubah atau memotong pola QR code.
+                        <div class="text-iec-muted mt-1" style="font-size: 12.5px;">
+                            Format JPG, JPEG, atau PNG (maks. 4 MB).
                         </div>
                         @error('qris_image')
                             <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -112,17 +111,13 @@
 
                     <!-- Preview Sebelum Menyimpan -->
                     <div id="qrisPreviewWrap" class="qris-display-box mb-3 d-none">
-                        <div class="small fw-semibold text-iec mb-1">Pratinjau Gambar QRIS Sebelum Disimpan</div>
-                        <div id="qrisPreviewMeta" class="text-iec-muted mb-2" style="font-size: 13px;"></div>
+                        <div class="small fw-semibold text-iec mb-1">Pratinjau Gambar</div>
+                        <div id="qrisPreviewMeta" class="text-iec-muted mb-2" style="font-size: 12.5px;"></div>
                         <img id="qrisPreviewImg" src="" alt="Pratinjau gambar QRIS">
                     </div>
 
-                    <div class="iec-info-box mb-3" style="font-size: 0.8rem;">
-                        Pengelolaan QRIS resmi merupakan kewenangan eksklusif Owner IEC. Gambar lama akan diganti secara aman setelah gambar baru disimpan.
-                    </div>
-
                     <button type="submit" class="btn btn-iec w-100 py-2">
-                        <i class="bi bi-upload me-1" aria-hidden="true"></i>{{ $qrisHasImage ? 'Simpan & Ganti Gambar QRIS' : 'Simpan & Aktifkan QRIS' }}
+                        <i class="bi bi-upload me-1" aria-hidden="true"></i>Simpan Gambar QRIS
                     </button>
                 </form>
             </div>

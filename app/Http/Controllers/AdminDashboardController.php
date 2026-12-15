@@ -103,7 +103,8 @@ class AdminDashboardController extends Controller
                 $kapasitas = min((int) ($kelas->kuota ?? 13), 13);
                 $jumlahSiswa = (int) ($kelas->jumlah_siswa ?? 0);
                 $hasSchedule = $kelas->jadwal_id !== null && $kelas->jadwal !== null;
-                $berjalanDuaBulan = $service->isClassRunningTwoMonths($kelas);
+                $materialSummary = $service->getMaterialProgressSummary($kelas);
+                $ditutupMateri = $materialSummary['is_closed_by_material'];
                 $statusKelas = $service->resolveClassStatus($kelas);
                 $statusPenerimaan = $service->resolveAdmissionStatus($kelas);
                 $statusKelompok = !$hasSchedule ? 'Belum memiliki jadwal' : $statusPenerimaan;
@@ -129,7 +130,8 @@ class AdminDashboardController extends Controller
                     'status_kelas' => $statusKelas,
                     'status_kelompok' => $statusKelompok,
                     'status_penerimaan' => $statusPenerimaan,
-                    'terkunci_dua_bulan' => $berjalanDuaBulan,
+                    'terkunci_dua_bulan' => $ditutupMateri,
+                    'material_summary' => $materialSummary,
                     'is_eligible' => $isEligible,
                 ]);
             }

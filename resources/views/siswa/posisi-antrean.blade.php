@@ -23,42 +23,14 @@
     .qa-banner {
         position: relative;
         overflow: hidden;
-        border-radius: 20px;
-        background:
-            radial-gradient(circle at 75% 32%, rgba(52, 211, 153, 0.24) 0%, rgba(13, 110, 78, 0) 56%),
-            linear-gradient(135deg, #0D6E4E 0%, #128961 52%, #16A371 100%);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        padding: 1.75rem 2.1rem;
-        min-height: 158px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0D6E4E 0%, #11805B 100%);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 1rem 1.3rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 1.35rem;
-        box-shadow: 0 12px 30px rgba(13, 110, 78, 0.18);
-    }
-
-    .qa-banner::before {
-        content: '';
-        position: absolute;
-        width: 240px;
-        height: 240px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.06);
-        right: 25%;
-        top: -95px;
-        pointer-events: none;
-    }
-
-    .qa-banner::after {
-        content: '';
-        position: absolute;
-        width: 190px;
-        height: 190px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.05);
-        left: 34%;
-        bottom: -110px;
-        pointer-events: none;
+        gap: 1rem;
     }
 
     .qa-banner-content {
@@ -69,70 +41,54 @@
     }
 
     .qa-banner-title {
-        font-size: clamp(1.5rem, 1.8vw + 0.95rem, 2.02rem);
-        font-weight: 800;
+        font-size: clamp(1.08rem, 0.8vw + 0.85rem, 1.32rem);
+        font-weight: 700;
         color: #FFFFFF;
-        letter-spacing: -0.02em;
-        line-height: 1.22;
-        margin: 0 0 0.45rem 0;
+        letter-spacing: -0.015em;
+        line-height: 1.25;
+        margin: 0 0 0.25rem 0;
     }
 
     .qa-banner-sub {
-        font-size: clamp(0.89rem, 0.25vw + 0.84rem, 0.97rem);
-        color: rgba(255, 255, 255, 0.92);
-        line-height: 1.55;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.9);
+        line-height: 1.45;
         margin: 0;
         max-width: 560px;
     }
 
-    .qa-banner-art {
-        position: relative;
-        z-index: 2;
-        flex-shrink: 0;
-        width: 315px;
-        max-width: 44%;
-        margin: -0.55rem -0.9rem -1.75rem 0;
-        align-self: flex-end;
-        display: flex;
-        align-items: flex-end;
-        justify-content: flex-end;
-        pointer-events: none;
-    }
-
-    .qa-banner-art svg {
-        width: 100%;
-        height: auto;
-        max-height: 156px;
-        display: block;
+    .qa-banner-art,
+    .qa-hero-art {
+        display: none !important;
     }
 
     /* ==================== 2. GRID 2 KOLOM SEIMBANG ==================== */
     .qa-grid {
         display: grid;
         grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr);
-        gap: 1.25rem;
+        gap: 1rem;
         align-items: start;
     }
 
     .qa-col {
         display: flex;
         flex-direction: column;
-        gap: 1.2rem;
+        gap: 1rem;
         min-width: 0;
     }
 
     .qa-card {
         background: #FFFFFF;
         border: 1px solid #E2ECE6;
-        border-radius: 20px;
-        padding: 1.5rem 1.7rem;
-        box-shadow: 0 8px 24px rgba(19, 42, 31, 0.045);
+        border-radius: 14px;
+        padding: 1.05rem 1.2rem;
+        box-shadow: 0 2px 10px rgba(19, 42, 31, 0.03);
     }
 
     .qa-hero-card {
         position: relative;
         overflow: hidden;
-        border-radius: 20px;
+        border-radius: 14px;
         padding: 1.55rem 1.75rem;
         border: 1px solid #D8EBE0;
         border-left: 5px solid #0D9468;
@@ -141,22 +97,22 @@
     }
 
     .qa-hero-card--green {
-        background: linear-gradient(135deg, #F3FBF6 0%, #E7F7EE 100%);
-        border-color: #C5E6D3;
-        border-left-color: #0D9468;
+        background: #FFFFFF;
+        border-color: #D6E8DD;
+        border-left-color: #097A4A;
     }
 
     .qa-hero-card--amber {
-        background: linear-gradient(135deg, #FFFBEB 0%, #FEF6DC 55%, #FEF3C7 100%);
-        border-color: #F6DDA4;
-        border-left-color: #F59E0B;
-        box-shadow: 0 8px 22px rgba(245, 158, 11, 0.08);
+        background: #FFFFFF;
+        border-color: #E5E7EB;
+        border-left-color: #D97706;
+        box-shadow: 0 2px 10px rgba(19, 42, 31, 0.03);
     }
 
     .qa-hero-card--blue {
-        background: linear-gradient(135deg, #F3F8FF 0%, #E8F1FE 100%);
-        border-color: #CBDDF9;
-        border-left-color: #2563EB;
+        background: #FFFFFF;
+        border-color: #D6E8DD;
+        border-left-color: #097A4A;
     }
 
     .qa-hero-flex {
@@ -201,22 +157,22 @@
         line-height: 1.2;
     }
 
-    .qa-pill--green { background: #0D9468; color: #FFFFFF; }
-    .qa-pill--amber { background: #F59E0B; color: #FFFFFF; box-shadow: 0 3px 8px rgba(245, 158, 11, 0.22); }
-    .qa-pill--blue  { background: #2563EB; color: #FFFFFF; }
-    .qa-pill--muted { background: #E2E8F0; color: #334155; }
+    .qa-pill--green { background: #E9F7F0; color: #085A34; }
+    .qa-pill--amber { background: #FEF3C7; color: #92400E; }
+    .qa-pill--blue  { background: #E9F7F0; color: #085A34; }
+    .qa-pill--muted { background: #F1F5F9; color: #475569; }
 
     .qa-hero-title {
-        font-size: clamp(1.18rem, 0.85vw + 0.94rem, 1.46rem);
-        font-weight: 800;
+        font-size: clamp(0.98rem, 0.5vw + 0.84rem, 1.12rem);
+        font-weight: 700;
         color: #132A3A;
-        line-height: 1.28;
-        letter-spacing: -0.015em;
-        margin: 0.72rem 0 0.45rem 0;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+        margin: 0.55rem 0 0.3rem 0;
     }
 
     .qa-hero-desc {
-        font-size: clamp(0.88rem, 0.2vw + 0.84rem, 0.95rem);
+        font-size: 0.84rem;
         color: #42564C;
         line-height: 1.56;
         margin: 0;
@@ -284,43 +240,34 @@
         box-shadow: 0 6px 14px rgba(19, 42, 31, 0.05);
     }
 
-    .qa-summary-box--purple {
-        background: #F6F0FF;
-        border-color: #E8DCFF;
-    }
-
-    .qa-summary-box--blue {
-        background: #EDF6FF;
-        border-color: #D7EAFF;
-    }
-
-    .qa-summary-box--amber {
-        background: #FFFBEB;
-        border-color: #FDE68A;
-    }
-
+    .qa-summary-box--purple,
+    .qa-summary-box--blue,
+    .qa-summary-box--amber,
     .qa-summary-box--green {
-        background: #ECFBF3;
-        border-color: #CFF2E1;
+        background: #F8FBF9;
+        border-color: #E2ECE6;
     }
 
     .qa-summary-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.12rem;
-        color: #FFFFFF;
-        margin-bottom: 0.72rem;
+        font-size: 0.98rem;
+        margin-bottom: 0.55rem;
         flex-shrink: 0;
     }
 
-    .qa-summary-icon--purple { background: #9333EA; box-shadow: 0 4px 10px rgba(147, 51, 234, 0.24); }
-    .qa-summary-icon--blue   { background: #2563EB; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.24); }
-    .qa-summary-icon--amber  { background: #F59E0B; box-shadow: 0 4px 10px rgba(245, 158, 11, 0.24); }
-    .qa-summary-icon--green  { background: #10B981; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.24); }
+    .qa-summary-icon--purple,
+    .qa-summary-icon--blue,
+    .qa-summary-icon--amber,
+    .qa-summary-icon--green {
+        background: #E9F7F0;
+        color: #097A4A;
+        box-shadow: none;
+    }
 
     .qa-summary-label {
         font-size: 0.72rem;
@@ -384,16 +331,16 @@
     .qa-section-title {
         display: inline-flex;
         align-items: center;
-        gap: 9px;
-        font-size: clamp(1.06rem, 0.5vw + 0.92rem, 1.2rem);
-        font-weight: 800;
+        gap: 7px;
+        font-size: 0.96rem;
+        font-weight: 700;
         color: #132A3A;
         margin: 0;
     }
 
     .qa-section-title i {
-        color: #0D9468;
-        font-size: 1.16rem;
+        color: #097A4A;
+        font-size: 1rem;
     }
 
     .qa-status-chip {
@@ -464,9 +411,9 @@
     }
 
     .qa-step.is-current {
-        background: linear-gradient(135deg, #FFFDF4 0%, #FEF6DC 100%);
-        border-color: #F5D28B;
-        box-shadow: 0 4px 14px rgba(245, 158, 11, 0.08);
+        background: #F4FBF7;
+        border-color: #BFE6CE;
+        box-shadow: none;
         margin: 0.15rem 0;
     }
 

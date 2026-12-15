@@ -302,7 +302,7 @@ class PendaftaranController extends Controller
         // Belum pernah kursus -> otomatis Level 1 sesuai jenjang pendidikan + pemeriksaan ketersediaan kelas per kelompok jenjang
         if (!$isPriorCourse && $beginnerLevel) {
             $pendaftaranData['level_id'] = $beginnerLevel->id;
-            $availability = $aturanService->evaluateScheduleAvailability($beginnerLevel, (int) $jadwal->id);
+            $availability = $aturanService->evaluateScheduleAvailability($beginnerLevel, (int) $jadwal->id, $validated['jenjang_pendidikan']);
 
             if ($availability['can_open'] && $availability['kelas']) {
                 // Kelas memenuhi ketentuan -> lanjut ke konfirmasi Owner (tanpa menentukan ulang Level 1)

@@ -296,6 +296,190 @@ class WaitingListService
     }
 
     /**
+     * Evaluates actual material learning progress recorded for a class group.
+     * Never invents percentages or closure limits: warning/closure ONLY trigger
+     * when Owner has explicitly configured batas_peringatan_materi / batas_penutupan_materi.
+     *
+     * @return array{
+     *   total_pertemuan: ?int,
+     *   pertemuan_terlaksana: int,
+     *   persen_materi: ?int,
+     *   batas_peringatan: ?int,
+     *   batas_penutupan: ?int,
+     *   has_material_data: bool,
+     *   is_warning: bool,
+     *   is_closed_by_material: bool,
+     *   label: string,
+     *   warning_message: ?string,
+     *   closed_reason: ?string
+     * }
+     */
+    public function getMaterialProgressSummary(Kelas $kelas): array
+    {
+        $hasTotalCol = Schema::hasColumn('kelas', 'total_pertemuan');
+        $hasDoneCol = Schema::hasColumn('kelas', 'pertemuan_terlaksana');
+        $hasWarnCol = Schema::hasColumn('kelas', 'batas_peringatan_materi');
+        $hasCloseCol = Schema::hasColumn('kelas', 'batas_penutupan_materi');
+
+        $total = ($hasTotalCol && $kelas->total_pertemuan !== null && (int) $kelas->total_pertemuan > 0)
+            ? (int) $kelas->total_pertemuan
+            : null;
+        $done = $hasDoneCol ? max(0, (int) ($kelas->pertemuan_terlaksana ?? 0)) : 0;
+        $batasPeringatan = ($hasWarnCol && $kelas->batas_peringatan_materi !== null && (int) $kelas->batas_peringatan_materi > 0)
+            ? (int) $kelas->batas_peringatan_materi
+            : null;
+        $batasPenutupan = ($hasCloseCol && $kelas->batas_penutupan_materi !== null && (int) $kelas->batas_penutupan_materi > 0)
+            ? (int) $kelas->batas_penutupan_materi
+            : null;
+
+        $persen = ($total !== null && $total > 0)
+            ? (int) min(100, round(($done / $total) * 100))
+            : null;
+
+        // Evaluasi umur periode kelas:
+        // - < 2 bulan: tetap rekrut siswa baru (selama kuota < 13 & belum batas materi Owner)
+        // - Mendekati 2 bulan (45-59 hari): peringatan menjelang penutupan penerimaan
+        // - >= 2 bulan (lebih dari 2 bulan sejak mulai) atau <= 14 hari menuju periode_selesai: langsung otomatis tutup penerimaan
+        $daysElapsed = null;
+        $daysUntilEnd = null;
+        $isOverTwoMonths = false;
+        $isPeriodAlmostOver = false;
+        $isPeriodWarningWindow = false;
+        $isPeriodFinished = $this->resolveClassStatus($kelas) === 'Selesai'
+            || ($total !== null && $done >= $total);
+
+        if (!empty($kelas->periode_mulai)) {
+            $start = Carbon::parse($kelas->periode_mulai)->startOfDay();
+            if ($start->lessThanOrEqualTo(now()->startOfDay())) {
+                $daysElapsed = $start->diffInDays(now()->startOfDay());
+                if ($start->copy()->addMonths(2)->lessThanOrEqualTo(now()->startOfDay())) {
+                    $isOverTwoMonths = true;
+                } elseif ($daysElapsed >= 45) {
+                    $isPeriodWarningWindow = true;
+                }
+            }
+        }
+
+        if (!empty($kelas->periode_selesai)) {
+            $end = Carbon::parse($kelas->periode_selesai)->endOfDay();
+            if ($end->isPast()) {
+                $isPeriodFinished = true;
+                $isPeriodAlmostOver = true;
+            } else {
+                $daysUntilEnd = now()->startOfDay()->diffInDays($end->copy()->startOfDay());
+                if ($daysUntilEnd <= 14) {
+                    $isPeriodAlmostOver = true;
+                }
+            }
+        }
+
+        $isClosedByOwnerMaterialLimit = $batasPenutupan !== null && $done >= $batasPenutupan;
+        $isClosedByMaterial = $isClosedByOwnerMaterialLimit
+            || $isPeriodFinished
+            || $isOverTwoMonths
+            || $isPeriodAlmostOver;
+
+        $isAlreadyClosed = $isClosedByMaterial
+            || mb_strtolower(trim((string) $kelas->status)) === 'ditutup';
+
+        $isWarning = !$isAlreadyClosed && (
+            ($batasPeringatan !== null && $done >= $batasPeringatan)
+            || $isPeriodWarningWindow
+        );
+
+        $progressText = $total !== null
+            ? "{$done}/{$total} pertemuan" . ($persen !== null ? " ({$persen}%)" : '')
+            : ($done > 0 ? "{$done} pertemuan" : 'Belum dicatat');
+
+        $groupName = $kelas->displayCleanGroupName();
+        $warningMessage = null;
+        if ($isWarning) {
+            if ($batasPeringatan !== null && $done >= $batasPeringatan) {
+                $warningMessage = "{$groupName}: Materi pembelajaran hampir selesai ({$progressText}). Segera tutup penerimaan siswa baru.";
+            } else {
+                $warningMessage = "{$groupName}: Kelas mendekati batas 2 bulan masa berjalan. Penerimaan siswa baru akan segera ditutup otomatis.";
+            }
+        }
+
+        $closedReason = null;
+        if ($isClosedByOwnerMaterialLimit) {
+            $closedReason = "Penerimaan siswa baru ditutup otomatis karena perkembangan materi ({$progressText}) telah mencapai batas penutupan yang ditetapkan Owner ({$batasPenutupan} pertemuan).";
+        } elseif ($isPeriodFinished) {
+            $closedReason = 'Penerimaan siswa baru ditutup otomatis karena periode kelas telah selesai.';
+        } elseif ($isOverTwoMonths) {
+            $closedReason = 'Penerimaan siswa baru ditutup otomatis karena kelas telah berjalan lebih dari 2 bulan.';
+        } elseif ($isPeriodAlmostOver) {
+            $closedReason = 'Penerimaan siswa baru ditutup otomatis karena periode kelas hampir selesai.';
+        }
+
+        return [
+            'total_pertemuan' => $total,
+            'pertemuan_terlaksana' => $done,
+            'persen_materi' => $persen,
+            'batas_peringatan' => $batasPeringatan,
+            'batas_penutupan' => $batasPenutupan,
+            'days_elapsed' => $daysElapsed,
+            'days_until_end' => $daysUntilEnd,
+            'has_material_data' => $total !== null || $done > 0 || $batasPeringatan !== null || $batasPenutupan !== null,
+            'is_warning' => $isWarning,
+            'is_closed_by_material' => $isClosedByMaterial,
+            'is_period_finished' => $isPeriodFinished,
+            'label' => $progressText,
+            'warning_message' => $warningMessage,
+            'closed_reason' => $closedReason,
+        ];
+    }
+
+    /**
+     * Otomatis menyinkronkan status periode, penerimaan, dan ujian kelas:
+     * - Jika periode kelas sudah sampai selesai (status_periode = Selesai, periode_selesai terlewati,
+     *   atau pertemuan mencapai total_pertemuan), maka status_periode = 'Selesai', status_ujian = 'Terlaksana',
+     *   dan status = 'Ditutup'.
+     * - Jika penerimaan tertutup otomatis karena materi/hampir 3 bulan, status = 'Ditutup'.
+     */
+    public function syncClassLifecycle(Kelas $kelas): Kelas
+    {
+        $summary = $this->getMaterialProgressSummary($kelas);
+        $updates = [];
+
+        if ($summary['is_period_finished']) {
+            if (mb_strtolower(trim((string) $kelas->status_periode)) !== 'selesai') {
+                $updates['status_periode'] = 'Selesai';
+            }
+            if (mb_strtolower(trim((string) $kelas->status_ujian)) !== 'terlaksana') {
+                $updates['status_ujian'] = 'Terlaksana';
+                if (Schema::hasColumn('kelas', 'tgl_ujian') && empty($kelas->tgl_ujian)) {
+                    $updates['tgl_ujian'] = $kelas->periode_selesai
+                        ? Carbon::parse($kelas->periode_selesai)->toDateString()
+                        : now()->toDateString();
+                }
+            }
+            if (mb_strtolower(trim((string) $kelas->status)) !== 'ditutup') {
+                $updates['status'] = 'Ditutup';
+            }
+        } elseif ($summary['is_closed_by_material'] && mb_strtolower(trim((string) $kelas->status)) !== 'ditutup') {
+            $updates['status'] = 'Ditutup';
+        }
+
+        if (!empty($updates)) {
+            $kelas->update($updates);
+            $kelas->refresh();
+        }
+
+        return $kelas;
+    }
+
+    public function isClassClosedByMaterial(Kelas $kelas): bool
+    {
+        return $this->getMaterialProgressSummary($kelas)['is_closed_by_material'];
+    }
+
+    public function isClassNearMaterialEnd(Kelas $kelas): bool
+    {
+        return $this->getMaterialProgressSummary($kelas)['is_warning'];
+    }
+
+    /**
      * Resolves the student admission status (Status Penerimaan):
      * Aktif | Penuh | Ditutup | Belum Tersedia
      */
@@ -312,7 +496,7 @@ class WaitingListService
             return 'Ditutup';
         }
 
-        if ($this->isClassRunningTwoMonths($kelas)) {
+        if ($this->isClassClosedByMaterial($kelas)) {
             return 'Ditutup';
         }
 
@@ -618,7 +802,7 @@ class WaitingListService
 
         $kelas->jumlah_siswa = max(0, (int) $kelas->jumlah_siswa - 1);
 
-        if ($wasFull && !$this->isClassRunningTwoMonths($kelas) && $this->resolveClassStatus($kelas) !== 'Selesai') {
+        if ($wasFull && !$this->isClassClosedByMaterial($kelas) && $this->resolveClassStatus($kelas) !== 'Selesai') {
             $kelas->status = 'Penuh';
             if (Schema::hasColumn('kelas', 'owner_approved_reopen')) {
                 $kelas->owner_approved_reopen = false;
@@ -631,7 +815,7 @@ class WaitingListService
     }
 
     /**
-     * Owner explicitly approves reopening admission for a class group (< 13 students AND < 2 months).
+     * Owner explicitly approves reopening admission for a class group (< 13 students AND materi belum mencapai batas penutupan).
      */
     public function reopenAdmissionByOwner(Kelas $kelas): Kelas
     {
@@ -643,8 +827,8 @@ class WaitingListService
             throw new InvalidArgumentException('Kelas yang sudah selesai tidak dapat dibuka kembali penerimaannya.');
         }
 
-        if ($this->isClassRunningTwoMonths($kelas)) {
-            throw new InvalidArgumentException('Kelas sudah berjalan 2 bulan atau lebih sehingga penerimaan ditutup permanen. Silakan buka kelompok kelas baru.');
+        if ($this->isClassClosedByMaterial($kelas)) {
+            throw new InvalidArgumentException('Perkembangan materi kelas ini telah mencapai batas penutupan penerimaan. Silakan buka kelompok kelas baru atau sesuaikan batas materi terlebih dahulu.');
         }
 
         $maxKuota = min((int) ($kelas->kuota ?? 13), 13);
@@ -798,8 +982,8 @@ class WaitingListService
             throw new InvalidArgumentException('Kelompok kelas tidak ditemukan.');
         }
 
-        if ($this->isClassRunningTwoMonths($kelas)) {
-            throw new InvalidArgumentException('Kelompok kelas ini sudah berjalan minimal 2 bulan dan ditutup untuk penerimaan siswa baru.');
+        if ($this->isClassClosedByMaterial($kelas)) {
+            throw new InvalidArgumentException('Penerimaan siswa baru pada kelompok kelas ini sudah ditutup karena perkembangan materi telah mencapai batas penutupan.');
         }
 
         if (!$this->isClassAcceptingStudents($kelas)) {
@@ -1201,7 +1385,7 @@ class WaitingListService
         }
 
         if (!$this->isClassAcceptingStudents($kelas)) {
-            throw new InvalidArgumentException('Kelompok kelas tidak menerima siswa baru (kapasitas penuh atau sudah berjalan minimal 2 bulan).');
+            throw new InvalidArgumentException('Kelompok kelas tidak menerima siswa baru (kapasitas penuh atau penerimaan sudah ditutup).');
         }
 
         if ($waitingList->ranking === null) {
@@ -1285,18 +1469,14 @@ class WaitingListService
             throw new InvalidArgumentException('Kelompok kelas sudah mencapai kapasitas maksimal 13 siswa.');
         }
 
-        if (
-            mb_strtolower((string) $kelas->status_periode) === 'berjalan'
-            && $kelas->periode_mulai
-            && Carbon::parse($kelas->periode_mulai)->addMonths(2)->lessThanOrEqualTo(now())
-        ) {
-            throw new InvalidArgumentException('Kelas yang sudah berjalan selama 2 bulan tidak menerima siswa baru.');
+        if ($this->isClassClosedByMaterial($kelas)) {
+            throw new InvalidArgumentException('Penerimaan siswa baru pada kelas ini sudah ditutup karena perkembangan materi telah mencapai batas penutupan.');
         }
 
         $kelas->loadMissing(['level', 'jadwal']);
         $this->assertClassCompatibleWithStudentJenjang($kelas, $pendaftaran, 'penempatan siswa');
         if (!$this->isClassAcceptingStudents($kelas, $pendaftaran->jenjang_pendidikan)) {
-            throw new InvalidArgumentException('Kelompok kelas yang dipilih tidak menerima siswa baru (penuh, ditutup, atau sudah berjalan >= 2 bulan).');
+            throw new InvalidArgumentException('Kelompok kelas yang dipilih tidak menerima siswa baru (penuh atau penerimaan sudah ditutup).');
         }
 
         $riwayatLower = mb_strtolower(trim((string) $pendaftaran->riwayat_kursus));

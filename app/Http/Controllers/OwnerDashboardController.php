@@ -196,16 +196,35 @@ class OwnerDashboardController extends Controller
 
         $jadwals = Jadwal::orderBy('id')->get();
 
-        $reopenableKelas = Kelas::with(['level', 'jadwal'])
+        $allActiveClassesForWarnings = Kelas::with(['level', 'jadwal'])
             ->whereNotNull('jadwal_id')
-            ->get()
+            ->get();
+
+        $reopenableKelas = $allActiveClassesForWarnings
             ->filter(function (Kelas $k) use ($service) {
                 $maxKuota = min((int) ($k->kuota ?? 13), 13);
                 return $service->resolveAdmissionStatus($k) === 'Penuh'
                     && (int) $k->jumlah_siswa < $maxKuota
-                    && !$service->isClassRunningTwoMonths($k)
+                    && !$service->isClassClosedByMaterial($k)
                     && $service->resolveClassStatus($k) !== 'Selesai';
             })
+            ->values();
+
+        $materialWarnings = $allActiveClassesForWarnings
+            ->map(function (Kelas $k) use ($service) {
+                $summary = $service->getMaterialProgressSummary($k);
+                if (!$summary['is_warning']) {
+                    return null;
+                }
+                return [
+                    'kelas_id' => $k->id,
+                    'nama_kelompok' => $k->displayCleanGroupName(),
+                    'jadwal' => $k->jadwal ? $k->jadwal->deskripsi : '-',
+                    'label' => $summary['label'],
+                    'message' => $summary['warning_message'],
+                ];
+            })
+            ->filter()
             ->values();
 
         $recentVerifiedPayments = Schema::hasTable('pembayaran_transaksis')
@@ -299,7 +318,7 @@ class OwnerDashboardController extends Controller
             $sisaSlot = 0;
 
             if ($resolvedLevel && $cand->jadwal_id) {
-                $avail = $aturanService->evaluateScheduleAvailability($resolvedLevel, (int) $cand->jadwal_id);
+                $avail = $aturanService->evaluateScheduleAvailability($resolvedLevel, (int) $cand->jadwal_id, $cand->jenjang_pendidikan);
                 $availStatus = $avail['status_jadwal'];
                 if ($avail['can_open'] && $avail['kelas']) {
                     $kap = min((int) ($avail['kelas']->kuota ?? 13), 13);
@@ -355,6 +374,7 @@ class OwnerDashboardController extends Controller
             'levels',
             'jadwals',
             'reopenableKelas',
+            'materialWarnings',
             'recentVerifiedPayments',
             'pendingOwnerPayments',
             'openingRules',
@@ -844,6 +864,7 @@ class OwnerDashboardController extends Controller
         };
 
         $monitoringRows = $filteredKelas->map(function (Kelas $k) use ($service, $examStatsByKelas, $evalByKelas, $formatDate) {
+            $k = $service->syncClassLifecycle($k);
             $namaKelompok = $k->level
                 ? trim($k->level->jenis_kelas . ' ' . $k->level->nama_level)
                 : 'Kelompok #' . $k->id;
@@ -923,6 +944,7 @@ class OwnerDashboardController extends Controller
             $legacyInspection = $k->requiresOwnerJenjangAssignment()
                 ? $service->inspectLegacyClassJenjangEligibility($k)
                 : null;
+            $materialSummary = $service->getMaterialProgressSummary($k);
 
             return [
                 'id' => $k->id,
@@ -937,6 +959,12 @@ class OwnerDashboardController extends Controller
                 'jumlah_siswa' => (int) ($k->jumlah_siswa ?? 0),
                 'kapasitas' => min((int) ($k->kuota ?? 13), 13),
                 'status_penerimaan' => $service->resolveAdmissionStatus($k),
+                'raw_status_penerimaan' => mb_strtolower(trim((string) $k->status)) === 'ditutup' ? 'Ditutup' : 'Dibuka',
+                'material_summary' => $materialSummary,
+                'raw_total_pertemuan' => $materialSummary['total_pertemuan'],
+                'raw_pertemuan_terlaksana' => $materialSummary['pertemuan_terlaksana'],
+                'raw_batas_peringatan_materi' => $materialSummary['batas_peringatan'],
+                'raw_batas_penutupan_materi' => $materialSummary['batas_penutupan'],
                 'tgl_mulai' => $formatDate($k->periode_mulai),
                 'tgl_selesai' => $formatDate($k->periode_selesai),
                 'raw_periode_mulai' => $k->periode_mulai ? \Carbon\Carbon::parse($k->periode_mulai)->toDateString() : '',
@@ -954,7 +982,7 @@ class OwnerDashboardController extends Controller
                 'raw_jumlah_lulus' => Schema::hasColumn('kelas', 'jumlah_lulus') ? $k->jumlah_lulus : null,
                 'raw_jumlah_tidak_lulus' => Schema::hasColumn('kelas', 'jumlah_tidak_lulus') ? $k->jumlah_tidak_lulus : null,
                 'raw_catatan_monitoring' => $ownerMonitoringNote,
-                'perlu_tindak_lanjut' => $perluTindakLanjut,
+                'perlu_tindak_lanjut' => $perluTindakLanjut || $materialSummary['is_warning'],
                 'ringkasan_ujian' => $ringkasanUjian,
                 'catatan_evaluasi' => $catatanEvaluasi,
             ];
@@ -963,6 +991,9 @@ class OwnerDashboardController extends Controller
         $periodeSelesaiCount = $monitoringRows->where('status_periode', 'Selesai')->count();
         $ujianTerlaksanaCount = $monitoringRows->where('status_ujian', 'Terlaksana')->count();
         $perluTindakLanjutCount = $monitoringRows->where('perlu_tindak_lanjut', true)->count();
+        $materialWarnings = $monitoringRows
+            ->filter(fn ($r) => !empty($r['material_summary']['is_warning']))
+            ->values();
 
         return view('owner.monitoring', compact(
             'selectedPeriode',
@@ -970,7 +1001,8 @@ class OwnerDashboardController extends Controller
             'monitoringRows',
             'periodeSelesaiCount',
             'ujianTerlaksanaCount',
-            'perluTindakLanjutCount'
+            'perluTindakLanjutCount',
+            'materialWarnings'
         ));
     }
 
@@ -982,6 +1014,11 @@ class OwnerDashboardController extends Controller
             'periode_selesai' => ['nullable', 'date', 'after_or_equal:periode_mulai'],
             'status_periode' => ['required', 'in:Belum Dimulai,Berjalan,Selesai'],
             'status_ujian' => ['required', 'in:Belum,Terlaksana'],
+            'status_penerimaan' => ['nullable', 'in:Dibuka,Ditutup'],
+            'total_pertemuan' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'pertemuan_terlaksana' => ['nullable', 'integer', 'min:0', 'max:200'],
+            'batas_peringatan_materi' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'batas_penutupan_materi' => ['nullable', 'integer', 'min:1', 'max:200'],
             'tgl_ujian' => ['nullable', 'date'],
             'jumlah_lulus' => ['nullable', 'integer', 'min:0', 'max:13'],
             'jumlah_tidak_lulus' => ['nullable', 'integer', 'min:0', 'max:13'],
@@ -994,6 +1031,24 @@ class OwnerDashboardController extends Controller
             'jumlah_tidak_lulus.max' => 'Jumlah siswa tidak lulus maksimal 13 sesuai kapasitas kelas IEC.',
         ]);
 
+        $totalPertemuan = isset($validated['total_pertemuan']) && $validated['total_pertemuan'] !== ''
+            ? (int) $validated['total_pertemuan']
+            : null;
+        $pertemuanTerlaksana = isset($validated['pertemuan_terlaksana']) && $validated['pertemuan_terlaksana'] !== ''
+            ? (int) $validated['pertemuan_terlaksana']
+            : 0;
+        $batasPeringatan = isset($validated['batas_peringatan_materi']) && $validated['batas_peringatan_materi'] !== ''
+            ? (int) $validated['batas_peringatan_materi']
+            : null;
+        $batasPenutupan = isset($validated['batas_penutupan_materi']) && $validated['batas_penutupan_materi'] !== ''
+            ? (int) $validated['batas_penutupan_materi']
+            : null;
+
+        if ($batasPeringatan !== null && $batasPenutupan !== null && $batasPeringatan > $batasPenutupan) {
+            return redirect()->route('owner.monitoring')
+                ->withErrors(['batas_peringatan_materi' => 'Batas peringatan materi tidak boleh lebih besar dari batas penutupan penerimaan.']);
+        }
+
         $updateData = [
             'nama_guru' => isset($validated['nama_guru']) && trim((string) $validated['nama_guru']) !== ''
                 ? trim((string) $validated['nama_guru'])
@@ -1004,8 +1059,35 @@ class OwnerDashboardController extends Controller
             'status_ujian' => $validated['status_ujian'],
         ];
 
-        if ($validated['status_periode'] === 'Selesai') {
+        if (Schema::hasColumn('kelas', 'total_pertemuan')) {
+            $updateData['total_pertemuan'] = $totalPertemuan;
+        }
+        if (Schema::hasColumn('kelas', 'pertemuan_terlaksana')) {
+            $updateData['pertemuan_terlaksana'] = $pertemuanTerlaksana;
+        }
+        if (Schema::hasColumn('kelas', 'batas_peringatan_materi')) {
+            $updateData['batas_peringatan_materi'] = $batasPeringatan;
+        }
+        if (Schema::hasColumn('kelas', 'batas_penutupan_materi')) {
+            $updateData['batas_penutupan_materi'] = $batasPenutupan;
+        }
+
+        $reachedMaterialCutoff = $batasPenutupan !== null && $pertemuanTerlaksana >= $batasPenutupan;
+        $reachedFullMaterial = $totalPertemuan !== null && $pertemuanTerlaksana >= $totalPertemuan;
+        $periodEndedByDate = !empty($updateData['periode_selesai'])
+            && \Carbon\Carbon::parse($updateData['periode_selesai'])->endOfDay()->isPast();
+        $isPeriodCompleted = $validated['status_periode'] === 'Selesai' || $reachedFullMaterial || $periodEndedByDate;
+
+        if ($isPeriodCompleted) {
+            $updateData['status_periode'] = 'Selesai';
+            $updateData['status_ujian'] = 'Terlaksana';
             $updateData['status'] = 'Ditutup';
+            $validated['status_ujian'] = 'Terlaksana';
+        } elseif ($reachedMaterialCutoff || ($validated['status_penerimaan'] ?? null) === 'Ditutup') {
+            $updateData['status'] = 'Ditutup';
+        } elseif (($validated['status_penerimaan'] ?? null) === 'Dibuka') {
+            $maxKuota = min((int) ($kelas->kuota ?? 13), 13);
+            $updateData['status'] = (int) $kelas->jumlah_siswa >= $maxKuota ? 'Penuh' : 'Dibuka';
         }
 
         if (Schema::hasColumn('kelas', 'tgl_ujian')) {
@@ -1277,7 +1359,7 @@ class OwnerDashboardController extends Controller
             $latestKelas = $nonLegacyClasses->sortByDesc('id')->first();
             $periodeSelesai = false;
             $ujianTerlaksana = false;
-            $berjalanDuaBulan = false;
+            $ditutupMateri = false;
 
             if (!$latestKelas) {
                 $periodeUjianLabel = 'Belum memiliki kelompok';
@@ -1285,14 +1367,14 @@ class OwnerDashboardController extends Controller
                 $periodeSelesai = mb_strtolower(trim((string) $latestKelas->status_periode)) === 'selesai';
                 $rawUjian = mb_strtolower(trim((string) $latestKelas->status_ujian));
                 $ujianTerlaksana = $rawUjian === 'terlaksana';
-                $berjalanDuaBulan = $service->isClassRunningTwoMonths($latestKelas);
+                $ditutupMateri = $service->isClassClosedByMaterial($latestKelas);
 
                 if ($periodeSelesai && $ujianTerlaksana) {
                     $periodeUjianLabel = 'Selesai / Ujian Terlaksana';
-                } elseif ($berjalanDuaBulan && $ujianTerlaksana) {
-                    $periodeUjianLabel = 'Ditutup (≥ 2 bln) / Ujian Terlaksana';
-                } elseif ($berjalanDuaBulan) {
-                    $periodeUjianLabel = 'Ditutup (≥ 2 bln) / Ujian Belum';
+                } elseif ($ditutupMateri && $ujianTerlaksana) {
+                    $periodeUjianLabel = 'Ditutup (Batas Materi) / Ujian Terlaksana';
+                } elseif ($ditutupMateri) {
+                    $periodeUjianLabel = 'Ditutup (Batas Materi) / Ujian Belum';
                 } elseif ($periodeSelesai) {
                     $periodeUjianLabel = 'Periode Selesai / Ujian Belum';
                 } else {
@@ -1300,8 +1382,8 @@ class OwnerDashboardController extends Controller
                 }
             }
 
-            // Kelas sebelumnya yang Ditutup (>= 2 bln) TIDAK otomatis berarti ujian terlaksana
-            $periodeOk = (!$latestKelas) || !$wajibPeriode || $periodeSelesai || $berjalanDuaBulan;
+            // Kelas sebelumnya yang Ditutup (Batas Materi) TIDAK otomatis berarti ujian terlaksana
+            $periodeOk = (!$latestKelas) || !$wajibPeriode || $periodeSelesai || $ditutupMateri;
             $ujianOk = (!$latestKelas) || $ujianTerlaksana;
             $kesiapanPeriode = $periodeOk && $ujianOk;
             $kekuranganSiswa = max(0, $minSiswa - $waitingListCount);

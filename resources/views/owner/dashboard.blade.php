@@ -613,6 +613,25 @@
 
         @include('partials.flash-alerts')
 
+        @if(isset($materialWarnings) && $materialWarnings->isNotEmpty())
+            <div class="alert alert-warning border-warning-subtle d-flex flex-column gap-2 mb-3" role="alert" style="border-radius: 12px; font-size: 0.84rem;">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div class="fw-bold text-dark">
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-1" aria-hidden="true"></i>
+                        Peringatan Menjelang Akhir Materi ({{ $materialWarnings->count() }} kelas)
+                    </div>
+                    <a href="{{ route('owner.monitoring') }}" class="btn btn-sm btn-iec py-1 px-2" style="font-size: 0.78rem;">
+                        Kelola di Monitoring
+                    </a>
+                </div>
+                <ul class="mb-0 ps-3">
+                    @foreach($materialWarnings as $mw)
+                        <li>{{ $mw['message'] }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         @if(isset($pendingOwnerPayments) && $pendingOwnerPayments->isNotEmpty())
             <div class="own-pay-alert" role="alert">
                 <div class="d-flex align-items-center gap-3">

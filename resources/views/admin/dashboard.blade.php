@@ -740,7 +740,7 @@
 
                 <div class="adm-cap-bar-wrap">
                     <div class="adm-cap-meta">
-                        <span>Kapasitas maks. 13 siswa/kelas (pendaftaran susulan tutup &ge; 2 bulan)</span>
+                        <span>Kapasitas maks. 13 siswa/kelas (penerimaan tutup sesuai batas materi Owner)</span>
                         <strong class="text-dark">{{ $totalSiswaDiKelasAktif }}/{{ $totalKapasitasKelasAktif }}</strong>
                     </div>
                     <div class="adm-cap-bar-track">

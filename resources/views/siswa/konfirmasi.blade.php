@@ -18,71 +18,46 @@
         gap: 1.3rem;
     }
 
-    /* ==================== A. HEADER BANNER HIJAU IEC + LONDON ==================== */
+    /* ==================== A. HEADER RINGKAS KONFIRMASI ==================== */
     .kf-banner {
         position: relative;
         overflow: hidden;
-        border-radius: 20px;
-        background: linear-gradient(112deg, #06523A 0%, #097A4A 62%, #138F5A 100%);
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0D6E4E 0%, #11805B 100%);
         color: #FFFFFF;
-        padding: 1.6rem 1.95rem;
+        padding: 1rem 1.3rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 1.25rem;
-        box-shadow: 0 6px 20px rgba(6, 82, 58, 0.16);
+        gap: 1rem;
     }
 
     .kf-banner-text {
-        position: relative;
-        z-index: 2;
         min-width: 0;
     }
 
     .kf-banner-title {
-        font-size: clamp(1.4rem, 1.8vw + 0.9rem, 1.95rem);
-        font-weight: 800;
+        font-size: clamp(1.08rem, 0.8vw + 0.85rem, 1.32rem);
+        font-weight: 700;
         color: #FFFFFF;
-        letter-spacing: -0.02em;
-        line-height: 1.22;
-        margin: 0 0 0.35rem 0;
-    }
-
-    .kf-banner-sub {
-        font-size: clamp(0.88rem, 0.25vw + 0.82rem, 0.98rem);
-        color: rgba(236, 253, 245, 0.92);
-        line-height: 1.48;
+        letter-spacing: -0.015em;
+        line-height: 1.25;
         margin: 0;
-        max-width: 560px;
     }
 
-    .kf-banner-art {
-        position: relative;
-        z-index: 1;
-        flex-shrink: 0;
-        width: 340px;
-        max-width: 42%;
-        margin: -1.6rem -1.95rem -1.6rem 0;
-        align-self: stretch;
-        display: flex;
-        align-items: flex-end;
-        justify-content: flex-end;
-        pointer-events: none;
-    }
-
-    .kf-banner-art svg {
-        width: 100%;
-        height: 100%;
-        min-height: 122px;
-        display: block;
+    .kf-banner-sub,
+    .kf-banner-art,
+    .kf-hero-art,
+    .kf-info-art {
+        display: none !important;
     }
 
     /* ==================== B. KARTU UTAMA STATUS PENEMPATAN ==================== */
     .kf-main-card {
         background: #FFFFFF;
         border: 1px solid #E0ECE5;
-        border-radius: 20px;
-        padding: 1.65rem 1.85rem;
+        border-radius: 14px;
+        padding: 1.15rem 1.3rem;
         box-shadow: 0 4px 18px rgba(19, 42, 31, 0.045);
     }
 
@@ -798,7 +773,7 @@
                         </span>
                         <h2 class="kf-hero-title">Konfirmasi Belum Tersedia</h2>
                         <p class="kf-hero-desc">
-                            Bukti pembayaran Anda memerlukan perbaikan. Silakan periksa alasan dari Admin pada halaman Pembayaran dan unggah ulang bukti yang sesuai. Setelah pembayaran diverifikasi dan penempatan ditetapkan, konfirmasi keikutsertaan akan tersedia kembali.
+                            Bukti pembayaran perlu diperbaiki. Silakan unggah ulang di halaman Pembayaran.
                         </p>
                     </div>
                 </div>
@@ -820,13 +795,13 @@
                         <h2 class="kf-hero-title">Konfirmasi Belum Tersedia</h2>
                         <p class="kf-hero-desc">
                             @if(in_array($payCond, ['menunggu_verifikasi', 'menunggu_konfirmasi_owner'], true))
-                                Pembayaran Anda sedang dalam proses verifikasi. Konfirmasi keikutsertaan akan aktif setelah pembayaran dikonfirmasi final oleh Owner IEC dan penempatan kelas ditetapkan.
+                                Pembayaran sedang diverifikasi Admin. Konfirmasi aktif setelah penempatan kelas ditetapkan.
                             @elseif($stateKey === 'menunggu_pembayaran')
-                                Silakan selesaikan pembayaran biaya kursus terlebih dahulu. Konfirmasi keikutsertaan akan tersedia setelah pembayaran diverifikasi dan penempatan ditetapkan oleh Owner IEC.
+                                Selesaikan pembayaran terlebih dahulu agar dapat masuk Waiting List dan penempatan kelas.
                             @elseif($stateKey === 'menunggu_waiting_list' || !empty($isInWaitingList))
-                                Pembayaran Anda sudah terverifikasi dan Anda terdaftar dalam Waiting List. Saat ini sedang menunggu penetapan penempatan kelas dari Owner IEC.
+                                Pembayaran terverifikasi. Menunggu penempatan kelas dari IEC.
                             @else
-                                Konfirmasi keikutsertaan baru tersedia setelah pembayaran diverifikasi dan Owner IEC menetapkan penempatan kelas final Anda.
+                                Konfirmasi aktif setelah pembayaran diverifikasi dan penempatan kelas ditetapkan.
                             @endif
                         </p>
                     </div>
@@ -844,95 +819,35 @@
             </section>
         @endif
 
-        <!-- C. BAGIAN BAWAH: PERJALANAN PENDAFTARAN (KIRI) & INFORMASI PENTING (KANAN) -->
-        <div class="kf-bottom-grid">
-            <!-- Timeline 4 Tahapan Aktual IEC -->
-            <section class="kf-card" aria-label="Perjalanan Pendaftaran">
-                <h3 class="kf-card-title">
-                    <i class="bi bi-bar-chart-steps" aria-hidden="true"></i>
-                    <span>Perjalanan Pendaftaran</span>
-                </h3>
+        <!-- C. PERJALANAN PENDAFTARAN (RINGKAS) -->
+        <section class="kf-card" aria-label="Perjalanan Pendaftaran">
+            <h3 class="kf-card-title">
+                <i class="bi bi-bar-chart-steps" aria-hidden="true"></i>
+                <span>Perjalanan Pendaftaran</span>
+            </h3>
 
-                <ol class="kf-timeline">
-                    @foreach($confirmSteps as $idx => $st)
-                        <li class="kf-step is-{{ $st['state'] }}">
-                            <div class="kf-step-node" aria-hidden="true">
-                                @if($st['state'] === 'done')
-                                    <i class="bi bi-check-lg"></i>
-                                @elseif($st['state'] === 'error')
-                                    <i class="bi bi-exclamation-lg"></i>
-                                @else
-                                    {{ $idx + 1 }}
-                                @endif
+            <ol class="kf-timeline">
+                @foreach($confirmSteps as $idx => $st)
+                    <li class="kf-step is-{{ $st['state'] }}">
+                        <div class="kf-step-node" aria-hidden="true">
+                            @if($st['state'] === 'done')
+                                <i class="bi bi-check-lg"></i>
+                            @elseif($st['state'] === 'error')
+                                <i class="bi bi-exclamation-lg"></i>
+                            @else
+                                {{ $idx + 1 }}
+                            @endif
+                        </div>
+                        <div class="kf-step-row">
+                            <div class="min-w-0">
+                                <div class="kf-step-title">{{ $st['title'] }}</div>
+                                <p class="kf-step-desc">{{ $st['desc'] }}</p>
                             </div>
-                            <div class="kf-step-row">
-                                <div class="min-w-0">
-                                    <div class="kf-step-title">{{ $st['title'] }}</div>
-                                    <p class="kf-step-desc">{{ $st['desc'] }}</p>
-                                </div>
-                                <span class="kf-step-badge">{{ $badgeLabel($st['state']) }}</span>
-                            </div>
-                        </li>
-                    @endforeach
-                </ol>
-            </section>
-
-            <!-- Kartu Informasi Penting -->
-            <aside class="kf-card" aria-label="Informasi Penting">
-                <h3 class="kf-card-title">
-                    <i class="bi bi-info-circle" aria-hidden="true"></i>
-                    <span>Informasi Penting</span>
-                </h3>
-
-                <ul class="kf-info-list">
-                    <li>
-                        <i class="bi bi-check-lg" aria-hidden="true"></i>
-                        <span>Periksa kembali jenis kelas, level, dan jadwal sebelum melakukan konfirmasi.</span>
+                            <span class="kf-step-badge">{{ $badgeLabel($st['state']) }}</span>
+                        </div>
                     </li>
-                    <li>
-                        <i class="bi bi-check-lg" aria-hidden="true"></i>
-                        <span>Konfirmasi keikutsertaan hanya dapat dilakukan satu kali sesuai aturan sistem.</span>
-                    </li>
-                    <li>
-                        <i class="bi bi-check-lg" aria-hidden="true"></i>
-                        <span>Setelah dikonfirmasi, Anda resmi terdaftar pada kelas tersebut.</span>
-                    </li>
-                    <li>
-                        <i class="bi bi-check-lg" aria-hidden="true"></i>
-                        <span>Hubungi Admin IEC jika mengalami kendala.</span>
-                    </li>
-                </ul>
-
-                <!-- Dekorasi Kecil Buku English, Headphone & Bendera Inggris -->
-                <div class="kf-info-art" aria-hidden="true">
-                    <svg viewBox="0 0 420 92" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMax slice">
-                        <path d="M0 92V68C95 52 195 56 290 68C345 75 385 60 420 48V92H0Z" fill="#DCF2E4" opacity="0.72"/>
-                        <!-- Stack of Books -->
-                        <rect x="242" y="72" width="76" height="12" rx="3" fill="#DC2626"/>
-                        <rect x="246" y="60" width="70" height="12" rx="3" fill="#F59E0B"/>
-                        <rect x="252" y="48" width="64" height="12" rx="3" fill="#16A34A"/>
-                        <g transform="translate(260, 14) rotate(5)">
-                            <rect x="0" y="0" width="52" height="36" rx="5" fill="#1D4378"/>
-                            <text x="26" y="22" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="9" font-weight="700">English</text>
-                        </g>
-                        <!-- Small UK Flag -->
-                        <line x1="330" y1="62" x2="338" y2="16" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
-                        <g transform="translate(338, 18) rotate(10)">
-                            <rect x="0" y="0" width="34" height="22" rx="2.5" fill="#1E3A8A"/>
-                            <path d="M0 0L34 22M34 0L0 22" stroke="#FFFFFF" stroke-width="3.6"/>
-                            <path d="M0 0L34 22M34 0L0 22" stroke="#DC2626" stroke-width="1.5"/>
-                            <path d="M17 0V22M0 11H34" stroke="#FFFFFF" stroke-width="5.5"/>
-                            <path d="M17 0V22M0 11H34" stroke="#DC2626" stroke-width="3"/>
-                        </g>
-                        <!-- Small Headphones -->
-                        <g transform="translate(336, 44)">
-                            <path d="M6 24C6 11 16 4 26 4C36 4 46 11 46 24" stroke="#1E3A5F" stroke-width="4.5" stroke-linecap="round"/>
-                            <rect x="2" y="22" width="10" height="16" rx="5" fill="#097A4A"/>
-                            <rect x="40" y="22" width="10" height="16" rx="5" fill="#097A4A"/>
-                        </g>
-                    </svg>
-                </div>
-            </aside>
-        </div>
+                @endforeach
+            </ol>
+        </section>
     </div>
 @endsection
