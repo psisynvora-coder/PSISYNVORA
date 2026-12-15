@@ -1081,7 +1081,7 @@ class AturanPembukaanService
 
             foreach ($peminatList as $p) {
                 $pUpdate = [
-                    'status' => 'Menunggu Konfirmasi Keikutsertaan',
+                    'status' => 'Menunggu Konfirmasi 48 Jam',
                     'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN,
                     'kelas_id' => null,
                     'penempatan_oleh_owner' => false,
@@ -1098,7 +1098,7 @@ class AturanPembukaanService
 
                 WaitingList::where('pendaftaran_id', $p->id)->update([
                     'kelas_id' => null,
-                    'status' => 'Menunggu Konfirmasi Keikutsertaan',
+                    'status' => 'Menunggu Konfirmasi 48 Jam',
                     'skor_saw' => null,
                     'ranking' => null,
                 ]);
@@ -1194,11 +1194,11 @@ class AturanPembukaanService
                 foreach ($expiredConf as $p) {
                     $p->update([
                         'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN,
-                        'status' => 'Menunggu Konfirmasi Keikutsertaan',
+                        'status' => 'Menunggu Konfirmasi 48 Jam',
                         'konfirmasi_pembukaan_status' => 'menunggu',
                         'batas_waktu_dp_at' => $newDeadline,
                     ]);
-                    WaitingList::where('pendaftaran_id', $p->id)->update(['status' => 'Menunggu Konfirmasi Keikutsertaan']);
+                    WaitingList::where('pendaftaran_id', $p->id)->update(['status' => 'Menunggu Konfirmasi 48 Jam']);
                     $notifyIds[] = $p->id;
                 }
 
@@ -1232,14 +1232,14 @@ class AturanPembukaanService
             foreach ($newInterest as $p) {
                 $p->update([
                     'status_alur' => Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN,
-                    'status' => 'Menunggu Konfirmasi Keikutsertaan',
+                    'status' => 'Menunggu Konfirmasi 48 Jam',
                     'periode_pembukaan_id' => $periode->id,
                     'konfirmasi_pembukaan_status' => 'menunggu',
                     'batas_waktu_dp_at' => $newDeadline,
                     'sumber_dp_pembukaan_kelas' => true,
                 ]);
                 WaitingList::where('pendaftaran_id', $p->id)->update([
-                    'status' => 'Menunggu Konfirmasi Keikutsertaan',
+                    'status' => 'Menunggu Konfirmasi 48 Jam',
                     'skor_saw' => null,
                     'ranking' => null,
                 ]);
@@ -1455,7 +1455,7 @@ class AturanPembukaanService
         if (
             Schema::hasColumn('pendaftarans', 'status_alur')
             && $pendaftaran->status_alur !== Pendaftaran::STATUS_ALUR_MENUNGGU_KONFIRMASI_PEMBUKAAN
-            && $pendaftaran->status !== 'Menunggu Konfirmasi Keikutsertaan'
+            && !in_array($pendaftaran->status, ['Menunggu Konfirmasi 48 Jam', 'Menunggu Konfirmasi Keikutsertaan'], true)
         ) {
             throw new InvalidArgumentException('Konfirmasi pembukaan kelas tidak tersedia untuk status pendaftaran saat ini.');
         }

@@ -80,6 +80,36 @@
         color: #084E2C;
     }
 
+    .saw-hitung-row-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.3rem;
+        height: 32px;
+        padding: 0 0.7rem;
+        border-radius: 8px;
+        border: 1px solid #097A4A;
+        background: #097A4A;
+        color: #FFFFFF;
+        font-size: 0.78rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .saw-hitung-row-btn:hover {
+        background: #07633C;
+        border-color: #07633C;
+        color: #FFFFFF;
+    }
+
+    .saw-row-actions {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.4rem;
+    }
+
     @media (max-width: 575.98px) {
         .saw-action-wrap {
             width: 100%;
@@ -198,7 +228,7 @@
                                     <th>Kelompok dan Jadwal</th>
                                     <th class="iec-num">Nilai SAW</th>
                                     <th style="width: 120px;">Status</th>
-                                    <th class="text-end" style="width: 95px;">Detail</th>
+                                    <th class="text-end" style="width: 185px;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -235,15 +265,27 @@
                                         <td class="iec-num fw-bold text-iec text-nowrap">{{ $viDisplay }}</td>
                                         <td>@include('partials.status-badge', ['status' => $c->status, 'size' => 'sm'])</td>
                                         <td class="text-end text-nowrap">
-                                            <button
-                                                type="button"
-                                                class="saw-detail-btn js-iec-detail"
-                                                data-detail-title="Detail Ranking SAW — {{ $cNama }}"
-                                                data-detail-rows='@json($detailRows)'
-                                            >
-                                                <i class="bi bi-eye" aria-hidden="true"></i>
-                                                <span>Detail</span>
-                                            </button>
+                                            <div class="saw-row-actions">
+                                                @if($selectedKelas && $canRunSaw)
+                                                    <form method="POST" action="{{ route('admin.proses-saw.hitung') }}" class="m-0">
+                                                        @csrf
+                                                        <input type="hidden" name="kelas_id" value="{{ $selectedKelas->id }}">
+                                                        <button type="submit" class="saw-hitung-row-btn" title="Hitung ulang ranking SAW untuk kelompok ini">
+                                                            <i class="bi bi-calculator" aria-hidden="true"></i>
+                                                            <span>Hitung</span>
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                                <button
+                                                    type="button"
+                                                    class="saw-detail-btn js-iec-detail"
+                                                    data-detail-title="Detail Ranking SAW — {{ $cNama }}"
+                                                    data-detail-rows='@json($detailRows)'
+                                                >
+                                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                                    <span>Detail</span>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty
@@ -274,7 +316,7 @@
                                     <th>Kelompok dan Jadwal</th>
                                     <th class="iec-num">Nilai SAW</th>
                                     <th style="width: 120px;">Status</th>
-                                    <th class="text-end" style="width: 95px;">Detail</th>
+                                    <th class="text-end" style="width: 185px;">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -311,15 +353,27 @@
                                         <td class="iec-num fw-bold text-nowrap" style="color: #1E3A5F;">{{ $viDisplay }}</td>
                                         <td>@include('partials.status-badge', ['status' => $c->status, 'size' => 'sm'])</td>
                                         <td class="text-end text-nowrap">
-                                            <button
-                                                type="button"
-                                                class="saw-detail-btn js-iec-detail"
-                                                data-detail-title="Detail Ranking SAW — {{ $cNama }}"
-                                                data-detail-rows='@json($detailRows)'
-                                            >
-                                                <i class="bi bi-eye" aria-hidden="true"></i>
-                                                <span>Detail</span>
-                                            </button>
+                                            <div class="saw-row-actions">
+                                                @if($selectedKelas && $canRunSaw)
+                                                    <form method="POST" action="{{ route('admin.proses-saw.hitung') }}" class="m-0">
+                                                        @csrf
+                                                        <input type="hidden" name="kelas_id" value="{{ $selectedKelas->id }}">
+                                                        <button type="submit" class="saw-hitung-row-btn" title="Hitung ulang ranking SAW untuk kelompok ini">
+                                                            <i class="bi bi-calculator" aria-hidden="true"></i>
+                                                            <span>Hitung</span>
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                                <button
+                                                    type="button"
+                                                    class="saw-detail-btn js-iec-detail"
+                                                    data-detail-title="Detail Ranking SAW — {{ $cNama }}"
+                                                    data-detail-rows='@json($detailRows)'
+                                                >
+                                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                                    <span>Detail</span>
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty

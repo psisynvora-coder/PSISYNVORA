@@ -129,12 +129,31 @@ class WaitingListService
             return 1.0;
         }
 
-        $studentJadwal = $wl->pendaftaran ? $wl->pendaftaran->jadwal : null;
+        $studentJadwal = $wl->pendaftaran ? $this->resolveOriginalPreferredJadwal($wl->pendaftaran) : null;
         if ($studentJadwal && (int) $studentJadwal->id === (int) $kelas->jadwal_id) {
             return 3.0; // Guru tersedia penuh pada jadwal yang cocok dengan kelas aktif
         }
 
         return 2.0; // Guru tersedia pada kelas aktif dengan penyesuaian jadwal
+    }
+
+    /**
+     * Mengambil preferensi jadwal awal siswa (mengutamakan tes_penempatans.jadwal_awal_id
+     * apabila siswa berpindah ke jadwal alternatif Opsi A, agar skor C2/C3 SAW akurat).
+     */
+    private function resolveOriginalPreferredJadwal(Pendaftaran $pendaftaran): ?\App\Models\Jadwal
+    {
+        if (Schema::hasTable('tes_penempatans') && Schema::hasColumn('tes_penempatans', 'jadwal_awal_id')) {
+            $tes = $pendaftaran->relationLoaded('tesPenempatan')
+                ? $pendaftaran->tesPenempatan
+                : \App\Models\TesPenempatan::with('jadwalAwal')->where('pendaftaran_id', $pendaftaran->id)->first();
+
+            if ($tes && $tes->jadwal_awal_id) {
+                return $tes->jadwalAwal ?: \App\Models\Jadwal::find($tes->jadwal_awal_id);
+            }
+        }
+
+        return $pendaftaran->jadwal ?: ($pendaftaran->jadwal_id ? \App\Models\Jadwal::find($pendaftaran->jadwal_id) : null);
     }
 
     /**
@@ -1138,15 +1157,20 @@ class WaitingListService
 
     private function resolveScheduleMatchScore(WaitingList $wl, Kelas $kelas): ?float
     {
-        if (!$wl->pendaftaran || !$wl->pendaftaran->jadwal_id || !$kelas->jadwal_id) {
+        if (!$wl->pendaftaran || !$kelas->jadwal_id) {
             return null;
         }
 
-        if ((int) $wl->pendaftaran->jadwal_id === (int) $kelas->jadwal_id) {
+        $prefJadwal = $this->resolveOriginalPreferredJadwal($wl->pendaftaran);
+        if (!$prefJadwal) {
+            return null;
+        }
+
+        if ((int) $prefJadwal->id === (int) $kelas->jadwal_id) {
             return 5.0;
         }
 
-        $prefHari = $wl->pendaftaran->jadwal ? $wl->pendaftaran->jadwal->hari : null;
+        $prefHari = $prefJadwal->hari;
         $kelasHari = $kelas->jadwal ? $kelas->jadwal->hari : null;
 
         return ($prefHari && $kelasHari && $prefHari === $kelasHari) ? 3.0 : 1.0;
