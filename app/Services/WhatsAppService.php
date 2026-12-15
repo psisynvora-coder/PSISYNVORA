@@ -1004,6 +1004,80 @@ class WhatsAppService
     }
 
     /**
+     * Membuat teks & URL wa.me otomatis untuk jadwal tes penempatan offline
+     * agar Owner dapat mengirim langsung lewat WhatsApp Web/HP tanpa API gateway.
+     */
+    public function buildPlacementTestScheduleWaUrl(
+        Pendaftaran $pendaftaran,
+        \App\Models\TesPenempatan $tes
+    ): ?string {
+        $pendaftaran->loadMissing(['siswa']);
+        $siswa = $pendaftaran->siswa;
+        if (!$siswa || !$tes->jadwal_tes_at) {
+            return null;
+        }
+
+        $phone = $this->normalizeIndonesianPhone($siswa->no_whatsapp);
+        if (!$phone) {
+            return null;
+        }
+
+        $jadwalLabel = $tes->formattedJadwalTes() ?? $tes->jadwal_tes_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA';
+        $catatan = trim((string) ($tes->catatan_jadwal_tes ?? ''));
+
+        $pesan = "Halo {$siswa->nama},\n"
+            . "Anda dijadwalkan untuk mengikuti *Tes Penempatan Offline IEC Parepare*:\n\n"
+            . "Hari & Tanggal / Jam : {$jadwalLabel}\n"
+            . "Tempat : Bimbingan Belajar International English Course (IEC) Parepare\n"
+            . ($catatan !== '' ? "Catatan : {$catatan}\n" : '')
+            . "\nMohon hadir tepat waktu sesuai jadwal di atas. Informasi lengkap juga tersedia di portal siswa IEC.";
+
+        return 'https://wa.me/' . $phone . '?text=' . rawurlencode($pesan);
+    }
+
+    /**
+     * Mengirim pemberitahuan WhatsApp jadwal tes penempatan offline (hari, tanggal & jam)
+     * kepada siswa dengan riwayat Pernah kursus.
+     */
+    public function queuePlacementTestScheduleNotification(
+        Pendaftaran $pendaftaran,
+        \App\Models\TesPenempatan $tes
+    ): ?WhatsappNotification {
+        $pendaftaran->loadMissing(['siswa']);
+        $siswa = $pendaftaran->siswa;
+        if (!$siswa || !$tes->jadwal_tes_at) {
+            return null;
+        }
+
+        $jadwalLabel = $tes->formattedJadwalTes() ?? $tes->jadwal_tes_at->timezone('Asia/Makassar')->format('d M Y, H.i') . ' WITA';
+        $catatan = trim((string) ($tes->catatan_jadwal_tes ?? ''));
+
+        $idempotencyKey = 'penempatan:jadwal_tes:' . $pendaftaran->id
+            . ':' . $tes->jadwal_tes_at->format('YmdHi')
+            . ':' . substr(md5($catatan), 0, 8);
+
+        $existing = WhatsappNotification::where('idempotency_key', $idempotencyKey)->first();
+        if ($existing) {
+            return $existing;
+        }
+
+        $pesan = "Halo {$siswa->nama},\n"
+            . "Anda dijadwalkan untuk mengikuti *Tes Penempatan Offline IEC Parepare*:\n\n"
+            . "Hari & Tanggal / Jam : {$jadwalLabel}\n"
+            . "Tempat : Bimbingan Belajar International English Course (IEC) Parepare\n"
+            . ($catatan !== '' ? "Catatan : {$catatan}\n" : '')
+            . "\nMohon hadir tepat waktu sesuai jadwal di atas. Informasi lengkap juga dapat dilihat pada portal siswa IEC.";
+
+        return $this->dispatchLoggedNotification(
+            $siswa,
+            $pendaftaran,
+            $idempotencyKey,
+            WhatsappNotification::TYPE_PENEMPATAN,
+            $pesan
+        );
+    }
+
+    /**
      * Pemberitahuan WA ketika jadwal pilihan awal siswa belum memiliki kelas aktif
      * (Opsi B: Menunggu Kelas Dibuka atau Opsi C: Informasi Pembatalan via Website).
      */

@@ -12,6 +12,7 @@ use App\Models\Pendaftaran;
 use App\Models\PeriodePembukaanKelas;
 use App\Models\TesPenempatan;
 use App\Models\WaitingList;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
@@ -886,6 +887,83 @@ class AturanPembukaanService
 
             return $tes->fresh(['pendaftaran', 'siswa', 'level', 'jadwal', 'jadwalAwal', 'jadwalAkhir', 'kelas']);
         });
+
+        return $tes;
+    }
+
+    /**
+     * Owner menetapkan jadwal hadir tes penempatan offline (hari, tanggal & jam WITA)
+     * bagi siswa pernah kursus dan mengirim notifikasi ke portal siswa (+ WhatsApp jika aktif).
+     */
+    public function schedulePlacementTestByOwner(
+        Pendaftaran $pendaftaran,
+        Carbon $jadwalTesAtUtc,
+        ?string $catatanJadwalTes,
+        int $ownerId
+    ): TesPenempatan {
+        if (!$this->isPriorCourseStudent($pendaftaran)) {
+            throw new InvalidArgumentException('Penjadwalan tes penempatan hanya berlaku untuk siswa yang pernah mengikuti kursus.');
+        }
+
+        $pendaftaran->loadMissing(['siswa', 'jadwal']);
+        $cleanCatatan = $catatanJadwalTes !== null && trim($catatanJadwalTes) !== ''
+            ? trim($catatanJadwalTes)
+            : null;
+
+        $tes = DB::transaction(function () use ($pendaftaran, $jadwalTesAtUtc, $cleanCatatan, $ownerId) {
+            $existing = Schema::hasTable('tes_penempatans')
+                ? TesPenempatan::where('pendaftaran_id', $pendaftaran->id)->first()
+                : null;
+
+            $tesPayload = [
+                'siswa_id' => $pendaftaran->siswa_id,
+                'owner_id' => $existing && $existing->owner_id ? $existing->owner_id : $ownerId,
+                'jadwal_id' => $existing && $existing->jadwal_id ? $existing->jadwal_id : $pendaftaran->jadwal_id,
+                'status_hasil' => $existing && $existing->status_hasil ? $existing->status_hasil : TesPenempatan::STATUS_BELUM_DINILAI,
+                'jadwal_tes_at' => $jadwalTesAtUtc,
+                'jadwal_tes_dikirim_at' => now(),
+                'catatan_jadwal_tes' => $cleanCatatan,
+            ];
+
+            if (Schema::hasColumn('tes_penempatans', 'jadwal_awal_id')) {
+                $tesPayload['jadwal_awal_id'] = $existing && $existing->jadwal_awal_id
+                    ? $existing->jadwal_awal_id
+                    : $pendaftaran->jadwal_id;
+            }
+
+            $saved = TesPenempatan::updateOrCreate(
+                ['pendaftaran_id' => $pendaftaran->id],
+                $tesPayload
+            );
+
+            if ($pendaftaran->siswa_id && Schema::hasTable('notifikasis')) {
+                $jadwalLabel = $saved->formattedJadwalTes() ?? $jadwalTesAtUtc->copy()->timezone('Asia/Makassar')->format('d M Y • H.i') . ' WITA';
+                Notifikasi::supersedeUnread($pendaftaran->siswa_id, 'Penempatan');
+                Notifikasi::create([
+                    'siswa_id' => $pendaftaran->siswa_id,
+                    'jenis_notifikasi' => 'Penempatan',
+                    'judul' => 'Jadwal Tes Penempatan Offline',
+                    'pesan' => "Silakan hadir untuk mengikuti tes penempatan offline pada {$jadwalLabel} di Bimbingan Belajar IEC Parepare."
+                        . ($cleanCatatan ? " Catatan: {$cleanCatatan}." : ''),
+                    'tanggal_kirim' => now(),
+                    'status_baca' => false,
+                ]);
+            }
+
+            return $saved->fresh(['pendaftaran', 'siswa', 'level', 'jadwal', 'jadwalAwal', 'jadwalAkhir', 'kelas']);
+        });
+
+        try {
+            $waService = app(WhatsAppService::class);
+            if ($waService->isConfigured() && Schema::hasTable('whatsapp_notifications')) {
+                $waService->queuePlacementTestScheduleNotification($pendaftaran, $tes);
+            }
+        } catch (Throwable $e) {
+            Log::warning('Placement test schedule WA dispatch skipped/failed', [
+                'pendaftaran_id' => $pendaftaran->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         return $tes;
     }
