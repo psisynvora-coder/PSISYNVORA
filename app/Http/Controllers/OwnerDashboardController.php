@@ -2048,20 +2048,24 @@ class OwnerDashboardController extends Controller
 
     public function lihatBuktiPembayaran(Pendaftaran $pendaftaran)
     {
-        if (!$pendaftaran->bukti_pembayaran || !Storage::disk('local')->exists($pendaftaran->bukti_pembayaran)) {
-            abort(404, 'Bukti pembayaran tidak ditemukan.');
-        }
-
-        return Storage::disk('local')->response($pendaftaran->bukti_pembayaran);
+        return $this->serveLocalPaymentProof($pendaftaran->bukti_pembayaran, 'Bukti pembayaran tidak ditemukan.');
     }
 
     public function lihatBuktiTransaksi(PembayaranTransaksi $transaksi)
     {
-        if (!$transaksi->bukti_pembayaran || !Storage::disk('local')->exists($transaksi->bukti_pembayaran)) {
-            abort(404, 'Bukti pembayaran transaksi tidak ditemukan.');
+        return $this->serveLocalPaymentProof($transaksi->bukti_pembayaran, 'Bukti pembayaran transaksi tidak ditemukan.');
+    }
+
+    private function serveLocalPaymentProof(?string $path, string $notFoundMessage)
+    {
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        if (!$path || !$disk->exists($path)) {
+            abort(404, $notFoundMessage);
         }
 
-        return Storage::disk('local')->response($transaksi->bukti_pembayaran);
+        return $disk->response($path);
     }
 
     public function prosesVerifikasiPembayaran(Request $request, Pendaftaran $pendaftaran, WaitingListService $service)
