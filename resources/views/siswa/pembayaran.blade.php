@@ -593,21 +593,21 @@
         $displayTx = $kondisi === 'terverifikasi' ? ($verifiedTx ?? $latestTx) : $latestTx;
 
         $selectedMethod = old('metode_pembayaran', in_array($metodePembayaran, ['QRIS', 'Tunai'], true) ? $metodePembayaran : ($qrisAvailable ? 'QRIS' : 'Tunai'));
-        $selectedJenis = old('jenis_pembayaran', !empty($canUploadPelunasan) ? 'Pelunasan' : ($latestTx && in_array($latestTx->jenis_pembayaran, ['DP', 'Lunas', 'Pelunasan'], true) ? $latestTx->jenis_pembayaran : 'DP'));
-        $activeNominal = $selectedJenis === 'Lunas'
-            ? ($totalBiaya ?? $nominalDp ?? 0)
-            : ($selectedJenis === 'Pelunasan' ? ($sisaTagihan ?? 0) : ($nominalDp ?? 0));
-        $activeNominalFormatted = $activeNominal > 0 ? 'Rp ' . number_format($activeNominal, 0, ',', '.') : $nominalDpFormatted;
+        $selectedJenis = old('jenis_pembayaran', !empty($canUploadPelunasan) ? \App\Models\PembayaranTransaksi::JENIS_KURSUS_BULANAN : \App\Models\PembayaranTransaksi::JENIS_PENDAFTARAN);
+        $activeNominal = \App\Models\PembayaranTransaksi::isMonthlyType($selectedJenis)
+            ? ($biayaKursusBulanan ?? 0)
+            : ($biayaPendaftaran ?? $nominalDp ?? 0);
+        $activeNominalFormatted = $activeNominal > 0 ? 'Rp ' . number_format($activeNominal, 0, ',', '.') : ($biayaPendaftaranFormatted ?? $nominalDpFormatted);
 
         $txNominalFormatted = ($displayTx && $displayTx->nominal > 0)
             ? 'Rp ' . number_format((int) $displayTx->nominal, 0, ',', '.')
-            : $nominalDpFormatted;
+            : ($biayaPendaftaranFormatted ?? $nominalDpFormatted);
         $txMetode = ($displayTx && $displayTx->metode_pembayaran)
             ? $displayTx->metode_pembayaran
             : ($metodePembayaran ?: 'QRIS');
         $txJenis = ($displayTx && $displayTx->jenis_pembayaran)
-            ? $displayTx->jenis_pembayaran
-            : 'DP';
+            ? \App\Models\PembayaranTransaksi::displayJenisLabel($displayTx->jenis_pembayaran)
+            : 'Pendaftaran';
         $txTanggal = ($displayTx && ($displayTx->verified_at ?? $displayTx->submitted_at ?? $displayTx->created_at))
             ? \Carbon\Carbon::parse($displayTx->verified_at ?? $displayTx->submitted_at ?? $displayTx->created_at)->format('d M Y, H.i') . ' WITA'
             : '-';
@@ -810,21 +810,24 @@
             </section>
 
             @if(!empty($canUploadPelunasan))
-                <!-- Akses Opsional Pelunasan Sisa Biaya (khusus siswa yang sebelumnya memilih Bayar DP) -->
+                <!-- Pembayaran Kursus Bulanan (terpisah dari Biaya Pendaftaran) -->
                 <section class="pay-card">
                     <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
                         <div>
-                            <div class="fw-bold text-dark">Pelunasan Sisa Biaya Kursus</div>
-                            <div class="text-iec-muted small">Total biaya: <strong>{{ $totalBiayaFormatted }}</strong> &bull; Terverifikasi: <strong class="text-iec">{{ $totalTerverifikasiFormatted }}</strong> &bull; Sisa: <strong class="text-danger">{{ $sisaTagihanFormatted }}</strong></div>
+                            <div class="fw-bold text-dark">Pembayaran Kursus Bulanan</div>
+                            <div class="text-iec-muted small">
+                                Tarif bulanan: <strong class="text-iec">{{ $biayaKursusBulananFormatted ?? '-' }}/bulan</strong>
+                                &bull; Terverifikasi: <strong>{{ $monthlyVerifiedCount ?? 0 }} bulan</strong>
+                            </div>
                         </div>
                         <button type="button" class="btn btn-iec-outline rounded-pill px-4 fw-semibold" onclick="document.getElementById('formPelunasanSisa').classList.toggle('d-none')">
-                            Bayar Sisa Pelunasan
+                            Bayar Kursus Bulanan
                         </button>
                     </div>
 
                     <form id="formPelunasanSisa" action="{{ route('siswa.pembayaran.submit') }}" method="POST" enctype="multipart/form-data" class="mt-3 pt-3 border-top d-none">
                         @csrf
-                        <input type="hidden" name="jenis_pembayaran" value="Pelunasan">
+                        <input type="hidden" name="jenis_pembayaran" value="Kursus Bulanan">
                         <div class="row g-3 align-items-end">
                             <div class="col-md-4">
                                 <label class="form-label iec-label">Metode Pembayaran</label>
@@ -836,7 +839,7 @@
                                 </select>
                             </div>
                             <div class="col-md-5">
-                                <label class="form-label iec-label">Unggah Bukti Pelunasan ({{ $sisaTagihanFormatted }})</label>
+                                <label class="form-label iec-label">Unggah Bukti Kursus Bulanan ({{ $biayaKursusBulananFormatted ?? '-' }})</label>
                                 <input type="file" name="bukti_pembayaran" class="form-control iec-input" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>
                             </div>
                             <div class="col-md-3">
@@ -964,42 +967,29 @@
                 <form action="{{ route('siswa.pembayaran.submit') }}" method="POST" enctype="multipart/form-data" class="pay-stack" id="payMainForm">
                     @csrf
 
-                    <!-- 1. Pilih Jenis Pembayaran (DP / Lunas) -->
+                    <!-- 1. Ringkasan Tagihan (Pendaftaran / Kursus Bulanan) -->
                     <section class="pay-card">
                         <h2 class="pay-section-head">
                             <i class="bi bi-credit-card" aria-hidden="true"></i>
-                            <span>{{ $isRevisionMode ? 'Pembayaran' : 'Pilih Jenis Pembayaran' }}</span>
+                            <span>Tagihan Pembayaran</span>
                         </h2>
 
                         @if(!empty($canUploadPelunasan))
-                            <input type="hidden" name="jenis_pembayaran" value="Pelunasan">
+                            <input type="hidden" name="jenis_pembayaran" value="Kursus Bulanan">
                             <div class="p-3 rounded-3" style="background: #EFF9F3; font-size: 0.88rem;">
-                                Pelunasan Sisa Biaya: <strong class="text-iec">{{ $sisaTagihanFormatted }}</strong>
-                                (Total {{ $totalBiayaFormatted }}, terverifikasi {{ $totalTerverifikasiFormatted }}).
+                                <div class="fw-bold text-dark mb-1">Kursus Bulanan</div>
+                                <div>Nominal tagihan bulanan: <strong class="text-iec">{{ $biayaKursusBulananFormatted ?? '-' }}</strong> / bulan</div>
                             </div>
                         @else
-                            <div class="pay-choice-grid">
-                                <label class="pay-choice-card {{ $selectedJenis === 'DP' ? 'is-selected' : '' }}" for="jenis_dp">
-                                    <input type="radio" name="jenis_pembayaran" id="jenis_dp" value="DP"
-                                        data-nominal="{{ $nominalDp ?? 0 }}"
-                                        data-formatted="{{ $nominalDpFormatted }}"
-                                        {{ $selectedJenis === 'DP' ? 'checked' : '' }} required>
-                                    <div>
-                                        <div class="pay-choice-title">Bayar DP</div>
-                                        <div class="pay-choice-sub">Uang muka untuk mengamankan kelas ({{ $nominalDpFormatted }}).</div>
-                                    </div>
-                                </label>
-
-                                <label class="pay-choice-card {{ $selectedJenis === 'Lunas' ? 'is-selected' : '' }}" for="jenis_lunas">
-                                    <input type="radio" name="jenis_pembayaran" id="jenis_lunas" value="Lunas"
-                                        data-nominal="{{ $totalBiaya ?? 0 }}"
-                                        data-formatted="{{ $totalBiayaFormatted }}"
-                                        {{ $selectedJenis === 'Lunas' ? 'checked' : '' }} required>
-                                    <div>
-                                        <div class="pay-choice-title">Bayar Lunas</div>
-                                        <div class="pay-choice-sub">Pelunasan seluruh biaya kursus ({{ $totalBiayaFormatted }}).</div>
-                                    </div>
-                                </label>
+                            <input type="hidden" name="jenis_pembayaran" value="Pendaftaran">
+                            <div class="p-3 rounded-3 border" style="background: #EFF9F3; border-color: #BFE6CE !important; font-size: 0.88rem;">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                    <span class="fw-bold text-dark">Biaya Pendaftaran (Sekali di Awal)</span>
+                                    <span class="fw-bold text-iec" style="font-size: 1rem;">{{ $biayaPendaftaranFormatted ?? $nominalDpFormatted }}</span>
+                                </div>
+                                <div class="text-iec-muted small">
+                                    Biaya kursus bulanan (<strong>{{ $biayaKursusBulananFormatted ?? '-' }}/bulan</strong>) ditagihkan terpisah setiap bulan.
+                                </div>
                             </div>
                         @endif
                     </section>

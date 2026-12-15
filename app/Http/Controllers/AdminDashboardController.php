@@ -449,34 +449,13 @@ class AdminDashboardController extends Controller
             ? (int) min(100, round(($totalSiswaDiKelasAktif / $totalKapasitasKelasAktif) * 100))
             : 0;
 
-        // 4b. Grafik Perkembangan Pendaftaran (100% dari database asli: 7 Hari Terakhir & 6 Bulan Terakhir)
-        $chart7DaysLabels = [];
-        $chart7DaysValues = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $day = now()->subDays($i);
-            $dateStr = $day->toDateString();
-            $chart7DaysLabels[] = $day->format('d M');
-            $chart7DaysValues[] = Pendaftaran::where(function ($q) use ($dateStr) {
-                $q->whereDate('tgl_daftar', $dateStr)
-                    ->orWhere(function ($sub) use ($dateStr) {
-                        $sub->whereNull('tgl_daftar')->whereDate('created_at', $dateStr);
-                    });
-            })->count();
-        }
-
-        $chartMonthlyLabels = [];
-        $chartMonthlyValues = [];
-        for ($m = 5; $m >= 0; $m--) {
-            $monthStart = now()->startOfMonth()->subMonths($m);
-            $monthEnd = (clone $monthStart)->endOfMonth();
-            $chartMonthlyLabels[] = $monthStart->format('M Y');
-            $chartMonthlyValues[] = Pendaftaran::where(function ($q) use ($monthStart, $monthEnd) {
-                $q->whereBetween('tgl_daftar', [$monthStart->toDateString(), $monthEnd->toDateString()])
-                    ->orWhere(function ($sub) use ($monthStart, $monthEnd) {
-                        $sub->whereNull('tgl_daftar')->whereBetween('created_at', [$monthStart, $monthEnd]);
-                    });
-            })->count();
-        }
+        // 4b. Grafik Perkembangan Pendaftaran (sumber tunggal dari tabel pendaftarans, zona waktu WITA)
+        $chartSeries = Pendaftaran::buildRegistrationChartSeries('Asia/Makassar');
+        $chart7DaysLabels = $chartSeries['chart7DaysLabels'];
+        $chart7DaysValues = $chartSeries['chart7DaysValues'];
+        $chartMonthlyLabels = $chartSeries['chartMonthlyLabels'];
+        $chartMonthlyValues = $chartSeries['chartMonthlyValues'];
+        $calonSiswaHariIniCount = (int) ($chart7DaysValues[count($chart7DaysValues) - 1] ?? 0);
 
         // 5. Pending Owner placement decisions (single source of truth shared with calonSiswa)
         $menungguProsesPenempatanCount = $this->pendingOwnerPlacementQuery($hasEligibilityCols)->count();
@@ -1240,9 +1219,13 @@ class AdminDashboardController extends Controller
                 $p->resolved_status_tagihan = $summary['status_tagihan'];
                 $p->pending_tx = $summary['pending_tx'];
                 $p->latest_tx = $summary['latest_tx'];
-                $p->resolved_jenis_pembayaran = $summary['pending_tx']
+                $activeRawJenis = $summary['pending_tx']
                     ? $summary['pending_tx']->jenis_pembayaran
-                    : ($summary['latest_tx'] ? $summary['latest_tx']->jenis_pembayaran : 'DP');
+                    : ($summary['latest_tx'] ? $summary['latest_tx']->jenis_pembayaran : PembayaranTransaksi::JENIS_PENDAFTARAN);
+                $p->resolved_jenis_pembayaran = PembayaranTransaksi::displayJenisLabel($activeRawJenis);
+                $p->resolved_total_biaya = PembayaranTransaksi::isMonthlyType($activeRawJenis)
+                    ? (int) ($summary['biaya_kursus_bulanan'] ?? 0)
+                    : (int) ($summary['biaya_pendaftaran'] ?? $summary['total_biaya']);
                 $p->resolved_nominal_transaksi = $summary['pending_tx']
                     ? (int) $summary['pending_tx']->nominal
                     : ($summary['latest_tx'] ? (int) $summary['latest_tx']->nominal : (int) ($nominal ?? 0));
@@ -1463,10 +1446,13 @@ class AdminDashboardController extends Controller
             'nomor_kuitansi' => ['nullable', 'string', 'max:60'],
             'tanggal_bayar' => ['nullable', 'date'],
             'catatan_pembayaran' => ['nullable', 'string', 'max:500'],
+            'bukti_kuitansi' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:4096'],
             'konfirmasi_tunai_diterima' => ['accepted'],
         ], [
             'jenis_pembayaran.required' => 'Pilih jenis pembayaran tunai (DP, Lunas, atau Pelunasan).',
             'jenis_pembayaran.in' => 'Jenis pembayaran tunai tidak valid.',
+            'bukti_kuitansi.mimes' => 'Format bukti kuitansi harus JPG, PNG, WEBP, atau PDF.',
+            'bukti_kuitansi.max' => 'Ukuran file bukti kuitansi maksimal 4 MB.',
             'konfirmasi_tunai_diterima.accepted' => 'Centang konfirmasi bahwa uang tunai telah benar-benar diterima di IEC.',
         ]);
 
@@ -1480,6 +1466,14 @@ class AdminDashboardController extends Controller
                 $validated['tanggal_bayar'] ?? null,
                 $validated['catatan_pembayaran'] ?? null
             );
+
+            if ($request->hasFile('bukti_kuitansi')) {
+                $storedPath = $request->file('bukti_kuitansi')->store('bukti-pembayaran', 'local');
+                $tx->update(['bukti_pembayaran' => $storedPath]);
+                if (empty($pendaftaran->bukti_pembayaran)) {
+                    $pendaftaran->update(['bukti_pembayaran' => $storedPath]);
+                }
+            }
         } catch (InvalidArgumentException $e) {
             return redirect()->route('admin.verifikasi-pembayaran')
                 ->withErrors(['verifikasi' => $e->getMessage()]);

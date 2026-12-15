@@ -336,6 +336,11 @@ class OwnerDashboardController extends Controller
         }
 
         $fonnteConfigured = app(WhatsAppService::class)->isConfigured();
+        $chartSeries = Pendaftaran::buildRegistrationChartSeries('Asia/Makassar');
+        $chart7DaysLabels = $chartSeries['chart7DaysLabels'];
+        $chart7DaysValues = $chartSeries['chart7DaysValues'];
+        $chartMonthlyLabels = $chartSeries['chartMonthlyLabels'];
+        $chartMonthlyValues = $chartSeries['chartMonthlyValues'];
 
         return view('owner.dashboard', compact(
             'totalPendaftar',
@@ -357,7 +362,11 @@ class OwnerDashboardController extends Controller
             'chatSummaryBySiswa',
             'candidateMeta',
             'fonnteConfigured',
-            'kelolaJenjangOptions'
+            'kelolaJenjangOptions',
+            'chart7DaysLabels',
+            'chart7DaysValues',
+            'chartMonthlyLabels',
+            'chartMonthlyValues'
         ));
     }
 
@@ -2337,7 +2346,13 @@ class OwnerDashboardController extends Controller
                     $q->where('metode_pembayaran', $selectedMetode);
                 })
                 ->when($selectedJenis !== '', function ($q) use ($selectedJenis) {
-                    $q->where('jenis_pembayaran', $selectedJenis);
+                    if ($selectedJenis === PembayaranTransaksi::JENIS_PENDAFTARAN) {
+                        $q->whereIn('jenis_pembayaran', PembayaranTransaksi::REGISTRATION_TYPES);
+                    } elseif ($selectedJenis === PembayaranTransaksi::JENIS_KURSUS_BULANAN) {
+                        $q->whereIn('jenis_pembayaran', PembayaranTransaksi::MONTHLY_TYPES);
+                    } else {
+                        $q->where('jenis_pembayaran', $selectedJenis);
+                    }
                 })
                 ->when(in_array($selectedJalur, [WaitingListService::JALUR_SISWA_BARU, WaitingListService::JALUR_PERNAH_KURSUS], true), function ($q) use ($selectedJalur, $service) {
                     $q->whereHas('pendaftaran', function ($pq) use ($selectedJalur, $service) {
@@ -2379,12 +2394,24 @@ class OwnerDashboardController extends Controller
             $totalTunai = (int) (clone $verifiedQuery)->where('metode_pembayaran', 'Tunai')->sum('nominal');
             $txTunaiCount = (int) (clone $verifiedQuery)->where('metode_pembayaran', 'Tunai')->count();
 
-            $totalDp = (int) (clone $verifiedQuery)->where('jenis_pembayaran', PembayaranTransaksi::JENIS_DP)->sum('nominal');
-            $txDpCount = (int) (clone $verifiedQuery)->where('jenis_pembayaran', PembayaranTransaksi::JENIS_DP)->count();
-            $totalPelunasan = (int) (clone $verifiedQuery)->where('jenis_pembayaran', PembayaranTransaksi::JENIS_PELUNASAN)->sum('nominal');
-            $txPelunasanCount = (int) (clone $verifiedQuery)->where('jenis_pembayaran', PembayaranTransaksi::JENIS_PELUNASAN)->count();
-            $totalLunasLangsung = (int) (clone $verifiedQuery)->where('jenis_pembayaran', PembayaranTransaksi::JENIS_LUNAS)->sum('nominal');
-            $txLunasLangsungCount = (int) (clone $verifiedQuery)->where('jenis_pembayaran', PembayaranTransaksi::JENIS_LUNAS)->count();
+            $totalDp = (int) (clone $verifiedQuery)
+                ->whereIn('jenis_pembayaran', PembayaranTransaksi::REGISTRATION_TYPES)
+                ->sum('nominal');
+            $txDpCount = (int) (clone $verifiedQuery)
+                ->whereIn('jenis_pembayaran', PembayaranTransaksi::REGISTRATION_TYPES)
+                ->count();
+            $totalPelunasan = (int) (clone $verifiedQuery)
+                ->whereIn('jenis_pembayaran', PembayaranTransaksi::MONTHLY_TYPES)
+                ->sum('nominal');
+            $txPelunasanCount = (int) (clone $verifiedQuery)
+                ->whereIn('jenis_pembayaran', PembayaranTransaksi::MONTHLY_TYPES)
+                ->count();
+            $totalLunasLangsung = (int) (clone $verifiedQuery)
+                ->where('jenis_pembayaran', PembayaranTransaksi::JENIS_LUNAS)
+                ->sum('nominal');
+            $txLunasLangsungCount = (int) (clone $verifiedQuery)
+                ->where('jenis_pembayaran', PembayaranTransaksi::JENIS_LUNAS)
+                ->count();
 
             $verifiedBaruQuery = (clone $verifiedQuery)->whereHas('pendaftaran', function ($pq) use ($service) {
                 $service->applyTrackFilterToPendaftaranQuery($pq, WaitingListService::JALUR_SISWA_BARU);

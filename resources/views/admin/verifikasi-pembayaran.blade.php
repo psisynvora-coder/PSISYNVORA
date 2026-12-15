@@ -616,8 +616,8 @@
             </select>
 
             <select name="status" class="form-select iec-select vp-select" aria-label="Filter status pembayaran">
-                <option value="">Semua Status Pembayaran</option>
-                @foreach(['Menunggu Pemeriksaan Admin', 'Menunggu Konfirmasi Owner', 'Perlu Perbaikan', 'Terverifikasi', 'Menunggu Pembayaran'] as $st)
+                <option value="">Semua Status</option>
+                @foreach(['Menunggu Pemeriksaan Admin', 'Perlu Perbaikan', 'Terverifikasi'] as $st)
                     <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
                 @endforeach
             </select>
@@ -830,24 +830,6 @@
                                                 <span>Detail</span>
                                             </button>
                                         @endif
-
-                                        @if(!empty($p->can_record_cash))
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm btn-iec-outline fw-semibold js-open-tunai-modal"
-                                                style="border-radius: 8px; font-size: 0.78rem;"
-                                                data-action-url="{{ route('admin.verifikasi-pembayaran.tunai', $p->id) }}"
-                                                data-nama="{{ $nama }}"
-                                                data-jalur="{{ $p->jalur_label ?? 'Siswa Baru' }}"
-                                                data-kelas="{{ $kelompok }} • {{ $jadwalText }}"
-                                                data-has-dp="{{ !empty($p->cash_has_verified_dp) ? '1' : '0' }}"
-                                                data-nominal-dp="{{ (int) ($p->cash_nominal_dp ?? 0) }}"
-                                                data-nominal-lunas="{{ (int) ($p->cash_nominal_lunas ?? 0) }}"
-                                                data-nominal-pelunasan="{{ (int) ($p->cash_nominal_pelunasan ?? 0) }}"
-                                            >
-                                                <i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Catat Tunai
-                                            </button>
-                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -879,7 +861,7 @@
             <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title fw-bold text-iec" id="adminPeriksaModalLabel">
-                        <i class="bi bi-file-earmark-check me-1" aria-hidden="true"></i>Pemeriksaan &amp; Verifikasi Pembayaran
+                        <i class="bi bi-file-earmark-check me-1" aria-hidden="true"></i>Verifikasi Pembayaran
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
@@ -888,16 +870,16 @@
                     <input type="hidden" name="transaksi_id" id="periksaTransaksiId" value="">
                     <input type="hidden" name="keputusan" id="periksaKeputusanInput" value="">
                     <div class="modal-body">
-                        <div class="row g-3 mb-3" style="font-size: 0.88rem;">
+                        <div class="row g-3 mb-3" style="font-size: 0.86rem;">
                             <div class="col-md-6">
                                 <div class="p-3 rounded-3 border bg-light h-100">
                                     <div class="text-iec-muted small fw-bold text-uppercase mb-2">Informasi Transaksi</div>
                                     <div class="mb-1"><strong>Siswa:</strong> <span id="periksaNama">-</span></div>
-                                    <div class="mb-1"><strong>WhatsApp:</strong> <span id="periksaWa">-</span></div>
+                                    <span id="periksaWa" class="d-none">-</span>
                                     <div class="mb-1"><strong>Kelas:</strong> <span id="periksaKelas">-</span></div>
-                                    <div class="mb-1"><strong>Jenis &amp; Metode:</strong> <span id="periksaJenis">-</span> &bull; <span id="periksaMetode">-</span></div>
-                                    <div class="mb-1"><strong>Total Tagihan:</strong> <span id="periksaTotal">-</span></div>
-                                    <div class="mb-1"><strong>Nominal Dibayar:</strong> <span id="periksaNominal" class="fw-bold text-iec">-</span></div>
+                                    <div class="mb-1"><strong>Pembayaran:</strong> <span id="periksaJenis">-</span> &bull; <span id="periksaMetode">-</span></div>
+                                    <span id="periksaTotal" class="d-none">-</span>
+                                    <div class="mb-1"><strong>Nominal:</strong> <span id="periksaNominal" class="fw-bold text-iec">-</span></div>
                                     <div><strong>Sisa Tagihan:</strong> <span id="periksaSisa">-</span></div>
                                 </div>
                             </div>
@@ -905,7 +887,7 @@
                                 <div class="p-3 rounded-3 border text-center h-100 d-flex flex-column justify-content-between" style="background: #FAFDFB;">
                                     <div class="text-iec-muted small fw-bold text-uppercase mb-2">Bukti Pembayaran</div>
                                     <div id="periksaProofPreviewWrap" class="my-auto">
-                                        <img id="periksaProofImg" src="" alt="Bukti Pembayaran" style="max-width: 100%; max-height: 200px; border-radius: 8px; object-fit: contain; border: 1px solid #DCE8E1;">
+                                        <img id="periksaProofImg" src="" alt="Bukti Pembayaran" style="max-width: 100%; max-height: 190px; border-radius: 8px; object-fit: contain; border: 1px solid #DCE8E1;">
                                     </div>
                                     <div class="mt-2">
                                         <a id="periksaProofLink" href="#" target="_blank" class="btn btn-sm btn-iec-outline">
@@ -916,35 +898,18 @@
                             </div>
                         </div>
 
-                        <div class="p-3 rounded-3 mb-3" style="background: #F4FBF7; border: 1px solid #CDE8D7;">
+                        <div class="p-2 px-3 rounded-3 mb-3" style="background: #F4FBF7; border: 1px solid #CDE8D7;">
                             <div class="form-check mb-0">
                                 <input class="form-check-input" type="checkbox" value="1" id="periksaChecklistSesuai">
                                 <label class="form-check-label fw-semibold" for="periksaChecklistSesuai" style="font-size: 0.85rem; color: #16402B;">
-                                    Saya telah mencocokkan bukti pembayaran ini dengan mutasi pembayaran masuk yang dibagikan Owner (atau kas tunai IEC) dan memastikan nominal serta metode pembayaran sudah sesuai.
+                                    Bukti pembayaran dan nominal sudah sesuai.
                                 </label>
                             </div>
                         </div>
 
-                        <div class="row g-2 mb-3">
-                            <div class="col-md-6">
-                                <label for="periksaReferensi" class="form-label iec-label mb-1">
-                                    Referensi Mutasi Transaksi <span class="text-iec-muted fw-normal">(opsional)</span>
-                                </label>
-                                <input type="text" id="periksaReferensi" name="referensi_transaksi" maxlength="100" class="form-control iec-input" placeholder="Contoh: RRN / ID Mutasi Masuk">
-                            </div>
-                            <div class="col-md-6">
-                                <label for="periksaTanggalBayar" class="form-label iec-label mb-1">
-                                    Tanggal &amp; Waktu Bayar <span class="text-iec-muted fw-normal">(opsional)</span>
-                                </label>
-                                <input type="datetime-local" id="periksaTanggalBayar" name="tanggal_bayar" class="form-control iec-input">
-                            </div>
-                        </div>
-
-                        <div class="mb-2">
-                            <label for="periksaCatatan" class="form-label iec-label mb-1">
-                                Alasan / Catatan Pemeriksaan <span class="text-iec-muted fw-normal">(wajib diisi jika Tolak / Minta Perbaikan)</span>
-                            </label>
-                            <textarea id="periksaCatatan" name="catatan_pembayaran" rows="2" class="form-control iec-input" placeholder="Contoh: Cocok dengan mutasi masuk pukul 14.20, atau alasan jika minta perbaikan..."></textarea>
+                        <div class="mb-1">
+                            <label for="periksaCatatan" class="form-label iec-label mb-1">Catatan</label>
+                            <textarea id="periksaCatatan" name="catatan_pembayaran" rows="2" class="form-control iec-input" placeholder="Isi alasan jika ditolak / minta perbaikan..."></textarea>
                         </div>
                     </div>
                     <div class="modal-footer border-top d-flex flex-wrap gap-2">
@@ -975,9 +940,9 @@
         <div class="modal-dialog modal-dialog-centered" style="max-width: 430px;">
             <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
                 <div class="modal-body p-4">
-                    <h5 class="fw-bold mb-2" id="adminConfirmAjukanLabel" style="font-size: 1.05rem; color: #132A1F;">Konfirmasi Verifikasi Pembayaran</h5>
-                    <p class="mb-4" style="font-size: 0.9rem; color: #475569; line-height: 1.55;">
-                        Pastikan transaksi sudah cocok dengan mutasi pembayaran masuk. Setelah diverifikasi, status pembayaran menjadi <strong>Terverifikasi</strong> dan siswa otomatis masuk ke antrean <strong>Waiting List Resmi</strong> sesuai jalurnya.
+                    <h5 class="fw-bold mb-2" id="adminConfirmAjukanLabel" style="font-size: 1.05rem; color: #132A1F;">Konfirmasi Verifikasi</h5>
+                    <p class="mb-4" style="font-size: 0.9rem; color: #475569;">
+                        Verifikasi pembayaran ini?
                     </p>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-light border flex-fill fw-semibold" data-bs-dismiss="modal" style="border-radius: 10px;">Batal</button>
@@ -994,59 +959,54 @@
             <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title fw-bold text-iec" id="adminCatatTunaiLabel">
-                        <i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Catat &amp; Verifikasi Pembayaran Tunai
+                        <i class="bi bi-cash-coin me-1" aria-hidden="true"></i>Catat Pembayaran Tunai
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <form id="adminCatatTunaiForm" method="POST" action="">
+                <form id="adminCatatTunaiForm" method="POST" action="" enctype="multipart/form-data">
                     @csrf
-                    <div class="modal-body" style="font-size: 0.88rem;">
+                    <div class="modal-body" style="font-size: 0.86rem;">
                         <div class="p-3 rounded-3 border bg-light mb-3">
                             <div class="mb-1"><strong>Siswa:</strong> <span id="tunaiNama">-</span> (<span id="tunaiJalur">-</span>)</div>
-                            <div class="mb-0"><strong>Kelas &amp; Jadwal:</strong> <span id="tunaiKelas">-</span></div>
+                            <div class="mb-0"><strong>Kelas:</strong> <span id="tunaiKelas">-</span></div>
                         </div>
 
                         <div class="row g-2 mb-3">
                             <div class="col-md-6">
                                 <label for="tunaiJenis" class="form-label iec-label mb-1">Jenis Pembayaran</label>
                                 <select id="tunaiJenis" name="jenis_pembayaran" class="form-select iec-select" required>
-                                    <option value="DP">DP</option>
-                                    <option value="Lunas">Lunas</option>
-                                    <option value="Pelunasan">Pelunasan</option>
+                                    <option value="DP">Uang Pendaftaran / DP</option>
+                                    <option value="Lunas">Pendaftaran + Bulan 1 (Lunas)</option>
+                                    <option value="Pelunasan">Uang Bulanan (Pelunasan)</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label iec-label mb-1">Nominal Resmi (Terkunci)</label>
+                                <label class="form-label iec-label mb-1">Nominal</label>
                                 <input type="text" id="tunaiNominalDisplay" class="form-control iec-input fw-bold text-iec" readonly value="Rp 0">
                             </div>
                         </div>
 
                         <div class="row g-2 mb-3">
                             <div class="col-md-6">
-                                <label for="tunaiTanggal" class="form-label iec-label mb-1">Tanggal &amp; Waktu Terima</label>
+                                <label for="tunaiTanggal" class="form-label iec-label mb-1">Tanggal Terima</label>
                                 <input type="datetime-local" id="tunaiTanggal" name="tanggal_bayar" class="form-control iec-input" value="{{ now()->timezone('Asia/Makassar')->format('Y-m-d\TH:i') }}">
                             </div>
                             <div class="col-md-6">
-                                <label for="tunaiKuitansi" class="form-label iec-label mb-1">Nomor Kuitansi <span class="text-iec-muted fw-normal">(opsional)</span></label>
-                                <input type="text" id="tunaiKuitansi" name="nomor_kuitansi" maxlength="60" class="form-control iec-input" placeholder="Kosongkan untuk otomatis (KWT-...)">
+                                <label for="tunaiPenerima" class="form-label iec-label mb-1">Petugas Penerima</label>
+                                <input type="text" id="tunaiPenerima" name="penerima_tunai" maxlength="150" class="form-control iec-input" value="{{ auth()->user()->name ?? '' }}" placeholder="Nama petugas">
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label for="tunaiPenerima" class="form-label iec-label mb-1">Petugas Penerima Uang</label>
-                            <input type="text" id="tunaiPenerima" name="penerima_tunai" maxlength="150" class="form-control iec-input" value="{{ auth()->user()->name ?? '' }}" placeholder="Nama petugas yang menerima uang tunai">
+                            <label for="tunaiBukti" class="form-label iec-label mb-1">Unggah Bukti Kuitansi <span class="text-iec-muted fw-normal">(JPG/PNG/PDF, maks. 4 MB)</span></label>
+                            <input type="file" id="tunaiBukti" name="bukti_kuitansi" accept="image/jpeg,image/png,image/webp,application/pdf" class="form-control iec-input">
                         </div>
 
-                        <div class="mb-3">
-                            <label for="tunaiCatatan" class="form-label iec-label mb-1">Catatan Penerimaan <span class="text-iec-muted fw-normal">(opsional)</span></label>
-                            <textarea id="tunaiCatatan" name="catatan_pembayaran" rows="2" class="form-control iec-input" placeholder="Contoh: Dibayar tunai di front office IEC..."></textarea>
-                        </div>
-
-                        <div class="p-3 rounded-3" style="background: #F4FBF7; border: 1px solid #CDE8D7;">
+                        <div class="p-2 px-3 rounded-3" style="background: #F4FBF7; border: 1px solid #CDE8D7;">
                             <div class="form-check mb-0">
                                 <input class="form-check-input" type="checkbox" value="1" name="konfirmasi_tunai_diterima" id="tunaiKonfirmasi" required>
                                 <label class="form-check-label fw-semibold" for="tunaiKonfirmasi" style="font-size: 0.84rem; color: #16402B;">
-                                    Saya memastikan uang tunai sesuai nominal di atas telah benar-benar diterima di IEC dan siap dicatat ke sistem.
+                                    Uang tunai sesuai nominal telah diterima.
                                 </label>
                             </div>
                         </div>
@@ -1054,7 +1014,7 @@
                     <div class="modal-footer border-top">
                         <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Batal</button>
                         <button type="submit" class="btn btn-iec fw-semibold">
-                            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Simpan &amp; Verifikasi Tunai
+                            <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Simpan Pembayaran Tunai
                         </button>
                     </div>
                 </form>
@@ -1206,10 +1166,10 @@
 
             jenisSel.innerHTML = '';
             if (hasDp) {
-                jenisSel.innerHTML = '<option value="Pelunasan">Pelunasan (Sisa Tagihan)</option>';
+                jenisSel.innerHTML = '<option value="Pelunasan">Uang Bulanan (Pelunasan)</option>';
                 jenisSel.value = 'Pelunasan';
             } else {
-                jenisSel.innerHTML = '<option value="DP">DP (Uang Muka)</option><option value="Lunas">Bayar Lunas Langsung</option>';
+                jenisSel.innerHTML = '<option value="DP">Uang Pendaftaran / DP</option><option value="Lunas">Pendaftaran + Bulan 1 (Lunas)</option>';
                 jenisSel.value = 'DP';
             }
             syncNominal();
@@ -1218,6 +1178,8 @@
             if (kwtEl) kwtEl.value = '';
             const noteEl = document.getElementById('tunaiCatatan');
             if (noteEl) noteEl.value = '';
+            const buktiEl = document.getElementById('tunaiBukti');
+            if (buktiEl) buktiEl.value = '';
             const chkEl = document.getElementById('tunaiKonfirmasi');
             if (chkEl) chkEl.checked = false;
 

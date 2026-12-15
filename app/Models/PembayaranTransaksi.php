@@ -6,9 +6,44 @@ use Illuminate\Database\Eloquent\Model;
 
 class PembayaranTransaksi extends Model
 {
+    public const JENIS_PENDAFTARAN = 'Pendaftaran';
+    public const JENIS_KURSUS_BULANAN = 'Kursus Bulanan';
+
+    // Legacy constants retained for backwards compatibility with historical transactions
     public const JENIS_DP = 'DP';
     public const JENIS_LUNAS = 'Lunas';
     public const JENIS_PELUNASAN = 'Pelunasan';
+
+    public const REGISTRATION_TYPES = [
+        self::JENIS_PENDAFTARAN,
+        self::JENIS_DP,
+        self::JENIS_LUNAS,
+    ];
+
+    public const MONTHLY_TYPES = [
+        self::JENIS_KURSUS_BULANAN,
+        self::JENIS_PELUNASAN,
+    ];
+
+    public static function isRegistrationType(?string $jenis): bool
+    {
+        return in_array((string) $jenis, self::REGISTRATION_TYPES, true);
+    }
+
+    public static function isMonthlyType(?string $jenis): bool
+    {
+        return in_array((string) $jenis, self::MONTHLY_TYPES, true);
+    }
+
+    public static function displayJenisLabel(?string $jenis): string
+    {
+        return match ((string) $jenis) {
+            self::JENIS_PENDAFTARAN, self::JENIS_DP => 'Pendaftaran',
+            self::JENIS_KURSUS_BULANAN, self::JENIS_PELUNASAN => 'Kursus Bulanan',
+            self::JENIS_LUNAS => 'Pendaftaran + Kursus (Riwayat Lama)',
+            default => $jenis ?: 'Pendaftaran',
+        };
+    }
 
     public const STATUS_MENUNGGU_PEMERIKSAAN_ADMIN = 'Menunggu Pemeriksaan Admin';
     public const STATUS_MENUNGGU_KONFIRMASI_OWNER = 'Menunggu Konfirmasi Owner';

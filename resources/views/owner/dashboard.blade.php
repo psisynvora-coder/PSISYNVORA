@@ -1176,6 +1176,29 @@
             </div>
         </section>
 
+        <!-- 5b. GRAFIK PERKEMBANGAN PENDAFTARAN -->
+        <section class="own-card" aria-label="Perkembangan Pendaftaran">
+            <div class="own-card-head">
+                <div>
+                    <h2 class="own-card-title">
+                        <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
+                        <span>Perkembangan Pendaftaran</span>
+                    </h2>
+                </div>
+                <select id="ownChartPeriod" class="form-select form-select-sm iec-select" style="width: auto; min-width: 150px;" aria-label="Pilih periode grafik pendaftaran">
+                    <option value="7days" selected>7 Hari Terakhir</option>
+                    <option value="monthly">6 Bulan Terakhir</option>
+                </select>
+            </div>
+            <div style="position: relative; height: 230px; width: 100%;">
+                <div id="ownChartEmpty" class="text-center text-iec-muted py-5 d-none" style="font-size: 0.85rem;">
+                    <i class="bi bi-bar-chart d-block fs-3 mb-1 opacity-50" aria-hidden="true"></i>
+                    Belum ada data pendaftaran
+                </div>
+                <canvas id="ownRegistrationChart" aria-label="Grafik perkembangan pendaftaran"></canvas>
+            </div>
+        </section>
+
         <!-- 6. RINGKASAN WAITING LIST (8 KATEGORI DALAM KARTU KECIL) -->
         <section class="own-card" aria-label="Ringkasan Waiting List">
             <div class="own-card-head">
@@ -1872,6 +1895,96 @@
         if (btnBack) {
             btnBack.addEventListener('click', function () {
                 showStep(1);
+            });
+        }
+    })();
+
+    (function () {
+        const canvas = document.getElementById('ownRegistrationChart');
+        const periodSelect = document.getElementById('ownChartPeriod');
+        const emptyEl = document.getElementById('ownChartEmpty');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const ctx2d = canvas.getContext('2d');
+        const datasetsByPeriod = {
+            '7days': {
+                labels: @json($chart7DaysLabels ?? []),
+                values: @json($chart7DaysValues ?? [])
+            },
+            'monthly': {
+                labels: @json($chartMonthlyLabels ?? []),
+                values: @json($chartMonthlyValues ?? [])
+            }
+        };
+
+        function makeGradient(topColor, bottomColor) {
+            if (!ctx2d) return topColor;
+            const grad = ctx2d.createLinearGradient(0, 0, 0, 230);
+            grad.addColorStop(0, topColor);
+            grad.addColorStop(1, bottomColor);
+            return grad;
+        }
+
+        function buildColors(len) {
+            const softGrad = makeGradient('#7AE2AE', '#67CE9B');
+            const activeGrad = makeGradient('#129463', '#086442');
+            return Array.from({ length: len }, (_, idx) => idx === len - 1 ? activeGrad : softGrad);
+        }
+
+        function syncEmptyState(vals) {
+            const total = (vals || []).reduce((acc, v) => acc + Number(v || 0), 0);
+            if (emptyEl) emptyEl.classList.toggle('d-none', total > 0);
+            canvas.classList.toggle('d-none', total === 0);
+        }
+
+        const initial = datasetsByPeriod['7days'];
+        syncEmptyState(initial.values);
+
+        const chart = new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: initial.labels,
+                datasets: [{
+                    label: 'Pendaftaran',
+                    data: initial.values,
+                    backgroundColor: buildColors(initial.values.length),
+                    borderRadius: 9,
+                    maxBarThickness: 34
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => ctx.parsed.y + ' pendaftar'
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#52635A', font: { size: 11, weight: '600' } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, precision: 0, color: '#64748B', font: { size: 11 } },
+                        grid: { color: '#EEF4F0' }
+                    }
+                }
+            }
+        });
+
+        if (periodSelect) {
+            periodSelect.addEventListener('change', function () {
+                const chosen = datasetsByPeriod[this.value] || datasetsByPeriod['7days'];
+                syncEmptyState(chosen.values);
+                chart.data.labels = chosen.labels;
+                chart.data.datasets[0].data = chosen.values;
+                chart.data.datasets[0].backgroundColor = buildColors(chosen.values.length);
+                chart.update();
             });
         }
     })();

@@ -503,9 +503,8 @@
                             <label for="filter-jenis" class="form-label iec-label mb-1">Jenis Pembayaran</label>
                             <select id="filter-jenis" name="jenis" class="form-select iec-select">
                                 <option value="">Semua Jenis</option>
-                                <option value="DP" {{ ($selectedJenis ?? '') === 'DP' ? 'selected' : '' }}>DP</option>
-                                <option value="Pelunasan" {{ ($selectedJenis ?? '') === 'Pelunasan' ? 'selected' : '' }}>Pelunasan</option>
-                                <option value="Lunas" {{ ($selectedJenis ?? '') === 'Lunas' ? 'selected' : '' }}>Lunas Langsung</option>
+                                <option value="Pendaftaran" {{ ($selectedJenis ?? '') === 'Pendaftaran' ? 'selected' : '' }}>Pendaftaran</option>
+                                <option value="Kursus Bulanan" {{ ($selectedJenis ?? '') === 'Kursus Bulanan' ? 'selected' : '' }}>Kursus Bulanan</option>
                             </select>
                         </div>
                         <div class="col-sm-4">
@@ -540,8 +539,8 @@
                     <div class="lap-finance-total">Rp {{ number_format($danaTerverifikasi ?? 0, 0, ',', '.') }}</div>
                     <div class="lap-finance-meta">
                         <strong>{{ $txTerverifikasiCount ?? 0 }}</strong> transaksi terverifikasi Admin
-                        &bull; {{ $siswaLunasCount ?? 0 }} siswa lunas
-                        &bull; {{ $siswaDpCount ?? 0 }} siswa DP terverifikasi
+                        &bull; {{ $txDpCount ?? 0 }} pendaftaran
+                        &bull; {{ $txPelunasanCount ?? 0 }} kursus bulanan
                     </div>
                 </div>
 
@@ -572,14 +571,14 @@
                     <div class="lap-sub-count">{{ $txTunaiCount ?? 0 }} transaksi</div>
                 </div>
                 <div class="lap-sub-card">
-                    <div class="lap-sub-label">Pembayaran DP</div>
+                    <div class="lap-sub-label">Biaya Pendaftaran</div>
                     <div class="lap-sub-value">Rp {{ number_format($totalDp ?? 0, 0, ',', '.') }}</div>
                     <div class="lap-sub-count">{{ $txDpCount ?? 0 }} transaksi</div>
                 </div>
                 <div class="lap-sub-card">
-                    <div class="lap-sub-label">Pelunasan</div>
-                    <div class="lap-sub-value">Rp {{ number_format($pelunasanTotalNominal, 0, ',', '.') }}</div>
-                    <div class="lap-sub-count">{{ $pelunasanTotalCount }} transaksi</div>
+                    <div class="lap-sub-label">Kursus Bulanan</div>
+                    <div class="lap-sub-value">Rp {{ number_format($totalPelunasan ?? 0, 0, ',', '.') }}</div>
+                    <div class="lap-sub-count">{{ $txPelunasanCount ?? 0 }} transaksi</div>
                 </div>
             </div>
 
@@ -644,7 +643,7 @@
                             <tr>
                                 <td class="fw-bold text-dark text-nowrap">{{ $tx->formattedCode() }}</td>
                                 <td class="fw-semibold">{{ $namaSiswa }}</td>
-                                <td>{{ $tx->jenis_pembayaran ?: 'DP' }}</td>
+                                <td>{{ \App\Models\PembayaranTransaksi::displayJenisLabel($tx->jenis_pembayaran) }}</td>
                                 <td>{{ $tx->metode_pembayaran === 'QRIS' ? 'QRIS' : 'Tunai' }}</td>
                                 <td class="text-end fw-bold text-iec text-nowrap">
                                     Rp {{ number_format((int) $tx->nominal, 0, ',', '.') }}

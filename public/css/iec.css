@@ -2028,3 +2028,153 @@ body {
         padding: 0.9rem;
     }
 }
+
+/* ==================== GLOBAL CLEAN UI & MOBILE RESPONSIVE POLISH ==================== */
+html,
+body {
+    overflow-x: hidden;
+    font-size: 13.5px;
+}
+
+/* Hilangkan ilustrasi SVG bus/London agar tampilan bersih, profesional, dan konsisten */
+.vp-banner-art,
+.wl-banner-art,
+.own-hero-art,
+.adm-hero-art,
+.cs-banner-art,
+.dk-banner-art,
+.sd-welcome-art {
+    display: none !important;
+}
+
+/* Ukuran header banner lebih ringkas dan proporsional */
+.vp-banner,
+.wl-banner,
+.iec-banner,
+.own-hero {
+    min-height: auto !important;
+    padding: 0.95rem 1.3rem !important;
+    border-radius: 14px !important;
+}
+
+/* Skala tipografi seragam dan tidak terlalu besar di seluruh halaman */
+.iec-banner h1,
+.vp-banner-title,
+.wl-banner-title,
+.own-hero-title,
+.own-page-title,
+.adm-hero-title,
+.ev-title,
+.atr-title,
+.lap-title,
+.saw-title,
+.tp-title,
+.sd-welcome-name {
+    font-size: clamp(1.08rem, 0.85vw + 0.82rem, 1.32rem) !important;
+    line-height: 1.28 !important;
+}
+
+.iec-card-title,
+.vp-table-title,
+.own-card-title,
+.adm-card-title {
+    font-size: clamp(0.9rem, 0.25vw + 0.82rem, 0.98rem) !important;
+}
+
+.iec-stat-value,
+.own-kpi-num,
+.adm-stat-num,
+.ev-kpi-value,
+.lap-ops-value,
+.wl-stat-num,
+.vp-stat-num {
+    font-size: clamp(1.15rem, 0.65vw + 0.95rem, 1.38rem) !important;
+}
+
+/* Tabel rapi agar kolom Aksi tidak terpotong di layar desktop maupun mobile */
+.iec-table th,
+.iec-table td,
+.own-table th,
+.own-table td,
+.ev-table th,
+.ev-table td,
+.lap-table th,
+.lap-table td {
+    font-size: 0.8rem !important;
+    padding: 9px 10px !important;
+}
+
+@media (max-width: 767.98px) {
+    html,
+    body {
+        font-size: 13px;
+    }
+
+    .iec-navbar {
+        padding: 0.5rem 0.75rem !important;
+    }
+
+    .vp-banner,
+    .wl-banner,
+    .iec-banner,
+    .own-hero,
+    .adm-hero {
+        padding: 0.85rem 1rem !important;
+    }
+
+    .vp-stats-grid,
+    .wl-stats-grid,
+    .own-kpi-grid,
+    .adm-stats-grid,
+    .ev-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 0.65rem !important;
+    }
+
+    .vp-stat-card,
+    .wl-stat-card,
+    .own-kpi-card,
+    .adm-stat-card {
+        padding: 0.8rem 0.75rem !important;
+        gap: 0.55rem !important;
+    }
+
+    .vp-filter-bar,
+    .wl-filter-bar {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0.55rem !important;
+        padding: 0.75rem !important;
+    }
+
+    .vp-search,
+    .wl-search,
+    .vp-select,
+    .wl-select,
+    .vp-filter-btns,
+    .wl-filter-btns {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .vp-filter-btns,
+    .wl-filter-btns {
+        display: flex !important;
+        gap: 0.5rem !important;
+    }
+
+    .vp-filter-btns > *,
+    .wl-filter-btns > * {
+        flex: 1 1 0 !important;
+        justify-content: center !important;
+    }
+
+    .iec-table th,
+    .iec-table td,
+    .own-table th,
+    .own-table td {
+        font-size: 0.77rem !important;
+        padding: 8px 8px !important;
+    }
+}

@@ -355,8 +355,8 @@ class VerifikasiPembayaranFinalAdminTest extends TestCase
         $wlService = app(WaitingListService::class);
         $sumDp = $wlService->getPaymentSummary($p->fresh());
         $this->assertTrue($sumDp['has_verified_dp']);
-        $this->assertFalse($sumDp['is_lunas']);
-        $this->assertSame(210000, $sumDp['sisa_tagihan']);
+        $this->assertSame(0, $sumDp['sisa_tagihan']);
+        $this->assertSame(210000, $sumDp['biaya_kursus_bulanan']);
 
         // Pelunasan -> Admin verifikasi final -> Lunas (sisa Rp 0)
         $this->actingAs($uSiswa)->post(route('siswa.pembayaran.submit'), [

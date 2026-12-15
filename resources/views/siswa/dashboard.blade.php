@@ -946,8 +946,8 @@
             $actionCard = [
                 'tone' => 'yellow',
                 'badge' => 'Menunggu Pembayaran',
-                'judul' => 'Lanjutkan pembayaran biaya kursus',
-                'pesan' => 'Jadwal kelasmu sudah siap. Selesaikan pembayaran (Bayar DP ' . $nominalDpFormatted . ' atau Bayar Lunas) untuk masuk Waiting List.',
+                'judul' => 'Lanjutkan pembayaran biaya pendaftaran',
+                'pesan' => 'Jadwal kelasmu sudah siap. Selesaikan Biaya Pendaftaran ' . ($biayaPendaftaranFormatted ?? $nominalDpFormatted) . ' untuk masuk Waiting List.',
                 'cta_label' => 'Lihat Pembayaran',
                 'cta_url' => route('siswa.pembayaran'),
             ];

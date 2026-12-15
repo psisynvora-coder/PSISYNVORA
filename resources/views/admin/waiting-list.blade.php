@@ -798,40 +798,7 @@
             </a>
         </section>
 
-        <!-- 3. BARIS INFO KELAS TERBUKA -->
-        <section class="wl-classes-strip" aria-label="Kelas Terbuka IEC">
-            @if($selectedKelasInfo)
-                <div class="d-flex flex-wrap align-items-center gap-2" style="font-size: 0.82rem;">
-                    <span class="badge bg-success-subtle text-success fw-bold px-2 py-1">Kelas Terbuka</span>
-                    <strong class="text-dark">{{ $selectedKelasInfo['nama'] }}</strong>
-                    <span class="text-iec-muted">&bull; {{ $selectedKelasInfo['jadwal'] }}</span>
-                    <span class="text-dark fw-semibold">&bull; {{ $selectedKelasInfo['aktif'] }} / {{ $selectedKelasInfo['kuota'] }} siswa</span>
-                    <span class="text-iec fw-bold">({{ $selectedKelasInfo['sisa'] }} kursi kosong)</span>
-                    <span class="text-iec-muted">&bull; Usia {{ $selectedKelasInfo['usia_text'] }}</span>
-                </div>
-                <a href="{{ route('admin.proses-saw', ['kelas_id' => $selectedKelasInfo['id']]) }}" class="btn btn-sm btn-iec fw-semibold">
-                    <i class="bi bi-calculator me-1" aria-hidden="true"></i>Hitung SAW
-                </a>
-            @else
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span class="wl-strip-title">KELAS TERBUKA:</span>
-                    @forelse($openClasses as $oc)
-                        <a href="{{ route('admin.waiting-list', ['tab' => $activeTab, 'level_id' => $oc['level_id'], 'jadwal_id' => $oc['jadwal_id'], 'jenjang' => $oc['jenjang_pendidikan'] ?? ($jenjangFilter ?? '')]) }}"
-                           class="wl-class-chip {{ (string) $levelFilter === (string) $oc['level_id'] && (string) $jadwalFilter === (string) $oc['jadwal_id'] ? 'active' : '' }}">
-                            <span>{{ $oc['nama_kelompok'] ?? $oc['nama'] }}</span>
-                            <span class="wl-chip-count">{{ $oc['aktif'] }}/{{ $oc['kuota'] }} &bull; {{ $oc['sisa'] }} kosong</span>
-                        </a>
-                    @empty
-                        <span class="small text-secondary">Belum ada kelompok kelas terbuka saat ini.</span>
-                    @endforelse
-                </div>
-                <a href="{{ route('admin.data-kelas') }}" class="wl-strip-link">
-                    Lihat Data Kelas &rarr;
-                </a>
-            @endif
-        </section>
-
-        <!-- 4. BAR PENCARIAN & FILTER -->
+        <!-- 3. BAR PENCARIAN & FILTER RINGKAS -->
         <form method="GET" action="{{ route('admin.waiting-list') }}" class="wl-filter-bar" role="search">
             <input type="hidden" name="tab" value="{{ $activeTab }}">
             <div class="wl-search">
@@ -842,28 +809,10 @@
             </div>
 
             <select name="jenjang" class="form-select iec-select wl-select" aria-label="Filter jenjang pendidikan">
-                <option value="">Semua Jenjang (4)</option>
+                <option value="">Semua Jenjang</option>
                 @foreach(\App\Models\Kelas::KELOMPOK_JENJANG as $jOpt)
                     <option value="{{ $jOpt }}" {{ ($jenjangFilter ?? '') === $jOpt ? 'selected' : '' }}>
                         Jenjang {{ $jOpt }}
-                    </option>
-                @endforeach
-            </select>
-
-            <select name="level_id" class="form-select iec-select wl-select" aria-label="Filter kategori kelas">
-                <option value="">Semua Kategori Kelas</option>
-                @foreach($levels as $lvl)
-                    <option value="{{ $lvl->id }}" {{ (string) $levelFilter === (string) $lvl->id ? 'selected' : '' }}>
-                        {{ $lvl->jenis_kelas }} {{ $lvl->nama_level }}
-                    </option>
-                @endforeach
-            </select>
-
-            <select name="jadwal_id" class="form-select iec-select wl-select" aria-label="Filter jadwal">
-                <option value="">Semua Jadwal</option>
-                @foreach($jadwals as $jdw)
-                    <option value="{{ $jdw->id }}" {{ (string) $jadwalFilter === (string) $jdw->id ? 'selected' : '' }}>
-                        {{ $jdw->deskripsi }}
                     </option>
                 @endforeach
             </select>
@@ -888,42 +837,34 @@
             $countMinatTab = $openingWaitingLists->count();
         @endphp
         <section class="wl-main-card" aria-label="Tabel Waiting List">
-            <!-- 4 Tombol Tab Pill -->
-            <div class="wl-tabs" role="tablist">
-                <a href="{{ route('admin.waiting-list', ['tab' => 'resmi', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
-                   class="wl-tab-link {{ $activeTab === 'resmi' ? 'active' : '' }}" role="tab">
-                    <i class="bi bi-check-circle" aria-hidden="true"></i>
-                    <span>Jalur Siswa Baru ({{ $countBaruTab }})</span>
-                </a>
-                <a href="{{ route('admin.waiting-list', ['tab' => 'pernah_kursus', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
-                   class="wl-tab-link wl-tab-link--blue {{ $activeTab === 'pernah_kursus' ? 'active' : '' }}" role="tab">
-                    <i class="bi bi-mortarboard" aria-hidden="true"></i>
-                    <span>Jalur Pernah Kursus ({{ $countPernahTab }})</span>
-                </a>
-                <a href="{{ route('admin.waiting-list', ['tab' => 'menunggu_dp', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
-                   class="wl-tab-link {{ $activeTab === 'menunggu_dp' ? 'active' : '' }}" role="tab">
-                    <i class="bi bi-clock" aria-hidden="true"></i>
-                    <span>Menunggu Pembayaran DP ({{ $countDpTab }})</span>
-                </a>
-                <a href="{{ route('admin.waiting-list', ['tab' => 'daftar_minat', 'level_id' => $levelFilter, 'jadwal_id' => $jadwalFilter, 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
-                   class="wl-tab-link {{ $activeTab === 'daftar_minat' ? 'active' : '' }}" role="tab">
-                    <i class="bi bi-bookmark" aria-hidden="true"></i>
-                    <span>Daftar Minat ({{ $countMinatTab }})</span>
-                </a>
-            </div>
-
-            <!-- Baris Tombol Aksi Prioritas & Penempatan -->
-            <div class="wl-subbar justify-content-end">
-                <div class="wl-action-btns">
-                    <a href="{{ route('admin.proses-saw', $selectedKelasInfo ? ['kelas_id' => $selectedKelasInfo['id']] : []) }}" class="wl-btn-priority">
-                        <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
-                        <span>Buka Pengurutan Prioritas</span>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div class="wl-tabs mb-0" role="tablist">
+                    <a href="{{ route('admin.waiting-list', ['tab' => 'resmi', 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
+                       class="wl-tab-link {{ $activeTab === 'resmi' ? 'active' : '' }}" role="tab">
+                        <i class="bi bi-check-circle" aria-hidden="true"></i>
+                        <span>Siswa Baru ({{ $countBaruTab }})</span>
                     </a>
-                    <a href="{{ route('admin.penempatan-siswa', $selectedKelasInfo ? ['kelas_id' => $selectedKelasInfo['id']] : []) }}" class="wl-btn-placement">
+                    <a href="{{ route('admin.waiting-list', ['tab' => 'pernah_kursus', 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
+                       class="wl-tab-link wl-tab-link--blue {{ $activeTab === 'pernah_kursus' ? 'active' : '' }}" role="tab">
                         <i class="bi bi-mortarboard" aria-hidden="true"></i>
-                        <span>Buka Penempatan Siswa</span>
+                        <span>Pernah Kursus ({{ $countPernahTab }})</span>
+                    </a>
+                    <a href="{{ route('admin.waiting-list', ['tab' => 'menunggu_dp', 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
+                       class="wl-tab-link {{ $activeTab === 'menunggu_dp' ? 'active' : '' }}" role="tab">
+                        <i class="bi bi-clock" aria-hidden="true"></i>
+                        <span>Menunggu DP ({{ $countDpTab }})</span>
+                    </a>
+                    <a href="{{ route('admin.waiting-list', ['tab' => 'daftar_minat', 'jenjang' => $jenjangFilter ?? '', 'q' => $search]) }}"
+                       class="wl-tab-link {{ $activeTab === 'daftar_minat' ? 'active' : '' }}" role="tab">
+                        <i class="bi bi-bookmark" aria-hidden="true"></i>
+                        <span>Daftar Minat ({{ $countMinatTab }})</span>
                     </a>
                 </div>
+
+                <a href="{{ route('admin.proses-saw', $selectedKelasInfo ? ['kelas_id' => $selectedKelasInfo['id']] : []) }}" class="wl-btn-priority">
+                    <i class="bi bi-bar-chart-fill" aria-hidden="true"></i>
+                    <span>Pengurutan Prioritas</span>
+                </a>
             </div>
 
             @if(in_array($activeTab, ['resmi', 'pernah_kursus'], true))

@@ -1967,29 +1967,51 @@ class WaitingListService
     }
 
     /**
-     * Resolve total course fee (Bayar Lunas = biaya_pendaftaran + biaya_kursus) from server config.
+     * Resolve official IEC one-time registration fee (Biaya Pendaftaran) from server config.
      */
-    public function resolveTotalBiayaKursus(?string $jenisKelas): ?int
+    public function resolveBiayaPendaftaran(?string $jenisKelas): ?int
     {
         if (!$jenisKelas) {
             return null;
         }
 
         $programs = config('iec_payment.programs', []);
-        if (isset($programs[$jenisKelas])) {
-            $p = $programs[$jenisKelas];
-            $daftar = (int) ($p['biaya_pendaftaran'] ?? 0);
-            $kursus = (int) ($p['biaya_kursus'] ?? 0);
-            $total = $daftar + $kursus;
-
-            return $total > 0 ? $total : null;
+        if (isset($programs[$jenisKelas]['biaya_pendaftaran'])) {
+            return (int) $programs[$jenisKelas]['biaya_pendaftaran'];
         }
 
         return $this->resolveNominalDp($jenisKelas);
     }
 
     /**
+     * Resolve official IEC monthly course fee (Biaya Kursus Bulanan) from server config.
+     */
+    public function resolveBiayaKursusBulanan(?string $jenisKelas): ?int
+    {
+        if (!$jenisKelas) {
+            return null;
+        }
+
+        $programs = config('iec_payment.programs', []);
+        if (isset($programs[$jenisKelas]['biaya_kursus'])) {
+            return (int) $programs[$jenisKelas]['biaya_kursus'];
+        }
+
+        return null;
+    }
+
+    /**
+     * Resolve initial registration billing amount (Biaya Pendaftaran, dibayar 1x di awal).
+     * Biaya kursus bulanan ditagihkan terpisah setiap bulan.
+     */
+    public function resolveTotalBiayaKursus(?string $jenisKelas): ?int
+    {
+        return $this->resolveBiayaPendaftaran($jenisKelas);
+    }
+
+    /**
      * Computes authoritative payment ledger summary from database for a registration.
+     * Tagihan awal hanya Biaya Pendaftaran (sekali di awal); Kursus Bulanan ditagihkan terpisah.
      */
     public function getPaymentSummary(Pendaftaran $pendaftaran): array
     {
@@ -2000,9 +2022,13 @@ class WaitingListService
         $jenisKelas = $lvl ? $lvl->jenis_kelas : null;
         $namaLevel = $lvl ? $lvl->nama_level : null;
 
-        $totalBiaya = $this->resolveTotalBiayaKursus($jenisKelas) ?? 0;
-        $nominalDp = $this->resolveNominalDp($jenisKelas, $namaLevel)
+        $biayaPendaftaran = $this->resolveBiayaPendaftaran($jenisKelas)
             ?? (Schema::hasColumn('pendaftarans', 'nominal_dp') && $pendaftaran->nominal_dp ? (int) $pendaftaran->nominal_dp : 0);
+        $biayaKursusBulanan = $this->resolveBiayaKursusBulanan($jenisKelas) ?? 0;
+
+        // Tagihan awal = Biaya Pendaftaran saja (tidak digabung dengan kursus bulanan)
+        $totalBiaya = $biayaPendaftaran;
+        $nominalDp = $biayaPendaftaran;
 
         $hasTxTable = Schema::hasTable('pembayaran_transaksis');
         $transactions = $hasTxTable
@@ -2012,31 +2038,38 @@ class WaitingListService
                 ->get()
             : collect();
 
+        $monthlyVerifiedCount = 0;
+        $monthlyVerifiedTotal = 0;
+        $pendaftaranVerifiedTotal = 0;
+
         if ($transactions->isNotEmpty()) {
-            $verifiedTotal = (int) $transactions
-                ->where('status', PembayaranTransaksi::STATUS_TERVERIFIKASI)
-                ->sum('nominal');
+            $verifiedTxs = $transactions->where('status', PembayaranTransaksi::STATUS_TERVERIFIKASI);
+            $verifiedTotal = (int) $verifiedTxs->sum('nominal');
             $pendingTx = $transactions->first(fn (PembayaranTransaksi $t) => in_array($t->status, PembayaranTransaksi::PENDING_STATUSES, true));
             $latestTx = $transactions->last();
-            $hasVerifiedDp = $transactions
-                ->where('status', PembayaranTransaksi::STATUS_TERVERIFIKASI)
-                ->whereIn('jenis_pembayaran', [PembayaranTransaksi::JENIS_DP, PembayaranTransaksi::JENIS_LUNAS])
-                ->isNotEmpty();
+
+            $regVerifiedTxs = $verifiedTxs->filter(fn (PembayaranTransaksi $t) => PembayaranTransaksi::isRegistrationType($t->jenis_pembayaran));
+            $monthlyVerifiedTxs = $verifiedTxs->filter(fn (PembayaranTransaksi $t) => PembayaranTransaksi::isMonthlyType($t->jenis_pembayaran));
+
+            $hasVerifiedDp = $regVerifiedTxs->isNotEmpty();
+            $pendaftaranVerifiedTotal = (int) $regVerifiedTxs->sum('nominal');
+            $monthlyVerifiedCount = $monthlyVerifiedTxs->count();
+            $monthlyVerifiedTotal = (int) $monthlyVerifiedTxs->sum('nominal');
         } else {
             // Backwards compatibility for legacy records without pembayaran_transaksis rows
             $rawPayLower = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
             $hasVerifiedDp = $rawPayLower === 'terverifikasi';
-            $verifiedTotal = $hasVerifiedDp ? $nominalDp : 0;
+            $verifiedTotal = $hasVerifiedDp ? $biayaPendaftaran : 0;
+            $pendaftaranVerifiedTotal = $verifiedTotal;
             $pendingTx = null;
             $latestTx = null;
         }
 
-        $sisaTagihan = max(0, $totalBiaya - $verifiedTotal);
-        $isLunas = $totalBiaya > 0 && $verifiedTotal >= $totalBiaya;
+        // Sisa tagihan pendaftaran awal (0 jika Pendaftaran sudah terverifikasi)
+        $sisaTagihan = $hasVerifiedDp ? 0 : max(0, $biayaPendaftaran - $pendaftaranVerifiedTotal);
+        $isLunas = $biayaPendaftaran > 0 && $hasVerifiedDp;
 
-        if ($isLunas) {
-            $statusTagihan = 'Lunas';
-        } elseif ($pendingTx) {
+        if ($pendingTx) {
             if ($pendingTx->status === PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER) {
                 $statusTagihan = PembayaranTransaksi::STATUS_MENUNGGU_KONFIRMASI_OWNER;
             } else {
@@ -2044,8 +2077,8 @@ class WaitingListService
             }
         } elseif ($latestTx && $latestTx->status === PembayaranTransaksi::STATUS_PERLU_PERBAIKAN) {
             $statusTagihan = 'Perlu Perbaikan';
-        } elseif ($hasVerifiedDp && $sisaTagihan > 0) {
-            $statusTagihan = 'DP Terverifikasi';
+        } elseif ($hasVerifiedDp) {
+            $statusTagihan = 'Pendaftaran Terverifikasi';
         } else {
             $rawPayLower = mb_strtolower(trim((string) ($pendaftaran->status_pembayaran ?? 'Belum Bayar')));
             if ($rawPayLower === 'menunggu konfirmasi owner') {
@@ -2060,11 +2093,17 @@ class WaitingListService
         }
 
         return [
+            'biaya_pendaftaran' => $biayaPendaftaran,
+            'biaya_kursus_bulanan' => $biayaKursusBulanan,
             'total_biaya' => $totalBiaya,
             'nominal_dp' => $nominalDp,
             'total_terverifikasi' => $verifiedTotal,
+            'pendaftaran_terverifikasi' => $pendaftaranVerifiedTotal,
+            'monthly_verified_count' => $monthlyVerifiedCount,
+            'monthly_verified_total' => $monthlyVerifiedTotal,
             'sisa_tagihan' => $sisaTagihan,
             'has_verified_dp' => $hasVerifiedDp,
+            'has_verified_pendaftaran' => $hasVerifiedDp,
             'is_lunas' => $isLunas,
             'has_pending_tx' => $pendingTx !== null,
             'pending_tx' => $pendingTx,
@@ -2075,31 +2114,38 @@ class WaitingListService
     }
 
     /**
-     * Student uploads manual payment proof (DP, Lunas, or Pelunasan sisa tagihan) via QRIS or Tunai.
-     * Nominal is ALWAYS computed and validated server-side against official IEC fees and remaining balance.
+     * Student uploads manual payment proof (Pendaftaran or Kursus Bulanan) via QRIS or Tunai.
+     * Nominal is ALWAYS computed and validated server-side against official IEC catalog fees.
      */
     public function submitPaymentProof(
         Pendaftaran $pendaftaran,
         string $buktiPath,
         string $metode = 'Tunai',
-        string $jenisPembayaran = PembayaranTransaksi::JENIS_DP
+        string $jenisPembayaran = PembayaranTransaksi::JENIS_PENDAFTARAN
     ): Pendaftaran {
         if (!in_array($metode, ['QRIS', 'Tunai'], true)) {
             throw new InvalidArgumentException('Metode pembayaran yang tersedia hanya QRIS atau Tunai.');
         }
 
-        if (!in_array($jenisPembayaran, [PembayaranTransaksi::JENIS_DP, PembayaranTransaksi::JENIS_LUNAS, PembayaranTransaksi::JENIS_PELUNASAN], true)) {
-            throw new InvalidArgumentException('Jenis pembayaran tidak valid. Pilih Bayar DP, Bayar Lunas, atau Pelunasan.');
+        $allowedJenis = [
+            PembayaranTransaksi::JENIS_PENDAFTARAN,
+            PembayaranTransaksi::JENIS_KURSUS_BULANAN,
+            PembayaranTransaksi::JENIS_DP,
+            PembayaranTransaksi::JENIS_PELUNASAN,
+            PembayaranTransaksi::JENIS_LUNAS,
+        ];
+        if (!in_array($jenisPembayaran, $allowedJenis, true)) {
+            throw new InvalidArgumentException('Jenis pembayaran tidak valid. Pilih Pendaftaran atau Kursus Bulanan.');
         }
 
         return DB::transaction(function () use ($pendaftaran, $buktiPath, $metode, $jenisPembayaran) {
-            $this->assertEligibleForDpPayment($pendaftaran);
+            $isMonthlyRequest = PembayaranTransaksi::isMonthlyType($jenisPembayaran);
+
+            if (!$isMonthlyRequest) {
+                $this->assertEligibleForDpPayment($pendaftaran);
+            }
 
             $summary = $this->getPaymentSummary($pendaftaran);
-
-            if ($summary['is_lunas'] || $summary['sisa_tagihan'] <= 0) {
-                throw new InvalidArgumentException('Seluruh biaya kursus Anda sudah Lunas. Tidak dapat mengirim pembayaran lagi.');
-            }
 
             if ($summary['has_pending_tx']) {
                 throw new InvalidArgumentException('Masih terdapat transaksi pembayaran yang menunggu verifikasi Admin. Tidak dapat mengirim transaksi ganda.');
@@ -2111,26 +2157,26 @@ class WaitingListService
                 throw new InvalidArgumentException('Bukti pembayaran sudah dikirim dan tidak dapat dikirim ulang saat ini.');
             }
 
-            if ($jenisPembayaran === PembayaranTransaksi::JENIS_DP) {
-                if ($summary['has_verified_dp']) {
-                    throw new InvalidArgumentException('DP Anda sudah terverifikasi. Silakan pilih Pelunasan untuk membayar sisa tagihan.');
-                }
-                $nominal = min($summary['nominal_dp'], $summary['sisa_tagihan']);
-            } elseif ($jenisPembayaran === PembayaranTransaksi::JENIS_LUNAS) {
-                if ($summary['total_terverifikasi'] > 0) {
-                    throw new InvalidArgumentException('Anda sudah memiliki pembayaran DP terverifikasi. Silakan pilih Pelunasan sisa tagihan.');
-                }
-                $nominal = $summary['total_biaya'];
-            } else {
-                // Pelunasan sisa tagihan setelah DP terverifikasi
+            if ($isMonthlyRequest) {
                 if (!$summary['has_verified_dp']) {
-                    throw new InvalidArgumentException('Pelunasan sisa tagihan hanya tersedia setelah pembayaran DP diverifikasi Admin.');
+                    throw new InvalidArgumentException('Pembayaran Kursus Bulanan hanya tersedia setelah Biaya Pendaftaran diverifikasi Admin.');
                 }
-                $nominal = $summary['sisa_tagihan'];
-            }
-
-            if ($nominal <= 0 || $nominal > $summary['sisa_tagihan']) {
-                throw new InvalidArgumentException('Nominal pembayaran tidak valid atau melebihi sisa tagihan.');
+                $nominal = (int) $summary['biaya_kursus_bulanan'];
+                if ($nominal <= 0) {
+                    throw new InvalidArgumentException('Tarif Kursus Bulanan untuk kategori kelas Anda belum tersedia.');
+                }
+            } else {
+                if ($summary['has_verified_dp']) {
+                    throw new InvalidArgumentException('Biaya Pendaftaran Anda sudah terverifikasi (dibayar satu kali di awal). Silakan pilih Kursus Bulanan untuk pembayaran bulan berjalan.');
+                }
+                if ($jenisPembayaran === PembayaranTransaksi::JENIS_LUNAS) {
+                    $nominal = (int) $summary['biaya_pendaftaran'] + (int) $summary['biaya_kursus_bulanan'];
+                } else {
+                    $nominal = (int) $summary['biaya_pendaftaran'];
+                }
+                if ($nominal <= 0) {
+                    throw new InvalidArgumentException('Nominal Biaya Pendaftaran tidak valid.');
+                }
             }
 
             $createdTx = null;
@@ -2150,27 +2196,23 @@ class WaitingListService
             }
 
             $previousPayStatus = $pendaftaran->status_pembayaran ?? 'Menunggu Pembayaran';
-            $pendaftaran->bukti_pembayaran = $buktiPath;
-            $pendaftaran->catatan_pembayaran = null;
             if (!$summary['has_verified_dp']) {
+                $pendaftaran->bukti_pembayaran = $buktiPath;
+                $pendaftaran->catatan_pembayaran = null;
                 $pendaftaran->status_pembayaran = PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN;
+                $pendaftaran->status = PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN;
                 if (Schema::hasColumn('pendaftarans', 'status_alur')) {
                     $pendaftaran->status_alur = Pendaftaran::STATUS_ALUR_MENUNGGU_VERIFIKASI_DP;
                     $pendaftaran->batas_waktu_dp_at = null;
                 }
+                if (Schema::hasColumn('pendaftarans', 'metode_pembayaran')) {
+                    $pendaftaran->metode_pembayaran = $metode;
+                }
+                if (Schema::hasColumn('pendaftarans', 'nominal_dp')) {
+                    $pendaftaran->nominal_dp = (int) $summary['biaya_pendaftaran'];
+                }
+                $pendaftaran->save();
             }
-            $pendaftaran->status = PembayaranTransaksi::STATUS_MENUNGGU_PEMERIKSAAN_ADMIN;
-
-            if (Schema::hasColumn('pendaftarans', 'metode_pembayaran')) {
-                $pendaftaran->metode_pembayaran = $metode;
-            }
-            if (Schema::hasColumn('pendaftarans', 'nominal_dp') && $jenisPembayaran === PembayaranTransaksi::JENIS_DP) {
-                $pendaftaran->nominal_dp = $nominal;
-            } elseif (Schema::hasColumn('pendaftarans', 'nominal_dp') && !$pendaftaran->nominal_dp) {
-                $pendaftaran->nominal_dp = $summary['nominal_dp'];
-            }
-
-            $pendaftaran->save();
 
             if (Schema::hasTable('pembayaran_status_histories')) {
                 PembayaranStatusHistory::create([

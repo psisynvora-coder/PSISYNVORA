@@ -690,11 +690,11 @@ class SiswaDashboardController extends Controller
     public function submitPembayaran(Request $request, WaitingListService $service)
     {
         $request->validate([
-            'jenis_pembayaran' => ['nullable', 'in:DP,Lunas,Pelunasan'],
+            'jenis_pembayaran' => ['nullable', 'in:Pendaftaran,Kursus Bulanan,DP,Lunas,Pelunasan'],
             'metode_pembayaran' => ['required', 'in:QRIS,Tunai'],
             'bukti_pembayaran' => ['required', 'file', 'mimes:jpg,jpeg,png', 'max:2048'],
         ], [
-            'jenis_pembayaran.in' => 'Jenis pembayaran tidak valid. Pilih Bayar DP, Bayar Lunas, atau Pelunasan.',
+            'jenis_pembayaran.in' => 'Jenis pembayaran tidak valid. Pilih Pendaftaran atau Kursus Bulanan.',
             'metode_pembayaran.required' => 'Silakan pilih metode pembayaran.',
             'metode_pembayaran.in' => 'Metode pembayaran yang tersedia hanya QRIS atau Tunai.',
             'bukti_pembayaran.required' => 'Bukti pembayaran wajib diunggah.',
@@ -705,13 +705,15 @@ class SiswaDashboardController extends Controller
         $state = $this->resolveStudentState(Auth::user());
         $pendaftaran = $state['pendaftaran'];
 
-        if (!$pendaftaran || !$state['hasOwnerPlacement']) {
+        if (!$pendaftaran || (!$state['hasOwnerPlacement'] && !$state['isPlaced'])) {
             return redirect()->route('siswa.pembayaran')
-                ->withErrors(['pembayaran' => 'Pembayaran biaya kursus baru dapat dilakukan setelah Owner IEC memberikan penawaran kelas dan Anda menyetujuinya.']);
+                ->withErrors(['pembayaran' => 'Pembayaran baru dapat dilakukan setelah Owner IEC memberikan penawaran kelas dan Anda menyetujuinya.']);
         }
 
         $jenisPembayaran = $request->input('jenis_pembayaran')
-            ?: ($state['canUploadPelunasan'] ? 'Pelunasan' : 'DP');
+            ?: ($state['canUploadPelunasan']
+                ? \App\Models\PembayaranTransaksi::JENIS_KURSUS_BULANAN
+                : \App\Models\PembayaranTransaksi::JENIS_PENDAFTARAN);
 
         if (!$state['canUploadPayment'] && !$state['canUploadPelunasan']) {
             return redirect()->route('siswa.pembayaran')
@@ -723,11 +725,13 @@ class SiswaDashboardController extends Controller
                 ->withErrors(['pembayaran' => 'QRIS belum tersedia. Silakan hubungi Admin untuk informasi pembayaran.']);
         }
 
-        try {
-            $service->assertEligibleForDpPayment($pendaftaran);
-        } catch (InvalidArgumentException $e) {
-            return redirect()->route('siswa.pembayaran')
-                ->withErrors(['pembayaran' => $e->getMessage()]);
+        if (!\App\Models\PembayaranTransaksi::isMonthlyType($jenisPembayaran)) {
+            try {
+                $service->assertEligibleForDpPayment($pendaftaran);
+            } catch (InvalidArgumentException $e) {
+                return redirect()->route('siswa.pembayaran')
+                    ->withErrors(['pembayaran' => $e->getMessage()]);
+            }
         }
 
         $isResubmission = ($state['statusPembayaran'] ?? '') === 'Perlu Perbaikan'
@@ -754,12 +758,10 @@ class SiswaDashboardController extends Controller
 
         if ($isResubmission) {
             $statusMsg = 'Bukti pembayaran berhasil dikirim ulang. Status pembayaran Anda kini Menunggu Verifikasi.';
-        } elseif ($jenisPembayaran === 'Lunas') {
-            $statusMsg = 'Bukti pembayaran lunas berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi oleh Admin IEC.';
-        } elseif ($jenisPembayaran === 'Pelunasan') {
-            $statusMsg = 'Bukti pembayaran pelunasan berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi oleh Admin IEC.';
+        } elseif (\App\Models\PembayaranTransaksi::isMonthlyType($jenisPembayaran)) {
+            $statusMsg = 'Bukti pembayaran Kursus Bulanan berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi oleh Admin IEC.';
         } else {
-            $statusMsg = 'Bukti pembayaran berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi oleh Admin IEC.';
+            $statusMsg = 'Bukti pembayaran Pendaftaran berhasil dikirim. Status pembayaran Anda kini Menunggu Verifikasi oleh Admin IEC.';
         }
 
         return redirect()->route('siswa.pembayaran')->with('success', $statusMsg);
@@ -1414,11 +1416,17 @@ class SiswaDashboardController extends Controller
         $paymentSummary = $pendaftaran
             ? $waitingListService->getPaymentSummary($pendaftaran)
             : [
+                'biaya_pendaftaran' => 0,
+                'biaya_kursus_bulanan' => 0,
                 'total_biaya' => 0,
                 'nominal_dp' => 0,
                 'total_terverifikasi' => 0,
+                'pendaftaran_terverifikasi' => 0,
+                'monthly_verified_count' => 0,
+                'monthly_verified_total' => 0,
                 'sisa_tagihan' => 0,
                 'has_verified_dp' => false,
+                'has_verified_pendaftaran' => false,
                 'is_lunas' => false,
                 'has_pending_tx' => false,
                 'pending_tx' => null,
@@ -1427,8 +1435,15 @@ class SiswaDashboardController extends Controller
                 'transactions' => collect(),
             ];
 
-        $totalBiaya = ($hasOwnerPlacement || $isPlaced) ? (int) $paymentSummary['total_biaya'] : null;
-        $totalBiayaFormatted = $totalBiaya ? 'Rp ' . number_format($totalBiaya, 0, ',', '.') : 'Belum ditentukan';
+        $biayaPendaftaran = ($hasOwnerPlacement || $isPlaced) ? (int) ($paymentSummary['biaya_pendaftaran'] ?? $paymentSummary['nominal_dp']) : null;
+        $biayaPendaftaranFormatted = $biayaPendaftaran ? 'Rp ' . number_format($biayaPendaftaran, 0, ',', '.') : 'Belum ditentukan';
+        $biayaKursusBulanan = ($hasOwnerPlacement || $isPlaced) ? (int) ($paymentSummary['biaya_kursus_bulanan'] ?? 0) : null;
+        $biayaKursusBulananFormatted = $biayaKursusBulanan ? 'Rp ' . number_format($biayaKursusBulanan, 0, ',', '.') : 'Belum ditentukan';
+        $monthlyVerifiedCount = (int) ($paymentSummary['monthly_verified_count'] ?? 0);
+        $monthlyVerifiedTotal = (int) ($paymentSummary['monthly_verified_total'] ?? 0);
+
+        $totalBiaya = $biayaPendaftaran;
+        $totalBiayaFormatted = $biayaPendaftaranFormatted;
         $totalTerverifikasi = (int) $paymentSummary['total_terverifikasi'];
         $totalTerverifikasiFormatted = 'Rp ' . number_format($totalTerverifikasi, 0, ',', '.');
         $sisaTagihan = ($hasOwnerPlacement || $isPlaced) ? (int) $paymentSummary['sisa_tagihan'] : null;
@@ -1473,12 +1488,11 @@ class SiswaDashboardController extends Controller
             && in_array(mb_strtolower(trim((string) $statusPembayaran)), ['belum bayar', 'menunggu pembayaran', 'menunggu bukti pembayaran', 'perlu perbaikan', ''], true);
 
         $canUploadPelunasan = $pendaftaran !== null
-            && $hasOwnerPlacement
+            && ($hasOwnerPlacement || $isPlaced)
             && !$offerBlocksPayment
             && $hasVerifiedDp
-            && !$isLunas
             && !$hasPendingTx
-            && ($sisaTagihan ?? 0) > 0;
+            && ($biayaKursusBulanan ?? 0) > 0;
 
         $hasUploadedProof = $pendaftaran !== null
             && !empty($pendaftaran->bukti_pembayaran)
@@ -1696,6 +1710,12 @@ class SiswaDashboardController extends Controller
             'catatanPembayaran',
             'canUploadPayment',
             'canUploadPelunasan',
+            'biayaPendaftaran',
+            'biayaPendaftaranFormatted',
+            'biayaKursusBulanan',
+            'biayaKursusBulananFormatted',
+            'monthlyVerifiedCount',
+            'monthlyVerifiedTotal',
             'totalBiaya',
             'totalBiayaFormatted',
             'totalTerverifikasi',

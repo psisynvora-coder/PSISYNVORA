@@ -175,4 +175,74 @@ class Pendaftaran extends Model
     {
         return $this->hasMany(PembayaranTransaksi::class)->orderBy('id');
     }
+
+    /**
+     * Sumber tunggal data grafik Perkembangan Pendaftaran (Dashboard Owner & Admin).
+     * Mengambil data aktual dari tabel pendaftarans berdasarkan tgl_daftar (fallback created_at)
+     * menggunakan zona waktu Asia/Makassar (WITA) agar tanggal tidak bergeser.
+     *
+     * @return array{
+     *     chart7DaysLabels: array<int, string>,
+     *     chart7DaysValues: array<int, int>,
+     *     chartMonthlyLabels: array<int, string>,
+     *     chartMonthlyValues: array<int, int>
+     * }
+     */
+    public static function buildRegistrationChartSeries(string $timezone = 'Asia/Makassar'): array
+    {
+        $nowTz = now($timezone);
+        $oldestWindowStart = (clone $nowTz)->startOfMonth()->subMonths(5)->startOfDay();
+        $oldestUtc = (clone $oldestWindowStart)->setTimezone(config('app.timezone', 'UTC'));
+
+        $rows = static::query()
+            ->select(['tgl_daftar', 'created_at'])
+            ->where(function ($q) use ($oldestUtc) {
+                $q->where('tgl_daftar', '>=', $oldestUtc->toDateTimeString())
+                    ->orWhere(function ($sub) use ($oldestUtc) {
+                        $sub->whereNull('tgl_daftar')
+                            ->where('created_at', '>=', $oldestUtc->toDateTimeString());
+                    });
+            })
+            ->get();
+
+        $dailyCounts = [];
+        $monthlyCounts = [];
+
+        foreach ($rows as $row) {
+            $rawTs = $row->tgl_daftar ?: $row->created_at;
+            if (!$rawTs) {
+                continue;
+            }
+            $dt = \Carbon\Carbon::parse($rawTs)->setTimezone($timezone);
+            $dayKey = $dt->format('Y-m-d');
+            $monthKey = $dt->format('Y-m');
+            $dailyCounts[$dayKey] = ($dailyCounts[$dayKey] ?? 0) + 1;
+            $monthlyCounts[$monthKey] = ($monthlyCounts[$monthKey] ?? 0) + 1;
+        }
+
+        $chart7DaysLabels = [];
+        $chart7DaysValues = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $day = (clone $nowTz)->subDays($i);
+            $dayKey = $day->format('Y-m-d');
+            $chart7DaysLabels[] = $day->format('d M');
+            $chart7DaysValues[] = (int) ($dailyCounts[$dayKey] ?? 0);
+        }
+
+        $chartMonthlyLabels = [];
+        $chartMonthlyValues = [];
+        for ($m = 5; $m >= 0; $m--) {
+            $month = (clone $nowTz)->startOfMonth()->subMonths($m);
+            $monthKey = $month->format('Y-m');
+            $chartMonthlyLabels[] = $month->format('M Y');
+            $chartMonthlyValues[] = (int) ($monthlyCounts[$monthKey] ?? 0);
+        }
+
+        return compact(
+            'chart7DaysLabels',
+            'chart7DaysValues',
+            'chartMonthlyLabels',
+            'chartMonthlyValues'
+        );
+    }
 }

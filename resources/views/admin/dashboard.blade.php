@@ -19,72 +19,38 @@
         gap: 1.2rem;
     }
 
-    /* A. HEADER BANNER ADMIN + ILUSTRASI LONDON, BUS MERAH & BENDERA INGGRIS */
+    /* A. HEADER RINGKAS DASHBOARD ADMIN */
     .adm-hero {
-        position: relative;
-        overflow: hidden;
-        border-radius: 18px;
-        background: linear-gradient(115deg, #F3FBF7 0%, #ECFAF2 52%, #E6F6EF 100%);
-        border: 1px solid #D5ECE0;
-        padding: 1.45rem 1.85rem;
-        min-height: 126px;
+        border-radius: 14px;
+        background: #FFFFFF;
+        border: 1px solid #DFECE4;
+        padding: 1rem 1.25rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 1.25rem;
-        box-shadow: 0 6px 20px rgba(13, 110, 78, 0.045);
+        gap: 1rem;
     }
 
     .adm-hero-text {
-        position: relative;
-        z-index: 2;
-        border-left: 4.5px solid #0D6E4E;
-        padding-left: 1.1rem;
+        border-left: 3.5px solid #0D6E4E;
+        padding-left: 0.85rem;
         min-width: 0;
     }
 
     .adm-hero-title {
-        font-size: clamp(1.42rem, 1.7vw + 0.9rem, 1.88rem);
-        font-weight: 800;
+        font-size: clamp(1.12rem, 0.9vw + 0.85rem, 1.35rem);
+        font-weight: 700;
         color: #132A3A;
-        letter-spacing: -0.02em;
-        line-height: 1.18;
-        margin: 0 0 0.28rem 0;
+        letter-spacing: -0.015em;
+        line-height: 1.25;
+        margin: 0 0 0.15rem 0;
     }
 
     .adm-hero-greet {
-        font-size: clamp(0.96rem, 0.35vw + 0.86rem, 1.08rem);
-        font-weight: 700;
-        color: #0D9468;
-        margin: 0 0 0.24rem 0;
-    }
-
-    .adm-hero-sub {
-        font-size: clamp(0.84rem, 0.2vw + 0.8rem, 0.92rem);
-        color: #4A5E54;
+        font-size: clamp(0.82rem, 0.2vw + 0.76rem, 0.9rem);
+        font-weight: 500;
+        color: #526A5E;
         margin: 0;
-        line-height: 1.48;
-    }
-
-    .adm-hero-art {
-        position: relative;
-        z-index: 1;
-        flex-shrink: 0;
-        width: 350px;
-        max-width: 42%;
-        margin: -1.45rem -1.85rem -1.45rem 0;
-        align-self: stretch;
-        display: flex;
-        align-items: flex-end;
-        justify-content: flex-end;
-        pointer-events: none;
-    }
-
-    .adm-hero-art svg {
-        width: 100%;
-        height: 100%;
-        min-height: 118px;
-        display: block;
     }
 
     /* B. EMPAT KARTU RINGKASAN STATISTIK (KPI CARDS PASTEL) */
@@ -541,35 +507,39 @@
 
     @media (max-width: 767.98px) {
         .adm-hero {
-            padding: 1.15rem 1.15rem;
-        }
-
-        .adm-hero-art {
-            display: none;
+            padding: 0.85rem 1rem;
         }
 
         .adm-stats-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 0.75rem;
-        }
-
-        .adm-stat-card {
-            padding: 0.95rem 0.9rem;
             gap: 0.65rem;
         }
 
+        .adm-stat-card {
+            padding: 0.85rem 0.8rem;
+            gap: 0.6rem;
+        }
+
         .adm-stat-icon {
-            width: 38px;
-            height: 38px;
-            font-size: 1.1rem;
+            width: 34px;
+            height: 34px;
+            font-size: 0.98rem;
+        }
+
+        .adm-stat-label {
+            font-size: 0.74rem;
         }
 
         .adm-stat-num {
-            font-size: 1.35rem;
+            font-size: 1.15rem;
         }
 
         .adm-card {
-            padding: 1.15rem 1.1rem;
+            padding: 1rem 0.95rem;
+        }
+
+        .adm-card-title {
+            font-size: 0.92rem;
         }
 
         .adm-task-item {
@@ -603,62 +573,11 @@
     @endphp
 
     <div class="adm-wrap">
-        <!-- A. HEADER BANNER DASHBOARD ADMIN -->
+        <!-- A. HEADER RINGKAS DASHBOARD ADMIN -->
         <section class="adm-hero" aria-label="Header Dashboard Admin">
             <div class="adm-hero-text">
                 <h1 class="adm-hero-title">Dashboard Admin</h1>
-                <p class="adm-hero-greet">Selamat datang, {{ Auth::user()->name ?? 'Admin IEC' }} 👋</p>
-                <p class="adm-hero-sub">Pantau pendaftaran, verifikasi pembayaran, keputusan Owner, dan kondisi kelas IEC.</p>
-            </div>
-            <div class="adm-hero-art" aria-hidden="true">
-                <svg viewBox="0 0 368 124" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMax meet">
-                    <!-- Bukit hijau lembut di latar bawah -->
-                    <path d="M18 124C78 92 158 84 236 102C292 114 334 96 368 80V124H18Z" fill="#0D9468" opacity="0.14"/>
-                    <path d="M84 124C144 102 224 98 368 112V124H84Z" fill="#0D6E4E" opacity="0.1"/>
-
-                    <!-- Siluet Gedung London Kiri -->
-                    <path d="M116 124V84H132V74L138 62L144 74V84H164V124H116Z" fill="#8CD4AA" opacity="0.62"/>
-                    <rect x="124" y="92" width="6" height="8" rx="1" fill="#E6F6EF" opacity="0.8"/>
-                    <rect x="135" y="92" width="6" height="8" rx="1" fill="#E6F6EF" opacity="0.8"/>
-                    <rect x="146" y="92" width="6" height="8" rx="1" fill="#E6F6EF" opacity="0.8"/>
-
-                    <!-- Menara Jam Big Ben -->
-                    <path d="M236 124V40L244 22L250 7L256 22L264 40V124H236Z" fill="#6EC393" opacity="0.88"/>
-                    <rect x="234" y="42" width="32" height="24" rx="2.5" fill="#52AE7C"/>
-                    <rect x="240" y="46" width="20" height="16" rx="2" fill="#064E3B" opacity="0.68"/>
-                    <circle cx="250" cy="54" r="6.2" fill="#FEF3C7"/>
-                    <line x1="250" y1="54" x2="250" y2="50.2" stroke="#064E3B" stroke-width="1.3" stroke-linecap="round"/>
-                    <line x1="250" y1="54" x2="253" y2="55.5" stroke="#064E3B" stroke-width="1.3" stroke-linecap="round"/>
-                    <line x1="243" y1="74" x2="243" y2="114" stroke="#E6F6EF" stroke-width="1.6" opacity="0.55"/>
-                    <line x1="250" y1="74" x2="250" y2="114" stroke="#E6F6EF" stroke-width="1.6" opacity="0.55"/>
-                    <line x1="257" y1="74" x2="257" y2="114" stroke="#E6F6EF" stroke-width="1.6" opacity="0.55"/>
-
-                    <!-- Bus Merah Tingkat London -->
-                    <g transform="translate(170, 77)">
-                        <rect x="0" y="5" width="54" height="31" rx="6.5" fill="#DC2626"/>
-                        <line x1="2" y1="21" x2="52" y2="21" stroke="#FCA5A5" stroke-width="1.2"/>
-                        <rect x="5" y="9" width="10" height="8" rx="2" fill="#FEE2E2"/>
-                        <rect x="18" y="9" width="10" height="8" rx="2" fill="#FEE2E2"/>
-                        <rect x="31" y="9" width="10" height="8" rx="2" fill="#FEE2E2"/>
-                        <rect x="44" y="9" width="6" height="8" rx="1.5" fill="#FEE2E2"/>
-                        <rect x="6" y="24" width="12" height="7" rx="1.5" fill="#FEE2E2"/>
-                        <rect x="22" y="24" width="14" height="7" rx="1.5" fill="#FEE2E2"/>
-                        <circle cx="13" cy="37" r="4.6" fill="#1E293B"/>
-                        <circle cx="13" cy="37" r="1.8" fill="#CBD5E1"/>
-                        <circle cx="41" cy="37" r="4.6" fill="#1E293B"/>
-                        <circle cx="41" cy="37" r="1.8" fill="#CBD5E1"/>
-                    </g>
-
-                    <!-- Bendera Inggris (Union Jack) -->
-                    <line x1="296" y1="106" x2="306" y2="32" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
-                    <g transform="translate(306, 34) rotate(8)">
-                        <rect x="0" y="0" width="42" height="26" rx="3" fill="#1E3A8A"/>
-                        <path d="M0 0L42 26M42 0L0 26" stroke="#FFFFFF" stroke-width="4.5"/>
-                        <path d="M0 0L42 26M42 0L0 26" stroke="#DC2626" stroke-width="1.8"/>
-                        <path d="M21 0V26M0 13H42" stroke="#FFFFFF" stroke-width="7"/>
-                        <path d="M21 0V26M0 13H42" stroke="#DC2626" stroke-width="3.6"/>
-                    </g>
-                </svg>
+                <p class="adm-hero-greet">Selamat datang, {{ Auth::user()->name ?? 'Admin IEC' }}</p>
             </div>
         </section>
 
@@ -904,6 +823,10 @@
                 </div>
 
                 <div class="adm-chart-box">
+                    <div id="admChartEmpty" class="text-center text-iec-muted py-5 d-none" style="font-size: 0.85rem;">
+                        <i class="bi bi-bar-chart d-block fs-3 mb-1 opacity-50" aria-hidden="true"></i>
+                        Belum ada data pendaftaran
+                    </div>
                     <canvas id="admRegistrationChart" aria-label="Grafik perkembangan pendaftaran"></canvas>
                 </div>
             </section>
@@ -944,7 +867,15 @@
             return Array.from({ length: len }, (_, idx) => idx === len - 1 ? activeGrad : softGrad);
         }
 
+        const emptyEl = document.getElementById('admChartEmpty');
+        function syncEmptyState(vals) {
+            const total = (vals || []).reduce((acc, v) => acc + Number(v || 0), 0);
+            if (emptyEl) emptyEl.classList.toggle('d-none', total > 0);
+            canvas.classList.toggle('d-none', total === 0);
+        }
+
         const initial = datasetsByPeriod['7days'];
+        syncEmptyState(initial.values);
         const chart = new Chart(canvas, {
             type: 'bar',
             data: {
@@ -985,6 +916,7 @@
         if (periodSelect) {
             periodSelect.addEventListener('change', function () {
                 const chosen = datasetsByPeriod[this.value] || datasetsByPeriod['7days'];
+                syncEmptyState(chosen.values);
                 chart.data.labels = chosen.labels;
                 chart.data.datasets[0].data = chosen.values;
                 chart.data.datasets[0].backgroundColor = buildColors(chosen.values.length);

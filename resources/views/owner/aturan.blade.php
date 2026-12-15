@@ -709,7 +709,7 @@
                         <tr>
                             <th>Kelompok (Jenjang)</th>
                             <th>Jadwal</th>
-                            <th>DP Terverifikasi</th>
+                            <th>Pendaftaran Terverifikasi</th>
                             <th>Status</th>
                             <th class="atr-th-aksi">Aksi</th>
                         </tr>
