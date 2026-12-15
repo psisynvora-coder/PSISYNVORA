@@ -347,6 +347,7 @@ class WhatsAppService
                 'whatsapp_notification_id' => $record->id,
                 'jenis_notifikasi' => $record->jenis_notifikasi,
                 'http_status' => $response->status(),
+                'reason' => $apiError,
             ]);
         } catch (Throwable $e) {
             $record->update([
@@ -1019,22 +1020,38 @@ class WhatsAppService
         }
 
         $normalizedMode = $optionMode === 'opsi_c' ? 'opsi_c' : 'opsi_b';
-        $idempotencyKey = 'penawaran_' . $normalizedMode . ':pendaftaran:' . $pendaftaran->id;
-        $existing = WhatsappNotification::where('idempotency_key', $idempotencyKey)->first();
-        if ($existing) {
-            if ($existing->status_pengiriman === WhatsappNotification::STATUS_GAGAL) {
-                $existing->pesan = $normalizedMode === 'opsi_c'
-                    ? $this->buildOptionCNoticeMessage($pendaftaran)
-                    : $this->buildOptionBNoticeMessage($pendaftaran);
-                $existing->save();
-                return $this->sendNotificationRecord($existing);
-            }
-            return $existing;
-        }
-
         $pesan = $normalizedMode === 'opsi_c'
             ? $this->buildOptionCNoticeMessage($pendaftaran)
             : $this->buildOptionBNoticeMessage($pendaftaran);
+
+        $idempotencyKey = 'penawaran_' . $normalizedMode . ':pendaftaran:' . $pendaftaran->id;
+        $existing = WhatsappNotification::where('idempotency_key', $idempotencyKey)->first();
+        if ($existing) {
+            if (in_array($existing->status_pengiriman, [
+                WhatsappNotification::STATUS_GAGAL,
+                WhatsappNotification::STATUS_DILEWATI,
+                WhatsappNotification::STATUS_ANTREAN,
+            ], true)) {
+                $normalizedPhone = $this->normalizeIndonesianPhone($siswa->no_whatsapp);
+                if (!$siswa->hasActiveWhatsappConsent()) {
+                    $existing->update([
+                        'isi_pesan' => $pesan,
+                        'status_pengiriman' => WhatsappNotification::STATUS_DILEWATI,
+                        'keterangan_kesalahan' => 'Dilewati karena siswa belum memberikan persetujuan notifikasi WhatsApp.',
+                    ]);
+                    return $existing->fresh();
+                }
+
+                $existing->update([
+                    'nomor_tujuan' => $normalizedPhone ?: $existing->nomor_tujuan,
+                    'isi_pesan' => $pesan,
+                    'status_pengiriman' => WhatsappNotification::STATUS_ANTREAN,
+                    'keterangan_kesalahan' => null,
+                ]);
+                return $this->sendNotification($existing->fresh());
+            }
+            return $existing;
+        }
 
         return $this->dispatchLoggedNotification(
             $siswa,

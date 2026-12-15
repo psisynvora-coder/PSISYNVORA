@@ -1063,22 +1063,7 @@
                         </div>
 
                         <input type="hidden" name="jadwal" id="jadwal_combined" value="{{ old('jadwal') }}">
-
-                        <div class="mb-4">
-                            <label class="d-flex align-items-start gap-2 p-3 rounded-3 border bg-white" for="whatsapp_consent" style="cursor: pointer; border-color: var(--reg-border) !important;">
-                                <input
-                                    type="checkbox"
-                                    name="whatsapp_consent"
-                                    id="whatsapp_consent"
-                                    value="1"
-                                    {{ old('whatsapp_consent') ? 'checked' : '' }}
-                                    style="width: 18px; height: 18px; accent-color: var(--reg-green); margin-top: 2px; flex-shrink: 0;"
-                                >
-                                <span style="font-size: 0.84rem; color: #2A3E33; line-height: 1.5;">
-                                    Saya menyetujui menerima notifikasi WhatsApp resmi dari IEC terkait <strong>penempatan kelas</strong> dan <strong>konfirmasi keikutsertaan</strong>.
-                                </span>
-                            </label>
-                        </div>
+                        <input type="hidden" name="whatsapp_consent" value="1">
 
                         <div class="reg-actions-row d-flex justify-content-between align-items-center gap-2 pt-1">
                             <button type="button" class="btn-reg-secondary js-prev-step" data-prev="2">

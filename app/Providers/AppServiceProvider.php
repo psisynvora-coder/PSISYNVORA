@@ -59,33 +59,55 @@ class AppServiceProvider extends ServiceProvider
 
             if ($user->hasRole('Siswa')) {
                 $siswa = $user->siswa()->first();
-                if ($siswa && Schema::hasTable('notifikasis')) {
-                    $siswaPlacementToast = Notifikasi::where('siswa_id', $siswa->id)
-                        ->where('jenis_notifikasi', 'Penempatan')
-                        ->where('status_baca', false)
-                        ->orderByDesc('tanggal_kirim')
-                        ->orderByDesc('id')
-                        ->first();
+                $latestPendaftaran = $siswa ? $siswa->pendaftarans()->latest('id')->first() : null;
+                $hasActiveOffer = false;
+                $isInWaitingList = false;
+                $isPlaced = false;
 
-                    $siswaHeaderNotifications = Notifikasi::where('siswa_id', $siswa->id)
+                if ($latestPendaftaran) {
+                    if (Schema::hasTable('penawaran_jadwals')) {
+                        $activeOfferCount = PenawaranJadwal::where('pendaftaran_id', $latestPendaftaran->id)
+                            ->where('status_penawaran', PenawaranJadwal::STATUS_MENUNGGU_RESPONS)
+                            ->count();
+                        $sidebarBadges['siswa_penawaran'] = $activeOfferCount;
+                        $hasActiveOffer = $activeOfferCount > 0;
+                    }
+
+                    if (Schema::hasTable('penempatans')) {
+                        $isPlaced = \App\Models\Penempatan::where('pendaftaran_id', $latestPendaftaran->id)->exists();
+                    }
+
+                    if (Schema::hasTable('waiting_lists')) {
+                        $wl = \App\Models\WaitingList::where('pendaftaran_id', $latestPendaftaran->id)->first();
+                        $isInWaitingList = $wl !== null
+                            && mb_strtolower(trim((string) $wl->status)) === 'menunggu'
+                            && (!Schema::hasColumn('waiting_lists', 'waiting_list_type')
+                                || $wl->waiting_list_type === \App\Models\WaitingList::TYPE_PENEMPATAN);
+                    }
+                }
+
+                if ($siswa && Schema::hasTable('notifikasis')) {
+                    $rawNotifications = Notifikasi::where('siswa_id', $siswa->id)
                         ->orderBy('status_baca', 'asc')
                         ->orderByDesc('tanggal_kirim')
                         ->orderByDesc('id')
-                        ->limit(10)
                         ->get();
 
-                    $sidebarBadges['siswa_notifikasi'] = Notifikasi::where('siswa_id', $siswa->id)
+                    $syncedNotifications = Notifikasi::filterSyncedForStudent($rawNotifications, [
+                        'has_pendaftaran' => $latestPendaftaran !== null,
+                        'has_active_offer' => $hasActiveOffer,
+                        'is_in_waiting_list' => $isInWaitingList,
+                        'is_placed' => $isPlaced,
+                    ]);
+
+                    $siswaPlacementToast = $syncedNotifications
+                        ->first(fn ($n) => $n->jenis_notifikasi === 'Penempatan' && !$n->status_baca);
+
+                    $siswaHeaderNotifications = $syncedNotifications->take(10)->values();
+
+                    $sidebarBadges['siswa_notifikasi'] = $syncedNotifications
                         ->where('status_baca', false)
                         ->count();
-                }
-
-                if ($siswa && Schema::hasTable('penawaran_jadwals')) {
-                    $latestPendaftaran = $siswa->pendaftarans()->latest('id')->first();
-                    if ($latestPendaftaran) {
-                        $sidebarBadges['siswa_penawaran'] = PenawaranJadwal::where('pendaftaran_id', $latestPendaftaran->id)
-                            ->where('status_penawaran', PenawaranJadwal::STATUS_MENUNGGU_RESPONS)
-                            ->count();
-                    }
                 }
             } elseif ($user->hasRole('Admin')) {
                 if (Schema::hasTable('pendaftarans') && Schema::hasColumn('pendaftarans', 'penempatan_oleh_owner')) {

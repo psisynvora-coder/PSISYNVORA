@@ -871,6 +871,7 @@ class AturanPembukaanService
                 $levelName = $tes->level ? trim($tes->level->jenis_kelas . ' ' . $tes->level->nama_level) : 'Kelompok tujuan';
                 $jadwalName = $tes->jadwalAwal ? $tes->jadwalAwal->deskripsi : ($tes->jadwal ? $tes->jadwal->deskripsi : '-');
 
+                Notifikasi::supersedeUnread($pendaftaran->siswa_id, 'Penempatan');
                 Notifikasi::create([
                     'siswa_id' => $pendaftaran->siswa_id,
                     'jenis_notifikasi' => 'Penempatan',
@@ -944,6 +945,7 @@ class AturanPembukaanService
                 $levelName = $tes->level ? trim($tes->level->jenis_kelas . ' ' . $tes->level->nama_level) : 'Kelompok tujuan';
                 $jadwalName = $tes->jadwalAwal ? $tes->jadwalAwal->deskripsi : ($pendaftaran->jadwal ? $pendaftaran->jadwal->deskripsi : '-');
 
+                Notifikasi::supersedeUnread($pendaftaran->siswa_id, 'Penempatan');
                 Notifikasi::create([
                     'siswa_id' => $pendaftaran->siswa_id,
                     'jenis_notifikasi' => 'Penempatan',
@@ -1102,6 +1104,7 @@ class AturanPembukaanService
                 ]);
 
                 if ($p->siswa_id) {
+                    Notifikasi::supersedeUnread($p->siswa_id, 'Penempatan');
                     Notifikasi::create([
                         'siswa_id' => $p->siswa_id,
                         'jenis_notifikasi' => 'Penempatan',
@@ -2035,6 +2038,7 @@ class AturanPembukaanService
             $namaKelas = $kelas->level ? trim($kelas->level->jenis_kelas . ' ' . $kelas->level->nama_level) : 'Kelas IEC';
             $namaJadwal = $kelas->jadwal ? $kelas->jadwal->deskripsi : '-';
 
+            Notifikasi::supersedeUnread($pendaftaran->siswa_id, 'Penempatan');
             Notifikasi::create([
                 'siswa_id' => $pendaftaran->siswa_id,
                 'jenis_notifikasi' => 'Penempatan',

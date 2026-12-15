@@ -143,9 +143,9 @@ class PenawaranJadwalDuaKondisiTest extends TestCase
             ->assertSee('Andi Belum Tersedia')
             ->assertSee('Belum Dibuka')
             ->assertSee('Jadwal pilihan awal belum tersedia')
-            ->assertSee('Opsi A — Menerima Jadwal Alternatif dari Owner')
+            ->assertSee('Jadwal yang Ditawarkan Owner')
             ->assertSee('Senin / Rabu / Jumat')
-            ->assertSee('Terima Jadwal dan Konfirmasi Keikutsertaan')
+            ->assertSee('Terima Jadwal')
             ->assertSee('Tetap Tunggu Jadwal Pilihan Saya')
             ->assertSee('Batalkan Pendaftaran')
             ->assertDontSee('19:00') // Kelas penuh 13/13 tidak boleh tampil!

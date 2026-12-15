@@ -422,6 +422,8 @@ class SiswaDashboardController extends Controller
         }
 
         if ($pendaftaran->siswa) {
+            Notifikasi::supersedeUnread($pendaftaran->siswa_id, 'Penempatan');
+
             try {
                 $detail = $validated['konfirmasi'] === 'bersedia'
                     ? 'Siswa mengonfirmasi BERSEDIA mengikuti pembukaan kelas (lanjut ke pembayaran DP).'
@@ -472,6 +474,8 @@ class SiswaDashboardController extends Controller
         }
 
         if ($pendaftaran->siswa) {
+            Notifikasi::supersedeUnread($pendaftaran->siswa_id, 'Penempatan');
+
             try {
                 $freshP = $pendaftaran->fresh(['kelas.level', 'kelas.jadwal', 'level', 'jadwal']);
                 if ($validated['aksi_jadwal'] === 'pilih_kelas') {
@@ -1354,15 +1358,15 @@ class SiswaDashboardController extends Controller
                 ->get()
             : collect();
 
-        $notifikasiList = $notifikasiQuery->filter(function ($notif) use ($isInWaitingList, $isPlaced) {
-            if (!$isInWaitingList && !$isPlaced) {
-                $lowerPesan = mb_strtolower((string) $notif->pesan);
-                if (str_contains($lowerPesan, 'resmi masuk waiting list') || str_contains($lowerPesan, 'terdaftar pada waiting list')) {
-                    return false;
-                }
-            }
-            return true;
-        })->values();
+        $hasActiveOfferForNotif = ($latestOffer !== null)
+            && $latestOffer->status_penawaran === PenawaranJadwal::STATUS_MENUNGGU_RESPONS;
+
+        $notifikasiList = Notifikasi::filterSyncedForStudent($notifikasiQuery, [
+            'has_pendaftaran' => $pendaftaran !== null,
+            'has_active_offer' => $hasActiveOfferForNotif,
+            'is_in_waiting_list' => $isInWaitingList,
+            'is_placed' => $isPlaced,
+        ]);
 
         $waitingListService = new WaitingListService();
         $nominalDp = null;

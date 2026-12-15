@@ -1504,29 +1504,8 @@ class WaitingListService
                 'Owner IEC telah mengirimkan penawaran jadwal (' . ($kelas->level ? $kelas->level->jenis_kelas . ' ' . $kelas->level->nama_level : 'Kelas') . ' — ' . ($kelas->jadwal ? $kelas->jadwal->deskripsi : '-') . '). Silakan berikan respons melalui menu Penawaran Jadwal.'
             );
 
-            try {
-                app(WhatsAppService::class)->queuePlacementNotification($pendaftaran->fresh(), $offer->id);
-            } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Gagal menjadwalkan notifikasi WhatsApp penawaran jadwal', [
-                    'pendaftaran_id' => $pendaftaran->id,
-                    'penawaran_id' => $offer->id,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-
             return $offer->fresh();
         });
-
-        // Kirim notifikasi WhatsApp SETELAH penawaran berhasil disimpan/di-commit di database
-        try {
-            app(WhatsAppService::class)->queuePlacementNotification($pendaftaran->fresh(), $offer->id);
-        } catch (\Throwable $e) {
-            \Illuminate\Support\Facades\Log::warning('Gagal mengirim notifikasi WA setelah penawaran tersimpan', [
-                'penawaran_id' => $offer->id,
-                'pendaftaran_id' => $pendaftaran->id,
-                'error' => $e->getMessage(),
-            ]);
-        }
 
         return $offer;
     }
@@ -1718,6 +1697,10 @@ class WaitingListService
                 }
             }
 
+            if ($pendaftaran) {
+                Notifikasi::supersedeUnread($pendaftaran->siswa_id, 'Penempatan');
+            }
+
             return $offer->fresh();
         });
 
@@ -1784,6 +1767,7 @@ class WaitingListService
                 ? PenawaranJadwal::STATUS_DITUTUP
                 : PenawaranJadwal::STATUS_TIDAK_SESUAI;
             $pendaftaran->save();
+            Notifikasi::supersedeUnread($pendaftaran->siswa_id, 'Penempatan');
         }
 
         return $offer->fresh();
@@ -2967,6 +2951,10 @@ class WaitingListService
 
     private function createNotificationOnce(int $siswaId, string $jenis, string $judul, string $pesan): void
     {
+        if ($jenis === 'Penempatan') {
+            Notifikasi::supersedeUnread($siswaId, 'Penempatan');
+        }
+
         $exists = Notifikasi::where('siswa_id', $siswaId)
             ->where('jenis_notifikasi', $jenis)
             ->where('judul', $judul)

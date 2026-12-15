@@ -895,14 +895,25 @@
                 'cta_url' => route('pendaftaran'),
             ];
         } elseif ($isWaitingChoice) {
-            $actionCard = [
-                'tone' => 'yellow',
-                'badge' => 'Perlu Tindakan',
-                'judul' => 'Jadwal pilihan awal belum tersedia',
-                'pesan' => 'Silakan lihat penawaran jadwal untuk menentukan langkah selanjutnya.',
-                'cta_label' => 'Lihat Penawaran Jadwal',
-                'cta_url' => route('siswa.penawaran-jadwal'),
-            ];
+            if ($hasPendingOffer && $latestOffer) {
+                $actionCard = [
+                    'tone' => 'green',
+                    'badge' => 'Penawaran dari Owner',
+                    'judul' => 'Owner IEC telah mengirimkan penawaran jadwal',
+                    'pesan' => 'Buka menu Penawaran Jadwal untuk melihat jadwal yang ditawarkan dan melakukan konfirmasi.',
+                    'cta_label' => 'Lihat Penawaran Jadwal',
+                    'cta_url' => route('siswa.penawaran-jadwal'),
+                ];
+            } else {
+                $actionCard = [
+                    'tone' => 'yellow',
+                    'badge' => 'Perlu Tindakan',
+                    'judul' => 'Jadwal pilihan awal belum tersedia',
+                    'pesan' => 'Silakan lihat penawaran jadwal untuk menentukan langkah selanjutnya.',
+                    'cta_label' => 'Lihat Penawaran Jadwal',
+                    'cta_url' => route('siswa.penawaran-jadwal'),
+                ];
+            }
             $deadlineChip = $batasPilihanChip;
         } elseif ($stateKey === 'menunggu_konfirmasi') {
             $actionCard = [

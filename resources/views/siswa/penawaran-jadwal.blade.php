@@ -857,7 +857,7 @@
                     <div>
                         <span class="pj-pill-amber">Perlu Tindakan</span>
                         <h2 class="pj-hero-title">Jadwal pilihan awal belum tersedia</h2>
-                        <p class="pj-hero-desc">Jadwal yang kamu pilih belum dapat dibuka. Silakan pilih alternatif jadwal atau tentukan langkah selanjutnya.</p>
+                        <p class="pj-hero-desc mb-0">Pilih salah satu opsi di bawah untuk melanjutkan pendaftaran.</p>
                         @if($batasPilihanLabel)
                             <div class="pj-deadline-chip">
                                 <i class="bi bi-clock" aria-hidden="true"></i>
@@ -867,18 +867,14 @@
                     </div>
                 </section>
 
-                <!-- OPSI A — MENERIMA JADWAL ALTERNATIF DARI OWNER (Hanya tampil jika benar-benar ada jadwal aktif di level yang sama) -->
+                <!-- OPSI A — JADWAL YANG DITAWARKAN OWNER -->
                 @if($alternativeClassesForLevel->isNotEmpty())
-                    <section class="pj-card" style="border-left: 4px solid #097A4A;" aria-label="Opsi A Menerima Jadwal Alternatif dari Owner">
+                    <section class="pj-card" style="border-left: 4px solid #097A4A;" aria-label="Opsi A Jadwal yang Ditawarkan Owner">
                         <div class="pj-option-badge pj-option-badge--a">Opsi A</div>
                         <h3 class="pj-card-title mb-2">
                             <i class="bi bi-calendar2-check" aria-hidden="true"></i>
-                            <span>Opsi A — Menerima Jadwal Alternatif dari Owner ({{ $resolvedLevel->jenis_kelas }} {{ $resolvedLevel->nama_level }})</span>
+                            <span>Jadwal yang Ditawarkan Owner</span>
                         </h3>
-                        <p class="pj-option-desc mb-3">
-                            Kelompok kelas aktif berikut tersedia untuk <strong>{{ $resolvedLevel->jenis_kelas }} {{ $resolvedLevel->nama_level }}</strong>.
-                            Jadwal awalmu (<strong>{{ $jadwalAwalTampil }}</strong>) tetap tersimpan sebagai riwayat terpisah. Pilih jadwal alternatif yang kamu setujui lalu tekan konfirmasi untuk melanjutkan ke pembayaran DP.
-                        </p>
 
                         <form action="{{ route('siswa.penawaran-jadwal.pilih') }}" method="POST" class="m-0">
                             @csrf
@@ -890,29 +886,20 @@
                                             ? substr((string) $avail->jadwal->jam_mulai, 0, 5) . ' – ' . substr((string) $avail->jadwal->jam_selesai, 0, 5) . ' WITA'
                                             : ($avail->jadwal?->deskripsi ?: '-');
                                         $isOfferedByOwner = !empty($ownerOfferedClassId) && (int) $avail->id === (int) $ownerOfferedClassId;
-                                        $sesiAlt = null;
-                                        if ($avail->jadwal && $avail->jadwal->jam_mulai) {
-                                            $jamStart = substr((string) $avail->jadwal->jam_mulai, 0, 5);
-                                            $sesiAlt = $jamStart < '16:00' ? 'Sesi 1 (Siang)' : ($jamStart < '18:30' ? 'Sesi 2 (Sore)' : 'Sesi 3 (Malam)');
-                                        }
                                     @endphp
                                     <label class="pj-alt-option" @if($isOfferedByOwner) style="border-color: #097A4A; background: #F0FAF5;" @endif>
                                         <input type="radio" name="kelas_id" value="{{ $avail->id }}" {{ $isOfferedByOwner || (empty($ownerOfferedClassId) && $loop->first) ? 'checked' : '' }} required>
                                         <div class="flex-grow-1 min-w-0">
                                             <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-                                                <span class="fw-bold text-dark">{{ $avail->jadwal->hari ?? $avail->jadwal->deskripsi }}</span>
+                                                <span class="fw-bold text-dark">{{ $avail->jadwal->hari ?? $avail->jadwal->deskripsi }} &bull; {{ $waktuAlt }}</span>
                                                 @if($isOfferedByOwner)
                                                     <span class="badge rounded-pill text-bg-success fw-semibold">Ditawarkan Owner</span>
                                                 @endif
                                             </div>
                                             <div class="pj-alt-meta">
-                                                <span><i class="bi bi-mortarboard me-1" aria-hidden="true"></i>{{ $avail->displayGroupName() }}</span>
-                                                @if($sesiAlt)
-                                                    <span><i class="bi bi-calendar-week me-1" aria-hidden="true"></i>{{ $sesiAlt }}</span>
-                                                @endif
-                                                <span><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ $waktuAlt }}</span>
+                                                <span><i class="bi bi-mortarboard me-1" aria-hidden="true"></i>{{ $avail->displayCleanGroupName() }}</span>
                                                 @if(!empty($avail->nama_guru))
-                                                    <span><i class="bi bi-person-workspace me-1" aria-hidden="true"></i>Kelas {{ $avail->nama_guru }}</span>
+                                                    <span><i class="bi bi-person-workspace me-1" aria-hidden="true"></i>{{ $avail->nama_guru }}</span>
                                                 @endif
                                                 <span class="badge bg-success-subtle text-success fw-semibold">Tersedia</span>
                                             </div>
@@ -922,37 +909,34 @@
                             </div>
                             <button type="submit" class="pj-btn-primary">
                                 <i class="bi bi-check-circle" aria-hidden="true"></i>
-                                <span>Terima Jadwal dan Konfirmasi Keikutsertaan</span>
+                                <span>Terima Jadwal</span>
                             </button>
                         </form>
                     </section>
                 @else
-                    <section class="pj-card" style="border-left: 4px solid #D97706; background: #FFFDF8;" aria-label="Status Penawaran Jadwal Alternatif dari Owner">
-                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                            <span class="pj-option-badge pj-option-badge--a" style="margin-bottom: 0;">Opsi A — Penawaran dari Owner</span>
-                            <span class="pj-pill-amber">Menunggu Penawaran Owner</span>
+                    <section class="pj-card" style="border-left: 4px solid #D97706; background: #FFFDF8;" aria-label="Opsi A Jadwal Alternatif">
+                        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-1">
+                            <span class="pj-option-badge pj-option-badge--a mb-0">Opsi A</span>
+                            <span class="pj-pill-amber">Belum Ada Penawaran</span>
                         </div>
-                        <h3 class="pj-card-title mb-2">
-                            <i class="bi bi-envelope-paper" aria-hidden="true"></i>
-                            <span>Menunggu Penawaran Jadwal Alternatif dari Owner IEC</span>
+                        <h3 class="pj-card-title mb-1">
+                            <i class="bi bi-calendar2-check" aria-hidden="true"></i>
+                            <span>Jadwal yang Ditawarkan Owner</span>
                         </h3>
                         <p class="pj-option-desc mb-0">
-                            Karena jadwal pilihan awalmu (<strong>{{ $jadwalAwalTampil }}</strong>) belum tersedia, <strong>Owner IEC</strong> akan meninjau dan mengirimkan penawaran kelompok kelas aktif untuk <strong>{{ $resolvedLevel->jenis_kelas }} {{ $resolvedLevel->nama_level }}</strong>.
-                            Begitu penawaran jadwal dikirim oleh Owner, rincian jadwal beserta tombol persetujuan Opsi A akan langsung muncul di bagian ini.
-                            Sambil menunggu atau jika kamu tetap ingin jadwal awalmu saja, kamu juga dapat memilih <strong>Opsi B (Tetap Tunggu Jadwal Pilihan Saya)</strong> atau <strong>Opsi C (Batalkan Pendaftaran)</strong> di bawah ini.
+                            Belum ada jadwal alternatif yang ditawarkan Owner untuk <strong>{{ $resolvedLevel->jenis_kelas }} {{ $resolvedLevel->nama_level }}</strong> saat ini.
                         </p>
                     </section>
                 @endif
 
                 <!-- OPSI B & OPSI C -->
                 <div class="pj-bc-grid">
-                    <section class="pj-option-card pj-option-card--b" aria-label="Opsi B Menunggu Pembukaan Kelas Sesuai Jadwal Awal">
+                    <section class="pj-option-card pj-option-card--b" aria-label="Opsi B Menunggu Kelas Dibuka">
                         <div>
                             <div class="pj-option-badge pj-option-badge--b">Opsi B</div>
-                            <h3 class="pj-option-heading">Menunggu Pembukaan Kelas Sesuai Jadwal Awal</h3>
-                            <p class="pj-option-desc">
-                                Tidak menyetujui jadwal alternatif dan tetap mempertahankan jadwal pilihan awalmu (<strong>{{ $jadwalAwalTampil }}</strong>) tanpa membatalkan pendaftaran.
-                                Kamu akan masuk <strong>Daftar Minat</strong> (belum membayar DP dan belum masuk Waiting List SAW), lalu diminta konfirmasi ulang selama 48 jam saat Owner membuka kelas.
+                            <h3 class="pj-option-heading">Menunggu Kelas Dibuka</h3>
+                            <p class="pj-option-desc mb-0">
+                                Tetap menunggu jadwal awalmu (<strong>{{ $jadwalAwalTampil }}</strong>) dibuka tanpa membayar DP.
                             </p>
                         </div>
                         <form action="{{ route('siswa.penawaran-jadwal.pilih') }}" method="POST" class="m-0">
@@ -968,7 +952,7 @@
                         <div>
                             <div class="pj-option-badge pj-option-badge--c">Opsi C</div>
                             <h3 class="pj-option-heading">Batalkan Pendaftaran</h3>
-                            <p class="pj-option-desc">Batalkan pendaftaran jika kamu tidak ingin melanjutkan. Riwayat pendaftaran, penempatan Owner, dan penawaran jadwal tetap tersimpan.</p>
+                            <p class="pj-option-desc mb-0">Batalkan pendaftaran jika kamu tidak ingin melanjutkan kelas.</p>
                         </div>
                         <div>
                             <button type="button" class="btn btn-outline-danger rounded-pill px-4 py-2 fw-semibold pj-full-mobile" onclick="document.getElementById('formBatalkanPendaftaran').classList.toggle('d-none')">

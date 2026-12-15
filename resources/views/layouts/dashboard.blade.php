@@ -722,18 +722,23 @@
                                             <span class="badge bg-light text-secondary border" style="font-size: 0.68rem;">{{ $notif->jenis_notifikasi }}</span>
                                         </div>
                                         <p class="mb-2 text-iec-secondary" style="font-size: 0.8rem; line-height: 1.45;">{{ $notif->pesan }}</p>
-                                        <div class="d-flex justify-content-between align-items-center gap-2">
+                                        <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
                                             <span class="text-iec-muted" style="font-size: 0.72rem;">
                                                 {{ $notif->tanggal_kirim ? \Carbon\Carbon::parse($notif->tanggal_kirim)->format('d M Y, H:i') . ' WITA' : '' }}
                                             </span>
-                                            @if($isUnread)
-                                                <form action="{{ route('siswa.notifikasi.baca', $notif->id) }}" method="POST" class="m-0">
-                                                    @csrf
-                                                    <button type="submit" class="btn btn-sm btn-iec-outline py-0 px-2" style="font-size: 0.74rem;">Tandai dibaca</button>
-                                                </form>
-                                            @else
-                                                <span class="text-iec-muted" style="font-size: 0.72rem;">Sudah dibaca</span>
-                                            @endif
+                                            <div class="d-flex align-items-center gap-1">
+                                                @if($notif->jenis_notifikasi === 'Penempatan')
+                                                    <a href="{{ route('siswa.penawaran-jadwal') }}" class="btn btn-sm btn-iec py-0 px-2" style="font-size: 0.72rem;">Konfirmasi</a>
+                                                @endif
+                                                @if($isUnread)
+                                                    <form action="{{ route('siswa.notifikasi.baca', $notif->id) }}" method="POST" class="m-0">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-sm btn-iec-outline py-0 px-2" style="font-size: 0.72rem;">Tandai dibaca</button>
+                                                    </form>
+                                                @else
+                                                    <span class="text-iec-muted" style="font-size: 0.72rem;">Sudah dibaca</span>
+                                                @endif
+                                            </div>
                                         </div>
                                     </div>
                                 @empty
@@ -763,7 +768,7 @@
                         @if($isSiswaRole)
                             <div class="border-top text-center py-2" style="background: #FAFDFB;">
                                 <a href="{{ route('siswa.notifikasi') }}" class="text-iec fw-semibold text-decoration-none" style="font-size: 0.82rem;">
-                                    Lihat Semua Notifikasi &amp; Pengaturan WhatsApp
+                                    Lihat Semua Notifikasi
                                 </a>
                             </div>
                         @elseif(Auth::check() && Auth::user()->hasRole('Admin'))

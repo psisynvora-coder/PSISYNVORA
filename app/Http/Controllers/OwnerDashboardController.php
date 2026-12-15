@@ -423,22 +423,6 @@ class OwnerDashboardController extends Controller
             $optionMode = $rawMode === 'opsi_c' ? 'opsi_c' : 'opsi_b';
             $aturanService = app(AturanPembukaanService::class);
             $rules = $aturanService->getRules();
-            $waService = app(WhatsAppService::class);
-
-            // Kirim notifikasi WhatsApp terlebih dahulu; jika Fonnte aktif namun gagal kirim,
-            // jangan ubah status siswa menjadi sudah menerima penawaran.
-            $waLog = null;
-            try {
-                $waLog = $waService->queueUnavailableScheduleNoticeForStudent($pendaftaran->fresh(), $optionMode);
-            } catch (\Throwable $e) {
-                $waLog = null;
-            }
-
-            if ($waService->isConfigured() && $waLog && $waLog->status_pengiriman === WhatsappNotification::STATUS_GAGAL) {
-                return redirect()->route('owner.dashboard')->withErrors([
-                    'penempatan' => 'Pengiriman WhatsApp gagal (' . ($waLog->keterangan_kesalahan ?: 'periksa koneksi Fonnte') . '). Status siswa tidak diubah.',
-                ]);
-            }
 
             // Opsi B maupun Opsi C TIDAK otomatis membatalkan/menempatkan pendaftaran;
             // siswa tetap melakukan konfirmasi pilihan melalui website Synvora IEC.
@@ -463,6 +447,7 @@ class OwnerDashboardController extends Controller
                 $pendaftaran->siswa->update(['status' => 'Menunggu Konfirmasi Siswa']);
                 $lvlName = $pendaftaran->level ? trim($pendaftaran->level->jenis_kelas . ' ' . $pendaftaran->level->nama_level) : 'Kelompok tujuan';
                 $jdwName = $pendaftaran->jadwal ? $pendaftaran->jadwal->deskripsi : '-';
+                \App\Models\Notifikasi::supersedeUnread($pendaftaran->siswa_id, 'Penempatan');
                 \App\Models\Notifikasi::create([
                     'siswa_id' => $pendaftaran->siswa_id,
                     'jenis_notifikasi' => 'Penempatan',
@@ -471,25 +456,16 @@ class OwnerDashboardController extends Controller
                         : 'Pemberitahuan Menunggu Pembukaan Kelas (Opsi B)',
                     'pesan' => $optionMode === 'opsi_c'
                         ? "Jadwal pilihan awal ({$jdwName}) untuk {$lvlName} saat ini belum tersedia. Jika tidak ingin menunggu pembukaan kelas, Anda dapat mengonfirmasi pembatalan melalui menu Penawaran Jadwal di website IEC."
-                        : "Jadwal pilihan awal ({$jdwName}) untuk {$lvlName} saat ini belum tersedia. Silakan login ke menu Penawaran Jadwal untuk mengonfirmasi pilihan menunggu pembukaan kelas (belum perlu membayar DP).",
+                        : "Jadwal pilihan awal ({$jdwName}) untuk {$lvlName} saat ini belum tersedia. Silakan buka menu Penawaran Jadwal untuk mengonfirmasi pilihan menunggu pembukaan kelas (belum perlu membayar DP).",
                     'tanggal_kirim' => now(),
                     'status_baca' => false,
                 ]);
             }
 
-            $waNote = '';
-            if ($waLog) {
-                if ($waLog->status_pengiriman === WhatsappNotification::STATUS_TERKIRIM) {
-                    $waNote = ' Notifikasi WhatsApp berhasil dikirim ke siswa.';
-                } elseif ($waLog->status_pengiriman === WhatsappNotification::STATUS_DILEWATI) {
-                    $waNote = ' Notifikasi WhatsApp dilewati karena siswa belum mengaktifkan persetujuan WhatsApp.';
-                }
-            }
-
             $labelOpsi = $optionMode === 'opsi_c' ? 'Informasi Pembatalan' : 'Pemberitahuan Menunggu Kelas Dibuka';
 
             return redirect()->route('owner.dashboard')
-                ->with('success', $labelOpsi . ' berhasil dicatat.' . $waNote);
+                ->with('success', $labelOpsi . ' berhasil dikirim. Notifikasi langsung ditampilkan di Dashboard Siswa.');
         }
 
         $validated = $request->validate([
@@ -506,22 +482,8 @@ class OwnerDashboardController extends Controller
             return redirect()->route('owner.dashboard')->withErrors(['penempatan' => $e->getMessage()]);
         }
 
-        $waNote = '';
-        if (Schema::hasTable('whatsapp_notifications')) {
-            $waLog = WhatsappNotification::where('idempotency_key', 'penempatan:penawaran:' . $offer->id)->first();
-            if ($waLog) {
-                if ($waLog->status_pengiriman === WhatsappNotification::STATUS_TERKIRIM) {
-                    $waNote = ' Notifikasi WhatsApp berhasil dikirim ke siswa.';
-                } elseif ($waLog->status_pengiriman === WhatsappNotification::STATUS_DILEWATI) {
-                    $waNote = ' Notifikasi WhatsApp dilewati karena siswa belum mengaktifkan izin WhatsApp.';
-                } elseif ($waLog->status_pengiriman === WhatsappNotification::STATUS_GAGAL) {
-                    $waNote = ' Notifikasi WhatsApp gagal dikirim (' . ($waLog->keterangan_kesalahan ?: 'periksa koneksi Fonnte') . '), namun penawaran tetap tersimpan di portal siswa.';
-                }
-            }
-        }
-
         return redirect()->route('owner.dashboard')
-            ->with('success', 'Penawaran jadwal pertama berhasil disimpan dan dikirim ke portal siswa (Status: Menunggu Respons Siswa).' . $waNote);
+            ->with('success', 'Penawaran jadwal berhasil dikirim. Notifikasi langsung ditampilkan di Dashboard Siswa (Status: Menunggu Respons Siswa).');
     }
 
     public function detailPengajuanJadwal(PenawaranJadwal $offer, WaitingListService $service)

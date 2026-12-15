@@ -53,10 +53,6 @@
         <span class="iec-sidebar-link-main"><i class="bi bi-check-circle"></i><span>Konfirmasi Kelas</span></span>
     </a>
 
-    <a href="{{ route('siswa.chat.index') }}" class="iec-sidebar-link {{ request()->routeIs('siswa.chat.*') ? 'active' : '' }}" @if(request()->routeIs('siswa.chat.*')) aria-current="page" @endif>
-        <span class="iec-sidebar-link-main"><i class="bi bi-chat-dots"></i><span>Chat Owner</span></span>
-    </a>
-
     <a href="#" class="iec-sidebar-link iec-siswa-logout js-iec-logout-trigger">
         <span class="iec-sidebar-link-main"><i class="bi bi-box-arrow-left"></i><span>Keluar</span></span>
     </a>

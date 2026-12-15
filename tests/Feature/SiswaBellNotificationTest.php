@@ -109,4 +109,85 @@ class SiswaBellNotificationTest extends TestCase
         $this->actingAs($admin)->get(route('admin.riwayat-whatsapp'))
             ->assertOk();
     }
+
+    public function test_stale_offer_notification_is_hidden_when_no_active_offer_exists_and_duplicates_are_collapsed(): void
+    {
+        Role::firstOrCreate(['name' => 'Siswa']);
+
+        $user = User::create([
+            'name' => 'Ulfa Sync',
+            'username' => 'ulfa_sync_test',
+            'email' => 'ulfa.sync@gmail.com',
+            'no_whatsapp' => '081234567891',
+            'status' => 'aktif',
+            'password' => Hash::make('Siswa@123'),
+        ]);
+        $user->assignRole('Siswa');
+
+        $siswa = Siswa::create([
+            'user_id' => $user->id,
+            'nama' => 'Ulfa Sync',
+            'no_whatsapp' => '081234567891',
+            'jenjang_pendidikan' => 'SMA',
+            'riwayat_kursus' => 'Pernah',
+            'tgl_daftar' => now()->toDateString(),
+            'status' => 'Menunggu Penawaran Jadwal',
+        ]);
+
+        $jadwal = \App\Models\Jadwal::create([
+            'hari' => 'Selasa,Kamis,Sabtu',
+            'jam_mulai' => '19:00:00',
+            'jam_selesai' => '20:30:00',
+            'deskripsi' => 'Sel/Kam/Sab 19.00–20.30',
+        ]);
+
+        \App\Models\Pendaftaran::create([
+            'siswa_id' => $siswa->id,
+            'jadwal_id' => $jadwal->id,
+            'jenjang_pendidikan' => 'SMA',
+            'riwayat_kursus' => 'Pernah',
+            'tgl_daftar' => now(),
+            'status' => 'Menunggu Penawaran Jadwal',
+        ]);
+
+        // Dua notifikasi lama yang mengklaim penawaran alternatif tersedia padahal tidak ada penawaran aktif
+        Notifikasi::create([
+            'siswa_id' => $siswa->id,
+            'jenis_notifikasi' => 'Penempatan',
+            'judul' => 'Penawaran Jadwal Alternatif Tersedia',
+            'pesan' => 'Owner IEC telah menetapkan hasil tes Anda pada Elementary Level 2. Jadwal pilihan awal saat ini Belum Dibuka.',
+            'tanggal_kirim' => now()->subMinutes(10),
+            'status_baca' => false,
+        ]);
+        Notifikasi::create([
+            'siswa_id' => $siswa->id,
+            'jenis_notifikasi' => 'Penempatan',
+            'judul' => 'Penawaran Jadwal Alternatif Tersedia',
+            'pesan' => 'Owner IEC telah menetapkan hasil tes Anda pada Elementary Level 2. Jadwal pilihan awal saat ini Belum Dibuka.',
+            'tanggal_kirim' => now()->subMinutes(5),
+            'status_baca' => false,
+        ]);
+
+        // Satu notifikasi valid yang memang sesuai status (bukan klaim penawaran aktif)
+        Notifikasi::create([
+            'siswa_id' => $siswa->id,
+            'jenis_notifikasi' => 'Pendaftaran',
+            'judul' => 'Pendaftaran diterima',
+            'pesan' => 'Data pendaftaran Anda telah diterima sistem IEC.',
+            'tanggal_kirim' => now()->subMinutes(2),
+            'status_baca' => false,
+        ]);
+
+        // Header bell dan halaman /siswa/notifikasi harus sinkron: tidak menampilkan klaim penawaran palsu
+        $resPenawaran = $this->actingAs($user)->get(route('siswa.penawaran-jadwal'));
+        $resPenawaran->assertOk();
+        $resPenawaran->assertDontSee('Penawaran Jadwal Alternatif Tersedia');
+        $resPenawaran->assertSee('1 belum dibaca');
+        $resPenawaran->assertSee('Pendaftaran diterima');
+
+        $resNotif = $this->actingAs($user)->get(route('siswa.notifikasi'));
+        $resNotif->assertOk();
+        $resNotif->assertDontSee('Penawaran Jadwal Alternatif Tersedia');
+        $resNotif->assertSee('Pendaftaran diterima');
+    }
 }

@@ -907,7 +907,7 @@
                                                     data-bs-target="#modalKirimPenawaranJadwal"
                                                     data-pendaftaran-id="{{ $p->id }}"
                                                 >
-                                                    <i class="bi bi-whatsapp" aria-hidden="true"></i><span>Lihat Penawaran (WA)</span>
+                                                    <i class="bi bi-send" aria-hidden="true"></i><span>Kirim Penawaran</span>
                                                 </button>
                                             </div>
                                         @endif
@@ -1292,10 +1292,10 @@
                 <div class="modal-header border-bottom">
                     <div>
                         <h5 class="modal-title fw-bold text-iec mb-0">
-                            <i class="bi bi-whatsapp me-2" aria-hidden="true"></i>Penawaran Jadwal &amp; Pratinjau WhatsApp
+                            <i class="bi bi-send-check me-2" aria-hidden="true"></i>Penawaran Jadwal Siswa
                         </h5>
                         <div class="text-iec-muted" id="penawaranStepSub" style="font-size: 0.78rem;">
-                            Periksa data siswa dan pilih penawaran.
+                            Periksa data siswa dan pilih penawaran. Notifikasi akan langsung tampil di Dashboard Siswa.
                         </div>
                     </div>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -1349,7 +1349,7 @@
                             <!-- Kondisi 1: Jadwal Awal Tersedia -->
                             <div id="penawaranKondisi1Box" class="d-none">
                                 <div class="p-2 px-3 rounded-3 mb-2" style="background: #EFF9F3; border: 1px solid #D3ECE0; font-size: 0.81rem; color: #0F4B2F;">
-                                    Jadwal pilihan awal siswa tersedia. Siswa akan menerima pesan WhatsApp untuk konfirmasi melalui website IEC.
+                                    Jadwal pilihan awal siswa tersedia. Notifikasi akan langsung ditampilkan di Dashboard Siswa untuk konfirmasi.
                                 </div>
                             </div>
 
@@ -1432,7 +1432,7 @@
                     <div id="penawaranFooterStep1" class="d-flex justify-content-end gap-2 w-100">
                         <button type="button" class="btn btn-iec-outline" data-bs-dismiss="modal">Batal</button>
                         <button type="button" id="btnNextPreviewWa" class="btn btn-iec">
-                            <i class="bi bi-eye me-1" aria-hidden="true"></i>Pratinjau Pesan WhatsApp
+                            <i class="bi bi-send me-1" aria-hidden="true"></i>Kirim Penawaran ke Dashboard Siswa
                         </button>
                     </div>
                     <div id="penawaranFooterStep2" class="d-none d-flex justify-content-between align-items-center gap-2 w-100">
@@ -1440,7 +1440,7 @@
                             <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Kembali
                         </button>
                         <button type="submit" id="btnSubmitPenawaranJadwal" class="btn btn-iec">
-                            <i class="bi bi-whatsapp me-1" aria-hidden="true"></i>Kirim WhatsApp
+                            <i class="bi bi-send me-1" aria-hidden="true"></i>Kirim Penawaran
                         </button>
                     </div>
                 </div>
@@ -1736,10 +1736,10 @@
                 if (useOpsiA) {
                     opsiSummaryBox.classList.add('d-none');
                 } else if (useOpsiC) {
-                    opsiSummaryBox.textContent = 'Pesan WhatsApp akan memberitahukan bahwa siswa dapat membatalkan pendaftaran melalui website IEC. Pembatalan tidak dilakukan otomatis.';
+                    opsiSummaryBox.textContent = 'Notifikasi di Dashboard Siswa akan memberitahukan bahwa siswa dapat membatalkan pendaftaran melalui website IEC. Pembatalan tidak dilakukan otomatis.';
                     opsiSummaryBox.classList.remove('d-none');
                 } else {
-                    opsiSummaryBox.textContent = 'Pesan WhatsApp akan memberitahukan bahwa jadwal awal (' + (activeCandidate.preferensi_jadwal || '-') + ') belum tersedia dan siswa dapat menunggu pembukaan kelas melalui website IEC (belum perlu membayar DP).';
+                    opsiSummaryBox.textContent = 'Notifikasi di Dashboard Siswa akan memberitahukan bahwa jadwal awal (' + (activeCandidate.preferensi_jadwal || '-') + ') belum tersedia dan siswa dapat menunggu pembukaan kelas (belum perlu membayar DP).';
                     opsiSummaryBox.classList.remove('d-none');
                 }
             }
@@ -1849,7 +1849,7 @@
         if (kelasSelect) kelasSelect.addEventListener('change', renderSelectedClassInfo);
 
         if (btnNext) {
-            btnNext.addEventListener('click', async function () {
+            btnNext.addEventListener('click', function () {
                 if (!activeCandidate) return;
                 showError('');
                 syncSelectVisibility();
@@ -1864,41 +1864,8 @@
 
                 kelasHidden.value = needsKelas ? selectedKelasId : '';
                 btnNext.disabled = true;
-                const origHtml = btnNext.innerHTML;
-                btnNext.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Memuat Pratinjau...';
-
-                try {
-                    const res = await fetch(activeCandidate.preview_url, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json',
-                            'X-CSRF-TOKEN': csrfToken,
-                        },
-                        body: JSON.stringify({
-                            mode: mode,
-                            kelas_id: needsKelas ? Number(selectedKelasId) : null,
-                        }),
-                    });
-
-                    const payload = await res.json();
-                    if (!res.ok) {
-                        showError(payload.message || 'Gagal memuat pratinjau pesan WhatsApp.');
-                        return;
-                    }
-
-                    prevNama.textContent = payload.nama_penerima || '-';
-                    prevWa.textContent = payload.nomor_wa || '-';
-                    prevJenis.textContent = payload.jenis_penawaran || '-';
-                    prevJadwal.textContent = payload.jadwal_ditawarkan || '-';
-                    prevPesan.textContent = payload.isi_pesan || '-';
-                    showStep(2);
-                } catch (err) {
-                    showError('Terjadi kendala koneksi saat memuat pratinjau pesan WhatsApp.');
-                } finally {
-                    btnNext.disabled = false;
-                    btnNext.innerHTML = origHtml;
-                }
+                btnNext.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Mengirim...';
+                formEl.submit();
             });
         }
 

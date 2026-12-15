@@ -15,35 +15,6 @@
 
     @include('partials.flash-alerts')
 
-    @if($siswa)
-        @php
-            $waConsentAktif = $siswa->hasActiveWhatsappConsent();
-        @endphp
-        <div class="iec-card mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div>
-                <div class="fw-bold" style="font-size: 0.92rem; color: #162E24;">
-                    Persetujuan Notifikasi WhatsApp:
-                    <span class="{{ $waConsentAktif ? 'text-iec' : 'text-iec-muted' }}">
-                        {{ $waConsentAktif ? 'Aktif' : 'Tidak Aktif' }}
-                    </span>
-                </div>
-                <div class="text-iec-muted" style="font-size: 0.8rem;">
-                    Notifikasi WhatsApp resmi IEC hanya dikirim untuk penempatan kelas dan konfirmasi keikutsertaan.
-                </div>
-            </div>
-            <form action="{{ route('siswa.notifikasi.whatsapp-consent') }}" method="POST">
-                @csrf
-                @if($waConsentAktif)
-                    <input type="hidden" name="action" value="revoke">
-                    <button type="submit" class="btn btn-sm btn-iec-outline text-danger">Cabut Persetujuan</button>
-                @else
-                    <input type="hidden" name="action" value="grant">
-                    <button type="submit" class="btn btn-sm btn-iec">Aktifkan Persetujuan</button>
-                @endif
-            </form>
-        </div>
-    @endif
-
     <!-- Filter Tabs -->
     <div class="iec-card p-2 mb-3 d-flex flex-wrap gap-2">
         <button type="button" class="iec-filter-tab active" data-filter="all">Semua</button>
